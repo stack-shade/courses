@@ -1,54 +1,31 @@
-# Project NN · Project title
+---
+title: "Project title"
+slug: project-slug
+order: 0
+stage: A
+summary: "What the learner will build and defend."
+level: beginner
+estimatedHours: 8
+status: draft
+prerequisites: []
+lastReviewed: YYYY-MM-DD
+---
 
-**Level:** 
-**Status:** Planned / Draft / Review / Published
+# Project · Project title
 
-## Problem and motivation
+## Brief
 
-## Learning outcomes
+## Requirements
 
-By completing this project, you should be able to:
-- 
-- 
-
-## Scope
-
-### Included
-- 
-
-### Excluded
-- 
-
-## Requirements and constraints
+## Deliverables
 
 ## Milestones
 
-| Milestone | Deliverable | Definition of done |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+## Evaluation rubric
 
-## Architecture and design
+| Criterion | Weight | Excellent | Adequate | Needs work |
+|---|---:|---|---|---|
 
-Include diagrams, data model, API contracts and important decisions.
+## Stretch goals
 
-## Implementation
-
-Document the stack, setup, key packages, configuration and run instructions. Explain why each major technology is used.
-
-## Testing and evaluation
-
-Define functional tests, load/performance checks, failure cases and measurable success criteria.
-
-## Demo and documentation
-
-- [ ] README and setup instructions.
-- [ ] Architecture diagram.
-- [ ] Screenshots or demo link.
-- [ ] Test results and limitations.
-- [ ] Lessons learned and future work.
-
-## Reflection
-
-What trade-offs did you make? What would you change at 10× scale?
+## Hints

@@ -1,53 +1,43 @@
 # System Design: Beginner to Advanced
 
-**Learn to design, measure, scale, secure, and defend real-world software systems from first principles.**
+The first StackShade course. Learn to design systems that are understandable, scalable, reliable, secure and economical, and to explain **why** a design fits its constraints.
 
-- **Level:** Beginner → Intermediate → Advanced → Staff Architecture
-- **Scope:** 9 Modules · 40 Written Lessons · 14 Hands-On Labs · 16 End-to-End Case Studies · 4 Stage Projects · 5 Checkpoints
-- **Interactive Teaching Assets:** 19 `.mmd` + 40+ inline Mermaid diagrams · 40 zero-dependency interactive visualizations · 40 standalone animated `.html` slide decks (with built-in presenter webcam bubble)
-- **Status:** Content drafts complete (`L01–L40`, `Labs 01–14`, `Case Studies 01–16`, `Slides 01–40`); YouTube video recordings in progress
-- **YouTube Channel:** [@StackShade](https://www.youtube.com/@StackShade)
+**Level:** Beginner → Advanced · **Status:** In progress (all material is `draft` until reviewed) · **Time:** about 60 hours · **YouTube:** [@StackShade](https://www.youtube.com/@StackShade)
 
----
+## Start here
 
-## Start Studying or Teaching Immediately
+1. Read the [roadmap](roadmap.md) to see the four stages and what you will be able to do after each.
+2. Open [lesson 01 · What is system design?](lessons/01-what-is-system-design.md).
+3. Keep the [glossary](glossary.md) and the [resource library](resources/README.md) open while you study.
 
-- **Open Offline Slides & Interactive Visuals Hub:** [`downloads/index.html`](downloads/index.html) *(40 animated `.html` decks + all 40 live simulations, works offline)*
-- **Browse Full Curriculum:** [Full Curriculum Map](curriculum.md) · [Staged Roadmap](roadmap.md) · [Detailed Syllabus](syllabus.md)
-- **First Lesson:** [01 · Thinking in Systems](lessons/01-thinking-in-systems.md)
+## What is in the course
 
----
+| Stage | Module | Lessons | Practice |
+|---|---|---|---|
+| A | Foundations | 01-07 | Labs 01-03 · [URL shortener project](projects/foundation-url-shortener/README.md) · [Checkpoint 01](assessments/checkpoint-01.md) |
+| B | Building blocks and scaling | 08-14 | Labs 04-07 · [Notification platform project](projects/intermediate-notification-platform/README.md) · [Checkpoint 02](assessments/checkpoint-02.md) |
+| C | Distributed systems and resilience | 15-22 | Labs 08-11 · [Multi-region chat project](projects/advanced-multi-region-chat/README.md) · [Checkpoint 03](assessments/checkpoint-03.md) |
+| D | Architecture mastery | 23-28 | [Capstone](projects/capstone/README.md) · [Checkpoint 04](assessments/checkpoint-04.md) |
 
-## What You Will Learn
+The full lesson list is in the [curriculum](curriculum.md). The 16 [case studies](curriculum.md#case-studies) apply the lessons to complete designs.
 
-- **Reason from constraints first:** Turn ambiguous prompts into measurable functional requirements, SLIs/SLOs, and back-of-the-envelope capacity math.
-- **Master internet & data foundations:** Trace DNS, TCP, TLS 1.3, HTTP/2–3, CDNs, load balancers, B+Trees, LSM-Trees, MVCC, and object storage.
-- **Scale reads, writes, and state:** Apply caching topologies, singleflight stampede defense, replication, consistent hashing, sharding, and Snowflake/UUIDv7 IDs.
-- **Architect asynchronous & distributed systems:** Design queues, Kafka-style streams, outbox/CDC, sagas, Raft/consensus, quorums (`R + W > N`), and fencing tokens.
-- **Operate reliable, secure, cost-aware production systems:** Implement rate limiters, OAuth 2.1/OIDC, OpenTelemetry observability, overload shedding, multi-region DR, FinOps, and modern AI/LLM inference pipelines.
-- **Defend complete architectures:** Execute 16 production case studies and an end-to-end capstone with ADRs, load tests, and failure drills.
+## Folder map
 
----
-
-## Course Snapshot
-
-| Track | Modules | Lessons | Labs & Checkpoints | Stage Project / Milestone |
-|---|---:|---:|---|---|
-| **Stage 1 · Foundations** | Modules 0–2 | [L01](lessons/01-thinking-in-systems.md)–[L14](lessons/14-object-storage.md) | Labs `01–05` · [Checkpoint 01](assessments/checkpoint-01.md) & [02](assessments/checkpoint-02.md) | System map, API spec, Storage ADR |
-| **Stage 2 · Building Blocks & Scale** | Modules 3–5 | [L15](lessons/15-caching-patterns.md)–[L27](lessons/27-stream-olap.md) | Labs `06–10` · [Checkpoint 03](assessments/checkpoint-03.md) | [Project 01 · URL Shortener](projects/01-url-shortener-platform/README.md) · [Project 02 · Notification & Feed](projects/02-notification-and-feed/README.md) |
-| **Stage 3 · Distributed & Reliable** | Modules 6–7 | [L28](lessons/28-partial-failure.md)–[L37](lessons/37-multi-region-finops.md) | Labs `11–14` · [Checkpoint 04](assessments/checkpoint-04.md) & [05](assessments/checkpoint-05.md) | [Project 03 · Multi-Region Chat](projects/03-multi-region-chat/README.md) |
-| **Stage 4 · Architecture Mastery** | Module 8 | [L38](lessons/38-problem-decomposition.md)–[L40](lessons/40-system-evolution.md) | 16 Case Studies (`01–16`) | [Project 04 · Capstone](projects/04-capstone/README.md) |
-
----
-
-## Course Directory & Tools
-
-| Resource | Link |
+| Folder | Contents |
 |---|---|
-| **Downloadable Animated HTML Decks** | [Downloads Guide](downloads/README.md) · [`downloads/index.html`](downloads/index.html) |
-| **Slide Markdown Sources (`01–40`)** | [`slides/`](slides/01-course-kickoff.md) (compiled via `node scripts/build-slides.mjs`) |
-| **Visualizations & Mermaid Catalog** | [Animations & Visuals](animations-and-visuals.md) |
-| **Practice, Quizzes & Interview Prep** | [Neuroscience Study & Interview Guide](interview-practice.md) · [Quizzes & Flashcards JSON](practice-and-quizzes.json) |
-| **YouTube Production Tracker** | [YouTube & Slides Plan](youtube-and-slides-plan.md) |
-| **Curated References & Glossary** | [Resource Library](resources/README.md) · [Topic Matrix](resources/topic-index.md) · [Glossary](glossary.md) |
-| **Templates & Learning Guide** | [System Design Template](templates/system-design.md) · [ADR](templates/adr.md) · [Learning Loop](learning-system.md) |
+| `lessons/` | 28 lessons, one per video |
+| `slides/` | A Slidev deck for each lesson, used for teaching and recording |
+| `labs/` | Hands-on labs (Python standard library, SQLite, `curl`, `dig`) |
+| `case-studies/` | 16 end-to-end system designs |
+| `projects/` | One project per stage, ending with the capstone |
+| `assessments/` | One checkpoint per stage, with answers |
+| `templates/` | [Design doc](templates/design-doc.md) and [ADR](templates/adr.md) templates |
+| `resources/` | Curated primary sources |
+
+## How to study
+
+`Understand → recall → draw → build → measure → break → explain`
+
+For each lesson: read it, redraw its diagram from memory, answer the knowledge check without looking, then do the linked lab or case study. Explain the idea out loud in two minutes. If you can't, re-read the part that tripped you up.
+
+Concepts come before products. Learn why you need a cache, a log or consensus before you pick Redis, Kafka or etcd.

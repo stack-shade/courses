@@ -1,20 +1,25 @@
-# Shared Course Platform Resources
+# Shared platform resources
 
-This folder contains cross-course design docs, authoring guides, editorial standards, and reusable templates. Course-specific lessons, diagrams, labs, and slides belong in the relevant `courses/<slug>/` directory.
+Material used by every course. Course-specific explanations and exercises belong in `courses/<slug>/`.
 
-## Minimal Design System (Udemy-Inspired)
-- [Minimal Design System Overview](design-system/README.md) — 12 tokens, typography, spacing, and 9 UI components
-- [Page Layouts & Wireframes](design-system/page-layouts.md) — Course overview, learning workspace, and presenter mode
-- [Slide Grid, Mermaid Grammar & Animation Spec](design-system/slide-and-animation-spec.md) — Consistent visual and motion rules
+## Standards
 
-## Authoring & Slide Production Guides
-- [Content Authoring Playbook](guides/content-authoring-playbook.md) — Writing articles, Mermaid diagrams, 3-tier animations, resource links, and YouTube linking
-- [Downloadable Animated HTML Slides Spec](guides/downloadable-html-slides.md) — Standalone single-file HTML slide decks + PPTX/PDF export
-- [Publishing & GitHub Pages Architecture](publishing.md) — Static export and deployment workflow
+- [Course structure](standards/course-structure.md): folders, ownership and how to add a course.
+- [Content format](standards/content-format.md): front matter, required sections and slide rules. The validator enforces it.
+- [Lesson quality](standards/lesson-quality.md): the review checklist before a lesson moves past `draft`.
+- [Source attribution](standards/source-attribution.md): what to cite and how.
 
-## Standards & Reusable Templates
-- [Course Structure Standard](standards/course-structure.md)
-- [Lesson Quality Standard](standards/lesson-quality.md)
-- [Source & Attribution Guide](standards/source-attribution.md)
-- [Visualization Toolkit](resources/visualization-toolkit.md)
-- Templates: [Lesson](templates/lesson.md) · [Lab](templates/lab.md) · [Case Study](templates/case-study.md) · [Project](templates/project.md) · [Assessment](templates/assessment.md) · [Slides](templates/slides.md)
+## Templates
+
+Copy one into a course folder and fill it in. Each template matches the content format.
+
+- [Lesson](templates/lesson.md)
+- [Lab](templates/lab.md)
+- [Case study](templates/case-study.md)
+- [Project](templates/project.md)
+- [Checkpoint](templates/assessment.md)
+- [Slide deck (Slidev)](templates/slides.md)
+
+## Publishing
+
+- [Publishing and GitHub Pages](publishing.md)

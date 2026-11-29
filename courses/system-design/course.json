@@ -1,152 +1,148 @@
 {
+  "$schemaVersion": 1,
   "slug": "system-design",
   "title": "System Design: Beginner to Advanced",
-  "subtitle": "From first-principles capacity math to distributed consensus, multi-region reliability, and real-world architecture.",
-  "description": "A complete beginner-to-advanced path covering requirements, networking, storage internals, caching, replication, sharding, streaming, distributed systems, reliability, security, and 16 production case studies.",
+  "description": "Learn to design, estimate, explain and evolve scalable, reliable, secure and cost-aware software systems.",
+  "overview": "A first-principles path from requirements and back-of-the-envelope estimation to distributed systems, resilience and full architecture reviews. Every lesson pairs a mental model with diagrams, a worked example, a hands-on activity and a knowledge check. Concepts come before products: you learn why a cache, queue or consensus protocol is needed before choosing Redis, Kafka or etcd.",
+  "category": "Software Engineering",
   "level": "Beginner to Advanced",
   "status": "in-progress",
   "featured": true,
-  "category": "Software Engineering",
-  "estimatedHours": 60,
+  "accent": "lime",
+  "thumbnail": null,
   "audience": [
-    "Students and early-career developers learning system design from scratch",
-    "Software engineers preparing for senior engineering and architecture interviews",
-    "Self-directed builders wanting practical labs, animated visuals, and primary sources"
+    "Students and early-career developers learning how real systems are built",
+    "Developers preparing for system design interviews",
+    "Engineers moving toward senior, staff or architecture responsibilities"
   ],
   "prerequisites": [
-    "Basic programming comfort in any language",
-    "Elementary HTTP and database familiarity helpful but not required"
+    "Comfortable writing small programs in any language",
+    "Basic familiarity with HTTP and databases helps but is not required"
   ],
   "outcomes": [
-    "Convert ambiguous product prompts into measurable functional requirements, SLIs/SLOs, and capacity math",
-    "Explain end-to-end internet transport (DNS, TCP, TLS 1.3, HTTP/2-3, CDN, load balancing) and API contracts",
-    "Choose and model storage engines (B+Trees, LSM-Trees, SQL, NoSQL, object storage) with transaction guarantees",
-    "Design resilient caching, replication, consistent-hash sharding, and asynchronous event pipelines",
-    "Reason rigorously about partial failure, clocks, quorums, CAP/PACELC, consensus, overload control, and security",
-    "Produce complete System Design Documents, ADRs, load benchmarks, and failure-mode analyses across 16 case studies"
+    "Turn an ambiguous product prompt into explicit requirements and estimates",
+    "Choose and justify data stores, caches, queues and load-balancing strategies",
+    "Reason about partial failure, consistency, consensus and multi-region trade-offs",
+    "Define SLOs, observability and resilience plans for a production system",
+    "Write and defend a production-style design document with ADRs"
   ],
+  "estimatedHours": 60,
   "topics": [
     "requirements",
     "capacity-estimation",
     "networking",
     "apis",
-    "storage-internals",
     "databases",
     "caching",
     "messaging",
-    "replication-sharding",
     "distributed-systems",
     "reliability",
     "observability",
     "security",
-    "multi-region",
-    "ai-systems",
     "architecture"
   ],
-  "counts": {
-    "modules": 9,
-    "lessons": 40,
-    "labs": 14,
-    "caseStudies": 16,
-    "projects": 5,
-    "assessments": 5
-  },
   "modules": [
     {
-      "id": "00",
-      "title": "Foundations & Design Reasoning",
-      "level": "Beginner",
-      "status": "in-progress",
-      "lessonRange": "01-04",
-      "lessonCount": 4,
-      "estimatedHours": 4
+      "slug": "foundations",
+      "stage": "A",
+      "title": "Foundations",
+      "summary": "Requirements, estimation, networking, APIs and data fundamentals.",
+      "lessons": [
+        "01-what-is-system-design",
+        "02-requirements-and-quality-attributes",
+        "03-back-of-the-envelope-estimation",
+        "04-internet-fundamentals",
+        "05-api-design",
+        "06-data-models-and-transactions",
+        "07-storage-engine-internals"
+      ],
+      "labs": ["01-capacity-estimation", "02-tracing-a-web-request", "03-indexes-and-query-plans"],
+      "project": "foundation-url-shortener",
+      "checkpoint": "checkpoint-01"
     },
     {
-      "id": "01",
-      "title": "Internet, Networking & API Contracts",
-      "level": "Beginner to Intermediate",
-      "status": "in-progress",
-      "lessonRange": "05-09",
-      "lessonCount": 5,
-      "estimatedHours": 6
+      "slug": "building-blocks",
+      "stage": "B",
+      "title": "Building blocks and scaling",
+      "summary": "Caches, load balancers, services, queues, partitioning, media and security.",
+      "lessons": [
+        "08-caching",
+        "09-traffic-management-and-load-balancing",
+        "10-application-architecture-and-concurrency",
+        "11-asynchronous-processing",
+        "12-replication-and-partitioning",
+        "13-search-media-and-object-storage",
+        "14-security-fundamentals"
+      ],
+      "labs": ["04-cache-aside-experiment", "05-load-balancing-simulation", "06-queue-workers-and-retries", "07-consistent-hashing"],
+      "project": "intermediate-notification-platform",
+      "checkpoint": "checkpoint-02"
     },
     {
-      "id": "02",
-      "title": "Data Modeling & Storage Internals",
-      "level": "Beginner to Intermediate",
-      "status": "in-progress",
-      "lessonRange": "10-14",
-      "lessonCount": 5,
-      "estimatedHours": 7
+      "slug": "distributed-systems",
+      "stage": "C",
+      "title": "Distributed systems and resilience",
+      "summary": "Partial failure, consistency, consensus, data patterns, SLOs, observability and multi-region design.",
+      "lessons": [
+        "15-partial-failure-timeouts-and-retries",
+        "16-consistency-models",
+        "17-consensus-and-coordination",
+        "18-distributed-data-patterns",
+        "19-slos-and-reliability-engineering",
+        "20-observability",
+        "21-resilience-and-disaster-recovery",
+        "22-multi-region-architecture"
+      ],
+      "labs": ["08-retries-backoff-and-jitter", "09-quorum-simulation", "10-slo-and-error-budgets", "11-failure-injection-drill"],
+      "project": "advanced-multi-region-chat",
+      "checkpoint": "checkpoint-03"
     },
     {
-      "id": "03",
-      "title": "Caching & Stateless Compute",
-      "level": "Intermediate",
-      "status": "in-progress",
-      "lessonRange": "15-18",
-      "lessonCount": 4,
-      "estimatedHours": 6
-    },
-    {
-      "id": "04",
-      "title": "Scaling Data: Replication & Sharding",
-      "level": "Intermediate to Advanced",
-      "status": "in-progress",
-      "lessonRange": "19-22",
-      "lessonCount": 4,
-      "estimatedHours": 6
-    },
-    {
-      "id": "05",
-      "title": "Asynchronous Systems, Streaming & Search",
-      "level": "Intermediate to Advanced",
-      "status": "in-progress",
-      "lessonRange": "23-27",
-      "lessonCount": 5,
-      "estimatedHours": 7
-    },
-    {
-      "id": "06",
-      "title": "Distributed Systems Theory & Coordination",
-      "level": "Advanced",
-      "status": "in-progress",
-      "lessonRange": "28-32",
-      "lessonCount": 5,
-      "estimatedHours": 8
-    },
-    {
-      "id": "07",
-      "title": "Reliability, Security, Observability & Cloud",
-      "level": "Advanced",
-      "status": "in-progress",
-      "lessonRange": "33-37",
-      "lessonCount": 5,
-      "estimatedHours": 8
-    },
-    {
-      "id": "08",
-      "title": "Architecture Mastery & Real-World Case Studies",
-      "level": "Advanced to Staff",
-      "status": "in-progress",
-      "lessonRange": "38-40",
-      "lessonCount": 3,
-      "estimatedHours": 8
+      "slug": "architecture-mastery",
+      "stage": "D",
+      "title": "Architecture mastery",
+      "summary": "Scope, estimate, compare, design, operate and defend complete architectures.",
+      "lessons": [
+        "23-scoping-open-ended-problems",
+        "24-capacity-and-cost-modeling",
+        "25-comparing-architectures",
+        "26-designing-apis-schemas-and-data-flows",
+        "27-security-operations-and-migrations",
+        "28-architecture-reviews-and-adrs"
+      ],
+      "labs": [],
+      "project": "capstone",
+      "checkpoint": "checkpoint-04"
     }
   ],
-  "downloads": {
-    "interactiveHub": "downloads/index.html",
-    "htmlSlidesBundle": "downloads/system-design-html-slides.zip",
-    "formats": ["html", "pptx", "pdf"],
-    "notes": "All 40 standalone .html decks preserve step animations, Mermaid diagrams, speaker notes, local webcam bubble, and 40 interactive simulations; PDF and PPTX provide static snapshots."
-  },
+  "caseStudies": [
+    "01-url-shortener",
+    "02-pastebin",
+    "03-rate-limiter",
+    "04-notification-service",
+    "05-news-feed",
+    "06-chat-and-presence",
+    "07-file-storage-and-sync",
+    "08-video-streaming",
+    "09-search-autocomplete",
+    "10-ride-hailing",
+    "11-food-delivery",
+    "12-payments-and-ledger",
+    "13-ticket-booking",
+    "14-metrics-and-log-ingestion",
+    "15-distributed-job-scheduler",
+    "16-multi-tenant-saas"
+  ],
   "youtube": {
     "channel": "https://www.youtube.com/@StackShade",
-    "playlist": null,
-    "videos": []
+    "playlist": null
   },
-  "entrypoint": "README.md",
-  "roadmap": "roadmap.md",
-  "curriculum": "curriculum.md",
-  "syllabus": "syllabus.md"
+  "paths": {
+    "entrypoint": "README.md",
+    "roadmap": "roadmap.md",
+    "curriculum": "curriculum.md",
+    "glossary": "glossary.md",
+    "resources": "resources/README.md"
+  },
+  "lastReviewed": "2026-11-29"
 }

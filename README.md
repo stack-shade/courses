@@ -2,40 +2,44 @@
 
 **The learning and course-content hub for [StackShade on YouTube](https://www.youtube.com/@StackShade).**
 
-This repository organizes multiple beginner-to-advanced educational courses. Every course has its own lessons, modules, slides, labs, projects, case studies, visualizations and curated references, while shared standards keep everything consistent.
-
-## Start here
-
-- [Product and multi-course plan](PLAN.md)
-- [Minimal design system doc (Udemy-inspired)](shared/design-system/README.md)
-- [Content authoring, visuals & HTML slides playbook](shared/guides/content-authoring-playbook.md)
-- [Web application (`apps/web/`)](apps/web/package.json)
-- [Course catalogue](courses/README.md)
-- [Repository structure standard](shared/standards/course-structure.md)
-- [Shared templates & guides](shared/README.md)
-- [Contributing guide](CONTRIBUTING.md)
+This repository holds several beginner-to-advanced courses. Each course has its own lessons, slide decks, labs, case studies, projects and checkpoints. Shared standards keep every course consistent.
 
 ## Courses
 
-| Course | Level | Scope | Status |
+| Course | Level | Contents | Status |
 |---|---|---|---|
-| [System Design: Beginner → Advanced](courses/system-design/README.md) | Beginner to advanced | 9 Modules · 40 Lessons · 14 Labs · 16 Case Studies | In progress |
+| [System Design: Beginner to Advanced](courses/system-design/README.md) | Beginner to Advanced | 28 lessons and decks, 11 labs, 16 case studies, 4 projects, 4 checkpoints | In progress (draft) |
 
-More courses will be added independently under `courses/<course-slug>/`.
+New courses go in their own `courses/<course-slug>/` folder.
+
+## Start here
+
+- [System Design course](courses/system-design/README.md)
+- [Course catalogue](courses/README.md)
+- [Product and multi-course plan](PLAN.md)
+- [Website build brief](CLAUDE_BUILD_PROMPT.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Content format](shared/standards/content-format.md)
 
 ## Repository map
 
 ```text
 .
 ├── README.md
-├── PLAN.md
-├── apps/web/      # Next.js static site + presenter mode + neuroscience practice arena
-├── courses/       # Independent courses and course catalogue
-├── shared/        # Minimal design system, visuals engine, templates and guides
-├── scripts/       # Slide HTML compiler and course scaffolding helpers
-└── .github/workflows/pages.yml
+├── PLAN.md                 # product and content plan
+├── CLAUDE_BUILD_PROMPT.md  # brief for building the website
+├── CONTRIBUTING.md
+├── courses/                # one folder per course, plus catalog.json
+├── shared/                 # standards, templates, publishing notes
+└── scripts/                # new-course.sh, validate-content.py
 ```
 
-The static site deploys to `https://stack-shade.github.io/courses/` via GitHub Actions (`apps/web/out/`).
+## Check content
+
+```bash
+python3 scripts/validate-content.py
+```
+
+The website is not built yet. `CLAUDE_BUILD_PROMPT.md` describes the Next.js static site that will read these files. The planned public URL is https://stack-shade.github.io/courses/.
 
 **Learning philosophy:** Learn → Understand → Visualize → Build → Experiment → Explain.

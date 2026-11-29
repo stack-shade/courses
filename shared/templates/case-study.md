@@ -1,74 +1,63 @@
-# Case Study NN · System or product name
+---
+title: "System name"
+slug: NN-system-slug
+order: 0
+summary: "One sentence describing the system and its hardest problem."
+level: intermediate
+estimatedMinutes: 60
+status: draft
+prerequisites: []
+tags: []
+lastReviewed: YYYY-MM-DD
+---
 
-**Level:** 
-**Status:** Exercise brief
+# Case study NN · System name
 
-## Problem statement
+## Problem
 
-Who needs this system, and what outcome must it deliver?
+## Requirements
 
-## Functional requirements
+### Functional
 
-- 
+### Non-functional
 
-## Quality requirements and constraints
+## Assumptions and estimates
 
-| Attribute | Target / constraint | Scope and rationale |
-|---|---|---|
-| Latency | | |
-| Availability | | |
-| Durability | | |
-| Consistency | | |
-| Security / privacy | | |
-| Cost | | |
+Numbered assumptions, then QPS, storage and bandwidth with exact arithmetic and units.
 
-## Workload assumptions
+## API
 
-| Input | Estimate | Confidence / source |
-|---|---:|---|
-| Users | | |
-| Requests per user | | |
-| Read/write mix | | |
-| Peak multiplier | | |
-| Payload size | | |
-| Retention | | |
+## Data model
 
-## API and data model
+## High-level design
 
-Describe the main requests, events, entities, keys and constraints.
+```mermaid
+flowchart LR
+  Client --> API --> Store
+```
 
-## Architecture
+## Deep dives
 
-Add a context diagram and one detailed flow. Label synchronous/asynchronous paths and trust boundaries.
+## Alternatives considered
 
-## Deep-dive prompts
-
-1. 
-2. 
-3. 
-
-## Alternatives and trade-offs
-
-| Option | Benefits | Risks / costs | Decision |
+| Option | Pros | Cons | Decision |
 |---|---|---|---|
-| | | | |
 
-## Failure and abuse scenarios
+## Bottlenecks and failure modes
 
-| Scenario | User impact | Detection | Mitigation / recovery |
-|---|---|---|---|
-| | | | |
+## Security and abuse
 
-## Deliverables
+## Operations and cost
 
-- [ ] Requirements and explicit exclusions.
-- [ ] Estimates with assumptions and units.
-- [ ] API and data model.
-- [ ] Architecture diagrams.
-- [ ] Alternatives and decision records.
-- [ ] Security, reliability and operations plan.
-- [ ] Cost and evolution strategy.
+SLOs, key metrics, alerts and the main cost drivers.
 
-## References
+## Evolution
 
-- 
+What changes at 10× and 100×.
+
+## Interview-style questions
+
+1. Question?
+   <details><summary>Answer</summary>...</details>
+
+## Further reading

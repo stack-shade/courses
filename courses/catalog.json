@@ -8,22 +8,13 @@
     {
       "slug": "system-design",
       "title": "System Design: Beginner to Advanced",
-      "description": "A complete beginner-to-advanced path covering requirements, networking, storage internals, caching, replication, sharding, streaming, distributed systems, reliability, security, and 16 production case studies.",
+      "description": "Learn to design, estimate, explain and evolve scalable, reliable, secure and cost-aware software systems.",
       "level": "Beginner to Advanced",
       "status": "in-progress",
       "category": "Software Engineering",
-      "estimatedHours": 60,
       "featured": true,
-      "path": "courses/system-design/README.md",
-      "topics": [
-        "architecture",
-        "scalability",
-        "databases",
-        "distributed-systems",
-        "reliability",
-        "security",
-        "ai-systems"
-      ]
+      "path": "system-design/course.json",
+      "topics": ["architecture", "scalability", "databases", "distributed-systems", "reliability"]
     }
   ]
 }

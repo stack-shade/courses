@@ -1,30 +1,24 @@
-# Source and Attribution Guide
+# Source attribution
 
-The courses should teach in original words and use external sources to verify and deepen understanding.
+## Preferred sources, in order
 
-## Source priority
+1. Standards and RFCs.
+2. Official documentation.
+3. Research papers and university course material.
+4. First-party engineering blogs and public postmortems.
+5. High-quality secondary explainers, as supplements only.
 
-1. Standards, RFCs, specifications and research papers.
-2. Official product and language documentation.
-3. First-party engineering blogs describing real production systems.
-4. Academic course notes and textbooks.
-5. High-quality independent explainers, used as secondary context.
+## Rules
 
-## How to cite a source
+- Link the original source, not a copy or a summary of it.
+- Explain in your own words. Short quotations (one or two sentences) are fine when the exact wording matters. Mark them as quotations and link the source.
+- Never copy diagrams, slides, tables or chapters from books, paid courses or blogs. Draw your own diagram instead.
+- For facts that change (product limits, defaults, prices, versions), give the date you checked them.
+- When a blog describes one company's system, say so. One company's architecture is evidence, not a universal rule.
+- In "Further reading", give each link a one-line reason to read it.
 
-Near the claim or in a Sources section, link the title, publisher / author where available, and the specific page or paper. For version-sensitive material, add the version and date checked.
+## Format
 
-When using a source to support a conclusion, explain which part it supports. A collection of links without context is not a bibliography.
-
-## Copyright and licensing
-
-- Summarize technical ideas in your own words.
-- Do not copy articles, book chapters, paid course content, slides, screenshots or diagrams.
-- Keep short quotations clearly marked and properly attributed.
-- Check the license before reusing source code, diagrams, data or images.
-- Link to external sources instead of republishing them.
-- Mark original course assets and code with their applicable license.
-
-## Evidence and uncertainty
-
-Mark assumptions and hypotheses. Separate measured results from estimates. For a production engineering post, capture the workload, context, measured outcome and limitations; do not generalize one company's solution into a universal rule.
+```markdown
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110): the authoritative definition of methods and status codes.
+```

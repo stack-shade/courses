@@ -1,106 +1,125 @@
 #!/usr/bin/env bash
+# Scaffold a new course: courses/<slug>/ with README, course.json, roadmap,
+# curriculum and glossary, and register it in courses/catalog.json.
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-  echo "Usage: bash $0 <course-slug> \"Course title\" [description]"
+  echo "Usage: bash $0 <course-slug> \"Course title\" [\"One-line description\"]" >&2
   exit 1
 fi
 
 slug="$1"
 title="$2"
-description="${3:-A practical, beginner-to-advanced learning path from first principles.}"
+description="${3:-A practical, project-based learning path.}"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+target="$root/courses/$slug"
 
 if [[ ! "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-  echo "Error: slug must be lowercase kebab-case (example: backend-engineering)."
+  echo "Error: slug must be lowercase kebab-case (example: backend-engineering)." >&2
   exit 1
 fi
-
-target="courses/$slug"
 if [[ -e "$target" ]]; then
-  echo "Error: $target already exists."
+  echo "Error: courses/$slug already exists." >&2
   exit 1
 fi
 
-mkdir -p "$target"/{lessons,modules,slides,labs,projects,case-studies,diagrams,resources,assessments,downloads}
+mkdir -p "$target"
+
+# JSON is written by Python so titles and descriptions are escaped correctly.
+SLUG="$slug" TITLE="$title" DESC="$description" ROOT="$root" python3 - <<'PY'
+import datetime, json, os
+from pathlib import Path
+
+slug, title, desc, root = (os.environ[k] for k in ("SLUG", "TITLE", "DESC", "ROOT"))
+today = datetime.date.today().isoformat()
+course = {
+    "$schemaVersion": 1,
+    "slug": slug,
+    "title": title,
+    "description": desc,
+    "overview": "",
+    "category": "",
+    "level": "Beginner to Advanced",
+    "status": "planned",
+    "featured": False,
+    "accent": "lime",
+    "thumbnail": None,
+    "audience": [],
+    "prerequisites": [],
+    "outcomes": [],
+    "estimatedHours": 0,
+    "topics": [],
+    "modules": [],
+    "caseStudies": [],
+    "youtube": {"channel": "https://www.youtube.com/@StackShade", "playlist": None},
+    "paths": {
+        "entrypoint": "README.md",
+        "roadmap": "roadmap.md",
+        "curriculum": "curriculum.md",
+        "glossary": "glossary.md",
+    },
+    "lastReviewed": today,
+}
+course_dir = Path(root, "courses", slug)
+(course_dir / "course.json").write_text(json.dumps(course, indent=2) + "\n")
+
+catalog_path = Path(root, "courses", "catalog.json")
+catalog = json.loads(catalog_path.read_text())
+catalog["courses"].append({
+    "slug": slug,
+    "title": title,
+    "description": desc,
+    "level": course["level"],
+    "status": course["status"],
+    "category": "",
+    "featured": False,
+    "path": f"{slug}/course.json",
+    "topics": [],
+})
+catalog_path.write_text(json.dumps(catalog, indent=2) + "\n")
+PY
 
 cat > "$target/README.md" <<EOF
 # $title
 
 $description
 
-- **Level:** Beginner → Advanced
-- **Status:** Planned
-- **YouTube Channel:** [@StackShade](https://www.youtube.com/@StackShade)
+**Status:** Planned
 
-## Start Here
+## Start here
 
 - [Roadmap](roadmap.md)
 - [Curriculum](curriculum.md)
-- [Detailed Syllabus](syllabus.md)
-
-## Learning Approach
-
-Learn → Understand → Visualize → Build → Experiment → Break → Explain.
-EOF
-
-cat > "$target/course.json" <<EOF
-{
-  "slug": "$slug",
-  "title": "$title",
-  "subtitle": "$description",
-  "description": "$description",
-  "level": "Beginner to Advanced",
-  "status": "planned",
-  "featured": false,
-  "category": "Software Engineering",
-  "estimatedHours": 0,
-  "prerequisites": [],
-  "outcomes": [],
-  "topics": [],
-  "modules": [],
-  "downloads": {
-    "formats": ["html", "pptx", "pdf"]
-  },
-  "youtube": {
-    "channel": "https://www.youtube.com/@StackShade",
-    "playlist": null,
-    "videos": []
-  },
-  "entrypoint": "README.md",
-  "roadmap": "roadmap.md",
-  "curriculum": "curriculum.md",
-  "syllabus": "syllabus.md"
-}
+- [Glossary](glossary.md)
 EOF
 
 cat > "$target/roadmap.md" <<EOF
-# $title · Roadmap
+# Roadmap
 
-- [ ] Stage 1 · Foundations
-- [ ] Stage 2 · Core Concepts
-- [ ] Stage 3 · Intermediate Applications
-- [ ] Stage 4 · Advanced Topics & Capstone
+Stages, their order and what a learner can do after each one.
 EOF
 
 cat > "$target/curriculum.md" <<EOF
-# $title · Curriculum
+# Curriculum
 
-| Module | Topics | Practical output | Status |
-|---|---|---|---|
-| 00 | Foundations | Concept notes and Mermaid diagram | Planned |
+| # | Lesson | Stage | Key ideas |
+|---:|---|:---:|---|
 EOF
 
-cat > "$target/syllabus.md" <<EOF
-# $title · Detailed Syllabus
+cat > "$target/glossary.md" <<EOF
+# Glossary
 
-Follow \`shared/guides/content-authoring-playbook.md\` to map lessons, Mermaid diagrams, animations, slide decks, YouTube slots, and primary sources.
+| Term | Definition |
+|---|---|
 EOF
 
 cat <<EOF
-Created $target
+Created courses/$slug and added it to courses/catalog.json.
 
 Next:
-1. Map modules and lessons in $target/curriculum.md and $target/syllabus.md.
-2. Add an entry to courses/catalog.json.
-3. Review shared/standards/course-structure.md and shared/guides/content-authoring-playbook.md.
+1. Fill in course.json (overview, category, audience, outcomes, modules).
+2. Write roadmap.md and curriculum.md.
+3. Add lessons from shared/templates/lesson.md. Create other folders only when they have content.
+4. Add the course to courses/README.md and the root README.md.
+5. Run: python3 scripts/validate-content.py
 EOF

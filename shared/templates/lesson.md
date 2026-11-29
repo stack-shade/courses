@@ -1,62 +1,76 @@
+---
+title: "Lesson title"
+slug: NN-lesson-slug
+order: 0
+stage: A
+module: module-slug
+summary: "One sentence: what the learner will be able to do."
+level: beginner
+estimatedMinutes: 40
+status: draft
+prerequisites: []
+objectives:
+  - "Explain ..."
+  - "Calculate ..."
+  - "Compare ..."
+tags: []
+related: []
+slides: ../slides/NN-lesson-slug.md
+video: null
+lastReviewed: YYYY-MM-DD
+---
+
 # NN · Lesson title
 
-**Level:** Beginner / Intermediate / Advanced · **Status:** Draft · **Prerequisites:** 
+## Why this matters
 
-## Learning objectives
+Start with a concrete product situation and the problem it creates.
 
-By the end, you should be able to:
-- 
-- 
-- 
+## Mental model
 
-## 1. The problem
+A plain-language picture or analogy. Then the precise definition.
 
-What problem does this concept solve? Describe a concrete scenario before introducing terminology.
+## How it works
 
-## 2. Mental model
-
-Explain the simplest useful model. Define new terms.
-
-## 3. How it works
-
-Describe the mechanism step by step. Include a diagram when relationships or flows matter.
+The technical core. Use H3 subsections.
 
 ```mermaid
 flowchart LR
-  A[Input] --> B[Process] --> C[Output]
+  Client --> Service --> Store
 ```
 
-## 4. Worked example
+One sentence on what to notice in the diagram.
 
-State assumptions, units, calculations and limitations.
+## Worked example
 
-## 5. Trade-offs and failure modes
+Assumptions, numbers with units, then each step.
 
-| Choice | Benefit | Cost / risk | Good fit |
+## Trade-offs and failure modes
+
+| Option | Works well when | Breaks when | Cost |
 |---|---|---|---|
-| | | | |
 
-## 6. Practical exercise
+## Common mistakes
 
-Give a task with clear deliverables and a way to check the result.
+- ...
 
-## 7. Retrieval practice
+## Try it
 
-1. 
-2. 
-3. 
+A thought experiment, command, small script or link to a lab.
 
-<details><summary>Hints</summary>
+## Knowledge check
 
-Add hints or short answers here.
+1. Question?
+   <details><summary>Answer</summary>Answer and the reasoning.</details>
 
-</details>
+## Summary
 
-## Sources and further reading
+- ...
 
-- Prefer primary documentation, standards, research papers and first-party engineering posts.
-- Clearly distinguish source-backed facts from the course's own interpretation.
+## Further reading
 
-## Next lesson
+- [Primary source](https://example.com): why it is worth reading.
 
-[Link to the next topic](next-topic.md).
+## Next
+
+- Next lesson: [Title](NN-next-lesson.md)

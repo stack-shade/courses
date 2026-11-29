@@ -1,31 +1,29 @@
-# Assessment NN · Checkpoint title
+---
+title: "Checkpoint NN · Stage name"
+slug: checkpoint-NN
+order: 0
+stage: A
+summary: "What this checkpoint verifies."
+status: draft
+covers: []
+lastReviewed: YYYY-MM-DD
+---
 
-**Modules covered:** 
-**Level:** 
-**Time:** 
+# Checkpoint NN · Stage name
 
-## Questions
+## How to use this checkpoint
 
-1.
-2.
-3.
+Answer without notes first. Then check each answer and re-read the lesson for anything you missed.
 
-## Practical task
+## Multiple choice
 
-Describe a scenario that requires applying the concepts rather than repeating definitions.
+1. Question?
+   - A) ...
+   - B) ...
+   <details><summary>Answer</summary>B. Why.</details>
 
-## Scoring rubric
+## Short answer
 
-| Criterion | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Understanding | Missing | Partial | Correct | Precise |
-| Application | No attempt | Weak fit | Sound fit | Defends alternatives |
-| Reasoning | No rationale | Limited | Clear | Evidence and trade-offs |
+## Design exercise
 
-## Answer guide
-
-<details><summary>Reveal hints</summary>
-
-Add hints and worked explanations here.
-
-</details>
+## Scoring guide

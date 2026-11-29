@@ -1,78 +1,65 @@
-# Multi-Course Repository Structure
+# Course structure
 
-The repository is a course monorepo: shared design docs, authoring guides, and standards live once in `shared/`, while every course owns its learning content under `courses/<slug>/`.
+The repository is a course monorepo. Platform-wide files live once. Each course owns its learning content.
 
-## Canonical Layout
+## Layout
 
 ```text
 courses/
-  catalog.json
+  catalog.json              # list of courses; each entry points to its course.json
+  README.md
   <course-slug>/
-    README.md
-    course.json
-    roadmap.md
-    curriculum.md
-    syllabus.md
+    README.md               # course landing page
+    course.json             # metadata, modules and every content slug
+    roadmap.md              # stages, order and outcomes
+    curriculum.md           # full inventory
     glossary.md
-    lessons/
-    modules/
-    slides/
-    labs/
-    projects/
-    case-studies/
-    diagrams/
-    resources/
-    assessments/
-    templates/
-    downloads/
+    lessons/NN-slug.md
+    slides/NN-slug.md       # Slidev deck, same slug as its lesson
+    labs/NN-slug.md
+    case-studies/NN-slug.md
+    projects/<slug>/README.md
+    assessments/checkpoint-NN.md
+    templates/              # course-specific fill-in documents
+    resources/README.md
+    assets/                 # images used by this course (add when needed)
 shared/
-  design-system/
-  guides/
   standards/
   templates/
-  resources/
-apps/
-  web/              # Future Next.js static site (loaded dynamically from courses/)
+  publishing.md
 scripts/
-  new-course.sh
-.github/workflows/
+  new-course.sh             # scaffold a course
+  validate-content.py       # check metadata, sections and links
+apps/web/                   # the website (built separately; see CLAUDE_BUILD_PROMPT.md)
+.github/workflows/          # CI and GitHub Pages deploy (added with the website)
 ```
 
-Not every course needs every subfolder on day one. Create folders when there is real content to put in them, and never create empty placeholder lesson files.
+Create a folder only when it has real content. An empty folder or a placeholder file is not progress.
 
-## Ownership Rules
+## Ownership
 
-- **`courses/<slug>/`:** course-specific material, syllabus, lessons, labs, case studies, diagrams, slide sources, and references.
-- **`shared/design-system/`:** Udemy-inspired minimal UI tokens, page layouts, Mermaid grammar, and slide/animation rules.
-- **`shared/guides/`:** authoring workflows for articles, visualizations, animations, standalone HTML slide decks, and YouTube integration.
-- **`shared/templates/` & `shared/standards/`:** reusable lesson, lab, project, case-study, assessment, and slide formats plus editorial quality rules.
-- **`apps/web/`:** global website shell, static loader, and presenter mode (reads `courses/catalog.json` and `course.json` dynamically).
-- **`courses/catalog.json`:** machine-readable index of active and planned courses.
+- **`courses/<slug>/`:** everything specific to one course: lessons, decks, exercises, assets, references.
+- **`shared/standards/`:** rules every course follows.
+- **`shared/templates/`:** starting points for each content type.
+- **`apps/web/`:** the website. It reads content from `courses/`. Never put lesson content in it.
+- **`courses/catalog.json`:** the source of truth for which courses exist.
 
-## Add a Course
+## `course.json`
 
-1. Choose a short lowercase slug, e.g. `backend-engineering`.
-2. Run `bash scripts/new-course.sh <slug> "Course Title" "One-line description"`.
-3. Fill out `course.json`, `README.md`, `roadmap.md`, `curriculum.md`, and `syllabus.md`.
-4. Add one matching entry to `courses/catalog.json`.
-5. Add slide Markdown sources under `courses/<slug>/slides/*.md` following [Downloadable Animated HTML Slides](../guides/downloadable-html-slides.md).
-6. Use links relative to each course folder for internal content, and relative paths from `courses/<slug>/` to `../../shared/` for platform standards.
-7. Keep statuses honest: `planned`, `in-progress`, `review`, or `published`.
+Required keys: `slug`, `title`, `description`, `overview`, `category`, `level`, `status`, `featured`, `audience`, `prerequisites`, `outcomes`, `estimatedHours`, `topics`, `modules`, `youtube`, `paths`, `lastReviewed`.
 
-## Naming Conventions
+Each module lists its `lessons`, `labs`, `project` and `checkpoint` by slug. `caseStudies` lists case-study slugs. Every listed slug must have a file, and every content file must be listed. The validator checks both directions.
 
-- Lessons: `lessons/NN-topic-name.md` or `modules/NN-topic-name/README.md`
-- Labs: `labs/NN-topic-name.md`
-- Projects: `projects/project-name/README.md`
-- Case studies: `case-studies/NN-system-name.md`
-- Slides: `slides/NN-topic-name.md` (portable Markdown compiling to standalone `.html` + optional `.pptx`/`.pdf`)
-- Diagrams: `diagrams/topic-name.mmd` or SVG/editable sources alongside exports
-- Assessments: `assessments/checkpoint-NN.md`
+The `slug`, `title`, `description`, `level` and `status` in `catalog.json` must match the course's `course.json`.
 
-## Course Metadata
+## Statuses
 
-Each `course.json` should include `slug`, `title`, `subtitle`, `description`, `level`, `status`, `category`, `estimatedHours`, `prerequisites`, `outcomes`, `topics`, `modules`, `youtube`, `downloads`, and relative `entrypoint`. Keep `courses/catalog.json` synchronized.
+`planned` → `draft` → `review` → `published`. Content written without expert review stays `draft`. Never mark something `published` that has not passed the [lesson quality checklist](lesson-quality.md).
 
-## Avoid Duplication
+## Add a course
 
-Do not copy shared templates, design docs, or platform policies into individual courses. Link to them under `shared/`.
+1. Run `bash scripts/new-course.sh <slug> "Course title" "One-line description"`.
+2. Fill in `course.json`, `roadmap.md` and `curriculum.md`.
+3. Add lessons from [the lesson template](../templates/lesson.md) and list each slug in `course.json`.
+4. Add the course to `courses/catalog.json` and `courses/README.md`.
+5. Run `python3 scripts/validate-content.py` and fix every error.

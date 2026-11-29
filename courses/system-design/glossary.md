@@ -1,50 +1,60 @@
-# System Design Glossary
+# Glossary
 
-A concise reference across all 9 modules. Terms are grouped alphabetically with their module/lesson context so you can jump straight from a term to the deeper lesson.
+Short definitions of the terms used in the course. The lesson in brackets teaches each term in depth.
 
-| Term | Working Definition | Module |
-|---|---|---|
-| **ACID** | Database transaction guarantees: Atomicity, Consistency (invariants), Isolation, and Durability. | M02 · L13 |
-| **Anycast** | Network addressing where multiple edge PoPs announce the same IP and BGP routes users to the nearest PoP. | M01 · L05 |
-| **Availability** | Fraction of time (or valid requests) a service meets its defined usable condition. | M00 · L02 |
-| **B+Tree** | Balanced disk-oriented tree index storing sorted keys in pages with fast range scans and in-place updates. | M02 · L11 |
-| **Backpressure** | Signal or mechanism slowing upstream producers when downstream consumers or queues saturate. | M07 · L33 |
-| **Bloom Filter** | Space-efficient probabilistic bit-array answering "definitely not in set" or "possibly in set". | M02 · L11 |
-| **Bulkhead** | Isolating pools (threads, connections, queues) per dependency so one failure does not exhaust shared resources. | M07 · L33 |
-| **Cache-Aside** | Pattern where the application checks the cache first, loads from DB on miss, and populates the cache. | M03 · L15 |
-| **Cache Stampede** | Sudden burst of concurrent DB reads when a hot cached key expires or is evicted simultaneously. | M03 · L17 |
-| **CAP Theorem** | During a network partition (`P`), a distributed data store must choose between linearizable consistency (`C`) and availability (`A`). | M06 · L31 |
-| **CDC (Change Data Capture)** | Streaming row-level commits directly from a database write-ahead/binlog into downstream systems. | M05 · L25 |
-| **CDN** | Geographically distributed edge network serving cached static/dynamic content closer to end users. | M01 · L07 |
-| **Circuit Breaker** | State machine (`Closed → Open → Half-Open`) failing fast when a downstream dependency crosses an error threshold. | M06 · L28 |
-| **Consistent Hashing** | Hash ring mapping keys and nodes (via virtual nodes) so node additions/removals remap only `~1/N` of keys. | M04 · L20 |
-| **CRDT** | Conflict-Free Replicated Data Type allowing concurrent replicas to merge independently without coordination. | M06 · L30 |
-| **CQRS** | Separating write command models from read-optimized query projections. | M05 · L25 |
-| **Dead-Letter Queue (DLQ)** | Quarantine queue holding messages that repeatedly failed processing after max retries. | M05 · L24 |
-| **Durability** | Guarantee that acknowledged writes survive process crashes, power loss, or disk failures. | M00 · L02 |
-| **Error Budget** | Allowable unreliability (`1 - SLO`) used to balance feature velocity against reliability work. | M07 · L33 |
-| **Eventual Consistency** | Guarantee that replicas converge to the same state if writes stop, without bounding stale reads during propagation. | M06 · L30 |
-| **Fencing Token** | Monotonically increasing token issued with a distributed lock/lease and checked by storage to block stale holders. | M06 · L29 |
-| **Idempotency** | Property where repeating an identical request or message produces the same side effect as executing it once. | M01 · L09 / M05 · L24 |
-| **Inverted Index** | Mapping from normalized tokens/words to sorted lists of document IDs containing them. | M05 · L26 |
-| **Jitter** | Controlled randomness added to retry backoff delays or TTLs to prevent synchronized herd spikes. | M03 · L17 / M06 · L28 |
-| **Latency (`p50/p95/p99`)** | Time taken by a single operation; percentiles measure tail behavior hidden by averages. | M00 · L02 |
-| **Linearizability** | Strongest single-object consistency model: once a write finishes, every subsequent read sees it or a newer value. | M06 · L30 |
-| **Little's Law** | Queuing identity `L = λ × W` relating average concurrency (`L`), arrival rate (`λ`), and latency (`W`). | M00 · L03 |
-| **Load Shedding** | Deliberately dropping lower-priority requests early under overload to protect core latency and stability. | M07 · L33 |
-| **LSM-Tree** | Log-Structured Merge-Tree appending writes sequentially to MemTable + WAL and merging immutable SSTables in background compaction. | M02 · L11 |
-| **MVCC** | Multi-Version Concurrency Control retaining multiple row versions so readers do not block writers. | M02 · L13 |
-| **Outbox Pattern** | Writing business state and an outbox event row in one local ACID transaction before relaying to a message broker. | M05 · L25 |
-| **PACELC** | Extension of CAP: on Partition (`P`), choose `A` or `C`; Else (`E`), choose Latency (`L`) or Consistency (`C`). | M06 · L31 |
-| **Quorum (`R + W > N`)** | Setting read (`R`) and write (`W`) replica counts so at least one replica overlaps between latest write and read. | M06 · L30 |
-| **Raft** | Understandable consensus algorithm using elected term leaders and majority log replication. | M06 · L31 |
-| **Replication Lag** | Delay between committing a write on a primary node and applying it on read replicas. | M04 · L19 |
-| **RPO / RTO** | Recovery Point Objective (max acceptable data loss window) and Recovery Time Objective (max outage recovery duration). | M07 · L37 |
-| **Saga** | Sequence of local transactions coordinated across services with compensating undo actions on failure. | M05 · L25 |
-| **Sharding** | Horizontally splitting a dataset across independent database instances by a partition key. | M04 · L20 |
-| **Singleflight** | Coalescing identical concurrent in-flight requests into one upstream call and sharing the result. | M03 · L17 |
-| **SLI / SLO / SLA** | Measured Service Level Indicator, internal Target Objective, and contractual Agreement with penalties. | M07 · L33 |
-| **Snowflake ID** | Time-ordered 64-bit distributed identifier combining millisecond timestamp, worker ID, and per-ms sequence. | M04 · L22 |
-| **Strangler Fig** | Incrementally routing endpoints from a legacy monolith to extracted services until the monolith retires safely. | M08 · L40 |
-| **Throughput** | Volume of requests, bytes, or operations completed per unit time (e.g., QPS, MB/s). | M00 · L04 |
-| **Write-Ahead Log (WAL)** | Append-only sequential log persisted before modifying index/table pages to guarantee crash recovery. | M02 · L11 |
+| Term | Definition |
+|---|---|
+| ACID | Atomicity, consistency, isolation, durability: the guarantees a database transaction gives. [06] |
+| ADR | Architecture decision record: a short document recording one decision, its context and its consequences. [28] |
+| At-least-once delivery | A message is never lost but may be delivered more than once. Consumers must be idempotent. [11] |
+| Availability | The fraction of time (or of requests) a system serves correctly. 99.9% allows about 43.8 minutes of downtime a month. [02] |
+| Backpressure | A signal from a slow consumer that makes producers slow down instead of overflowing buffers. [10, 21] |
+| B-tree | A balanced tree of fixed-size pages that most relational databases use for indexes. It updates pages in place. [07] |
+| Bulkhead | Isolating resources (pools, threads, instances) so one failing dependency cannot exhaust everything. [21] |
+| Burn rate | How fast a service is consuming its error budget relative to the SLO. A burn rate of 1 uses the budget exactly over the SLO window. [19] |
+| Cache-aside | The application reads the cache, falls back to the database on a miss and then fills the cache. [08] |
+| CAP theorem | During a network partition, a replicated system must choose between linearizable consistency and availability. [16] |
+| CDC | Change data capture: streaming a database's committed changes, usually from its log, to other systems. [18] |
+| CDN | Content delivery network: caches close to users that serve static and cacheable content. [04, 13] |
+| Circuit breaker | A client-side guard that stops calling a failing dependency for a while and then probes it again. [15] |
+| Consensus | Getting a group of nodes to agree on one value or one ordered log despite failures. Raft and Paxos solve it. [17] |
+| Consistent hashing | Mapping keys and nodes onto a ring, so adding or removing a node moves only about 1/N of the keys. [12] |
+| CQRS | Command query responsibility segregation: separate models for writes and reads. [18] |
+| CRDT | Conflict-free replicated data type: a data structure whose replicas always merge to the same state. [16] |
+| Dead-letter queue (DLQ) | Where messages go after they fail processing too many times, for inspection and replay. [11] |
+| Durability | Once a write is acknowledged, it survives crashes. [02, 07] |
+| Error budget | The amount of unreliability an SLO allows: 1 − SLO target. [19] |
+| Event sourcing | Storing the sequence of state-changing events as the source of truth and deriving current state from it. [18] |
+| Eventual consistency | If writes stop, all replicas eventually converge. It makes no promise about what a read sees meanwhile. [16] |
+| Fencing token | A number that increases each time a lock or lease is granted. Storage rejects writes carrying an older token. [17] |
+| Idempotency | Doing an operation twice has the same effect as doing it once. [05, 11] |
+| Inverted index | A map from each term to the list of documents that contain it. Search engines are built on it. [13] |
+| Jitter | Randomness added to retry delays so clients do not retry in synchronized waves. [15] |
+| L4 / L7 load balancing | Balancing on transport-level connections (L4) or on application requests such as HTTP (L7). [09] |
+| Latency percentile | p99 = 250 ms means 99% of requests finish within 250 ms. Percentiles show the tail; averages hide it. [02] |
+| Lease | A lock that expires on its own after a set time. [17] |
+| Linearizability | Every operation appears to take effect at one instant between its start and end, as if there were a single copy. [16] |
+| Little's Law | L = λ × W: items in the system = arrival rate × time each item spends in it. [10] |
+| Load shedding | Rejecting some work on purpose under overload, to keep serving the rest. [21] |
+| LSM-tree | Log-structured merge tree: buffers writes in memory, flushes sorted files and compacts them in the background. [07] |
+| mTLS | Mutual TLS: both client and server present certificates. [14] |
+| OAuth 2.0 / OIDC | OAuth 2.0 delegates authorization with access tokens. OpenID Connect adds identity (authentication) on top. [14] |
+| Outbox pattern | Writing an event to an outbox table in the same transaction as the state change, then publishing it from there. [18] |
+| Partition (data) | A subset of a dataset stored and served independently. Also called a shard. [12] |
+| Partition (network) | Some nodes cannot communicate with others even though each side is still running. [16] |
+| Quorum | The minimum number of replicas that must take part. With N replicas, R + W > N makes read and write sets overlap. [16] |
+| QPS | Queries (requests) per second. [03] |
+| Raft | A consensus algorithm built around an elected leader that replicates a log to a majority. [17] |
+| Read-your-writes | After a user writes, that same user's later reads see the write. [12, 16] |
+| Replication lag | How far a follower is behind its leader. [12] |
+| RPO / RTO | Recovery point objective (how much data you can lose) and recovery time objective (how long recovery can take). [21] |
+| Saga | A long-running business transaction made of local transactions, with compensating actions on failure. [18] |
+| SLI / SLO / SLA | Indicator (what you measure), objective (internal target), agreement (contract with consequences). [19] |
+| Stampede | Many clients miss the same cache key at once and overload the backing store. Also called thundering herd. [08] |
+| Stateless service | A service that keeps no client state between requests, so any instance can serve any request. [10] |
+| Throughput | Work completed per unit of time. [03] |
+| TLS | Transport Layer Security: encrypts and authenticates a connection. TLS 1.3 needs one round trip for a new handshake. [04] |
+| Trace / span | A trace follows one request across services. Each span is one timed operation inside it. [20] |
+| Two-phase commit (2PC) | An atomic commit protocol across participants. It blocks if the coordinator fails at the wrong moment. [18] |
+| WAL | Write-ahead log: changes are appended to a durable log before data pages are modified. [07] |
+| Write skew | An isolation anomaly where two transactions read overlapping data and write different rows, together breaking an invariant. [06] |

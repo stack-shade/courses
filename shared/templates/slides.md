@@ -1,55 +1,46 @@
 ---
-marp: true
 theme: default
-paginate: true
-size: 16:9
-title: Course topic
-description: StackShade Courses
-style: |
-  section { background: #10141d; color: #e6edf3; font-family: Arial, sans-serif; padding: 60px; }
-  h1, h2 { color: #a3e635; }
-  strong { color: #d9f99d; }
-  a { color: #a3e635; }
+title: "Lesson title"
+info: "StackShade · Course name · Lesson NN"
+class: text-left
+drawings:
+  persist: false
+transition: slide-left
+mdc: true
+lesson: ../lessons/NN-lesson-slug.md
 ---
 
-# Topic title
+# Lesson title
 
-## One clear learning outcome
+StackShade · Course name · Lesson NN
 
-StackShade Courses
+<!-- Say: the hook. Why should the viewer care in the next ten minutes? -->
 
 ---
 
 # The problem
 
-Explain the real-world problem before presenting a technology.
+<v-clicks>
+
+- First point
+- Second point
+
+</v-clicks>
+
+<!-- Say: ... -->
 
 ---
 
-# The mental model
+# Recap
 
-Show one visual, a flow, or a comparison.
+- ...
 
----
-
-# Worked example
-
-State assumptions, units and limitations.
+<!-- Say: ... -->
 
 ---
 
-# Trade-offs
+# Next
 
-Explain benefits, costs, failure modes and alternatives.
+Next lesson: ...
 
----
-
-# Check your understanding
-
-Ask 3–5 questions that require recall and application.
-
----
-
-# Practice
-
-Give one task and the expected artifact.
+<!-- Say: ... -->

@@ -1,37 +1,34 @@
-# Lesson Quality Standard
+# Lesson quality checklist
 
-A lesson is ready to publish when it helps a learner understand and apply a concept, not merely recognize terminology.
+A lesson moves from `draft` to `review` when the author has checked every item below. It moves to `published` when a second person has checked them too.
 
-## Minimum quality checklist
+## Correctness
 
-- [ ] State the target level, prerequisites, status and measurable objectives.
-- [ ] Introduce the problem and context before tools or patterns.
-- [ ] Explain terminology in plain language and then precise technical terms.
-- [ ] Include a diagram, worked example, comparison or experiment where it improves understanding.
-- [ ] Label assumptions, estimates, constraints and units.
-- [ ] Discuss trade-offs, limitations, failure modes and security implications where relevant.
-- [ ] Include retrieval questions and a practical task.
-- [ ] Link primary sources and distinguish evidence from opinion.
-- [ ] Add a next step and make sure relative links resolve.
-- [ ] Review readability on mobile and ensure diagrams have explanations / alt text.
+- [ ] Every technical claim is accurate, and the claims most likely to be wrong are backed by a primary source.
+- [ ] Every number has units and stated assumptions. The arithmetic has been recomputed.
+- [ ] Product-specific behaviour (for example a Redis or Kafka default) names the product and version, or is phrased generally.
+- [ ] Estimates are labelled as estimates. Hypothetical prices are labelled hypothetical.
 
-## Visual principles
+## Teaching
 
-- One diagram should answer one question.
-- Label arrows with what moves: request, response, event, bytes or ownership.
-- Use consistent shapes for clients, services, stores, queues and trust boundaries within one course.
-- Avoid tiny text, vendor logos as architecture, unnecessary 3D effects and decorative complexity.
-- Keep the editable source (Mermaid, PlantUML, Structurizr, SVG, etc.) alongside exported images.
-- Do not rely on color alone to communicate meaning.
+- [ ] The lesson opens with a concrete problem, not a definition.
+- [ ] Terms are defined on first use and match the [glossary](../../courses/system-design/glossary.md) where it applies.
+- [ ] The mental model comes before the precise detail.
+- [ ] Every diagram explains something, and the sentence after it says what to notice.
+- [ ] The worked example can be followed step by step without outside help.
+- [ ] Trade-offs and failure modes are explicit: when it works, when it breaks, what it costs.
+- [ ] The knowledge check tests understanding (why, what if), not just recall.
 
-## Status meanings
+## Format
 
-- **planned:** listed in the course plan; no substantial learning content yet.
-- **draft:** first content exists but needs verification or editing.
-- **review:** content is complete enough for peer / technical review.
-- **published:** lesson has been checked against its sources and quality checklist.
-- **archived:** content is retained for history but should not be treated as current guidance.
+- [ ] Front matter and section order follow the [content format](content-format.md).
+- [ ] `python3 scripts/validate-content.py` passes.
+- [ ] Headings form a correct hierarchy (one H1, then H2, then H3).
+- [ ] Images have alt text. Diagrams do not rely on colour alone.
+- [ ] The matching slide deck agrees with the lesson.
 
-## Technical accuracy
+## Honesty
 
-For changing APIs and product behavior, cite versioned official docs and mention the checked date. For distributed-systems claims, state the failure model and consistency semantics. Never label a rough estimate as a measured result.
+- [ ] `status` and `lastReviewed` are true.
+- [ ] Open questions and simplifications are stated, not hidden.
+- [ ] No text, figures or slides are copied from another source.
