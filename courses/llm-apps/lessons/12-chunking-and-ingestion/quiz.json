@@ -1,0 +1,90 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A 4,000-token document is split with chunk size 300 and overlap 50. How many chunks does a fixed-window chunker produce?",
+      "options": ["14", "16", "13", "15"],
+      "answer": 1,
+      "explanation": "The stride is 300 − 50 = 250. Chunks = ceil((4,000 − 50) / 250) = ceil(15.8) = 16. Dividing 4,000 by 300 gives about 14, which ignores overlap."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your assistant gives wrong numbers for plan limits. You find that table rows were split from their header row. What is the most effective fix?",
+      "options": [
+        "Increase overlap to 50%",
+        "Switch to a larger embedding model",
+        "Keep tables whole when they fit, or repeat the header row in every chunk that holds table rows",
+        "Lower the number of retrieved chunks"
+      ],
+      "answer": 2,
+      "explanation": "The rows are meaningless without their headers, so no amount of overlap or model quality fixes it reliably. Restoring the header in each chunk puts the meaning back."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why should chunk length be measured with the embedding model's tokenizer rather than in characters or words?",
+      "options": [
+        "Text beyond the model's input limit is often truncated silently, and only its tokenizer tells you where that limit falls",
+        "Characters are slower to count",
+        "Embedding prices are per word",
+        "Word counts are always larger than token counts"
+      ],
+      "answer": 0,
+      "explanation": "The input limit is defined in the model's tokens. Token-per-word ratios vary with language, code and numbers, so a word or character budget can overflow the limit and lose the tail of the chunk without any error."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Users keep getting answers that quote last year's refund policy, even though the policy page was updated. Which pipeline bug is most likely?",
+      "options": [
+        "The embedding model is too small",
+        "The chunk size is too large",
+        "The overlap is too small",
+        "The sync job upserts new chunks but never deletes chunk ids the new version no longer produces"
+      ],
+      "answer": 3,
+      "explanation": "When a page shrinks or is restructured, old chunk ids that are not overwritten stay in the index with the old text and keep being retrieved. Diff chunk ids per document and delete orphans."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does small-to-big (parent-child) retrieval give you?",
+      "options": [
+        "Fewer vectors to store",
+        "Precise matching on small chunks while the model sees the larger parent section",
+        "Lower latency than plain retrieval",
+        "No need for overlap or metadata"
+      ],
+      "answer": 1,
+      "explanation": "You embed small chunks so the match is sharp, then pass the parent section so the model has enough context. It usually costs an extra lookup and more prompt tokens, not fewer."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your chunk ids are positional (doc#0, doc#1, ...). An editor adds one paragraph near the top of a 40-chunk document. What happens on the next sync with hash diffing?",
+      "options": [
+        "Only one chunk is re-embedded",
+        "No chunks change, because the content is the same",
+        "Most chunks after the insertion shift and change hash, so most of the document is re-embedded",
+        "The document is deleted from the index"
+      ],
+      "answer": 2,
+      "explanation": "Every later window now starts at a different token, so the text under each positional id changes. Ids based on heading paths limit the churn to the section that was edited."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A user without access to the HR folder asks a question, and the assistant quotes an HR document. Where should the fix go?",
+      "options": [
+        "In the system prompt: tell the model not to quote HR documents",
+        "Store access metadata on each chunk at ingestion and filter on the user's permissions in every retrieval query",
+        "Use a smaller chunk size for HR documents",
+        "Remove HR documents from the embedding model's training data"
+      ],
+      "answer": 1,
+      "explanation": "The model quotes whatever is in its context, and a prompt instruction is not an access control. Permission filtering must happen at retrieval, which needs the access metadata copied in at ingestion."
+    }
+  ]
+}

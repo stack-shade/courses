@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A prompt starts with 'Today is <date>, user: <name>', followed by 7,000 tokens of fixed instructions and tool definitions, then the user message. Provider prompt-cache hits are near zero. What is the best fix?",
+      "options": [
+        "Shorten the instructions below the minimum cacheable length",
+        "Move the date and name to the end, after the fixed instructions",
+        "Set temperature to 0 so the prompt is deterministic",
+        "Add an exact response cache in front of the model"
+      ],
+      "answer": 1,
+      "explanation": "Prompt caching reuses an identical prefix from the first token. Variable values at the top make every prefix unique, so moving them after the static blocks makes about 7,000 tokens cacheable. Temperature affects sampling of the output, not reuse of the input prefix."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An exact response cache keys on a hash of the user message only. After a prompt change, users still get old-style answers, and one tenant sees another tenant's data. What should the key include?",
+      "options": [
+        "Only the user message, but with a shorter TTL",
+        "The user message and a random nonce",
+        "The model, prompt version, sampling parameters, tenant or user scope, and normalised messages",
+        "The embedding of the user message"
+      ],
+      "answer": 2,
+      "explanation": "The key must cover everything that can change the answer, including the prompt version and who the answer is for. A shorter TTL only shrinks the window for both bugs. A nonce makes every key unique, so nothing ever hits."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A semantic cache with a similarity threshold of 0.92 returns cancellation steps for 'How do I make sure my order is not cancelled?'. What is the most effective change?",
+      "options": [
+        "Add a verification step that checks intent or entities match, and measure false hits on near-duplicate pairs",
+        "Lower the threshold to 0.85 to get more hits",
+        "Switch from cosine similarity to dot product",
+        "Cache for 1 hour instead of 24 hours"
+      ],
+      "answer": 0,
+      "explanation": "Embeddings capture topic more than exact meaning, so a negation can still score above the threshold. A verification step and an eval set of near-duplicates address the false hit directly. Lowering the threshold makes false hits more likely, and a shorter TTL does not change matching."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which request is the best candidate for an exact response cache?",
+      "options": [
+        "'What is my current account balance?'",
+        "'Write me three different taglines' at temperature 1.0",
+        "'Email my manager a summary of today's tickets'",
+        "A suggested-question button 'What is your refund policy?' with a fixed prompt version"
+      ],
+      "answer": 3,
+      "explanation": "The button sends an identical, non-personal request whose answer changes only with the prompt or policy, so it hits often and safely. The balance is personal, the taglines are meant to vary, and the email request has a side effect that a cached reply would skip."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A per-user token bucket has capacity 40,000 tokens, refills at 120,000 tokens per hour and currently holds 4,000. A request reserves 10,000. About how long should Retry-After say?",
+      "options": [
+        "About 60 seconds",
+        "About 300 seconds",
+        "About 180 seconds",
+        "About 20 seconds"
+      ],
+      "answer": 2,
+      "explanation": "The refill rate is 120,000 / 3,600 ≈ 33.3 tokens per second. The shortfall is 10,000 − 4,000 = 6,000 tokens, so 6,000 / 33.3 ≈ 180 seconds. 300 seconds would be the time to refill the full 10,000."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why should your own per-user limits count LLM tokens rather than requests?",
+      "options": [
+        "Providers do not limit requests per minute",
+        "One long request can use as much of the shared token quota as dozens of short ones",
+        "Token counting removes the need for a provider limit",
+        "Request counting cannot be stored in a shared cache"
+      ],
+      "answer": 1,
+      "explanation": "Providers usually limit tokens per minute as well as requests, and tokens are often the limit hit first. A request-count limit lets one user with very long prompts consume a large share of the token quota. Providers do limit requests too, so the first option is wrong."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "The primary model returns HTTP 400 because the prompt exceeds its context window. The gateway falls back to a second model. What is wrong with this design?",
+      "options": [
+        "A 400 means the request itself is bad, so it will usually fail on the fallback too and only add latency",
+        "Fallbacks should only be used for 400 errors",
+        "The gateway should have retried the primary three times first",
+        "Nothing; any error should trigger a fallback"
+      ],
+      "answer": 0,
+      "explanation": "Fall back on failures another model can fix: 429s that will not clear in time, 5xx errors and timeouts. A 400 for an oversized or malformed prompt fails the same way elsewhere, especially if the fallback has a smaller context window. Retrying it is pointless for the same reason."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A team adds a fallback model from a second provider but never runs traffic through it. During the first outage the UI breaks. What is the most likely cause and prevention?",
+      "options": [
+        "The fallback is too slow; prevent it by caching more",
+        "The provider rate limit was too high; prevent it with a token bucket",
+        "Behaviour drift such as a different JSON shape; prevent it by running the eval set against the fallback and validating output on both paths",
+        "The circuit breaker opened; prevent it by removing the breaker"
+      ],
+      "answer": 2,
+      "explanation": "Different models differ in output format, tool-call shape, context limits and refusals. An untested fallback often breaks on these. Running the eval set against it, validating its output against the schema, and sending a small share of traffic through it catches drift before an outage."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You switch from JSON mode to a schema-enforced mode with constrained decoding. Which failure can still happen?",
+      "options": [
+        "The reply contains a trailing comma and does not parse",
+        "The reply is a valid object, but the category is wrong for the ticket",
+        "The category is \"Billing issue\" instead of an enum value",
+        "The reply has an extra field not listed in the schema with additionalProperties false"
+      ],
+      "answer": 1,
+      "explanation": "Constrained decoding controls shape, not truth: it can force a legal enum value but not the correct one. Syntax errors, off-enum strings and extra fields are exactly what the mask prevents (for supported keywords)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A field is declared required with type [\"string\", \"null\"]. What does that allow?",
+      "options": [
+        "The field may be omitted or set to a string",
+        "The field must be present and must be a non-empty string",
+        "The field may be omitted, set to null, or set to a string",
+        "The field must be present, and its value may be a string or null"
+      ],
+      "answer": 3,
+      "explanation": "Required means the key must be present. The type union allows null as its value. Required plus nullable makes the model always answer, with null as a legal \"not found\"."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your extraction reply ends mid-object and fails to parse, even though schema-enforced mode is on. What is the most likely cause and first check?",
+      "options": [
+        "Generation hit max_tokens; check the stop reason and raise the limit or shorten the output",
+        "The provider does not support enums; remove them",
+        "The temperature was too high; set it to 0",
+        "The repair loop corrupted the output; disable it"
+      ],
+      "answer": 0,
+      "explanation": "Constrained decoding only shapes tokens that are generated. If the token limit stops generation early, the object is incomplete. Checking the stop reason catches this before parsing."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In tool-based extraction, what does your application do with the model's tool call?",
+      "options": [
+        "Runs the tool and sends the result back to the model for a final answer",
+        "Ignores it and parses the text part of the reply",
+        "Reads the call's arguments as the extracted record and validates them; no tool is run",
+        "Forwards it to an external API named in the tool description"
+      ],
+      "answer": 2,
+      "explanation": "The tool is a container whose input schema is your record. You force the call, read and validate the arguments, and store them. Running a tool and looping back is ordinary tool use, covered in lesson 16."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which repair message is most likely to get a correct second attempt?",
+      "options": [
+        "\"That was wrong. Try again.\"",
+        "\"$.category: 'Billing' is not one of ['billing', 'bug', 'account', 'feature_request', 'other']. Return only the corrected JSON object.\"",
+        "\"Please be more careful and follow the schema exactly.\"",
+        "The schema again, without the model's previous output"
+      ],
+      "answer": 1,
+      "explanation": "A precise error names the field, the bad value and the rule, which turns the retry into an easy, targeted fix. Vague messages or dropping the previous output make the model repeat or guess."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why put an evidence field before the category field in the schema?",
+      "options": [
+        "Validators check fields in order and stop at the first error",
+        "JSON Schema requires string fields before enum fields",
+        "It makes the output shorter",
+        "The model writes fields in order, so it quotes the ticket before deciding instead of justifying a decision already made"
+      ],
+      "answer": 3,
+      "explanation": "Generation is token by token in field order. Evidence first grounds the classification in the text. Field order has no meaning to JSON Schema or to validators."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A pipeline repairs 15% of replies and every repaired reply eventually passes. What should you conclude?",
+      "options": [
+        "The repair rate signals a weak prompt or schema; investigate the failures and alert on the rate",
+        "Everything is fine because all records end up valid",
+        "Raise the attempt cap so failures never reach the fallback",
+        "Switch to prompt-only mode to reduce provider constraints"
+      ],
+      "answer": 0,
+      "explanation": "A high repair rate costs extra tokens and latency on every failure and hides a quality problem. Look at what fails, fix the prompt or schema, and monitor the rate."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Replies sometimes arrive wrapped in a Markdown code fence. What is the cheapest correct fix?",
+      "options": [
+        "Send every fenced reply through the model repair loop",
+        "Strip the fence deterministically in code, then validate as usual",
+        "Accept the reply without validation because the JSON inside is usually fine",
+        "Add a required field telling the model not to use fences"
+      ],
+      "answer": 1,
+      "explanation": "Deterministic cleanup is free and exact, so do it before validation. Spending a model call on it wastes money, and skipping validation lets bad records through."
+    }
+  ]
+}

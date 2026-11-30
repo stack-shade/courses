@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In a sorted array, a[lo] + a[hi] is greater than the target. Why is it safe to decrement hi?",
+      "options": [
+        "Because a[hi] is the largest value, and larger values are never in answers",
+        "Because every remaining partner of a[hi] is at least a[lo], so every sum with a[hi] is too big",
+        "Because the loop must terminate, and decrementing hi guarantees that",
+        "Because a[lo] was already checked against every value"
+      ],
+      "answer": 1,
+      "explanation": "The partners of a[hi] still in range are a[lo] to a[hi - 1], all at least a[lo]. Each sum with a[hi] is at least a[lo] + a[hi], already too big. Termination is a consequence, not the reason the move is correct."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You run the opposite-end pair-sum loop on the unsorted list [8, 1, 5, 3] with target 6. What happens?",
+      "options": [
+        "It raises an error because the input is unsorted",
+        "It finds (1, 5) because every pair is eventually checked",
+        "It can report no pair even though 1 + 5 = 6 exists",
+        "It finds the pair but takes O(n²) time"
+      ],
+      "answer": 2,
+      "explanation": "8 + 3 = 11 > 6, so hi moves to 5: 8 + 5 = 13, hi moves to 1: 8 + 1 = 9, and the pointers meet. The pair (1, 5) is never compared. The loop skips pairs on the strength of a sortedness proof that does not hold."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In the three-way partition (lo, mid, hi), why does mid stay put after swapping a[mid] with a[hi]?",
+      "options": [
+        "The value now at mid came from the unknown region and has not been examined",
+        "Advancing mid would make the algorithm unstable",
+        "mid must always equal lo after a swap",
+        "It is an optimisation; advancing mid would also be correct"
+      ],
+      "answer": 0,
+      "explanation": "The cell at hi was unknown, so the value swapped into mid could be a 0, 1 or 2. Skipping it could leave a 0 stranded in the middle. The partition is unstable either way."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A function must remove all negative numbers from a list of 1,000,000 integers in place, keeping the order of the rest. Which approach fits best?",
+      "options": [
+        "Loop over indices and call del a[i] on negatives",
+        "Sort the list and slice off the negatives",
+        "Opposite-end pointers swapping negatives to the back",
+        "Read and write pointers: copy each non-negative value to write, then truncate once"
+      ],
+      "answer": 3,
+      "explanation": "Read and write pointers keep order and run in O(n). Each del is O(n), making the first option O(n²). Sorting changes the order, and swapping to the back does not keep the order of the kept values."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Three-sum (distinct triples summing to zero) is solved by sorting, then running two pointers for each first value. What is the time complexity?",
+      "options": [
+        "O(n log n)",
+        "O(n² log n)",
+        "O(n²)",
+        "O(n³)"
+      ],
+      "answer": 2,
+      "explanation": "Sorting is O(n log n). Each of n first values starts an O(n) two-pointer walk, so the loop is O(n²), which dominates. A binary search per pair would give O(n² log n), which is worse."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Fast moves two nodes and slow moves one node per step on a list of 6 nodes valued 1 to 6. The loop runs while fast and fast.next exist. Where does slow stop?",
+      "options": [
+        "Node 3",
+        "Node 4",
+        "Node 5",
+        "Node 6"
+      ],
+      "answer": 1,
+      "explanation": "Positions after each step: (slow, fast) = (2, 3), (3, 5), (4, null). Fast becomes None after the third step, so slow stops at node 4, the second of the two middles."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "The pair-sum problem must return the original indices, but the input is unsorted. What is the cleanest fix that keeps two pointers?",
+      "options": [
+        "Sort the values and search the original list for each value afterwards",
+        "Sort a list of (value, index) pairs, run two pointers on the values, and return the stored indices",
+        "Two pointers cannot return indices; use brute force",
+        "Reverse the list instead of sorting it"
+      ],
+      "answer": 1,
+      "explanation": "Sorting (value, index) pairs keeps each value's origin. Searching afterwards fails with duplicates and costs extra time. The total is O(n log n) time and O(n) space for the pairs."
+    }
+  ]
+}

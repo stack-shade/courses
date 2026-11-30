@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A triage prompt on a small model reads 600 tokens and writes 30. Adding chain-of-thought raises output to 300 tokens. At hypothetical prices of $0.50 per million input and $2.00 per million output tokens, what happens to the daily cost for 20,000 tickets?",
+      "options": [
+        "It stays about the same, because input tokens dominate",
+        "It rises from $7.20 to $18.00 per day",
+        "It rises tenfold, from $7.20 to $72 per day",
+        "It rises from $7.20 to $13.20 per day"
+      ],
+      "answer": 1,
+      "explanation": "Per ticket: 600 × $0.50/1M + 300 × $2.00/1M = $0.0003 + $0.0006 = $0.0009, so $18 per day, up from $0.00036 × 20,000 = $7.20. The cost does not rise tenfold because the input part does not change."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You ask for a JSON object with fields category and reasoning. Which field order is better, and why?",
+      "options": [
+        "category first, so the parser finds it faster",
+        "The order does not matter, because the model sees the whole schema",
+        "reasoning first, because the model writes fields in order and later reasoning cannot inform an earlier answer",
+        "category first, because reasoning should be hidden from the model"
+      ],
+      "answer": 2,
+      "explanation": "Generation is left to right. If the category is written first, the reasoning that follows is a justification, not input to the decision. Seeing the schema does not change the order tokens are produced in."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Self-consistency with 5 samples returns urgent, normal, urgent, normal, urgent for one ticket. What is the most useful thing to do with this result?",
+      "options": [
+        "Use urgent, and treat the 60% agreement as a sign the ticket is ambiguous, for example sending it to review",
+        "Discard it and rerun at temperature 0 for a single deterministic answer",
+        "Use normal, because the most cautious answer is safest",
+        "Average the answers into a priority halfway between normal and urgent"
+      ],
+      "answer": 0,
+      "explanation": "The majority answer is urgent, and the 3-of-5 agreement is a useful confidence signal. Rerunning once at temperature 0 throws that signal away and returns one chain that may be wrong."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A three-step prompt chain has steps that are each correct 95% of the time, with independent errors. What is the end-to-end accuracy without gates?",
+      "options": ["95%", "90%", "About 86%", "About 75%"],
+      "answer": 2,
+      "explanation": "Independent errors multiply: 0.95 × 0.95 × 0.95 ≈ 0.857. That compounding is why chains need code checks between steps."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which statement about reasoning models is true in general across providers?",
+      "options": [
+        "Reasoning tokens are free when the API hides them",
+        "They always return their full reasoning to the caller",
+        "They respond faster because they plan ahead",
+        "Their reasoning tokens are usually billed and add latency before the visible answer"
+      ],
+      "answer": 3,
+      "explanation": "Reasoning is generated before the answer and is usually billed as output tokens, whether or not you see it. Some APIs return a summary or nothing at all, so 'always return' is wrong."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your router sends tickets either to a small model or a frontier model. Which router error should you work hardest to make rare?",
+      "options": [
+        "Easy tickets sent to the frontier model",
+        "Hard tickets sent to the small model",
+        "Both errors cost the same, so balance them",
+        "Neither, because the downstream model will correct it"
+      ],
+      "answer": 1,
+      "explanation": "A hard ticket on the cheap path gets a worse answer and nothing downstream notices. Over-routing an easy ticket only costs a little money, so bias the router toward the safe path when unsure."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Routing 85% of 20,000 daily tickets to a small model cuts drafting cost from $400 to $97.80 a day (hypothetical prices). Someone proposes turning on long reasoning for the 3,000 hard tickets, adding 2,000 output tokens each at $25 per million. What should decide it?",
+      "options": [
+        "Whether eval quality on hard tickets improves enough to justify about $150 more per day and the extra latency",
+        "Nothing: reasoning always improves hard tickets, so turn it on",
+        "Nothing: it would cost over $1,000 per day, so reject it",
+        "Whether the router accuracy is above 50%"
+      ],
+      "answer": 0,
+      "explanation": "3,000 × 2,000 × $25/1M = $150 per day, not over $1,000. Reasoning does not always help, so the decision belongs to an eval comparison of both versions of the hard path."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "When is a single, larger prompt better than a prompt chain?",
+      "options": [
+        "When the task is made of several distinct jobs you want to test separately",
+        "When you want to use cheaper models on the easy steps",
+        "When the task is small enough to get right in one call and latency matters",
+        "When step outputs need code checks before moving on"
+      ],
+      "answer": 2,
+      "explanation": "Chains add latency and lose context between steps. If one call already does the job well, a chain only adds cost. The other options are reasons to chain."
+    }
+  ]
+}

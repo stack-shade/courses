@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In PostgreSQL you insert '2026-03-14 18:30:00+05:30' into a column of type timestamp (without time zone). What is stored?",
+      "options": [
+        "The instant 13:00 UTC",
+        "18:30 with the offset +05:30 attached",
+        "18:30 with no zone; the offset is silently ignored",
+        "An error, because the type does not accept offsets"
+      ],
+      "answer": 2,
+      "explanation": "For timestamp without time zone, PostgreSQL ignores any zone in the literal and keeps the wall-clock reading. timestamptz would have converted it to the instant 13:00 UTC; neither type stores the offset itself."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A user books a dentist appointment for 9:00 in Europe/Berlin, 14 months from now. How should you store it?",
+      "options": [
+        "timestamptz converted to UTC now",
+        "The local date and time plus the zone name 'Europe/Berlin'",
+        "timestamp with the fixed offset +01:00",
+        "A Unix epoch integer computed now"
+      ],
+      "answer": 1,
+      "explanation": "The user's intent is 9:00 local time. If daylight saving rules change before then, an instant computed today would drift. Store the wall-clock time and the IANA zone and compute the instant close to the time."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why is double precision a poor type for invoice amounts?",
+      "options": [
+        "It cannot hold values above 1,000,000",
+        "It uses more storage than numeric",
+        "Most decimal fractions cannot be represented exactly, so sums and equality checks drift",
+        "PostgreSQL cannot index floating-point columns"
+      ],
+      "answer": 2,
+      "explanation": "Binary floating point represents 0.1 approximately, so 0.1 + 0.2 is not exactly 0.3. Use numeric or integer minor units with a currency code."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In PostgreSQL, what does varchar(50) give you that text does not?",
+      "options": [
+        "Faster comparisons",
+        "Smaller storage for short strings",
+        "A length check that rejects longer values",
+        "The ability to be indexed"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL documents no performance difference between text and varchar. varchar(n) only adds a length check; a CHECK constraint on text can express the same rule and more."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A 500-million-row table uses UUIDv4 primary keys and insert latency rises as it grows. What is the most likely reason?",
+      "options": [
+        "Random keys insert into random leaf pages, so the whole index must stay in memory and pages split often",
+        "UUIDs are compared as text",
+        "UUIDv4 values collide at that size",
+        "PostgreSQL rebuilds the index on every insert"
+      ],
+      "answer": 0,
+      "explanation": "Each random insert touches an arbitrary page, so the working set is the whole index; misses go to disk, splits leave half-full pages, and more full pages go to the WAL. Collisions with 122 random bits are not a practical concern."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Per RFC 9562, what sits in the most significant 48 bits of a UUIDv7?",
+      "options": [
+        "Random bits",
+        "A Unix timestamp in milliseconds",
+        "The MAC address of the generating machine",
+        "A per-database sequence number"
+      ],
+      "answer": 1,
+      "explanation": "UUIDv7 starts with a 48-bit big-endian Unix epoch timestamp in milliseconds, followed by version, variant and random bits. That is why v7 values sort roughly by creation time."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your users table uses email as the primary key, and 14 tables reference it. A user changes email. What is the main problem?",
+      "options": [
+        "Emails cannot be indexed",
+        "The change must cascade into all 14 referencing tables",
+        "Primary keys cannot be text",
+        "UNIQUE constraints are not allowed on primary keys"
+      ],
+      "answer": 1,
+      "explanation": "Natural keys change, and every foreign key carries the value. A surrogate key plus a UNIQUE constraint on email keeps references stable while still enforcing uniqueness."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An order service in one database generates internal IDs that never leave the system. Which key is the simplest good choice?",
+      "options": [
+        "bigint GENERATED ALWAYS AS IDENTITY",
+        "integer GENERATED ALWAYS AS IDENTITY",
+        "UUIDv4 stored as text",
+        "A composite of customer email and order date"
+      ],
+      "answer": 0,
+      "explanation": "One database and private IDs remove the reasons for UUIDs. bigint is 8 bytes, ordered and effectively inexhaustible; integer runs out at about 2.1 billion."
+    }
+  ]
+}

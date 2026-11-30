@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In merge sort's merge step, the condition is written left[i] <= right[j]. What breaks if you change it to left[i] < right[j]?",
+      "options": [
+        "The output is no longer sorted",
+        "The sort is no longer stable: equal keys from the right half can jump ahead of those from the left",
+        "The time becomes O(n²)",
+        "The merge loops forever on equal values"
+      ],
+      "answer": 1,
+      "explanation": "With <, a tie takes from the right half, which came later in the input. The result is still sorted and still O(n log n), but equal keys lose their original order."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A quicksort always uses the last element as the pivot. Which input gives its worst case?",
+      "options": [
+        "Random input",
+        "An input with all values distinct",
+        "An input that is already sorted",
+        "An input of length 2"
+      ],
+      "answer": 2,
+      "explanation": "On sorted input the last element is the maximum, so every partition leaves n − 1 elements on one side. That gives n + (n − 1) + ... + 1 = O(n²). A random pivot avoids this."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does no comparison sort have a worst case better than Ω(n log n)?",
+      "options": [
+        "Because each element must be moved at least log n times",
+        "Because its decision tree must have at least n! leaves, so its height is at least log₂(n!), which is Θ(n log n)",
+        "Because recursion depth is always log n",
+        "Because memory access costs log n per element"
+      ],
+      "answer": 1,
+      "explanation": "Each leaf is one possible output order, and a correct sort must reach all n! of them. A binary tree of height h has at most 2ʰ leaves, so h ≥ log₂(n!) ≈ n log₂ n − 1.44n."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Counting sort runs in O(n + k). When is it a poor choice?",
+      "options": [
+        "When the input has many duplicate values",
+        "When stability is required",
+        "When n is very large",
+        "When the key range k is much larger than n, such as 1,000 values up to 10⁹"
+      ],
+      "answer": 3,
+      "explanation": "With k = 10⁹ and n = 1,000, counting sort allocates a billion counters and scans them. A comparison sort needs about 10,000 comparisons. Duplicates and stability are both fine for counting sort."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You sort employees by name, then sort the result by department with Python's sorted. Within each department, what order are the employees in?",
+      "options": [
+        "By name, because sorted is stable",
+        "Arbitrary, because the second sort discards the first",
+        "By original input order",
+        "Reverse name order"
+      ],
+      "answer": 0,
+      "explanation": "Python's sort is guaranteed stable, so employees with the same department keep the order they had before the second sort, which was by name. This is the multi-pass trick from the Sorting HOWTO."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You have a hard limit of O(1) extra memory and need a guaranteed O(n log n) worst case. Which sort fits?",
+      "options": [
+        "Merge sort",
+        "Quicksort with a random pivot",
+        "Heap sort",
+        "Counting sort"
+      ],
+      "answer": 2,
+      "explanation": "Heap sort is in place and O(n log n) in the worst case. Merge sort needs O(n) extra memory, quicksort's worst case is O(n²), and counting sort needs O(n + k) memory."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which statement about Python's built-in sorted is correct?",
+      "options": [
+        "It is Timsort: stable, O(n log n) worst case, and O(n) on already sorted input",
+        "It is quicksort, so its worst case is O(n²)",
+        "It is not stable unless you pass stable=True",
+        "It uses counting sort for integers"
+      ],
+      "answer": 0,
+      "explanation": "Python's list sort is Timsort, a merge-sort hybrid. Stability is guaranteed by the docs, and run detection makes sorted input linear. There is no stable argument."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why does recursing on the smaller side of the partition (and looping on the larger) matter in a Python quicksort?",
+      "options": [
+        "It makes the sort stable",
+        "It reduces the number of comparisons to n log₂ n",
+        "It turns the worst case into O(n log n)",
+        "It bounds the recursion depth by O(log n), avoiding RecursionError on bad inputs"
+      ],
+      "answer": 3,
+      "explanation": "Each recursive call handles at most half the range, so the depth is at most log₂ n. The time can still be O(n²) with bad pivots, but the stack stays small, which matters with Python's default limit of 1,000 frames."
+    }
+  ]
+}

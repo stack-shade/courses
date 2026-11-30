@@ -1,0 +1,90 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need a list of every customer with their shipped orders, showing customers with no shipped orders too. Which query does that?",
+      "options": [
+        "customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'shipped'",
+        "customers c JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'shipped'",
+        "customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'shipped'",
+        "customers c CROSS JOIN orders o WHERE o.status = 'shipped'"
+      ],
+      "answer": 2,
+      "explanation": "With the status test in ON, it only decides what counts as a match, so unmatched customers stay with NULL order columns. In WHERE, those NULL rows fail the test and the LEFT JOIN behaves like an inner join."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "orders has 6 rows and order_items has 9 rows; every item belongs to one order. How many rows does orders JOIN order_items ON order_id return?",
+      "options": ["6", "9", "15", "54"],
+      "answer": 1,
+      "explanation": "Each item row matches exactly one order, so the result has one row per item: 9. 54 would be a cross join, and 6 would only happen if every order had exactly one item."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "After joining orders to order_items, SUM(o.shipping_fee) is too high. Which fix gives the correct shipping total?",
+      "options": [
+        "Change it to SUM(DISTINCT o.shipping_fee)",
+        "Divide the result by the average number of items per order",
+        "Use a LEFT JOIN instead of an inner join",
+        "Aggregate order_items to one row per order in a subquery, then join that to orders"
+      ],
+      "answer": 3,
+      "explanation": "Pre-aggregating makes the join one-to-one, so each fee appears once. SUM(DISTINCT) removes equal fees from different orders, dividing by an average is only right if every order has the same item count, and LEFT JOIN does not change the fan-out."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Customers LEFT JOIN orders, grouped by customer. Eli has no orders. What do COUNT(*) and COUNT(o.order_id) return for Eli?",
+      "options": [
+        "1 and 0",
+        "0 and 0",
+        "1 and 1",
+        "NULL and 0"
+      ],
+      "answer": 0,
+      "explanation": "The left join keeps one row for Eli with NULL order columns. COUNT(*) counts that row, giving 1. COUNT(o.order_id) skips NULL, giving 0, which is the number of orders."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which condition must go in HAVING rather than WHERE?",
+      "options": [
+        "status <> 'cancelled'",
+        "SUM(quantity * unit_price) > 150",
+        "order_date >= '2026-03-01'",
+        "customer_id IN (1, 2)"
+      ],
+      "answer": 1,
+      "explanation": "WHERE runs before grouping and cannot see aggregates. A condition on SUM must go in HAVING. The others test single rows and belong in WHERE, where they also reduce the work of grouping."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In PostgreSQL, `SELECT c.name, c.city, COUNT(*) FROM customers c JOIN orders o ON ... GROUP BY c.name` fails. Which GROUP BY fixes it while keeping one row per customer?",
+      "options": [
+        "GROUP BY c.name, COUNT(*)",
+        "GROUP BY c.city",
+        "GROUP BY c.customer_id",
+        "Remove GROUP BY and add DISTINCT"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL lets you select other columns of a table when you group by its primary key, because they depend on it. It also groups correctly if two customers share a name. Grouping by city would merge customers, and you cannot group by an aggregate."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A customer report shows NULL in the revenue column for customers with no orders. What is the cleanest fix?",
+      "options": [
+        "Wrap the aggregate: COALESCE(SUM(...), 0)",
+        "Switch to an INNER JOIN",
+        "Use COUNT instead of SUM",
+        "Add WHERE revenue IS NOT NULL"
+      ],
+      "answer": 0,
+      "explanation": "SUM over no non-NULL inputs returns NULL. COALESCE turns it into 0 while keeping the customer in the report. An inner join or a WHERE filter would remove those customers instead."
+    }
+  ]
+}

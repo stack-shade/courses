@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An index has internal fan-out 250 and 200 entries per leaf. What is the smallest height that holds 50 million keys?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "Leaves needed: 50,000,000 / 200 = 250,000. A height-3 tree has at most 250² = 62,500 leaves (12.5 million keys), which is too few. Height 4 allows 250³ ≈ 15.6 million leaves, far more than enough."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why does a B-tree lookup on a large, busy table usually cost only about one disk read?",
+      "options": [
+        "Because the database reads the whole index into memory at startup",
+        "Because the root and internal levels are a tiny fraction of the index and stay in the buffer pool, so only the leaf may miss",
+        "Because B-trees store every key in the root",
+        "Because the leaf level is always cached"
+      ],
+      "answer": 1,
+      "explanation": "With fan-out in the hundreds, the levels above the leaves are a fraction of a percent of the index, and every lookup touches them, so they stay hot. The leaves are the bulk of the index and are the part that may miss."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A leaf holding 10, 20, 30 (maximum 3 keys) receives 25. Its parent has room. What happens?",
+      "options": [
+        "The leaf splits, a new page takes the upper keys, and a separator for the new page is added to the parent",
+        "The tree adds a new level below the leaf",
+        "The insert waits until vacuum frees space",
+        "The key is stored in the parent instead"
+      ],
+      "answer": 0,
+      "explanation": "A full leaf splits into two siblings and the parent gains a separator. Only a root split adds a level, and it adds it at the top, so all leaves stay at the same depth."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A team switches a 2-billion-row table from bigint sequence keys to random UUIDv4 keys. Which effect is most likely?",
+      "options": [
+        "The index becomes one level shallower",
+        "Inserts become faster because they spread load across pages",
+        "Nothing changes, since both keys are fixed-width",
+        "The index grows from wider keys and leaves about 69% full, and inserts start needing random reads once it exceeds memory"
+      ],
+      "answer": 3,
+      "explanation": "Random keys land on random leaves, so splits happen everywhere and pages settle near 69% full. Each insert needs its target leaf in memory, so a large index turns inserts into random I/O. Sequential keys touch only the rightmost path."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is the main reason databases use B+ trees rather than classic B-trees?",
+      "options": [
+        "B+ trees never split",
+        "Internal nodes hold only separators, which raises fan-out, and linked leaves make range scans a sideways walk",
+        "B+ trees allow leaves at different depths",
+        "B+ trees store data only in the root"
+      ],
+      "answer": 1,
+      "explanation": "Keeping entries only in leaves makes internal nodes compact, so fan-out rises and height falls. The leaf links let a range scan stream through neighbouring leaves. B+ trees still split, and all leaves are at the same depth."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In a Lehman and Yao B-link tree, a reader arrives at a leaf that was just split, and the key it wants moved to the new right sibling. What does the reader do?",
+      "options": [
+        "Restarts from the root after taking a lock on it",
+        "Waits for the writer to release a lock on the parent",
+        "Sees the key is above the leaf's high key and follows the right link to the sibling",
+        "Returns not found"
+      ],
+      "answer": 2,
+      "explanation": "The high key and right link let readers recover from a concurrent split without locking the path. The writer links the new sibling before updating the parent, so the key is always reachable."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In PostgreSQL with full_page_writes on, a single 20-byte index insert is the first change to its leaf since the last checkpoint. Roughly how many bytes does it cause to be written, without a split?",
+      "options": [
+        "About 16 KB: the full-page image in the WAL plus the eventual 8 KB page write",
+        "About 20 bytes",
+        "About 8 KB, only the page write",
+        "About 1 MB, because the WAL segment is rewritten"
+      ],
+      "answer": 0,
+      "explanation": "The first change after a checkpoint logs a full copy of the page to guard against torn writes, and the dirty page itself is written later. That is roughly 800 times the logical change. Later changes to the same page before the next checkpoint log only small records."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You delete 60% of the rows of a large table, chosen at random across the whole key range. What happens to the size of its PostgreSQL B-tree index?",
+      "options": [
+        "It shrinks immediately, because half-empty leaves are merged",
+        "It doubles, because deletes add tombstones",
+        "It shrinks only after the next checkpoint",
+        "It stays about the same size: vacuum removes the dead entries, but partly empty leaves are not merged, so a REINDEX is the usual way to compact it"
+      ],
+      "answer": 3,
+      "explanation": "PostgreSQL's B-tree does not merge underfull leaves. Random deletes leave most leaves partly full, and vacuum can delete only pages that become completely empty. InnoDB, by contrast, tries to merge pages below MERGE_THRESHOLD."
+    }
+  ]
+}

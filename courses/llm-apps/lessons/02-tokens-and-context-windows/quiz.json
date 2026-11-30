@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why do most current language models use subword tokens instead of whole words?",
+      "options": [
+        "Subwords keep the vocabulary manageable and can still represent rare or new words from smaller pieces",
+        "Subwords make every word exactly one token",
+        "Whole words cannot be converted to numbers",
+        "Subword tokens remove the need for a context window"
+      ],
+      "answer": 0,
+      "explanation": "A whole-word vocabulary would be huge and still fail on unseen words. Characters make sequences much longer. Subwords give short sequences for common text while building rare words from known pieces."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "During BPE training, the pair counts are: (t,h) 900, (h,e) 850, (e,r) 400. Which merge happens next?",
+      "options": [
+        "(h,e), because 'he' is a common word",
+        "(e,r), because it is the rarest",
+        "(t,h), because it is the most frequent adjacent pair",
+        "All three at once"
+      ],
+      "answer": 2,
+      "explanation": "BPE merges exactly one pair per step: the most frequent. Linguistic sense plays no part. After the merge, counts are recomputed, so (h,e) may drop because many h symbols are now inside 'th'."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does byte-level BPE gain over a tokenizer that starts from characters?",
+      "options": [
+        "Every word becomes a single token",
+        "Any text can be encoded, because every string is a sequence of the 256 possible byte values",
+        "Token counts become identical across languages",
+        "It does not need any training data"
+      ],
+      "answer": 1,
+      "explanation": "Starting from bytes means no input is ever unrepresentable, even an unseen emoji. The cost is that rare text may need several tokens per character, so counts still differ across languages."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You estimate a 2,000-word English document at about 2,700 tokens using a rule of thumb. When should you replace the estimate with an exact count?",
+      "options": [
+        "Never: the rule of thumb is exact for English",
+        "Only when the document is code",
+        "Only after the request fails",
+        "When the total is close to the window limit or when billing and budgets depend on it"
+      ],
+      "answer": 3,
+      "explanation": "Rules of thumb are fine for planning but drift with content type, language and tokenizer. Near a limit, or for cost reporting, count with the model's tokenizer or use the usage numbers the API returns."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A window is 16,000 tokens. Instructions use 1,000, tools 1,000, and you reserve 3,000 for output. The user message is 500 tokens. How many tokens remain for history and retrieved passages?",
+      "options": ["10,500", "11,000", "13,500", "16,000"],
+      "answer": 0,
+      "explanation": "16,000 − 1,000 − 1,000 − 3,000 − 500 = 10,500. Forgetting the output reserve gives 13,500, which would let the input crowd out the reply."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A chat assistant works well for 20 turns and then starts failing with a 'too long' error. What is the most likely cause and fix?",
+      "options": [
+        "The model is tired; start a new API key",
+        "History grows every turn; trim or summarise history against an explicit token budget",
+        "Temperature is too high; lower it",
+        "The tokenizer changed mid-conversation"
+      ],
+      "answer": 1,
+      "explanation": "History is a variable line in the budget that grows without limit unless code caps it. Dropping the oldest turns, optionally keeping a summary, keeps each call inside the window."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A model with a very large window is available. Why might you still retrieve only the relevant passages instead of sending the whole document set?",
+      "options": [
+        "Large windows are only for code",
+        "Retrieval is always more accurate than reading",
+        "Every token adds cost and latency on each call, and facts buried in the middle of long contexts can be used less reliably",
+        "Large-window models cannot read retrieved passages"
+      ],
+      "answer": 2,
+      "explanation": "Sending more is not free: you pay for every input token on every call and wait longer. Research on long contexts also found that relevant facts in the middle were used less well than those near the start or end."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why can a model miscount how many times the letter 'r' appears in a long word?",
+      "options": [
+        "Models are not allowed to count",
+        "The word is too long for the context window",
+        "Letter counting requires temperature 0",
+        "The model sees a few multi-letter tokens, so individual letters are not directly visible to it"
+      ],
+      "answer": 3,
+      "explanation": "Tokenization hides letters inside pieces. The model has to infer the spelling of each token, which makes letter-level tasks error-prone. Exact character work belongs in code."
+    }
+  ]
+}

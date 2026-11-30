@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "At hypothetical prices of $2 per million input and $10 per million output tokens, what does a request with 5,000 input and 500 output tokens cost?",
+      "options": [
+        "$0.010",
+        "$0.015",
+        "$0.055",
+        "$0.150"
+      ],
+      "answer": 1,
+      "explanation": "Input: 5,000 × $2 / 1M = $0.010. Output: 500 × $10 / 1M = $0.005. Total $0.015. Forgetting the output gives $0.010."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A model has a TTFT of 0.5 s and produces 40 output tokens per second. Roughly how long does a 600-token answer take to complete?",
+      "options": [
+        "0.5 s",
+        "6 s",
+        "15.5 s",
+        "24 s"
+      ],
+      "answer": 2,
+      "explanation": "Decode takes 600 / 40 = 15 s, plus 0.5 s to the first token, so about 15.5 s. Decode dominates, which is why output length matters so much."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A team adds the current time at the top of its system prompt. Soon after, input costs rise and TTFT gets worse. Why?",
+      "options": [
+        "Timestamps use many tokens",
+        "The model reasons about the time",
+        "The provider charges extra for dates",
+        "The prefix now changes on every call, so prompt caching no longer matches"
+      ],
+      "answer": 3,
+      "explanation": "Prefix caching needs an exact match from the start. A changing value at the top breaks the match for everything after it. Put variable content after the stable prefix and monitor cached-token counts."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A chatbot sends its 1,000-token system prompt plus the full history on every turn, and each completed turn adds 400 tokens of history. Ignoring caching and the new message itself, what is the total input over 5 turns?",
+      "options": [
+        "5,000",
+        "7,000",
+        "9,000",
+        "13,000"
+      ],
+      "answer": 2,
+      "explanation": "Turn inputs are 1,000, 1,400, 1,800, 2,200 and 2,600 tokens, which sum to 9,000. History is resent every turn, so the total grows faster than 5 × 1,000 = 5,000."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which job is the best fit for an asynchronous batch API?",
+      "options": [
+        "Re-scoring 50,000 archived tickets for a monthly report",
+        "Autocomplete in a code editor",
+        "A live voice assistant",
+        "A checkout fraud check that blocks payment"
+      ],
+      "answer": 0,
+      "explanation": "Batch APIs trade a wait of up to hours for a discount. Offline reports can wait; the other jobs need answers in milliseconds or seconds."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You want to route 70% of requests to a small model to save money. What should you do first?",
+      "options": [
+        "Switch all traffic and watch complaints",
+        "Raise the small model's temperature",
+        "Measure the small model on an eval set for each request type, then route only the types where it matches the larger model",
+        "Lower max tokens on the large model"
+      ],
+      "answer": 2,
+      "explanation": "Routing gives large savings but carries quality risk. Evals per request type show where the small model is good enough. Watching complaints finds problems late and incompletely."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why are output tokens usually priced higher than input tokens?",
+      "options": [
+        "Output tokens are longer strings",
+        "Output is generated one token per step in decode, which uses hardware less efficiently than processing the prompt in parallel during prefill",
+        "Providers store output tokens permanently",
+        "Input tokens are compressed before processing"
+      ],
+      "answer": 1,
+      "explanation": "Prefill processes many prompt tokens per pass over the weights; decode produces one token per sequence per step, limited by memory bandwidth. Providers price to reflect that cost."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Median latency is 3 s but p95 is 14 s. Which first step best finds the cause?",
+      "options": [
+        "Break each slow call into TTFT and decode time, and check output length, queueing, cache hits and retries",
+        "Average the two numbers and report 8.5 s",
+        "Switch provider immediately",
+        "Increase max tokens"
+      ],
+      "answer": 0,
+      "explanation": "A long tail can come from long outputs, busy-time queueing, cache misses or retries. Splitting latency into parts per call shows which one applies. Averages hide the tail."
+    }
+  ]
+}

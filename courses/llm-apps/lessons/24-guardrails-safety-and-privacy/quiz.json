@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You have a regex length check, a moderation classifier and a model grader. In what order should they usually run on input?",
+      "options": [
+        "Model grader first, because it is most accurate",
+        "Regex and length check first, then classifier, then the grader only where needed",
+        "All three in sequence on every request, in any order",
+        "Only the classifier; the others are redundant"
+      ],
+      "answer": 1,
+      "explanation": "Cheapest first lets fast checks stop requests early, and the expensive grader runs only on the subset that needs it. Running the grader first adds its latency and cost to every request."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Of 100,000 daily messages, 100 are harmful. A filter blocks 80 harmful and 2,000 legitimate messages. What are recall and precision?",
+      "options": [
+        "Recall 80%, precision about 3.8%",
+        "Recall 3.8%, precision 80%",
+        "Recall 98%, precision 80%",
+        "Recall 80%, precision 98%"
+      ],
+      "answer": 0,
+      "explanation": "Recall = 80 / 100 = 80%. Precision = 80 / (80 + 2,000) ≈ 3.8%. When harm is rare, even a small false positive rate on legitimate traffic makes most blocks wrong."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why run the input check in parallel with the model call rather than before it?",
+      "options": [
+        "Parallel checks are more accurate",
+        "It removes the need for output checks",
+        "Nearly all requests are allowed, so you save the check's latency on almost all traffic and only waste tokens on rare blocked requests",
+        "Providers require it"
+      ],
+      "answer": 2,
+      "explanation": "You hold early tokens until the verdict arrives and cancel generation if the request is blocked. The trade is a little wasted generation on blocked requests in exchange for lower latency everywhere else."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A feature gives medication information and streams answers. Which output strategy fits best?",
+      "options": [
+        "Stream freely and retract if a later check fails",
+        "Skip output checks because input checks passed",
+        "Check only a random 1% of answers",
+        "Buffer the answer, or release sentence windows only after each passes a check"
+      ],
+      "answer": 3,
+      "explanation": "Retracting after display is too late when a wrong answer can cause harm, because the user may have read it. Accept extra latency for high-stakes features."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Your assistant must reply 'we will email you at your address', but you do not want the provider to see the address. What works?",
+      "options": [
+        "Send the address and ask the model not to repeat it",
+        "Replace it with a stable placeholder before the call, keep the mapping on your server, and restore it in the reply",
+        "Hash the address and send the hash",
+        "Remove the address and let the model guess"
+      ],
+      "answer": 1,
+      "explanation": "Pseudonymisation lets the model refer to the value without seeing it, and the server restores it. A hash does not let you write the address back into the reply, and asking the model not to repeat it still sends the data."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A user asks you to delete all their data. Which design choice made earlier makes this practical?",
+      "options": [
+        "Logging every prompt in full",
+        "Using a larger context window",
+        "Tagging every log, trace, cache entry, eval example and memory record with a user ID",
+        "Caching answers by question text only"
+      ],
+      "answer": 2,
+      "explanation": "Without a user ID on each copy, you cannot find all the data. Full logging and shared caches make deletion harder, not easier."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your PII detector uses regular expressions. What is its main limit?",
+      "options": [
+        "It cannot match email addresses",
+        "It is too slow for production",
+        "It always removes too much",
+        "It catches structured values like emails and phone numbers but misses names, addresses and free-text descriptions"
+      ],
+      "answer": 3,
+      "explanation": "Unstructured personal data needs entity recognition or a dedicated detection service, and even those miss cases. Design for partial detection: minimise inputs, restrict logs and expire data."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A strict moderation threshold blocks many legitimate users; a lenient one lets more harm through. What is usually better than picking one?",
+      "options": [
+        "Tiered outcomes: block high scores, send a middle band to a cautious answer with an output check or human review, pass low scores",
+        "Always use the lenient threshold",
+        "Turn moderation off and rely on the system prompt",
+        "Block everything the classifier is unsure about"
+      ],
+      "answer": 0,
+      "explanation": "A middle band helps most borderline legitimate users while still checking the harmful ones in that band. Thresholds should be set per category and re-measured on a labelled set after each change."
+    }
+  ]
+}

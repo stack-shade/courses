@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Merge sort is recursive, but caching its results gives no speed-up. Why?",
+      "options": [
+        "Merge sort lacks optimal substructure",
+        "Its subproblems are disjoint halves that never repeat, so the cache never hits",
+        "Python cannot cache functions that take lists",
+        "Merge sort is already O(n), so there is nothing to gain"
+      ],
+      "answer": 1,
+      "explanation": "DP pays off only when the same subproblem is reached more than once. Merge sort splits into non-overlapping halves, so every call is new. The list-hashing issue is real but is not the reason: even with tuples there would be no hits."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You write @cache on a recursive function with 2,000 distinct states, each doing O(3) work. Called once from the top in CPython with default settings, what is the most likely problem?",
+      "options": [
+        "The cache grows without bound and runs out of memory",
+        "The answer is wrong because cached values go stale",
+        "The first call may recurse deeper than the default limit of about 1,000 frames and raise RecursionError",
+        "It runs in exponential time because @cache only stores the last result"
+      ],
+      "answer": 2,
+      "explanation": "Top-down DP dives to the base case before any value is cached, so the stack can reach the length of the longest dependency chain. 2,000 states in a chain exceed CPython's default limit of 1,000. 2,000 entries is a tiny cache, and functools.cache is unbounded, not last-result-only."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "For coins {1, 3, 4} and amount 6, what does a greedy 'largest coin first' rule return, and what is optimal?",
+      "options": [
+        "Greedy 3 coins; optimal 2 coins",
+        "Greedy 2 coins; optimal 2 coins",
+        "Greedy 3 coins; optimal 3 coins",
+        "Greedy 6 coins; optimal 2 coins"
+      ],
+      "answer": 0,
+      "explanation": "Greedy takes 4, then 1 and 1, which is 3 coins. 3 + 3 uses only 2. This counter-example is why coin change needs DP for arbitrary coin sets."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In a bottom-up table, dp[i][j] reads dp[i-1][j] and dp[i][j-1]. Which fill order is valid?",
+      "options": [
+        "Rows from bottom to top, columns right to left",
+        "Any order, because the transition is the same everywhere",
+        "Columns right to left within rows top to bottom",
+        "Rows top to bottom, columns left to right within each row"
+      ],
+      "answer": 3,
+      "explanation": "Each cell needs the cell above (earlier row) and the cell to its left (earlier column), so both must already be filled. Row-major order from the top-left does that. Other orders read cells that still hold their initial value."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A one-dimensional DP reads only dp[i-1] and dp[i-2]. You replace the array with two variables. What do you lose?",
+      "options": [
+        "Correctness for large n",
+        "The O(n) running time; it becomes O(n²)",
+        "The ability to trace back which choices produced the answer",
+        "Nothing at all"
+      ],
+      "answer": 2,
+      "explanation": "Rolling variables keep the value but discard history, so you can no longer walk back through the table to recover the choices. Time stays O(n) and results stay correct."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which is the best state for 'fewest coins that sum to exactly a'?",
+      "options": [
+        "c(a): the fewest coins whose values sum to exactly a",
+        "c(i): the fewest coins using only the i-th coin",
+        "c(list_of_coins_used): the total of that list",
+        "c(a, path): the fewest coins given the exact sequence used so far"
+      ],
+      "answer": 0,
+      "explanation": "The future only depends on how much is left to make, not on which coins made the rest, so the amount alone is a complete state with A + 1 values. Adding the path or the list of coins makes the state space exponential and defeats the point."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A problem has n = 1,000 and a state of two indices (i, j) with O(n) work per state. Roughly how many basic steps does the DP take?",
+      "options": [
+        "About 1,000",
+        "About 1,000,000",
+        "About 2^1000",
+        "About 1,000,000,000"
+      ],
+      "answer": 3,
+      "explanation": "Cost is states times work per state: n² states × O(n) work = n³ = 10⁹. That is often too slow in Python, which is a hint to look for a smaller state or an O(1) transition. 1,000,000 would be right only with O(1) work per state."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Counting combinations of coins {1, 2, 5} that make 5 gives 4 with one loop order and 9 with the other. Which order gives 4, and why?",
+      "options": [
+        "Amounts outer, coins inner, because each amount is finished before moving on",
+        "Coins outer, amounts inner, because each coin is added in a fixed order so 1 + 2 and 2 + 1 count once",
+        "Either order gives 4; 9 comes from an off-by-one error",
+        "Coins outer, amounts inner, because it uses less memory"
+      ],
+      "answer": 1,
+      "explanation": "With coins in the outer loop, each combination is built in coin order, so it is counted once. With amounts outer, every ordering of the same coins is a separate path, which counts sequences: 9 for this input."
+    }
+  ]
+}

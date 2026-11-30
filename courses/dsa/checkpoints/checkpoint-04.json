@@ -1,0 +1,174 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You must compute, for every folder in a file system tree, the total size of all files beneath it, in one pass. Which traversal and what cost?",
+      "options": [
+        "Pre-order, O(n log n)",
+        "Level order, O(n) time and O(1) space",
+        "Post-order, O(n) time and O(h) stack space",
+        "In-order, O(n^2)"
+      ],
+      "answer": 2,
+      "explanation": "A folder's total needs its children's totals first, which is post-order. Each node is visited once, so O(n) time, with recursion depth equal to the tree height h."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A perfect binary tree has about 1 million nodes. Which statement about memory is right?",
+      "options": [
+        "DFS and BFS both need about 20 slots",
+        "DFS holds about 20 frames; BFS can hold about 500,000 nodes on the last level",
+        "BFS holds about 20 nodes; DFS holds about 500,000 frames",
+        "Both need about 1 million slots"
+      ],
+      "answer": 1,
+      "explanation": "DFS space is O(h), and h is about 19 here. BFS space is O(w), the widest level, and the last level of a perfect tree holds about half the nodes."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Keys 1 to 100,000 are inserted in increasing order into a plain BST. What is the height, and what fixes it?",
+      "options": [
+        "About 17; nothing needs fixing",
+        "About 50,000; use a hash set",
+        "99,999; nothing can fix it",
+        "99,999, a chain; use a self-balancing tree such as AVL or red-black"
+      ],
+      "answer": 3,
+      "explanation": "Each key becomes the right child of the previous one, so the tree is a chain with height n − 1. A self-balancing tree keeps height O(log n): at most about 1.44 log₂ n for AVL and 2 log₂(n + 1) for red-black."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You delete the root of a BST, and the root has two children. Which key moves into the root, and why is the follow-up delete simple?",
+      "options": [
+        "The minimum of the right subtree; it has no left child, so removing it is the leaf or one-child case",
+        "The left child; it has no right child",
+        "The maximum of the right subtree; it is always a leaf",
+        "Any leaf; leaves are always safe to move"
+      ],
+      "answer": 0,
+      "explanation": "The in-order successor is larger than everything on the left and smaller than the rest of the right subtree, so the BST property holds. It was found by going left as far as possible, so it has no left child."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A validator compares each node only with its two children. Which tree does it wrongly accept?",
+      "options": [
+        "10 with children 5 and 15",
+        "10 with left child 5, where 5 has right child 12",
+        "10 with right child 15, where 15 has left child 12",
+        "A single node"
+      ],
+      "answer": 1,
+      "explanation": "12 is larger than its parent 5, so the local check passes, but 12 lies in the left subtree of 10. Passing a (lo, hi) range down the recursion catches it; option C is a valid BST."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A trie stores 'tea', 'ten' and 'to'. How many nodes does it have, counting the root, and does search('te') return True?",
+      "options": [
+        "6 nodes; False, because no word ends at 'te'",
+        "7 nodes; True, because the path exists",
+        "8 nodes; False",
+        "5 nodes; True"
+      ],
+      "answer": 0,
+      "explanation": "Nodes: root, t, te, tea, ten, to, so 6. The path for 'te' exists, so starts_with('te') is True, but the node has no end flag, so search('te') is False."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You need exact membership checks for 50 million random session tokens, and never any prefix queries. What should you use?",
+      "options": [
+        "A trie, because lookups are O(L)",
+        "A compressed trie",
+        "A hash set",
+        "A segment tree"
+      ],
+      "answer": 2,
+      "explanation": "Random tokens share almost no prefixes, so a trie needs close to one node per character, costing far more memory. With no prefix queries, a hash set does the job in O(L) per lookup with much less memory."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An array of 1,000,000 values gets 100,000 point updates mixed with 100,000 range-sum queries. Which choice is best, and roughly how many steps?",
+      "options": [
+        "Prefix sums rebuilt per update, about 10^5 steps",
+        "A Fenwick tree, about 4 million steps",
+        "A plain array, about 2 × 10^5 steps",
+        "A trie keyed by index, about 10^6 steps"
+      ],
+      "answer": 1,
+      "explanation": "Both Fenwick operations are O(log n), about 20 steps, so 200,000 operations take about 4 million. Rebuilding prefix sums costs about 10^6 per update, and a plain array costs up to 10^6 per query."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "In a Fenwick tree with n = 16, which indices does add(6, x) update?",
+      "options": [
+        "6, 4, 0",
+        "6, 7, 8",
+        "6 only",
+        "6, 8, 16"
+      ],
+      "answer": 3,
+      "explanation": "Each step adds the lowest set bit: 6 (0110) + 2 = 8, 8 + 8 = 16, and 32 is past n. Subtracting the lowest bit (6, 4) is the prefix-query path."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "You need range minimum queries with point updates. Why does a segment tree work where a Fenwick tree does not?",
+      "options": [
+        "A segment tree combines whole blocks with any associative operation; a Fenwick tree needs to subtract a prefix, and minimum has no inverse",
+        "Segment trees use less memory",
+        "Fenwick trees cannot do point updates",
+        "Minimum is not associative"
+      ],
+      "answer": 0,
+      "explanation": "A segment tree query glues O(log n) disjoint blocks together, which works for min. A Fenwick range answer is prefix(r) − prefix(l − 1), and you cannot undo a minimum."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Which statement about union-find with union by rank and path compression is correct?",
+      "options": [
+        "Every operation is O(1) in the worst case",
+        "It supports splitting a set in O(log n)",
+        "A sequence of m operations takes O(m α(n)) time, where α is the inverse Ackermann function (Tarjan, 1975)",
+        "It needs O(n^2) memory for the parent links"
+      ],
+      "answer": 2,
+      "explanation": "The bound is amortised over the sequence and α(n) is at most 4 for practical n, so it behaves like constant time, but a single operation can still take O(log n). Union-find cannot split sets, and it uses O(n) memory."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Edges of an undirected graph arrive one by one. Before adding edge u-v, find(u) equals find(v). What does that mean?",
+      "options": [
+        "u and v are the same vertex",
+        "The edge would close a cycle, because a path between u and v already exists",
+        "The graph is a tree",
+        "The edge creates a new component"
+      ],
+      "answer": 1,
+      "explanation": "Same root means u and v are already connected, so adding u-v forms a cycle. Kruskal's algorithm skips such edges. The check does not work for directed cycles."
+    }
+  ],
+  "designPrompt": {
+    "title": "A live leaderboard and search service for a game",
+    "prompt": "A multiplayer game has 2,000,000 players. Design the in-memory data structures for one game server that must: (1) suggest player names as a user types, returning the 5 most popular names for the typed prefix; (2) update a player's score (0 to 100,000) about 5,000 times per second and answer 'what is this player's rank?' and 'how many players have scores between a and b?' within a millisecond; (3) report whether two players are in the same alliance, where alliances only ever merge and there are about 50,000 merges per day; and (4) list every player whose score lies in a range, in sorted order, for a moderation tool. For each part, name the structure, give the time and space of each operation with numbers for these sizes, explain what you rejected and why, and describe what happens when the score range or the player count grows 10 times.",
+    "rubric": [
+      "Uses a trie (or compressed trie) for name prefixes, with a cached top-5 list or counts per node so a keystroke costs O(P), and states the memory cost per node and how to bound it",
+      "Uses a Fenwick tree (or segment tree) indexed by score with player counts, so a score change is two O(log M) updates and rank or score-range counts are O(log M), with M = 100,001 giving about 17 steps",
+      "Explains why prefix sums or a sorted array are rejected for the score counts (O(M) or O(n) per update at 5,000 updates per second)",
+      "Uses union-find with union by rank and path compression for alliances, quotes O(α(n)) amortised time with Tarjan's result, and notes that alliances cannot split without a rebuild",
+      "Uses a balanced BST or an equivalent ordered structure keyed by (score, player id) for sorted range listing at O(log n + k), and explains why a plain BST is unsafe with sorted or skewed inserts",
+      "States memory for each structure with numbers, for example about 100,001 integers for the Fenwick tree and 2,000,000 parent and rank entries for union-find",
+      "Describes the effect of 10 times more players or a 10 times wider score range, such as switching to rank-compressed scores or a sharded trie",
+      "Gives time and space complexity for every operation and checks edge cases such as ties in score and players with no alliance"
+    ]
+  }
+}

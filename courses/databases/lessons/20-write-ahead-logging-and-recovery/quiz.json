@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "What must be on disk before PostgreSQL reports COMMIT OK to the client?",
+      "options": [
+        "Every data page the transaction changed",
+        "The WAL up to and including the transaction's commit record",
+        "A checkpoint record",
+        "A full-page image of every changed page"
+      ],
+      "answer": 1,
+      "explanation": "The commit rule only requires the log to be flushed through the commit record. Data pages are written later; checkpoints and full-page images are separate mechanisms."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A dirty data page has LSN 9,000 in its header. The WAL has been flushed up to LSN 8,500. What must happen before the page can be written to disk?",
+      "options": [
+        "Nothing; data pages can be written at any time",
+        "A checkpoint must run",
+        "The WAL must be flushed at least up to LSN 9,000",
+        "The transaction that changed the page must commit"
+      ],
+      "answer": 2,
+      "explanation": "That is the write-ahead rule: log records describing a page's changes reach disk before the page does. Commit is not required; under a steal policy, pages with uncommitted changes may be written."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A team sets fsync = off on a production PostgreSQL server to speed up writes. What is the risk?",
+      "options": [
+        "A crash can corrupt the database, not just lose recent commits",
+        "Only the last 600 ms of commits can be lost",
+        "Replicas fall behind but the primary is safe",
+        "Checkpoints stop running"
+      ],
+      "answer": 0,
+      "explanation": "Without flushes, neither the write-ahead rule nor the commit rule holds on disk, so a crash can leave inconsistent pages. Bounded loss without corruption is what synchronous_commit = off gives."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does WAL volume jump just after a checkpoint begins?",
+      "options": [
+        "The checkpoint record is very large",
+        "Vacuum runs at every checkpoint",
+        "WAL segments are recycled and rewritten",
+        "The first change to each page after a checkpoint logs a full page image"
+      ],
+      "answer": 3,
+      "explanation": "With full_page_writes on, every page touched for the first time after a checkpoint writes an 8 kB image to protect against torn pages. Hot pages all hit this soon after the checkpoint starts."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A server writes 20 MB/s of WAL with max_wal_size = 1GB and checkpoint_timeout = 5min. Using the simplified trigger, how often do checkpoints run during peaks?",
+      "options": [
+        "Every 5 minutes",
+        "About every 51 seconds",
+        "About every 20 seconds",
+        "About every 15 minutes"
+      ],
+      "answer": 1,
+      "explanation": "1,024 MB ÷ 20 MB/s ≈ 51 s, which is shorter than the 300 s timeout, so the size trigger wins. Raising max_wal_size would space them out at the cost of longer recovery."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "During PostgreSQL crash recovery, a WAL record has LSN 700 and its target page has LSN 720 on disk. What happens?",
+      "options": [
+        "The record is applied, overwriting the page",
+        "Recovery fails because the page is newer than the log",
+        "The record is skipped because the page already includes it",
+        "The page is restored from the last base backup"
+      ],
+      "answer": 2,
+      "explanation": "A page LSN at or above the record's LSN means the change is already on the page. Comparing LSNs makes replay idempotent."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why does PostgreSQL's crash recovery not need an undo pass, unlike ARIES?",
+      "options": [
+        "Uncommitted changes are separate row versions that stay invisible without a commit record",
+        "PostgreSQL never writes uncommitted changes to disk",
+        "PostgreSQL forces all pages to disk at commit",
+        "The WAL stores only committed transactions"
+      ],
+      "answer": 0,
+      "explanation": "Under MVCC, a transaction without a commit record is treated as aborted, so its versions fail the visibility rule. Uncommitted changes can reach disk and the WAL logs them; they simply never become visible."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In ARIES, what is the purpose of compensation log records (CLRs)?",
+      "options": [
+        "They store full page images for torn-page repair",
+        "They mark checkpoints",
+        "They record committed transactions for replication",
+        "They log each undo action so a crash during recovery does not undo the same change twice"
+      ],
+      "answer": 3,
+      "explanation": "CLRs make undo itself logged and restartable. Full page images are PostgreSQL's torn-page defence; checkpoints have their own records."
+    }
+  ]
+}

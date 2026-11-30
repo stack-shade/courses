@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A query runs WHERE account_id = $1 AND created_at > $2 ORDER BY created_at LIMIT 50. Which index serves it best?",
+      "options": [
+        "(created_at, account_id)",
+        "(account_id, created_at)",
+        "Two separate indexes, one on account_id and one on created_at",
+        "(created_at) only"
+      ],
+      "answer": 1,
+      "explanation": "account_id is an equality condition, so it goes first. created_at is both the range and the sort, so it goes second: the scan reads one contiguous run of entries, already in order, and stops after 50. With created_at first, the scan reads every account's entries in the range."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "With an index on (country, city, signup_date), which condition cannot be answered with a single contiguous range of index entries?",
+      "options": [
+        "country = 'FR'",
+        "country = 'FR' AND city = 'Lyon'",
+        "country = 'FR' AND city = 'Lyon' AND signup_date > '2026-01-01'",
+        "city = 'Lyon' AND signup_date > '2026-01-01'"
+      ],
+      "answer": 3,
+      "explanation": "Without a condition on the leading column, entries for Lyon are scattered under every country. The other three constrain a leftmost prefix, so their matches are contiguous."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why use INCLUDE (total_cents) instead of adding total_cents as a third key column in PostgreSQL?",
+      "options": [
+        "INCLUDE columns are stored only in leaf entries and are not part of the sort order, so internal pages stay small",
+        "INCLUDE columns can be searched faster than key columns",
+        "Key columns cannot be returned by an index-only scan",
+        "INCLUDE makes the index unique"
+      ],
+      "answer": 0,
+      "explanation": "Both versions can cover the query, but key columns are copied into the sort order and internal pages. INCLUDE columns ride along in the leaves only, which keeps the tree smaller. They cannot be used to search or sort."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A PostgreSQL plan shows Index Only Scan with Heap Fetches: 9,500 for 10,000 rows. What is the most likely cause?",
+      "options": [
+        "The index is missing a column, so PostgreSQL reads the heap for it",
+        "The index is corrupt",
+        "Most heap pages are not marked all-visible in the visibility map, often because the table changes a lot and has not been vacuumed recently",
+        "The query has an ORDER BY"
+      ],
+      "answer": 2,
+      "explanation": "If a column were missing, the planner would not choose an index-only scan at all. Heap fetches happen when the visibility map cannot confirm a page is all-visible. Vacuum sets those bits; writes clear them."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You create CREATE INDEX ON tasks (due_at) WHERE status = 'open'. The application runs a prepared statement WHERE status = $1 ORDER BY due_at LIMIT 10 with $1 = 'open'. The planner sometimes ignores the index. Why?",
+      "options": [
+        "Partial indexes cannot be used with ORDER BY",
+        "When the plan is built without knowing $1, the planner cannot prove the query's condition implies status = 'open'",
+        "Partial indexes only work in SQLite",
+        "LIMIT disables index use"
+      ],
+      "answer": 1,
+      "explanation": "Matching a partial index happens at planning time. A generic plan for a parameterised condition cannot prove the parameter equals 'open'. Writing the literal in the query text fixes it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Logins run WHERE lower(email) = lower($1). There is a unique index on email. What should you do?",
+      "options": [
+        "Nothing; the unique index on email already serves the query",
+        "Add an index on (email, id)",
+        "Change the query to WHERE email LIKE $1",
+        "Create an index on lower(email), or store a normalised email column and query it directly"
+      ],
+      "answer": 3,
+      "explanation": "An index on email stores the raw values, so lower(email) is not sargable against it. An expression index on lower(email), or a normalised column, makes the lookup a direct B-tree search. LIKE does not solve the case problem."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "pg_stat_user_indexes shows idx_scan = 0 on the primary server for an index called users_email_key over the last 7 days. What is the best next step?",
+      "options": [
+        "Check whether it enforces a unique constraint, whether replicas use it, and whether 7 days covers all jobs before dropping it",
+        "Drop it immediately with DROP INDEX",
+        "Rebuild it, since zero scans means it is broken",
+        "Convert it to a partial index"
+      ],
+      "answer": 0,
+      "explanation": "A _key index usually backs a UNIQUE constraint, which matters even if no query scans it. Usage counters are per server, and 7 days may miss monthly jobs. Only after those checks, drop it concurrently."
+    }
+  ]
+}

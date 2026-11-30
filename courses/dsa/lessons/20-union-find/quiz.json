@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "After some unions, parent = [0, 0, 1, 3, 3]. Are elements 2 and 4 in the same set?",
+      "options": [
+        "Yes, because both have a parent",
+        "Yes, because parent[2] and parent[4] are both odd",
+        "No: 2 climbs to root 0 and 4 climbs to root 3",
+        "Cannot tell without the rank array"
+      ],
+      "answer": 2,
+      "explanation": "Follow parents to the roots: 2, then 1, then 0, which points to itself; 4 points to 3, which points to itself. Different roots mean different sets. Ranks only guide merging; they do not decide membership."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why is `parent[a] == parent[b]` a wrong connectivity test?",
+      "options": [
+        "Two connected elements can have different parents and still share a root",
+        "Parents are always equal after path compression",
+        "It is right, but slower than find",
+        "It only fails for roots"
+      ],
+      "answer": 0,
+      "explanation": "In a tree of height 2, a child of the root and a grandchild of the root have different parents but the same root. Always compare find(a) and find(b)."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "With union by rank, why can no tree on n elements be taller than about log₂ n?",
+      "options": [
+        "Because path compression flattens every tree to height 1",
+        "Because a root's rank grows only when two equal-rank trees merge, so rank r needs at least 2^r elements",
+        "Because union always attaches the newer root under the older one",
+        "Because the parent array has only n slots"
+      ],
+      "answer": 1,
+      "explanation": "Each rank increase merges two trees of the same rank, doubling the minimum element count. With n elements the rank, and therefore the height, is at most log₂ n. Path compression is a separate optimisation and does not keep every tree at height 1."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does Tarjan's 1975 analysis say about union-find with both union by rank and path compression?",
+      "options": [
+        "Every single operation takes O(1) worst-case time",
+        "Operations take O(log n) amortised time",
+        "Operations take O(log log n) worst-case time",
+        "m operations take O(m α(m, n)) time, where α is the inverse Ackermann function, and the bound is tight for this algorithm"
+      ],
+      "answer": 3,
+      "explanation": "The bound is amortised over a sequence, not per operation, and α grows so slowly that it is at most 4 in practice. It is not O(1) strictly: Tarjan showed the α factor cannot be removed for this algorithm."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You process undirected edges 1-2, 2-3, 4-5, 3-1 with union-find. What does the fourth edge tell you?",
+      "options": [
+        "Nothing; it merges two sets",
+        "Both ends already share a root, so 3-1 closes a cycle",
+        "The graph is disconnected",
+        "The graph has a directed cycle"
+      ],
+      "answer": 1,
+      "explanation": "1-2 and 2-3 already joined 1 and 3. When an edge's two ends have the same root, a path between them already exists, so the edge completes a cycle. Union-find says nothing about direction."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Friendships can now be removed as well as added, and queries keep coming. What is the main problem with plain union-find?",
+      "options": [
+        "Union-find cannot split a set, because trees do not record which union created which link",
+        "Removal is O(log n), which is too slow",
+        "Path compression stops working",
+        "Ranks become negative"
+      ],
+      "answer": 0,
+      "explanation": "Union-find only supports merging. After compression, the trees do not even reflect the original edges. Options are periodic rebuilds, offline processing in reverse, or a dynamic connectivity structure."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A find walks the path 9, 7, 4, 2 and 2 is the root. What does path compression change?",
+      "options": [
+        "Only parent[9] becomes 2",
+        "The rank of root 2 is reduced to match the new height",
+        "parent[9] and parent[7] become 2; parent[4] already points to 2",
+        "The root moves to 9"
+      ],
+      "answer": 2,
+      "explanation": "Every node on the path is pointed straight at the root. 4 is already a direct child of 2. Ranks are left alone: they become upper bounds rather than exact heights, which the analysis allows."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A recursive find without union by rank is used on 200,000 elements in Python. The first find on a long chain crashes. Why, and what fixes it?",
+      "options": [
+        "The parent list is too long; use a dict",
+        "Path compression is O(n^2); remove it",
+        "The ranks overflow; use union by size",
+        "The recursion goes one frame per level and exceeds Python's recursion limit; use the iterative two-pass find or add union by rank"
+      ],
+      "answer": 3,
+      "explanation": "Without balancing, naive unions can build a chain as long as n, and a recursive find needs one frame per node. An iterative find avoids the stack, and union by rank keeps every path at most about log₂ n long."
+    }
+  ]
+}

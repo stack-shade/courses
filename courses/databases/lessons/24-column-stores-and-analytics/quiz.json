@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A table has 30 columns of about 8 bytes each. A query sums one column over all rows. Ignoring compression and overheads, about how much less data does a column store read than a row store?",
+      "options": ["About 30 times less", "About 2 times less", "The same amount", "About 300 times less"],
+      "answer": 0,
+      "explanation": "The row store reads 30 × 8 = 240 bytes per row; the column store reads 8. That is 30 times less before compression. Compression and skipping can add another order of magnitude, but not from layout alone."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which column benefits most from run-length encoding?",
+      "options": [
+        "A random UUID column",
+        "An order date column in a table sorted by order date",
+        "A free-text comment column",
+        "A floating-point sensor reading with high precision"
+      ],
+      "answer": 1,
+      "explanation": "Sorted data with few distinct values forms long runs, so each run becomes one (value, count) pair. Random or high-precision values almost never repeat consecutively, so RLE would make them bigger."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A status column has 5 distinct strings across 2 billion rows. With dictionary encoding and bit-packing, how large is the encoded column?",
+      "options": ["About 2 GB", "About 8 GB", "About 750 MB", "About 250 MB"],
+      "answer": 2,
+      "explanation": "Five values need 3 bits (2 bits cover only 4). 2,000,000,000 × 3 bits = 6 billion bits = 750 MB. One byte per value would give 2 GB."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why do zone maps skip far more data on a table loaded in time order than on one loaded in random order?",
+      "options": [
+        "Zone maps only work on integer columns",
+        "Random order makes the files smaller",
+        "Time-ordered tables are always compressed with RLE",
+        "In time order each chunk covers a narrow date range, so most chunks' min and max fall outside the filter; in random order every chunk spans nearly all dates"
+      ],
+      "answer": 3,
+      "explanation": "A zone map can skip a chunk only if the filter range misses its min-max interval. Randomly ordered data gives every chunk a wide interval that overlaps almost any filter, so nothing is skipped."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does vectorised execution change compared with the classic iterator model?",
+      "options": [
+        "Operators pass batches of about a thousand values of a column instead of one row, so per-call overhead is amortised and loops can use SIMD",
+        "Queries are run on GPUs only",
+        "Each operator reads directly from disk",
+        "Rows are materialised earlier"
+      ],
+      "answer": 0,
+      "explanation": "The operator tree stays the same, but the unit passed between operators becomes a cache-sized vector. That removes most per-row function calls and branches. It is about CPU efficiency, not about hardware type or disk access."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A query filters on country and returns order_id and amount. What does late materialisation do?",
+      "options": [
+        "Builds full rows first, then filters them",
+        "Scans country to find matching positions, then fetches order_id and amount only at those positions",
+        "Delays the query until the next batch load",
+        "Copies the table into a row store before running"
+      ],
+      "answer": 1,
+      "explanation": "Rows are assembled only from columns needed for the output, and only for positions that passed the filter. Building full rows first would read and decode columns for rows that are thrown away."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An order service writes 3,000 single orders per second. A team proposes making a column store its primary database to speed up reports. What is the main problem?",
+      "options": [
+        "Column stores cannot store numbers",
+        "Column stores cannot run SUM",
+        "Each single-row insert touches every column's compressed, sorted storage, so small writes are slow and fragment the data; keep OLTP in a row store and copy to the column store",
+        "Column stores do not support transactions of any kind"
+      ],
+      "answer": 2,
+      "explanation": "Column layouts are built for large reads and batch writes. Absorbing thousands of tiny inserts needs a delta store or batching, and point updates are expensive. The usual design copies OLTP data to an analytical store via batches or change data capture."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why does compression usually make a column store query faster rather than slower, even though decoding costs CPU?",
+      "options": [
+        "Compressed data is always cached",
+        "Decoding is free on modern CPUs",
+        "Compression removes the need for zone maps",
+        "Scans are usually limited by I/O and memory bandwidth, and simple encodings can be filtered or aggregated without full decoding"
+      ],
+      "answer": 3,
+      "explanation": "Reading 10 times fewer bytes saves more time than light decoding costs, and operators can often work on dictionary codes or RLE runs directly. Decoding is cheap, not free, which is why heavier general-purpose compressors are a tuning choice."
+    }
+  ]
+}

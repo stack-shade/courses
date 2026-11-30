@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does reading `a[500000]` from a Python list take about as long as reading `a[0]`?",
+      "options": [
+        "Python caches recently used indices",
+        "The slots are contiguous and equal-sized, so the address is one calculation",
+        "Lists are stored as balanced trees",
+        "Python scans from the nearer end"
+      ],
+      "answer": 1,
+      "explanation": "Each slot holds an 8-byte pointer, so slot i lives at the start address plus i × 8. No scan is needed, which is why indexing is O(1)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "On CPython 3.11 you observe list capacities 4, 8, 16, 24, 32, 40, 52 as you append. What can you safely rely on in your code?",
+      "options": [
+        "That capacity will be exactly 52 after 41 appends on every Python",
+        "That append never copies the list",
+        "That append is O(1) amortised, because capacity grows in proportion to size",
+        "That capacity always doubles"
+      ],
+      "answer": 2,
+      "explanation": "The exact numbers are an implementation detail that changes between versions. The guarantee you can rely on is amortised O(1) append, which follows from proportional over-allocation. Resizes still copy, and the growth here is not doubling."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which way of building a 1,000,000-character string from single characters is linear on every Python implementation?",
+      "options": [
+        "Append characters to a list, then call \"\".join(parts) once",
+        "s = s + ch in a loop",
+        "s = ch + s in a loop",
+        "s += ch in a loop"
+      ],
+      "answer": 0,
+      "explanation": "join computes the total length and copies each piece once. Repeated + creates a new string each time; CPython sometimes optimises s += ch in place, but PEP 8 says not to rely on it, and prepending is always quadratic."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does `nums = [0, 0, 1]; for x in nums: if x == 0: nums.remove(x)` leave in nums?",
+      "options": [
+        "[1]",
+        "[0, 0, 1]",
+        "It raises RuntimeError",
+        "[0, 1]"
+      ],
+      "answer": 3,
+      "explanation": "Removing the first 0 shifts the list to [0, 1], but the loop moves on to index 1 and sees 1, so the second 0 is never examined. Mutating a list while iterating over it skips elements. Lists, unlike dicts, do not raise an error for this."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You rotate [1, 2, 3, 4, 5, 6, 7] right by k = 3 using three reversals. What does the list look like after the first reversal of the whole list?",
+      "options": [
+        "[7, 6, 5, 4, 3, 2, 1]",
+        "[5, 6, 7, 1, 2, 3, 4]",
+        "[3, 2, 1, 7, 6, 5, 4]",
+        "[5, 6, 7, 4, 3, 2, 1]"
+      ],
+      "answer": 0,
+      "explanation": "The first step reverses everything. Then reversing the first k = 3 items gives [5, 6, 7, 4, 3, 2, 1], and reversing the last 4 gives the answer [5, 6, 7, 1, 2, 3, 4]."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Inside a function, you compute the rotated list `out` and write `a = out`. The caller's list is unchanged. Why?",
+      "options": [
+        "Lists are passed by value",
+        "out was garbage-collected",
+        "Assigning to a parameter rebinds the local name; use a[:] = out to replace the contents",
+        "Python lists are immutable inside functions"
+      ],
+      "answer": 2,
+      "explanation": "Python passes references to objects. a = out makes the local name point at a different list, leaving the caller's object alone. Slice assignment a[:] = out mutates the object the caller holds."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A program does 50,000 `insert(0, x)` calls on a growing Python list. What is the total cost and the best fix?",
+      "options": [
+        "O(n); no fix needed",
+        "O(n²); append at the end and reverse once, or use collections.deque.appendleft",
+        "O(n log n); sort afterwards",
+        "O(n²); preallocate with [None] * n"
+      ],
+      "answer": 1,
+      "explanation": "Each front insert shifts every existing item, about n²/2 moves in total. Appending and reversing once is O(n); a deque supports O(1) appendleft. Preallocating does not stop the shifting."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "For rotate-right with n = 10⁵ and k = 10⁹, why must you compute k % n before looping?",
+      "options": [
+        "Python cannot store 10⁹",
+        "k % n makes the brute force O(n log n)",
+        "Negative k would break otherwise",
+        "Rotating by n returns the original list, so only k mod n steps matter, and looping 10⁹ times would never finish in time"
+      ],
+      "answer": 3,
+      "explanation": "Rotations repeat every n steps, so k = 10⁹ is equivalent to k mod n. Reducing first bounds the work. You must also check n > 0 before taking the modulus."
+    }
+  ]
+}

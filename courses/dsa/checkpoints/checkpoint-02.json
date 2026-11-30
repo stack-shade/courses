@@ -1,0 +1,174 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need to know whether two values in an unsorted list of 10 million integers sum to a target, and memory is very tight. Which approach fits best?",
+      "options": [
+        "A hash set of seen values: O(n) time, O(n) memory",
+        "Sort in place, then opposite-end two pointers: O(n log n) time, O(1) extra memory",
+        "Check every pair: O(n²) time, O(1) memory",
+        "A sliding window over the unsorted list"
+      ],
+      "answer": 1,
+      "explanation": "With tight memory, an in-place sort plus two pointers uses O(1) extra space and stays fast. The hash set is faster but needs O(n) memory. A sliding window has no meaning for pairs that need not be adjacent."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which statement correctly justifies moving the left pointer in the sorted pair-sum loop when a[lo] + a[hi] < target?",
+      "options": [
+        "a[lo] is the smallest value, so it is never useful",
+        "Moving lo keeps the loop O(n)",
+        "a[hi] has already been checked against every value",
+        "Every remaining partner of a[lo] is at most a[hi], so every sum with a[lo] is below the target"
+      ],
+      "answer": 3,
+      "explanation": "The move is safe because a[lo] cannot be part of any answer. That is the invariant argument. Linear time is a consequence of each move removing one element, not the reason the move is correct."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which problem can a variable-size sliding window solve correctly in O(n)?",
+      "options": [
+        "Longest subarray with at most 3 distinct values",
+        "Count subarrays with sum exactly k when values may be negative",
+        "Shortest subarray with sum at least k when values may be negative",
+        "Maximum of every window of size k, using a running max"
+      ],
+      "answer": 0,
+      "explanation": "The number of distinct values is monotone in the window size, so shrinking is well defined. Negative values break the sum-based rules, and a running max cannot be undone when the max leaves."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "a = [2, -1, 1, 2] and k = 2. How many subarrays sum to 2?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "Prefixes are 0, 2, 1, 2, 4. Subarrays summing to 2: [2], [2, -1, 1], [-1, 1, 2] and [2] at the end. That is 4, which the prefix-map pass finds in one O(n) scan."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You must apply 500,000 updates of the form 'add v to a[l..r]' to an array of 1,000,000 zeros, then print the array once. What is the cost with a difference array?",
+      "options": [
+        "O(n · u), about 5 × 10¹¹",
+        "O(u log n)",
+        "O(n + u), about 1.5 million steps plus the final prefix sum",
+        "O(n log n)"
+      ],
+      "answer": 2,
+      "explanation": "Each update writes two cells, so u updates cost O(u), and one prefix sum over n cells costs O(n). Updating each range directly could cost up to n per update."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In the half-open lower_bound loop, a programmer writes lo = mid instead of lo = mid + 1. What happens when lo = 4 and hi = 5 and a[4] < x?",
+      "options": [
+        "The loop ends with the correct answer",
+        "It reads past the end of the list",
+        "It returns 5 immediately",
+        "The loop never ends, because mid = 4 and lo stays 4"
+      ],
+      "answer": 3,
+      "explanation": "mid = (4 + 5) // 2 = 4. Setting lo = mid leaves lo at 4, so the range never shrinks. Moving to mid + 1 guarantees progress."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which values do bisect.bisect_left(a, 7) and bisect.bisect_right(a, 7) return for a = [1, 7, 7, 7, 9]?",
+      "options": [
+        "1 and 4",
+        "1 and 3",
+        "0 and 4",
+        "2 and 4"
+      ],
+      "answer": 0,
+      "explanation": "bisect_left is lower_bound: the first index with a value >= 7 is 1. bisect_right is upper_bound: the first index with a value > 7 is 4. Their difference, 3, is the number of 7s."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You binary search on the answer for the minimum number of servers that can handle a load, testing feasibility with a simulation that takes O(n). The answer lies between 1 and 1,000,000. What is the total cost?",
+      "options": [
+        "O(n)",
+        "O(n · 1,000,000)",
+        "O(n log 1,000,000), about 20 simulations",
+        "O(log n)"
+      ],
+      "answer": 2,
+      "explanation": "Binary search over a range of R values needs about log₂ R checks, and each check costs O(n). log₂ 10⁶ ≈ 20, so about 20 simulations."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Which sort keeps equal keys in input order, guarantees O(n log n) in the worst case, and needs O(n) extra memory?",
+      "options": [
+        "Quicksort",
+        "Heap sort",
+        "Counting sort",
+        "Merge sort"
+      ],
+      "answer": 3,
+      "explanation": "Merge sort is stable and O(n log n) in every case, at the cost of an O(n) merge buffer. Quicksort and heap sort are not stable; counting sort is stable but costs O(n + k)."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Why does counting sort not contradict the Ω(n log n) lower bound?",
+      "options": [
+        "The lower bound only applies to recursive sorts",
+        "Counting sort is not a comparison sort: it uses keys as array indices",
+        "Counting sort is O(n log n) in the worst case",
+        "The bound only holds for n greater than 1,000"
+      ],
+      "answer": 1,
+      "explanation": "The decision-tree bound covers algorithms that learn about the order only by comparing pairs. Counting sort reads key values directly, so the bound does not apply. Its O(n + k) cost depends on the key range."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A list holds 2,000 integers and you must return every distinct triple summing to zero. Which plan is best?",
+      "options": [
+        "Sort, then for each first value run two pointers on the rest, skipping equal neighbours: O(n²)",
+        "Three nested loops plus a set of sorted tuples: O(n³)",
+        "Prefix sums with a hash map: O(n)",
+        "Binary search for the third value inside two loops: O(n² log n) with no duplicate handling"
+      ],
+      "answer": 0,
+      "explanation": "Sorting plus two pointers gives O(n²), about 4 million steps for n = 2,000, and duplicates are skipped in the sorted order. Prefix sums apply to contiguous subarrays, not arbitrary triples."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "You must find the length of the longest stretch of a string with no repeated character. Which combination of technique and complexity is right?",
+      "options": [
+        "Binary search on the length, O(n log n), and nothing better exists",
+        "Sort the characters first, O(n log n)",
+        "Sliding window with a last-seen index map, O(n) time, O(alphabet) space",
+        "Prefix sums over character codes, O(n)"
+      ],
+      "answer": 2,
+      "explanation": "The window grows with R and jumps L past the earlier copy of a repeated character, checking that the copy is inside the window. Each index enters and leaves once. Sorting destroys the order the question is about."
+    }
+  ],
+  "designPrompt": {
+    "title": "Fast queries over a day of payment events",
+    "prompt": "A payment service writes one record per transaction: timestamp in seconds since midnight, merchant ID, and amount in cents, which can be negative for refunds. A day has up to 5,000,000 records, loaded once at midnight in arbitrary order. Design the data preparation and the algorithms for these queries, run up to 1,000,000 times the next day: (1) total amount between two timestamps; (2) the number of transactions in a time range; (3) for one merchant, the number of contiguous runs of its transactions (in time order) whose amounts sum to exactly a target; (4) the busiest 60-second window of the day by transaction count; (5) the smallest per-second processing capacity that would have cleared the day's queue within 10 seconds of each second's arrivals. For each query, name the pattern, give time and space complexity for preparation and per query, and say what breaks if records start arriving during the day.",
+    "rubric": [
+      "Sorts records by timestamp once (O(n log n)), states that Python's sort is stable Timsort, and keeps per-merchant lists in time order",
+      "Answers range totals with a prefix sum array over the sorted records and finds the index range with lower_bound and upper_bound (bisect_left and bisect_right), giving O(log n) per query",
+      "Counts transactions in a time range as upper_bound minus lower_bound, with correct handling of inclusive and exclusive ends",
+      "Counts exact-sum runs per merchant with prefix sums plus a hash map, and explains why a sliding window fails because refunds make amounts negative",
+      "Finds the busiest 60-second window with a fixed-size sliding window (or two pointers over sorted timestamps) in O(n)",
+      "Frames the capacity question as binary search on the answer with a monotone feasibility simulation, and states O(n log C) cost and the search range",
+      "Uses 64-bit integers or notes Python's arbitrary precision for prefix sums of 5,000,000 amounts",
+      "Explains that live inserts invalidate prefix arrays and sorted arrays, and proposes a Fenwick tree or periodic rebuilds with the trade-off stated"
+    ]
+  }
+}

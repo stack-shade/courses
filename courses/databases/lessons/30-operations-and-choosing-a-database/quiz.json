@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need to recover a database to 10:14 this morning, before a bad UPDATE at 10:15. Which backup setup makes this possible?",
+      "options": [
+        "A nightly pg_dump",
+        "Two synchronous replicas",
+        "A physical base backup from before 10:14 plus continuously archived WAL",
+        "A logical replication subscriber"
+      ],
+      "answer": 2,
+      "explanation": "Point-in-time recovery replays archived WAL on top of a base backup and stops at the target. A dump captures one moment only, and replicas and subscribers apply the bad UPDATE too."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which is an advantage of pg_dump over pg_basebackup?",
+      "options": [
+        "It can be restored into a newer major version and allows restoring a single table",
+        "It restores faster for large databases",
+        "It supports point-in-time recovery",
+        "It copies every database and role in the cluster by default"
+      ],
+      "answer": 0,
+      "explanation": "Logical dumps are portable and selective. Physical backups restore faster and support PITR. pg_dump covers one database; roles need pg_dumpall --globals-only."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A 1 TB database restores files at 250 MB/s and replays WAL at 100 MB/s. It writes 60 GB of WAL per day. With base backups every 3 days, what is the worst-case restore time?",
+      "options": [
+        "About 67 minutes",
+        "About 30 minutes",
+        "About 97 minutes",
+        "About 4 hours"
+      ],
+      "answer": 2,
+      "explanation": "Copy: 1,000 GB / 0.25 GB/s = 4,000 s, about 67 minutes. Replay: 3 × 60 = 180 GB / 0.1 GB/s = 1,800 s, 30 minutes. Total about 97 minutes. Forgetting replay gives 67."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why should a point-in-time restore go to a new server instead of over the damaged database?",
+      "options": [
+        "PostgreSQL forbids restoring over an existing data directory",
+        "The new server will be faster",
+        "Restoring over it would also restore the bad change",
+        "The damaged database still holds the good writes made after the recovery target, which you may need to copy back"
+      ],
+      "answer": 3,
+      "explanation": "Recovery stops before the mistake, so it also drops every good write after that point. Keeping the damaged server lets you recover those writes and compare results."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "The backup job has reported success every night for a year. What is the strongest evidence that you can actually restore?",
+      "options": [
+        "The backup files exist and have plausible sizes",
+        "An automated weekly drill restores them to a scratch server, runs data checks and records the restore time",
+        "The backup tool's documentation",
+        "Replication lag is low"
+      ],
+      "answer": 1,
+      "explanation": "Only an actual restore proves the backup is complete, readable and fast enough. File sizes miss corruption, missing WAL and slow restores."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which signal should normally create a ticket rather than page someone at night?",
+      "options": [
+        "Disk usage on the primary crossed 80%",
+        "The primary is unreachable",
+        "Error rate for checkout is above target",
+        "p99 query latency has been far above target for 10 minutes"
+      ],
+      "answer": 0,
+      "explanation": "Disk at 80% is a slow-building cause with hours or days of warning. The others are symptoms users feel now. Paging on causes trains people to ignore pages."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You must move a 4 TB, always-busy database to a new major version with only seconds of write downtime. Which path fits?",
+      "options": [
+        "pg_dump and pg_restore",
+        "Physical streaming replication to a new-version standby",
+        "Logical replication from the old version to the new, then a quick switchover",
+        "Restart with new binaries, as for a minor release"
+      ],
+      "answer": 2,
+      "explanation": "Logical replication can cross major versions and keeps the new server current until a short cutover. Streaming replication requires the same major version, and a dump of 4 TB takes far too long."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A team proposes adding a graph database for a 'reports to' org chart of 3,000 employees, queried a few times a minute. They run PostgreSQL. What is the best recommendation?",
+      "options": [
+        "Adopt the graph database, since org charts are graphs",
+        "Move all data to the graph database",
+        "Add a wide-column store instead",
+        "Use a recursive CTE in PostgreSQL; a second database adds operations work for no measured gain, and record when to revisit"
+      ],
+      "answer": 3,
+      "explanation": "A small hierarchy at low query rates is easily served by a recursive query. A new store means new backups, monitoring, upgrades and on-call load. The decision record notes what would justify revisiting."
+    }
+  ]
+}

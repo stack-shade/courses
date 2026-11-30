@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why can't a hash set answer \"which stored words start with 'ca'?\" efficiently?",
+      "options": [
+        "Hash sets cannot store strings",
+        "Hashing scatters words with the same prefix across unrelated buckets, so you must check every word",
+        "Hash lookups are O(n) for strings",
+        "Hash sets only store one word per prefix"
+      ],
+      "answer": 1,
+      "explanation": "A good hash function deliberately spreads similar keys apart, so there is no region of the table that holds all 'ca' words. Exact membership is fast, but prefix questions need a structure that groups by prefix, like a trie or a sorted list."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A trie holds 1,000 words and another holds 10 million. How does search(\"banana\") compare between them?",
+      "options": [
+        "About 6 steps in both, one per character",
+        "About 10 steps vs about 23 steps, like binary search",
+        "10,000 times slower in the larger trie",
+        "Constant time in both, like a hash set"
+      ],
+      "answer": 0,
+      "explanation": "Trie operations cost O(L), one child lookup per character, independent of how many words are stored. The binary-search figures describe a balanced BST, which costs O(log n) comparisons."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A trie stores \"cart\" and \"care\". Which calls return True?",
+      "options": [
+        "search(\"car\") and starts_with(\"car\")",
+        "Only search(\"car\")",
+        "starts_with(\"car\") but not search(\"car\")",
+        "Neither, because \"car\" was never inserted"
+      ],
+      "answer": 2,
+      "explanation": "The path c-a-r exists because both words pass through it, so starts_with is True. No word ends at that node, so its end flag is False and search is False."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You need \"how many stored words start with p?\" thousands of times per second, while words are also being added. What is the best design?",
+      "options": [
+        "Collect all completions under p and count them each time",
+        "Keep a counter on each trie node, incremented on every node an insert passes through",
+        "Store all words in a list and count with startswith",
+        "Rebuild the trie after every insert"
+      ],
+      "answer": 1,
+      "explanation": "With counters, a query is a single O(P) walk and an insert stays O(L). Collecting completions costs the size of the subtree, which can be huge for short prefixes."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A wildcard search for \"c.t\" runs on a trie. What happens at the \".\"?",
+      "options": [
+        "The search fails, because '.' is not a stored character",
+        "The search tries all 26 letters of the alphabet",
+        "The search skips one level without checking anything",
+        "The search branches into every existing child of the current node"
+      ],
+      "answer": 3,
+      "explanation": "A wildcard matches any one character, so each existing child is a candidate. Iterating over existing children instead of the whole alphabet keeps the search small, because most letters have no child."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You must store 5 million random 128-bit IDs (as 32 hex characters) and only check membership. Which structure fits best?",
+      "options": [
+        "A trie with dict children",
+        "A trie with 16-slot array children",
+        "A hash set",
+        "A compressed trie, because IDs share long prefixes"
+      ],
+      "answer": 2,
+      "explanation": "Random IDs share almost no prefixes, so a trie needs close to one node per character, tens of millions of nodes. Membership alone does not need prefixes, so a hash set is much smaller and just as fast."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You delete \"car\" from a trie that also stores \"cart\". What should change?",
+      "options": [
+        "Clear the end flag on the \"car\" node and remove nothing, because \"cart\" still needs it",
+        "Remove the c, a and r nodes",
+        "Remove the \"car\" node and reattach \"t\" to \"ca\"",
+        "Nothing; tries cannot delete words"
+      ],
+      "answer": 0,
+      "explanation": "The r node still has a child on the path to \"cart\", so it must stay. Only the end flag changes. Pruning happens only for nodes left with no children and no end flag."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A word list of 200,000 entries changes once a month and needs prefix lookups. What is a simpler, more memory-efficient alternative to a trie?",
+      "options": [
+        "A hash set of every prefix of every word",
+        "A sorted list with bisect to find the first match, then read matches in order",
+        "A balanced BST keyed by word length",
+        "A queue of words"
+      ],
+      "answer": 1,
+      "explanation": "In a sorted list, all words sharing a prefix sit next to each other. Binary search finds the start in O(L log n), and the matches follow. With rare updates, the O(n) insert cost of a list does not matter. Storing every prefix in a hash set multiplies memory instead."
+    }
+  ]
+}

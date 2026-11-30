@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which property of a problem most strongly suggests a stack?",
+      "options": [
+        "Items must be processed in the order they arrived",
+        "The most recent unfinished item must be handled before older ones",
+        "You need the smallest item at any time",
+        "You need random access by position"
+      ],
+      "answer": 1,
+      "explanation": "Last in, first out matches nesting: the latest open bracket, call or edit is resolved first. Arrival order is a queue, and smallest-first is a heap."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`is_balanced` returns `not stack` at the end instead of `True`. Which input does that catch?",
+      "options": [
+        "`)(`",
+        "`([)]`",
+        "`((`",
+        "`{}`"
+      ],
+      "answer": 2,
+      "explanation": "`((` never fails a match during the scan, but two openers remain on the stack. `)(` and `([)]` fail inside the loop, and `{}` is balanced."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Evaluating the postfix tokens `9 3 -` with a stack, what goes wrong if the code does `a = pop(); b = pop(); push(a - b)`?",
+      "options": [
+        "Nothing; subtraction order does not matter",
+        "It raises IndexError",
+        "It returns 6 because the stack reverses twice",
+        "It returns -6, because the first pop is the right operand"
+      ],
+      "answer": 3,
+      "explanation": "The stack holds 9 then 3, so the first pop gives 3, the right operand. Computing a - b gives 3 - 9 = -6 instead of 6."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "The next-greater algorithm has a while loop inside a for loop. Why is its total time O(n)?",
+      "options": [
+        "Each index is pushed once and popped at most once, so the inner loop runs at most n times in total",
+        "The inner loop runs at most once per outer iteration",
+        "The stack never holds more than log n items",
+        "Python optimises nested loops over lists"
+      ],
+      "answer": 0,
+      "explanation": "One step can pop many items, as when 8 pops three in the example, but each item can be popped only once ever. Summed over the scan, pops are bounded by pushes, which is n."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "For next greater element (scanning left to right), what order do the values of the indices on the stack have from bottom to top?",
+      "options": [
+        "Increasing",
+        "Sorted by index only, values in any order",
+        "Decreasing",
+        "Alternating"
+      ],
+      "answer": 2,
+      "explanation": "Any value above a smaller one would already have popped it, because it is that smaller value's next greater element. So waiting values decrease from bottom to top."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A recursive depth-first search crashes with RecursionError on a graph that is a chain of 50,000 nodes. What is the best fix?",
+      "options": [
+        "Set the recursion limit to 10 million",
+        "Rewrite it with an explicit stack in a loop",
+        "Use breadth-first search because it is always faster",
+        "Sort the nodes first"
+      ],
+      "answer": 1,
+      "explanation": "An explicit list-based stack has no depth limit beyond memory. Raising the recursion limit very high can crash the interpreter by overflowing the C stack. BFS changes the visit order, which may not be what the problem needs."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "For daily temperatures `[30, 60, 90]`, what does the 'days until warmer' monotonic stack return, and why does it store indices?",
+      "options": [
+        "`[1, 1, 0]`; the answer is a distance, which needs positions",
+        "`[60, 90, -1]`; indices are only an optimisation",
+        "`[2, 1, 0]`; indices let it skip ahead",
+        "`[1, 1, 1]`; the last day compares with the first"
+      ],
+      "answer": 0,
+      "explanation": "Each day is beaten by the very next day, so the distances are 1 and 1, and the last day gets 0. Storing values would lose the position needed to compute `i - j` and to know where to write the answer."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In the largest-rectangle-in-a-histogram solution, why append a 0 to the heights?",
+      "options": [
+        "To avoid an empty list",
+        "To make the stack strictly increasing",
+        "To handle negative heights",
+        "To force every remaining bar off the stack so its rectangle is measured"
+      ],
+      "answer": 3,
+      "explanation": "Bars still on the stack at the end never met a shorter bar on their right, so their rectangles were never computed. A final height of 0 is shorter than everything and pops them all."
+    }
+  ]
+}

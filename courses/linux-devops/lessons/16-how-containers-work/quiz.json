@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Inside a container, `ps aux` shows only your app as PID 1, while the host shows hundreds of processes. Which kernel features make this happen?",
+      "options": [
+        "A cgroup with pids.max set to 1",
+        "A PID namespace plus a mount namespace with its own /proc",
+        "The user namespace mapping UID 0 to an unprivileged user",
+        "Overlayfs hiding the host's /proc directory with a whiteout"
+      ],
+      "answer": 1,
+      "explanation": "The PID namespace gives the container its own process numbering, and ps reads /proc, so the container also needs its own /proc mount. pids.max limits how many processes may exist; it does not hide others."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A container started with `--memory 512m` exits with code 137. What is the most likely cause, and how do you confirm it?",
+      "options": [
+        "It received SIGTERM and exited cleanly; check the app logs",
+        "It used too much CPU; check cpu.max",
+        "It hit memory.max and the OOM killer sent SIGKILL; check OOMKilled in docker inspect or memory.events",
+        "The image was corrupted; re-pull it"
+      ],
+      "answer": 2,
+      "explanation": "137 is 128 + 9, which is SIGKILL. With a memory limit, the usual sender is the OOM killer acting inside the cgroup. CPU limits only throttle and never kill."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A container is given `--cpus 0.25`. What does its cpu.max contain, and what happens when it is busy?",
+      "options": [
+        "25000 100000; it is throttled after 25 ms of CPU time in each 100 ms period",
+        "25 100; it is killed when it exceeds 25%",
+        "max 100000; the limit only applies when other containers compete",
+        "250000 100000; it may use up to 2.5 CPUs"
+      ],
+      "answer": 0,
+      "explanation": "cpu.max holds a quota and a period in microseconds. 0.25 CPUs is 25,000 µs per 100,000 µs. Hitting the quota pauses the group until the next period. Sharing under contention is cpu.weight, not cpu.max."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An app appends one line to a 500 MB file that came from the image. What happens on overlayfs?",
+      "options": [
+        "Only the new line is written to the upper layer",
+        "The write fails because image layers are read-only",
+        "The lower layer is modified in place and every container sees the change",
+        "The whole 500 MB file is copied up to the container's upper layer, then modified"
+      ],
+      "answer": 3,
+      "explanation": "Overlayfs copies up whole files on the first write. The lower layer never changes, so other containers are unaffected, but this container pays a 500 MB copy. Large mutable files belong in volumes."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A Dockerfile downloads a 300 MB archive in one step, extracts it, and deletes the archive in the next step. How big is the image?",
+      "options": [
+        "Only the extracted files, because the archive was deleted",
+        "It still includes the 300 MB archive, because the delete only adds a whiteout in a later layer",
+        "Zero extra, because Docker deduplicates deleted files",
+        "It depends on whether the container is running"
+      ],
+      "answer": 1,
+      "explanation": "Each step is a layer, and layers are immutable. The delete step hides the archive with a whiteout but the earlier layer still ships it. Download and delete in the same step, or use a separate build stage."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why can two images that both start FROM the same base image share disk space on a host?",
+      "options": [
+        "Layers are content-addressed by digest, so identical layers have identical digests and are stored once",
+        "Docker compresses all images together",
+        "The kernel deduplicates memory pages between containers",
+        "Both images are flattened into a single layer"
+      ],
+      "answer": 0,
+      "explanation": "The OCI image manifest refers to each layer by the hash of its bytes. The same bytes give the same digest, so the registry and the host keep one copy."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your team must run code uploaded by unknown customers. Why are plain containers not enough on their own?",
+      "options": [
+        "Containers cannot limit memory",
+        "Containers cannot run Python code",
+        "All containers share the host kernel, so a kernel exploit can reach the host and other tenants",
+        "Containers always run as root"
+      ],
+      "answer": 2,
+      "explanation": "The isolation boundary of a container is the kernel's system call interface. For untrusted code, teams add a sandboxed runtime or a lightweight VM per workload. Containers can run as non-root and do limit memory."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Your app runs as PID 1 in a container and has no SIGTERM handler. What happens on `docker stop`?",
+      "options": [
+        "It exits immediately with the default SIGTERM action",
+        "Nothing until the grace period ends, then the runtime sends SIGKILL",
+        "Docker restarts the container",
+        "The kernel converts SIGTERM to SIGINT"
+      ],
+      "answer": 1,
+      "explanation": "PID 1 in a PID namespace does not get default actions for signals it has not handled, so SIGTERM is ignored. After the timeout (10 s by default in Docker) SIGKILL ends it. Handle SIGTERM or use --init."
+    }
+  ]
+}

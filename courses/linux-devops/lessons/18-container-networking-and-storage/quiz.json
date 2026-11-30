@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Two containers are on Docker's default `bridge` network. The api container fails to connect to `db:5432` with 'name not found'. What is the best fix?",
+      "options": [
+        "Publish port 5432 on the db container",
+        "Create a user-defined network and attach both containers to it",
+        "Hard-code db's current IP address in the api config",
+        "Add EXPOSE 5432 to the db image"
+      ],
+      "answer": 1,
+      "explanation": "The default bridge network has no name resolution between containers. User-defined networks use Docker's embedded DNS, so names resolve. IP addresses change on restart, and publishing or EXPOSE do not add DNS."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A host firewall front end allows only ports 22 and 443, yet a container started with `-p 6379:6379` is reachable from the internet. Why?",
+      "options": [
+        "Redis disables the firewall on start",
+        "The firewall only applies to UDP",
+        "Published ports are implemented as kernel NAT and filter rules that can take effect before rules added by some firewall front ends",
+        "Port 6379 is always open on Linux"
+      ],
+      "answer": 2,
+      "explanation": "Docker programs its own DNAT and filter rules for published ports, and its documentation warns that these can bypass rules set through tools such as ufw. Remove the publish or bind it to 127.0.0.1."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which command lets you reach a containerised database from the host or an SSH tunnel, but not from other machines?",
+      "options": [
+        "docker run -p 127.0.0.1:5432:5432 postgres:16",
+        "docker run -p 5432:5432 postgres:16",
+        "docker run -P postgres:16",
+        "docker run --network host postgres:16"
+      ],
+      "answer": 0,
+      "explanation": "Binding the published port to 127.0.0.1 keeps it on loopback. The other options listen on all interfaces, either through publishing or by sharing the host's network namespace."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You upgrade a database by removing its container and starting a new one from a newer patch image. The data is gone. What was missing?",
+      "options": [
+        "A restart policy",
+        "A healthcheck",
+        "A user-defined network",
+        "A named volume mounted at the database's data directory"
+      ],
+      "answer": 3,
+      "explanation": "Without a volume, the data lived in the container's writable layer, which docker rm deletes. A named volume outlives the container and is reattached to the new one."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A container running as UID 10001 cannot write to a bind mount of `/srv/uploads`, which is owned by UID 1000 with mode 755. What explains this?",
+      "options": [
+        "Bind mounts are always read-only",
+        "Bind mounts keep host ownership and permissions, and UID 10001 has no write permission there",
+        "Overlayfs copy-up failed",
+        "The container needs --privileged to write files"
+      ],
+      "answer": 1,
+      "explanation": "A bind mount is the host directory itself, so host UIDs and modes apply. Change the directory's owner, align UIDs, or use a named volume. --privileged is never the right fix for this."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You want a proxy that can reach the api, but must never be able to open a connection to the database. Which layout achieves this?",
+      "options": [
+        "Put all three on one network and rely on passwords",
+        "Use --network host for the proxy",
+        "Proxy on a frontend network, db on a backend network, api attached to both",
+        "Publish the database on 127.0.0.1"
+      ],
+      "answer": 2,
+      "explanation": "Containers on different networks cannot reach each other unless one is attached to both. Only the api bridges the tiers, so the proxy has no route to the database."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which is the safest way to back up a running PostgreSQL container's data?",
+      "options": [
+        "Run pg_dump through docker exec and copy the result to another machine",
+        "tar the volume directory while the database is writing",
+        "docker commit the container to an image",
+        "Copy the container's overlay upper directory"
+      ],
+      "answer": 0,
+      "explanation": "A logical dump through the database gives a consistent snapshot. Copying live files can capture a half-written state, and docker commit does not include volume contents. Storing the dump off the host protects against disk loss."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You mount an empty named volume at /app/static, where the image already contains files. What happens?",
+      "options": [
+        "The image files are hidden and the directory appears empty",
+        "Docker refuses to start the container",
+        "The volume is deleted",
+        "Docker copies the image's files into the volume, so they appear"
+      ],
+      "answer": 3,
+      "explanation": "Docker pre-populates an empty named volume with the image content at that path. A bind mount, by contrast, hides the image's files."
+    }
+  ]
+}

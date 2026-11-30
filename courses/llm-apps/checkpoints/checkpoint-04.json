@@ -1,0 +1,158 @@
+{
+  "title": "Checkpoint 4: Tools and agents",
+  "module": "tools-and-agents",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A model returns a tool call to refund_order with amount_cents 50000 for an order whose total is 4,000 cents. Strict schema mode was on. What should have stopped the refund?",
+      "options": [
+        "Strict mode, because the schema had a minimum of 1",
+        "The model, because it should know the order total",
+        "The executor, by reading the order total from the database and rejecting amounts above it",
+        "Nothing; schema-valid calls must be executed"
+      ],
+      "answer": 2,
+      "explanation": "A schema guarantees shape, not truth. Business rules such as 'refund at most the order total' must be checked in the executor with data from your own systems, never from the model's arguments."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The model returns three tool calls in one reply. Two succeed and one fails validation. What must the next request contain?",
+      "options": [
+        "The assistant message with all three calls, then one tool result per call id, including an error result for the failed one",
+        "Only the two successful results",
+        "A new user message describing the failure",
+        "Nothing; restart the conversation"
+      ],
+      "answer": 0,
+      "explanation": "Every tool call needs a matching result, and a failed call should get an error result the model can act on. Leaving a call without a result usually makes the API reject the request."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An agent's step n sends 2,000 + 1,500 × (n − 1) input tokens. About how many input tokens does a 20-step run use in total?",
+      "options": ["40,000", "70,000", "325,000", "600,000"],
+      "answer": 2,
+      "explanation": "2,000 × 20 + 1,500 × (20 × 19 / 2) = 40,000 + 285,000 = 325,000. The history is resent every step, so totals grow roughly with the square of the step count."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An agent alternates between read_file('a.py') and read_file('b.py') for 8 steps. Its harness limits identical calls to 3. Which stop condition would catch this earliest?",
+      "options": [
+        "The identical-call limit",
+        "A token budget of 1 million",
+        "A wall-clock limit of 10 minutes",
+        "A cycle or 'no new information' check over recent calls"
+      ],
+      "answer": 3,
+      "explanation": "Each call repeats only 4 times over 8 steps, and the identical-call limit fires only on the 4th repeat of one call, around step 7. A cycle detector notices A, B, A, B by step 4, and the reads add no new information after step 2."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What did the ReAct paper (Yao et al., 2022) show?",
+      "options": [
+        "Models should never reason before acting",
+        "Interleaving reasoning traces with actions and observations beat reasoning-only and acting-only prompting on several tasks",
+        "Multi-agent systems always beat single agents",
+        "Tool calls must be made in parallel"
+      ],
+      "answer": 1,
+      "explanation": "ReAct alternates Thought, Action and Observation. Reasoning helps plan and recover; actions ground the model in real data. Today's native tool calling runs the same loop with structured calls."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In MCP, which pairing of primitive and controller is correct?",
+      "options": [
+        "Tools: user-controlled; prompts: model-controlled",
+        "Resources: model-controlled; tools: application-controlled",
+        "Tools: model-controlled; resources: application-controlled; prompts: user-controlled",
+        "All three are model-controlled"
+      ],
+      "answer": 2,
+      "explanation": "The model decides to call tools (with the host's approval), the application decides which resources to read into context, and users pick prompts, for example as slash commands."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A third-party MCP server you connected over stdio turns out to be malicious. Which mitigation limits the damage most directly?",
+      "options": [
+        "Running it in a sandbox or container that mounts only the project directory, with scoped credentials",
+        "Switching it to Streamable HTTP",
+        "Giving its tools longer descriptions",
+        "Lowering the model's temperature"
+      ],
+      "answer": 0,
+      "explanation": "A stdio server runs as a local process with your user's rights unless you confine it. A sandbox and narrow credentials bound what it can read or change. Changing the transport or the model does not change what the code can do."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A long agent session keeps losing the customer's order id after compaction. What is the best fix?",
+      "options": [
+        "Turn compaction off",
+        "Move the order id into a pinned section that every call includes and compaction never touches",
+        "Compact more often",
+        "Use a lower compaction threshold of 40%"
+      ],
+      "answer": 1,
+      "explanation": "Summaries are lossy, so facts that must survive belong in a pinned section. Turning compaction off brings back overflow and cost; changing the threshold does not stop the summary from dropping the id."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Why should stable content such as the system prompt and tool definitions come first in the assembled context?",
+      "options": [
+        "Models read only the first section",
+        "It hides the tools from prompt injection",
+        "APIs reject prompts with tools at the end",
+        "Prompt caches match on an exact prefix, so a stable start lets later calls reuse the cache"
+      ],
+      "answer": 3,
+      "explanation": "Caching relies on an identical prefix. Inserting changing content such as a fresh summary above the tool definitions makes every call a cache miss."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Every invoice goes through the same steps: extract fields, validate totals, classify the expense, write a summary. Which design fits best?",
+      "options": [
+        "A prompt chain workflow with code gates between steps",
+        "An orchestrator agent that plans the steps for each invoice",
+        "Five agents that discuss each invoice",
+        "A single agent loop with a 50-step budget"
+      ],
+      "answer": 0,
+      "explanation": "The steps are known in advance, so a workflow gives fixed cost, testable steps and clear traces. Agents add cost and variability without a benefit when the path never changes."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "An orchestrator fans out to 5 workers that each succeed 85% of the time. Approximately how likely is it that all 5 succeed without retries, and with one retry each?",
+      "options": [
+        "85% and 99%",
+        "44% and 89%",
+        "60% and 75%",
+        "15% and 30%"
+      ],
+      "answer": 1,
+      "explanation": "0.85⁵ ≈ 0.44. With one retry, each worker succeeds with 1 − 0.15² = 0.9775, and 0.9775⁵ ≈ 0.89. Success rates compound across workers, so retries and partial results matter."
+    }
+  ],
+  "designPrompt": {
+    "title": "An IT helpdesk agent with real tools",
+    "prompt": "Design an assistant for a 2,000-person company's IT helpdesk. Employees chat with it to reset passwords, check the status of laptop orders, request software licences (which need manager approval above a cost threshold), and diagnose VPN problems by reading logs. It must use the company's identity system, the asset database, the licence store and a log search service, some of which are exposed as MCP servers maintained by other teams. Sessions can run for an hour of back-and-forth. Describe the tools and how they are defined, the agent loop and its budgets, how MCP servers are connected and trusted, how context and memory are managed, and where you use fixed workflows instead of agents. Put numbers on token cost and failure risk.",
+    "rubric": [
+      "Defines a small set of task-shaped tools with clear names, descriptions and JSON Schemas, separates read tools from write tools, and returns small results and actionable errors",
+      "Takes identity and permissions from the authenticated session, never from model arguments; applies least privilege, confirmation for writes such as password resets and licence requests, idempotency keys and audit logs",
+      "Runs the agent loop with explicit step, token or money and time budgets set from eval data, plus repeat, cycle and error limits, and returns a status and summary when it stops early",
+      "Connects MCP servers with an allowlist and pinned versions, enables only needed tools, treats descriptions and results as untrusted, scopes credentials per server, sandboxes local servers and re-approves on definition changes",
+      "Assembles context per call with a budget per section, stubs old log-search results, keeps recent turns verbatim, compacts older turns and pins facts such as the ticket id and the employee's device",
+      "Adds long-term memory only for trusted facts with source and time, with user visibility and deletion, and defends against memory poisoning from log content",
+      "Uses fixed workflows or routing for known-step tasks such as password resets and order status, and reserves an agent loop, or an orchestrator with workers, for open-ended VPN diagnosis, with a justification",
+      "Shows key numbers: tool definition tokens per call, tokens per session with and without context management, and the success rate of multi-step or multi-worker paths with and without retries"
+    ]
+  }
+}

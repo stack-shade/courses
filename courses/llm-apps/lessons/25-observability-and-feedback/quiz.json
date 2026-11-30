@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Every request to your assistant returns HTTP 200 with a 3 s average latency, yet users complain about wrong answers. Why does your current monitoring miss this?",
+      "options": [
+        "The latency average is too high",
+        "A wrong answer succeeds at the HTTP level, so status and latency say nothing about answer quality",
+        "HTTP 200 means the model checked its own answer",
+        "Errors are only visible in p99 latency"
+      ],
+      "answer": 1,
+      "explanation": "LLM failures are often quality failures inside a successful request. You need spans with tokens, versions and outcomes, plus quality signals such as online evals and feedback. Latency percentiles help with speed, not correctness."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Spans from your tool server show up as separate traces, not under the chat request. What is the most likely cause?",
+      "options": [
+        "The tool server uses a different programming language",
+        "The spans are exported in batches",
+        "Trace context is not propagated, for example no traceparent header is sent and read",
+        "The tool calls are too fast to record"
+      ],
+      "answer": 2,
+      "explanation": "Each hop must pass the trace ID and parent span ID, commonly in the W3C traceparent header, and the receiver must start its spans from that context. Batch export and language do not break linking."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A feature makes one call with 2,000 input and 300 output tokens at hypothetical prices of $2 per million input and $8 per million output, 50,000 times a day. What is the daily cost?",
+      "options": ["$320", "$200", "$120", "$520"],
+      "answer": 0,
+      "explanation": "Per call: (2,000 × 2 + 300 × 8) / 1,000,000 = (4,000 + 2,400) / 1,000,000 = $0.0064. Times 50,000 = $320. $200 counts only input; $120 counts only output."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which attribute, if missing from your LLM spans, most often stops you answering 'did last week's change make answers worse?'",
+      "options": [
+        "The HTTP method",
+        "The span's start time zone",
+        "The client's IP address",
+        "The prompt version"
+      ],
+      "answer": 3,
+      "explanation": "Quality and cost comparisons need metrics split by what changed, usually prompt and model version. Without it, you can see that quality moved but not which change moved it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is a sensible default for storing prompt and completion text in traces?",
+      "options": [
+        "Store full text on every span forever, it is the most useful data",
+        "Keep metadata on every span; store redacted content for sampled or flagged traces with short retention and deletion by user",
+        "Never store any content, and never sample",
+        "Store content only in the client's browser"
+      ],
+      "answer": 1,
+      "explanation": "Content is valuable for debugging but often holds personal data. Sampling, redaction, separate access and short retention keep most of the value with bounded risk. The OpenTelemetry GenAI conventions also treat content capture as opt-in."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your online eval sample combines a flat 2% of traffic with every trace that got a thumbs-down. The combined average judge score looks low. What is the problem?",
+      "options": [
+        "The flagged traces skew the average; report the random sample and the flagged set separately",
+        "The judge cannot score thumbs-down traces",
+        "2% is always too small to measure anything",
+        "Online evals should only use thumbs-up traces"
+      ],
+      "answer": 0,
+      "explanation": "Flagged traces are chosen because they look bad, so mixing them in biases the average downward. Use the random sample for trends and the flagged set for finding failure types."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Only 1.5% of answers get a rating. The thumbs-down share rose from 5% to 8% after a release. What should you do first?",
+      "options": [
+        "Roll back immediately, the rise is conclusive",
+        "Ignore it, because ratings are too rare to mean anything",
+        "Check rating volume and user mix, implicit signals like regenerate and stop rates, eval scores by version, and read the negative traces",
+        "Remove the thumbs buttons"
+      ],
+      "answer": 2,
+      "explanation": "Explicit feedback is sparse and biased, so confirm with other signals and read the traces before acting. It is a useful alarm, not proof on its own."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Triage of 50 low-scoring traces shows 31 cite a retired policy document. What best closes the loop?",
+      "options": [
+        "Raise the judge's passing threshold",
+        "Add a line to the prompt saying 'do not cite old policies'",
+        "Switch to a larger model",
+        "Remove or update the document in the index, and add redacted eval cases from these traces to the regression suite"
+      ],
+      "answer": 3,
+      "explanation": "The cause is stale data, so fix the data. Turning the failures into regression cases makes sure the problem is caught if it returns. A prompt line or larger model does not remove the stale document."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "From another host, `curl http://10.0.1.20:8000/` fails with 'Connection refused'. What does that tell you?",
+      "options": [
+        "A firewall between the hosts dropped the packet",
+        "DNS returned the wrong address",
+        "The packet reached 10.0.1.20, but no socket listens on that address and port",
+        "The server's TLS certificate is invalid"
+      ],
+      "answer": 2,
+      "explanation": "Refused means the host's kernel replied with a TCP reset. The path worked; the socket is missing, or bound to another address such as 127.0.0.1. A firewall drop produces a timeout instead."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`ss -tlnp` on a server shows `127.0.0.1:5432`. Which clients can connect to PostgreSQL?",
+      "options": [
+        "Only programs on the same machine",
+        "Any host on the local subnet",
+        "Any host, if the firewall allows port 5432",
+        "Only hosts listed in /etc/hosts"
+      ],
+      "answer": 0,
+      "explanation": "A socket bound to the loopback address accepts connections only from the same host. Remote clients get 'Connection refused' regardless of firewall rules."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A host has routes `default via 10.0.0.1`, `10.0.0.0/16 dev eth0` and `10.0.5.0/24 via 10.0.0.9`. Which route carries a packet to 10.0.5.40?",
+      "options": [
+        "default via 10.0.0.1",
+        "10.0.0.0/16 dev eth0",
+        "All three, in turn",
+        "10.0.5.0/24 via 10.0.0.9"
+      ],
+      "answer": 3,
+      "explanation": "The kernel uses the longest matching prefix. /24 is more specific than /16 and the default /0. `ip route get 10.0.5.40` confirms the choice."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "`dig api.internal +short` prints `10.0.3.7`, but `getent hosts api.internal` prints `10.0.9.9`. What is the most likely explanation?",
+      "options": [
+        "dig is querying the wrong port",
+        "An /etc/hosts entry or a resolver cache answers before DNS on the app's lookup path",
+        "The TTL has expired",
+        "getent only reads IPv6 addresses"
+      ],
+      "answer": 1,
+      "explanation": "getent follows nsswitch.conf like applications do, usually checking /etc/hosts first. dig queries a DNS server directly and skips both /etc/hosts and nsswitch."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A curl in a deploy script exits with status 28. Which layer failed?",
+      "options": [
+        "Name resolution",
+        "TLS certificate verification",
+        "The HTTP response was a 5xx",
+        "The operation timed out, often because packets were silently dropped"
+      ],
+      "answer": 3,
+      "explanation": "curl exit 28 is a timeout. 6 is a resolution failure, 7 a failed connect such as refused, and 60 a certificate problem. HTTP errors do not change curl's exit code unless you pass --fail."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "On an Ubuntu server, /etc/resolv.conf contains only `nameserver 127.0.0.53`. Where do you find the real upstream DNS servers?",
+      "options": [
+        "`resolvectl status`, because systemd-resolved runs a local stub and keeps per-interface servers",
+        "`/etc/hosts`",
+        "`ip route`",
+        "They are hard-coded in glibc"
+      ],
+      "answer": 0,
+      "explanation": "127.0.0.53 is systemd-resolved's stub listener. The upstream servers, which can differ per interface, are shown by resolvectl status."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Clients time out connecting to port 8000. On the server, `tcpdump -ni any tcp port 8000` shows SYN packets arriving and nothing sent back. Where is the problem?",
+      "options": [
+        "A cloud security group in front of the host",
+        "DNS",
+        "On the host: its firewall drops the SYNs before any socket can answer",
+        "The client's routing table"
+      ],
+      "answer": 2,
+      "explanation": "The packets reach the host's interface, so the network path and any external security group let them through. With no RST and no SYN-ACK, the host firewall is dropping them; with no listener and no firewall, the kernel would send a reset."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A client service opens a new TCP connection for every request to one backend and starts failing with 'Cannot assign requested address'. `ss -tan state time-wait | wc -l` shows about 28,000. What is happening?",
+      "options": [
+        "The backend's listen backlog is full",
+        "The client has used up its ephemeral port range, mostly on connections in TIME-WAIT",
+        "DNS is returning too many addresses",
+        "The interface has no IPv4 address"
+      ],
+      "answer": 1,
+      "explanation": "Each outgoing connection to the same destination needs a unique source port from net.ipv4.ip_local_port_range, 32768 to 60999 by default, about 28,000 ports. Closed connections linger in TIME-WAIT. Reuse connections with keep-alive or pooling."
+    }
+  ]
+}

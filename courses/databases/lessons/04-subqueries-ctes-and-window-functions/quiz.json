@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "`SELECT name FROM customers WHERE customer_id NOT IN (SELECT referred_by FROM customers)` returns no rows, although three customers referred nobody. Why?",
+      "options": [
+        "NOT IN cannot be used with a subquery on the same table",
+        "referred_by contains NULL, so `customer_id <> NULL` is unknown for every row and no row is ever true",
+        "The subquery returns duplicate values, which NOT IN rejects",
+        "NOT IN requires the subquery to be correlated"
+      ],
+      "answer": 1,
+      "explanation": "NOT IN expands to a chain of <> tests joined by AND. One NULL in the list makes that chain unknown at best, never true. NOT EXISTS avoids the problem because it only checks whether a matching row exists."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You want exactly one latest order per customer, even when two orders share a date. Which is the best choice?",
+      "options": [
+        "RANK() OVER (PARTITION BY customer_id ORDER BY order_date DESC) = 1",
+        "GROUP BY customer_id with MAX(order_date), then join back on the date",
+        "ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC, order_id DESC) = 1, filtered in an outer query",
+        "DENSE_RANK() OVER (ORDER BY order_date DESC) = 1"
+      ],
+      "answer": 2,
+      "explanation": "ROW_NUMBER with a unique tiebreaker gives exactly one row numbered 1 per customer. RANK returns all tied rows, the GROUP BY join-back also returns both tied orders, and the DENSE_RANK option has no partition, so it ranks across all customers."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does `SELECT ..., ROW_NUMBER() OVER (...) AS rn FROM orders WHERE rn = 1` fail?",
+      "options": [
+        "Window functions are evaluated after WHERE, so rn does not exist yet when WHERE runs",
+        "ROW_NUMBER can only be used inside a CTE",
+        "rn is a reserved word",
+        "WHERE cannot compare integers"
+      ],
+      "answer": 0,
+      "explanation": "Logically, window functions are computed after WHERE, GROUP BY and HAVING, and just before ORDER BY. Compute rn in a CTE or derived table and filter in the outer query."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Orders 101 and 102 share the date 2 March and have shipping fees of 5.00 each. What does `SUM(shipping_fee) OVER (ORDER BY order_date)` show on order 101's row?",
+      "options": [
+        "5.00",
+        "NULL",
+        "30.00",
+        "10.00"
+      ],
+      "answer": 3,
+      "explanation": "With ORDER BY and no frame, the default frame is RANGE ... CURRENT ROW, which includes every peer with the same date. Both rows show 10.00. Use a ROWS frame and a unique order for a strict row-by-row running total."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A recursive CTE walks a category tree with UNION ALL. A data bug creates a cycle (A is the parent of B, B the parent of A). What happens, and what is a sound guard?",
+      "options": [
+        "The database detects the cycle and stops automatically in every engine",
+        "The recursion never runs out of new rows; add a depth column with a maximum such as depth < 20",
+        "The query returns an empty result",
+        "The anchor query fails with a constraint error"
+      ],
+      "answer": 1,
+      "explanation": "Each round produces rows from the previous round, so a cycle keeps producing them. A depth limit bounds the work. PostgreSQL 14 and later also offer a CYCLE clause, but a depth limit works everywhere."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A CTE `customer_spend` is used twice in one query: in a join and in `(SELECT AVG(spent) FROM customer_spend)`. What is the main benefit over using derived tables?",
+      "options": [
+        "The logic is written once and named, instead of being copied into two subqueries",
+        "CTEs always run faster than subqueries",
+        "CTEs are the only way to use AVG on an aggregate",
+        "CTEs are cached across queries"
+      ],
+      "answer": 0,
+      "explanation": "A CTE names a step so it can be referenced more than once and read on its own. Performance depends on the engine: PostgreSQL 12+ may inline or materialise it. CTEs are not cached between statements."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A chart of daily revenue has gaps on days with no sales. What fixes it in SQL?",
+      "options": [
+        "Add DISTINCT to the daily query",
+        "Use RANK() OVER (ORDER BY day)",
+        "Generate every day with a recursive CTE (or generate_series in PostgreSQL), LEFT JOIN the daily sums and COALESCE missing revenue to 0",
+        "Use HAVING SUM(revenue) >= 0"
+      ],
+      "answer": 2,
+      "explanation": "Days with no orders have no rows, so no aggregate can produce them. You must generate the days and outer-join the data onto them. The other options all operate only on rows that already exist."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which scalar subquery is guaranteed to be valid in a WHERE clause no matter what data the products table holds?",
+      "options": [
+        "(SELECT price FROM products WHERE category = 'home')",
+        "(SELECT price FROM products ORDER BY price)",
+        "(SELECT name FROM products WHERE price > 10)",
+        "(SELECT MAX(price) FROM products WHERE category = 'home')"
+      ],
+      "answer": 3,
+      "explanation": "An aggregate without GROUP BY always returns exactly one row, so it is always a valid scalar. The others return one row per matching product and fail at run time as soon as more than one product matches."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A Dockerfile runs `COPY . .` and then `RUN pip install -r requirements.txt`. You change one line in app.py. What rebuilds?",
+      "options": [
+        "Only the COPY step, because pip install did not change",
+        "Nothing, because the command strings are the same",
+        "The COPY step and every step after it, including pip install",
+        "Every step, including FROM"
+      ],
+      "answer": 2,
+      "explanation": "COPY keys on file contents, so it misses. A miss invalidates every later step regardless of its own inputs. Copying requirements.txt and installing before COPY . . avoids this."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A build has `RUN apt-get update` and `RUN apt-get install -y curl` as separate steps, both cached for months. What is the risk?",
+      "options": [
+        "The cached update step keeps a stale package index, so later installs fetch old versions or fail",
+        "apt-get refuses to run twice in one image",
+        "The image will contain two copies of curl",
+        "BuildKit always reruns apt-get, so there is no risk"
+      ],
+      "answer": 0,
+      "explanation": "The cache key for RUN is the command text, not the state of the package mirror. Combining update, install and cleanup in one RUN ensures the index refreshes whenever the install line changes."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does a multi-stage build make the final image smaller?",
+      "options": [
+        "It compresses layers with a better algorithm",
+        "Only files copied with COPY --from reach the final stage; the build stage's toolchain is never shipped",
+        "It squashes all layers into one",
+        "It deletes files from the base image"
+      ],
+      "answer": 1,
+      "explanation": "Each FROM starts a new stage. The final image consists of the final stage only. Compilers, caches and sources in earlier stages are discarded unless explicitly copied."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A container takes the full 10 s grace period on every `docker stop` and drops in-flight requests. The Dockerfile ends with `CMD node server.js`. What is the most likely fix?",
+      "options": [
+        "Increase the stop timeout to 60 s",
+        "Add EXPOSE 3000",
+        "Run as root so the app can receive signals",
+        "Use the exec form `CMD [\"node\", \"server.js\"]` so node is PID 1 and receives SIGTERM"
+      ],
+      "answer": 3,
+      "explanation": "Shell form runs /bin/sh -c as PID 1, which may not forward SIGTERM. Exec form makes the app PID 1. The app must then handle SIGTERM. A longer timeout only delays the SIGKILL."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You need a private package registry token during `pip install` at build time. Which approach keeps it out of the image?",
+      "options": [
+        "ARG TOKEN and pass it with --build-arg",
+        "ENV TOKEN set before the install",
+        "A BuildKit secret mount: RUN --mount=type=secret,... pip install",
+        "COPY the token file, install, then delete it in the next step"
+      ],
+      "answer": 2,
+      "explanation": "A secret mount exposes the file to a single RUN step and never writes it into a layer. ENV is baked into the config, build args can show up in history and provenance, and a later delete leaves the file in the earlier layer."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why prefer `USER 10001` over `USER app` in the final stage?",
+      "options": [
+        "A numeric UID lets platforms verify the image is not root without reading /etc/passwd",
+        "Names are not allowed in USER",
+        "Numeric UIDs run faster",
+        "It makes the container root on the host"
+      ],
+      "answer": 0,
+      "explanation": "Orchestrators such as Kubernetes with runAsNonRoot can check a numeric UID from the image config. A name requires resolving it inside the image, which the platform may not do."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A repository has no .dockerignore. Which problem is NOT caused by that?",
+      "options": [
+        "The build context includes the .git directory and is slow to send",
+        "A local .env file can be copied into the image by COPY . .",
+        "Editing an unrelated local file busts the COPY . . cache",
+        "The container runs as root"
+      ],
+      "answer": 3,
+      "explanation": "The runtime user comes from the USER instruction, not the build context. The other three are all classic effects of a missing .dockerignore."
+    }
+  ]
+}

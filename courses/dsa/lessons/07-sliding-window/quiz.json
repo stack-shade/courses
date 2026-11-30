@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "The longest-substring-without-repeats loop has a nested while loop that moves L. Why is the total time still O(n)?",
+      "options": [
+        "Because the inner loop runs at most once per outer step",
+        "Because dictionary lookups are O(1)",
+        "Because the alphabet is small",
+        "Because L only moves forward, so across the whole run it moves at most n times"
+      ],
+      "answer": 3,
+      "explanation": "The inner loop can run many times in one outer step, but L never moves back, so the total number of inner iterations over the whole run is at most n. That amortised argument, not a per-step bound, gives O(n)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You need the shortest subarray with sum at least 10, and the values include negative numbers. What should you do?",
+      "options": [
+        "Use the variable window; negative values only slow it down",
+        "Use a fixed window of size 10",
+        "Use a different technique, such as prefix sums, because shrinking is no longer monotone",
+        "Sort the array first, then use the variable window"
+      ],
+      "answer": 2,
+      "explanation": "With negatives, removing an element can raise the sum, so the stop-shrinking rule can skip valid windows. Sorting destroys contiguity, so subarrays of the sorted array are not subarrays of the input."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In the last-seen-index solution, s = 'abba'. At R = 3 (the final 'a'), last['a'] = 0 and L = 2. What should happen to L?",
+      "options": [
+        "L becomes 1, one past the earlier 'a'",
+        "L stays at 2, because the earlier 'a' is outside the window",
+        "L becomes 3",
+        "L resets to 0"
+      ],
+      "answer": 1,
+      "explanation": "The earlier 'a' at index 0 is left of L, so it is not in the window. Moving L to 1 would move the window backwards and include the repeated 'b'. The check last[ch] >= lo prevents this."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "For a shortest-window problem, where must the answer be recorded?",
+      "options": [
+        "After the shrink loop finishes",
+        "Before R moves",
+        "Inside the shrink loop, before removing a[L], while the window is still valid",
+        "Only once, after the main loop ends"
+      ],
+      "answer": 2,
+      "explanation": "The shrink loop stops when the window becomes invalid, so after it the window no longer satisfies the rule. The shortest valid window exists only during the shrink, so record it there."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You want the maximum value in every window of size k. Why is a running maximum not enough?",
+      "options": [
+        "Because the maximum cannot be updated when a new element enters",
+        "Because maximums only work on sorted data",
+        "Because the window size must be variable",
+        "Because when the current maximum leaves the window, you do not know the next largest value"
+      ],
+      "answer": 3,
+      "explanation": "Entering is easy: compare with the new value. Leaving is the problem: you cannot undo a max. A monotonic deque keeps the candidates in order and gives O(n) total."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "atMost(k) counts subarrays with at most k distinct values. For a = [1, 2, 1], atMost(2) = 6 and atMost(1) = 3. How many subarrays have exactly 2 distinct values?",
+      "options": [
+        "2",
+        "3",
+        "6",
+        "9"
+      ],
+      "answer": 1,
+      "explanation": "Exactly 2 = atMost(2) − atMost(1) = 6 − 3 = 3: [1, 2], [2, 1] and [1, 2, 1]."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A count map for the window still holds keys with count 0. Which bug can this cause?",
+      "options": [
+        "len(count) over-counts the distinct values in the window",
+        "The window moves backwards",
+        "The time complexity becomes O(n²)",
+        "Python raises a KeyError"
+      ],
+      "answer": 0,
+      "explanation": "len counts keys, not positive counts, so a stale zero key makes the window look like it has more distinct values than it does. Delete a key when its count reaches zero."
+    }
+  ]
+}

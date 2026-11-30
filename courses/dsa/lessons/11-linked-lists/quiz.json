@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In the iterative reversal loop, a student writes `curr.next = prev` before `nxt = curr.next`. What happens on the list 1 -> 2 -> 3?",
+      "options": [
+        "It still works, because Python evaluates the loop lazily",
+        "The list becomes 3 -> 2 -> 1 but the function returns the wrong head",
+        "Node 1 now points to None and the saved next is also None, so nodes 2 and 3 are lost",
+        "It raises AttributeError on the first iteration"
+      ],
+      "answer": 2,
+      "explanation": "Overwriting `curr.next` first destroys the only reference to node 2, so `nxt` reads the new value (None) and the loop ends after one node. No exception is raised, which makes the bug easy to miss."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why does a dummy head simplify deleting nodes that match a value?",
+      "options": [
+        "It gives the first real node a predecessor, so one loop body handles every deletion",
+        "It makes deletion O(1) instead of O(n)",
+        "It stops the garbage collector from freeing deleted nodes",
+        "It turns the singly linked list into a doubly linked list"
+      ],
+      "answer": 0,
+      "explanation": "Deletion rewrites the predecessor's `next`. Without a dummy, the head has no predecessor and needs a special case. The overall pass is still O(n); the dummy removes a branch, not work."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You must reverse a linked list of 50,000 nodes in CPython with default settings. Which choice is right and why?",
+      "options": [
+        "Recursive, because it uses O(1) space",
+        "Recursive, because CPython optimises tail calls",
+        "Either; both use O(1) extra space",
+        "Iterative, because the recursive version needs one stack frame per node and exceeds the default recursion limit"
+      ],
+      "answer": 3,
+      "explanation": "The recursive version uses O(n) stack space, and CPython's default recursion limit is about 1,000 frames, so it raises RecursionError. CPython does not eliminate tail calls, and this recursion is not a tail call anyway."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "With `while fast and fast.next:` and both pointers starting at the head, where does `slow` stop on 1 -> 2 -> 3 -> 4?",
+      "options": [
+        "At node 2",
+        "At node 3",
+        "At node 4",
+        "At None"
+      ],
+      "answer": 1,
+      "explanation": "Fast moves to 3, then to None after the second step, while slow moves to 2 then 3. This condition returns the second middle of an even list; `while fast.next and fast.next.next` returns the first (node 2)."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why can't the fast pointer in Floyd's algorithm jump over the slow pointer once both are inside the loop?",
+      "options": [
+        "Because fast is checked against None after every move",
+        "Because the loop length is always even",
+        "Because each step shrinks the gap between them by exactly one node",
+        "Because slow waits for fast at the cycle entrance"
+      ],
+      "answer": 2,
+      "explanation": "Fast moves 2 and slow moves 1, so the distance from fast to slow along the loop drops by exactly 1 per step. A gap that shrinks by 1 must hit 0. Nothing depends on the loop's parity."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A list has a tail of 4 nodes before a loop of 5 nodes. After slow and fast meet, one pointer restarts at the head and both move one step at a time. How many steps until they meet, and where?",
+      "options": [
+        "5 steps, at the meeting point",
+        "4 steps, at the first node of the loop",
+        "9 steps, at the head",
+        "It depends on where they first met"
+      ],
+      "answer": 1,
+      "explanation": "The pointer from the head needs mu = 4 steps to reach the entrance, and the pointer at the meeting point also lands on the entrance after 4 steps, because the meeting point is a whole number of laps minus mu from it."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your code needs to remove items from the front of a growing collection thousands of times per second. Which Python choice fits best?",
+      "options": [
+        "`collections.deque` with `popleft()`, which is O(1)",
+        "A list with `pop(0)`, which is O(1) because lists are linked",
+        "A hand-written singly linked list, because it is faster than any built-in",
+        "A list reversed once, then `pop()` forever"
+      ],
+      "answer": 0,
+      "explanation": "`list.pop(0)` shifts every remaining item, so it is O(n). `deque.popleft()` is O(1) and implemented in C. A hand-written list has the right complexity but pays Python-level overhead per node; reversing once fails as soon as new items arrive."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "The palindrome check reverses the second half of the list. Why reverse it again before returning?",
+      "options": [
+        "Python requires lists to be in their original order before garbage collection",
+        "The comparison is only correct after the second reversal",
+        "The second reversal makes the algorithm O(n) instead of O(n log n)",
+        "The caller may still use the list, and leaving it half reversed corrupts their data"
+      ],
+      "answer": 3,
+      "explanation": "The answer is already known before the restore. Restoring keeps the function free of surprising side effects on the caller's list, at the cost of another O(n/2) pass."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In a grid, stepping onto a road cell costs 0 and stepping onto a grass cell costs 1. Which algorithm gives correct distances in O(V + E)?",
+      "options": [
+        "Plain BFS",
+        "0-1 BFS with a deque",
+        "Bellman-Ford",
+        "DFS with memoisation"
+      ],
+      "answer": 1,
+      "explanation": "With weights 0 and 1, pushing 0-weight neighbours to the front and 1-weight neighbours to the back keeps the deque in distance order, in O(V + E). Plain BFS ignores the 0-cost moves, and Bellman-Ford is correct but O(V × E)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your Dijkstra pops (12, X), but dist[X] is already 9. What should the code do, and why does this happen?",
+      "options": [
+        "Update dist[X] to 12, because the heap is always right",
+        "Raise an error, because the heap is corrupted",
+        "Skip it: it is a stale entry left behind when X was improved to 9 and pushed again",
+        "Relax X's edges again with distance 12"
+      ],
+      "answer": 2,
+      "explanation": "heapq has no decrease-key, so an improvement pushes a new entry and leaves the old one. The old entry pops later with a larger distance and must be skipped. Relaxing from it wastes work and can never improve anything."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why is Dijkstra with heapq and lazy deletion O((V + E) log V) rather than O(V log V)?",
+      "options": [
+        "Each successful relaxation pushes an entry, so the heap can hold O(E) entries, and each push or pop costs O(log E) = O(log V)",
+        "Each node is popped exactly once",
+        "Sorting the edges first costs E log V",
+        "The heap is rebuilt after every pop"
+      ],
+      "answer": 0,
+      "explanation": "Lazy deletion can leave up to one stale entry per relaxation, so there are O(E) pushes and pops. Since E ≤ V², log E ≤ 2 log V. Together with the O(V + E) scanning, that is O((V + E) log V)."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Edges: S→A weight 2, S→B weight 3, B→A weight −2. What does a textbook Dijkstra (never revisiting settled nodes) return for A, and what is correct?",
+      "options": [
+        "1, which is correct",
+        "−2, the true answer is 1",
+        "3, the true answer is 2",
+        "2, but the true answer is 1"
+      ],
+      "answer": 3,
+      "explanation": "Dijkstra settles A at 2 before processing B. The path S→B→A costs 3 − 2 = 1, but A is already settled. The negative edge breaks the 'smallest tentative distance is final' argument."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Bellman-Ford on 6 nodes finishes 5 rounds, and an extra pass over the edges still lowers dist[E]. What does that mean?",
+      "options": [
+        "A sixth round is needed for long paths",
+        "A negative-weight cycle is reachable from the source, so shortest distances are undefined for nodes it can reach",
+        "The edge order was bad; reorder and rerun",
+        "E is unreachable from the source"
+      ],
+      "answer": 1,
+      "explanation": "A shortest path without cycles has at most V − 1 = 5 edges, so 5 rounds always suffice when shortest paths exist. Further improvement is only possible by going round a negative cycle."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You need the cheapest flight from P to Q using at most 2 stops (3 flights). Which approach fits most directly?",
+      "options": [
+        "Run 3 rounds of Bellman-Ford, each relaxing from a copy of the previous round's distances",
+        "Plain Dijkstra, then check the stop count",
+        "BFS, because stops are counted in edges",
+        "Topological sort of the flight graph"
+      ],
+      "answer": 0,
+      "explanation": "After k rounds of copy-based Bellman-Ford, dist[v] is the cheapest path using at most k edges. Plain Dijkstra may find a cheaper path with too many stops and discard the valid one. BFS ignores prices, and flight graphs usually have cycles."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A DAG of 100,000 tasks has edge weights between −50 and 50. What is the fastest correct way to get shortest distances from one source?",
+      "options": [
+        "Dijkstra after adding 50 to every weight",
+        "Bellman-Ford, O(V × E)",
+        "Relax each node's edges once in topological order, O(V + E)",
+        "Floyd-Warshall"
+      ],
+      "answer": 2,
+      "explanation": "In a DAG, processing nodes in topological order means every path into a node is relaxed before the node's own edges, so one pass is exact with any weights. Adding a constant to every edge changes which path is shortest, because paths with more edges get penalised more."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You only need the distance to target T. When is it safe to stop Dijkstra?",
+      "options": [
+        "When T is first pushed onto the heap",
+        "When every neighbour of the source is settled",
+        "After V iterations",
+        "When T is popped and is not stale"
+      ],
+      "answer": 3,
+      "explanation": "A pushed distance can still improve through a node that has not been settled yet. When T is popped as the minimum, no unsettled node can offer a shorter route because all weights are non-negative."
+    }
+  ]
+}

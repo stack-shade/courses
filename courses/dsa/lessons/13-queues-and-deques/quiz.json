@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A worker drains a backlog of n jobs from a Python list with `jobs.pop(0)`. What is the total cost, and what is the fix?",
+      "options": [
+        "O(n); no fix needed because list operations are O(1)",
+        "O(n log n); sort the list first",
+        "O(n^2); use `collections.deque` and `popleft()`",
+        "O(n^2); use `jobs.pop()` instead, which keeps FIFO order"
+      ],
+      "answer": 2,
+      "explanation": "Each `pop(0)` shifts the remaining items, so the sum is about n^2/2 moves. `deque.popleft()` is O(1). `pop()` is O(1) but removes the newest job, which turns the queue into a stack."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A circular buffer of capacity 8 has `head = 6` and `size = 5`. At which index does the next enqueue write?",
+      "options": [
+        "11",
+        "3",
+        "5",
+        "It is full"
+      ],
+      "answer": 1,
+      "explanation": "The next free slot is (head + size) % capacity = (6 + 5) % 8 = 3. Index 11 forgets the wrap-around; the buffer holds 5 of 8, so it is not full."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does the circular queue class keep a `size` field instead of only `head` and `tail`?",
+      "options": [
+        "Because `head == tail` holds both when the buffer is empty and when it is full",
+        "Because modulo arithmetic is slow",
+        "Because Python lists cannot be indexed with negative numbers",
+        "Because `size` makes dequeue O(1) instead of O(n)"
+      ],
+      "answer": 0,
+      "explanation": "With only two indices, full and empty are indistinguishable. A size counter fixes it; the alternative is to waste one slot and call the buffer full when tail + 1 equals head."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You keep the last 1,000 log lines with `deque(maxlen=1000)`. What happens on the 1,001st append?",
+      "options": [
+        "It raises an error",
+        "It blocks until a reader removes a line",
+        "The deque grows to 1,001 items",
+        "The oldest line is discarded from the opposite end"
+      ],
+      "answer": 3,
+      "explanation": "A bounded deque discards from the opposite end when full, which is the overwrite policy. Blocking is what `queue.Queue(maxsize=...)` does for threads."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In sliding window maximum, why pop from the back every index whose value is less than or equal to the new value?",
+      "options": [
+        "Those values can never be a window maximum again, because the new value is at least as large and stays in the window longer",
+        "To keep the deque length exactly k",
+        "Because the deque must be sorted in increasing order",
+        "To remove indices that have left the window"
+      ],
+      "answer": 0,
+      "explanation": "An older, smaller value is dominated: every future window that contains it also contains the new value. Expiring indices that left the window is the front rule, a separate step."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What are the time and extra space costs of the monotonic deque for sliding window maximum on n values with window k?",
+      "options": [
+        "O(nk) time, O(1) space",
+        "O(n log k) time, O(k) space",
+        "O(n) time, O(k) space",
+        "O(n) time, O(n) space for the deque"
+      ],
+      "answer": 2,
+      "explanation": "Each index enters and leaves the deque at most once, giving O(n) total. The deque only holds indices inside the current window, so at most k. A heap would give O(n log k) or O(n log n)."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In BFS on an unweighted graph, a developer replaces `q.popleft()` with `q.pop()`. What breaks?",
+      "options": [
+        "Nothing; the order of a deque does not matter",
+        "It becomes a depth-first order, and the recorded distances are no longer shortest distances",
+        "It raises IndexError on the first iteration",
+        "It visits every node twice"
+      ],
+      "answer": 1,
+      "explanation": "`pop()` takes the newest node, turning the queue into a stack. Nodes can then be discovered first along a long path, so the distance assigned at discovery may not be the shortest one."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A queue built from two stacks performs n pushes and n pops in some order. What is the total cost?",
+      "options": [
+        "O(n^2), because each pop may move every item",
+        "O(n log n)",
+        "O(1)",
+        "O(n), because each item moves from the in-stack to the out-stack at most once"
+      ],
+      "answer": 3,
+      "explanation": "A single pop can cost O(n), but items moved to the out-stack never move back. Across all operations there are at most n transfers, so the amortised cost per operation is O(1)."
+    }
+  ]
+}

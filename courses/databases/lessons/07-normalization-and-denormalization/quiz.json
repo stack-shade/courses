@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Table line (order_id, product_id, qty, product_name) has key (order_id, product_id). Renaming a product requires updating thousands of rows. Which normal form is violated, and by which dependency?",
+      "options": [
+        "1NF, because product_name is text",
+        "3NF, because qty depends on order_id",
+        "2NF, because product_id → product_name depends on part of the key",
+        "BCNF only, because product_id is prime"
+      ],
+      "answer": 2,
+      "explanation": "product_name depends on product_id alone, half of the composite key: a partial dependency, which 2NF forbids. Moving it to product(product_id, product_name) stores each name once."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "employee (emp_id, dept_id, dept_budget) has key emp_id. What is the problem?",
+      "options": [
+        "A transitive dependency emp_id → dept_id → dept_budget, so it is not in 3NF",
+        "A partial dependency, so it is not in 2NF",
+        "It is not in 1NF because budgets are numbers",
+        "Nothing; a single-column key guarantees BCNF"
+      ],
+      "answer": 0,
+      "explanation": "dept_budget depends on dept_id, a non-key column, so each department's budget is copied onto every employee row. A single-column key rules out partial dependencies (2NF) but not transitive ones."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You split R(a, b, c) into R1(a, b) and R2(b, c). When is this split guaranteed to be lossless?",
+      "options": [
+        "Always, because every column appears in some piece",
+        "When a is a key of R1",
+        "When c is a key of R2",
+        "When b is a key of R1 or of R2"
+      ],
+      "answer": 3,
+      "explanation": "The shared columns must form a key of at least one piece (Heath's theorem). If b is not a key of either, joining on b can produce spurious rows that were never in R."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A tutoring table (student, subject, tutor) has rules tutor → subject and (student, subject) → tutor. Why might you keep it in 3NF instead of splitting it into BCNF?",
+      "options": [
+        "BCNF tables cannot have composite keys",
+        "The BCNF split loses the ability to enforce one tutor per subject per student with a key",
+        "The BCNF split is not lossless",
+        "3NF tables are always faster to query"
+      ],
+      "answer": 1,
+      "explanation": "Splitting into tutor(tutor, subject) and student_tutor(student, tutor) is lossless, but the rule (student, subject) → tutor now spans two tables and no primary or unique key can enforce it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An order_line table stores unit_price, copied from product.price when the order is placed. A reviewer calls it redundant. What is the best reply?",
+      "options": [
+        "It is redundant; join to product.price instead",
+        "It is redundant but acceptable for speed",
+        "It is a different fact: the price paid at that time, which must not change when the product price changes",
+        "It should be updated by a trigger whenever product.price changes"
+      ],
+      "answer": 2,
+      "explanation": "The price paid is a fact about the sale. Reading the current product price would silently rewrite past orders. A trigger that syncs it would be actively harmful."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "event.tickets_sold is kept by a trigger on ticket inserts. During a launch one event sells 300 tickets per second, and purchase latency climbs. What is the most likely cause?",
+      "options": [
+        "Every purchase updates the same event row, so purchases queue on that row's lock",
+        "Triggers disable indexes",
+        "The counter column needs a bigger integer type",
+        "PostgreSQL runs triggers after commit"
+      ],
+      "answer": 0,
+      "explanation": "Concurrent transactions that update one row must wait for each other's row lock until commit. Batch the counter updates asynchronously, or split the counter into several rows and sum on read."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which statement about PostgreSQL materialized views is correct?",
+      "options": [
+        "They update incrementally after every write to the base tables",
+        "REFRESH ... CONCURRENTLY needs a unique index on the view and lets readers keep reading during the refresh",
+        "They are always consistent with the base tables",
+        "They are available with the same syntax in SQLite"
+      ],
+      "answer": 1,
+      "explanation": "A materialized view stores a snapshot that is recomputed only on REFRESH. CONCURRENTLY avoids blocking readers but requires a unique index. SQLite has no materialized views; you use a summary table instead."
+    }
+  ]
+}

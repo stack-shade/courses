@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A dashboard graphs http_requests_total directly and the line only ever rises. What should it graph instead to show traffic?",
+      "options": [
+        "The raw counter divided by the number of pods",
+        "rate(http_requests_total[5m]), the average increase per second",
+        "avg(http_requests_total)",
+        "max_over_time(http_requests_total[5m])"
+      ],
+      "answer": 1,
+      "explanation": "A counter only goes up and resets on restart, so its raw value is not meaningful. rate() turns it into requests per second and handles resets. Averaging or taking the max of the raw value still gives a growing total."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You need p99 latency across 20 pods. Each pod exposes a histogram. What is the correct approach?",
+      "options": [
+        "Compute p99 per pod, then average the 20 values",
+        "Take the maximum of the per-pod p99 values",
+        "Sum the bucket rates across pods by le, then apply histogram_quantile(0.99, ...)",
+        "Divide the _sum series by the _count series"
+      ],
+      "answer": 2,
+      "explanation": "Buckets from different pods can be added, then a quantile estimated from the combined distribution. Percentiles cannot be averaged meaningfully. _sum divided by _count gives the mean, not p99."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which question does the USE method ask, and about what?",
+      "options": [
+        "For each resource: how busy is it, how much work is queued, and are there errors?",
+        "For each service: how many requests, how many fail, how long do they take?",
+        "For each user: what did they use, see and experience?",
+        "For each alert: is it urgent, specific and explained?"
+      ],
+      "answer": 0,
+      "explanation": "USE is utilization, saturation and errors for resources such as CPUs, disks, network interfaces and pools. The second option is the RED method for request-driven services."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A developer adds a customer_id label to a request counter. The service has 100,000 customers. What is the main risk?",
+      "options": [
+        "Prometheus rejects labels longer than 8 characters",
+        "Queries become slightly slower but nothing else changes",
+        "Customer IDs are exposed to the pager",
+        "The number of time series multiplies by up to 100,000, which can exhaust Prometheus memory"
+      ],
+      "answer": 3,
+      "explanation": "Every distinct label combination is a separate series stored in memory and on disk. Unbounded labels cause a cardinality explosion. Put identifiers in logs or trace attributes instead."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An alert rule has for: 5m. The condition is true for 3 minutes, false for 1, then true again. When does it fire?",
+      "options": [
+        "After 3 minutes",
+        "Only after the condition has been continuously true for 5 more minutes from when it became true again",
+        "After a total of 5 true minutes, counting both stretches",
+        "Immediately, because for only delays resolution"
+      ],
+      "answer": 1,
+      "explanation": "The alert goes back to inactive when the condition is false, and the pending clock restarts. It fires only after 5 continuous minutes of the condition being true."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which is the best paging alert for a user-facing checkout service?",
+      "options": [
+        "Node CPU above 90% for 5 minutes",
+        "More than 3 pod restarts in an hour",
+        "Error budget burn rate above 14.4 over both the last hour and the last 5 minutes",
+        "Memory usage above 80% of limit"
+      ],
+      "answer": 2,
+      "explanation": "Burn rate measures the symptom users feel, scaled to the SLO, and the two windows make it both significant and quick to clear. The others are causes that may hurt nobody; they belong on dashboards or tickets."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your SLO is 99.9% success over 30 days. The error ratio has been 0.5% for a while. What is the burn rate?",
+      "options": [
+        "5",
+        "0.5",
+        "50",
+        "14.4"
+      ],
+      "answer": 0,
+      "explanation": "Burn rate is the error ratio divided by the budget ratio: 0.5% / 0.1% = 5. At that rate the 30-day budget lasts 6 days."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A service crashes in a way that stops it serving and stops it exposing metrics. Its error-ratio alert stays silent. Why, and what fixes it?",
+      "options": [
+        "Prometheus caches the last value forever; restart Prometheus",
+        "Error-ratio alerts only work with push-based collection",
+        "Alertmanager silences alerts from crashed services",
+        "With no requests there are no errors to count; also alert on up == 0 and on traffic dropping near zero"
+      ],
+      "answer": 3,
+      "explanation": "The ratio of nothing over nothing produces no data, so the rule never matches. Pull-based scraping records up == 0 for unreachable targets, and an alert on missing traffic catches silent absence."
+    }
+  ]
+}

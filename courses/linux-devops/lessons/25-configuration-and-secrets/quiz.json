@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which value belongs in an environment variable rather than in the code, according to the Twelve-Factor config principle?",
+      "options": [
+        "The maximum upload size the code was written to support",
+        "The list of HTTP routes the app serves",
+        "The URL of the staging database, which differs from production",
+        "The name of the main function"
+      ],
+      "answer": 2,
+      "explanation": "Config is whatever varies between deploys, such as hostnames and credentials. Constants that are the same in every deploy, like route definitions, belong in code."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A playbook runs twice on the same host with no changes in between. What should the second run report?",
+      "options": [
+        "Zero changed tasks, because modules check current state and only act on differences",
+        "The same number of changed tasks as the first run",
+        "An error, because the packages are already installed",
+        "Changed for every template task, because files are always rewritten"
+      ],
+      "answer": 0,
+      "explanation": "Ansible modules describe end states and compare before acting, so a converged host reports ok, not changed. A task that reports changed every time, such as a raw command, breaks idempotency."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does a handler that reloads nginx run only sometimes?",
+      "options": [
+        "Handlers run randomly to spread load",
+        "Handlers run only when a task that notifies them reports a change",
+        "Handlers run only in check mode",
+        "Handlers run only on the first host in the inventory"
+      ],
+      "answer": 1,
+      "explanation": "notify queues a handler only when the notifying task changed something, and the handler runs once at the end of the play. That avoids reloading nginx when its config did not change."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What is the main security benefit of dynamic database credentials with a 1-hour lease?",
+      "options": [
+        "They are encrypted with a stronger algorithm",
+        "They remove the need for database permissions",
+        "They let many services share one user safely",
+        "A leaked credential stops working within the lease, and each instance has its own user"
+      ],
+      "answer": 3,
+      "explanation": "The store creates a unique user per request and revokes it when the lease ends. Exposure is bounded by the lease, and audit logs can tie actions to one instance. Sharing one user is what dynamic secrets avoid."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Apps re-read their database password every 10 minutes. What is a safe rotation plan?",
+      "options": [
+        "Change the password in place, then restart all apps at once",
+        "Create a second credential, mark it current, wait at least 20 minutes and confirm no logins with the old one, then revoke it",
+        "Revoke the old password, then create the new one",
+        "Mark the new credential current and revoke the old one immediately"
+      ],
+      "answer": 1,
+      "explanation": "Two valid credentials and an overlap longer than the refresh interval let each app switch on its own schedule. Revoking immediately breaks apps that have not refreshed yet, and an in-place change needs a perfectly timed restart."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A production API key was committed to a public repository and the commit was force-pushed away 3 minutes later. What should happen first?",
+      "options": [
+        "Rewrite the history of every branch to be sure",
+        "Nothing, because the commit is gone",
+        "Rotate and revoke the key, then check audit logs for its use",
+        "Make the repository private"
+      ],
+      "answer": 2,
+      "explanation": "Assume the key is compromised: automated scanners and clones may have it within seconds. Revoking it removes the risk; cleaning history or changing visibility does not invalidate copies already taken."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why can a mounted secret file be safer than an environment variable for a high-value secret?",
+      "options": [
+        "Files are always encrypted on disk",
+        "Environment variables cannot hold long values",
+        "Files are faster to read",
+        "Environment variables are inherited by child processes and often appear in debug dumps, while a file with tight permissions can be refreshed without a restart"
+      ],
+      "answer": 3,
+      "explanation": "Env vars leak through child processes, process inspection and crash reports. A file with mode 0400, ideally on a memory-backed filesystem, limits who can read it and can be updated in place for rotation."
+    }
+  ]
+}

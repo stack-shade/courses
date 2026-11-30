@@ -1,0 +1,85 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which query is BM25 most likely to handle better than embedding search?",
+      "options": [
+        "How do I stop being charged every month?",
+        "What does error code PX-4471 mean?",
+        "Ways to make my laptop battery last longer",
+        "Something like the article about sharing files with a team"
+      ],
+      "answer": 1,
+      "explanation": "An exact rare identifier gets a high IDF in BM25 and is matched literally. Embeddings blur such codes into nearby meanings. The other queries are paraphrase-style, where vectors usually do better."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In BM25 with k1 = 1.2, what is the most a single query term can contribute, ignoring IDF?",
+      "options": ["1.2", "Unbounded: it grows with term frequency", "2.2", "1.0"],
+      "answer": 2,
+      "explanation": "The term-frequency part f × (k1 + 1) / (f + k1 × norm) approaches k1 + 1 = 2.2 as f grows. This saturation is why repeating a word many times does not keep raising the score."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why is adding a BM25 score to a cosine similarity score a poor way to merge results?",
+      "options": [
+        "The scores are on different, query-dependent scales, so one signal dominates",
+        "BM25 scores are always negative",
+        "Cosine scores cannot be added",
+        "It is too slow to compute"
+      ],
+      "answer": 0,
+      "explanation": "BM25 scores are unbounded and vary by query, while cosine scores sit in a narrow band. The sum is driven by whichever is larger. RRF avoids this by using only ranks."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Using RRF with k = 60, document A is rank 1 in the vector list only. Document B is rank 4 in the vector list and rank 4 in the BM25 list. Which ranks higher?",
+      "options": [
+        "A, because rank 1 is always best",
+        "They tie",
+        "It depends on the raw scores",
+        "B, because appearing in both lists outweighs one top rank"
+      ],
+      "answer": 3,
+      "explanation": "A scores 1/61 ≈ 0.0164. B scores 2 × 1/64 ≈ 0.0313. With k = 60, rank differences are small, so agreement across lists dominates. RRF never looks at raw scores."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why can a cross-encoder not replace the first-stage retriever over a 5-million-chunk corpus?",
+      "options": [
+        "It cannot read text longer than one sentence",
+        "It needs one full model pass per query-document pair, and nothing can be precomputed, so scoring millions per query is far too slow",
+        "It only works with BM25 results",
+        "Its scores are less accurate than cosine similarity"
+      ],
+      "answer": 1,
+      "explanation": "A cross-encoder reads query and document together, so all work happens at query time. That is what makes it accurate, and why it is only used on a short candidate list."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Fused recall is 0.84 at 10, 0.90 at 25 and 0.91 at 100 candidates. Reranking costs 2 ms per candidate and your budget leaves 60 ms for it. How many candidates should you rerank?",
+      "options": ["About 25", "100", "10", "5"],
+      "answer": 0,
+      "explanation": "25 candidates cost 50 ms and capture almost all achievable recall. 100 would cost 200 ms for 0.01 more recall. 10 fits easily but gives up 0.06 recall that the budget can afford."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "BM25 keeps missing exact matches for codes like 'AB-1043'. Analysis shows the analyzer splits it into 'ab' and '1043'. What is the best fix?",
+      "options": [
+        "Increase k1",
+        "Set b to 0",
+        "Index identifiers in a separate field with an exact, non-splitting analyzer and search it too",
+        "Switch to vector search only"
+      ],
+      "answer": 2,
+      "explanation": "The problem is tokenization, not scoring. k1 and b change how matches are weighted, but they cannot restore a token that the analyzer destroyed."
+    }
+  ]
+}

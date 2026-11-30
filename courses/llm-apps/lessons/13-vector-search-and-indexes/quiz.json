@@ -1,0 +1,93 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You have 200,000 vectors and a latency budget of 100 ms. A teammate wants to deploy an HNSW index straight away. What is the strongest argument for starting with exact search?",
+      "options": [
+        "Exact search uses less memory than any index",
+        "At this size exact search is fast enough, has perfect recall and no build or tuning",
+        "HNSW cannot index fewer than a million vectors",
+        "Exact search scales better than HNSW at large sizes"
+      ],
+      "answer": 1,
+      "explanation": "200,000 × 768 is about 154 million multiply-adds per query, which vectorised code handles well within budget. ANN indexes add build time, parameters and recall loss you do not need yet."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An HNSW index returns 8 of the true top 10 neighbours on average across a benchmark. Which change most directly raises that number without rebuilding?",
+      "options": [
+        "Increase efSearch",
+        "Decrease M",
+        "Increase nprobe",
+        "Decrease efConstruction"
+      ],
+      "answer": 0,
+      "explanation": "efSearch sets the candidate list size at query time, trading latency for recall, and can be changed per query. M and efConstruction need a rebuild, and nprobe is an IVF parameter."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Roughly how much memory does an HNSW index with M = 16 need for 5 million 1,024-dim float32 vectors?",
+      "options": ["About 5 GB", "About 0.7 GB", "About 21 GB", "About 41 GB"],
+      "answer": 2,
+      "explanation": "Vectors take 5,000,000 × 4,096 bytes = 20.48 GB, and links add about 132 bytes each (0.66 GB), so about 21.1 GB. The 0.7 GB option counts only the links."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "With product quantization, a 768-dim float32 vector is split into 96 sub-vectors and each is replaced by a one-byte centroid id. What is the compression ratio?",
+      "options": ["4×", "8×", "96×", "32×"],
+      "answer": 3,
+      "explanation": "The original is 768 × 4 = 3,072 bytes; the code is 96 bytes; 3,072 / 96 = 32. Int8 scalar quantization would give 4×."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An IVF index has nlist = 8,192 over 16 million vectors. With nprobe = 16, about how many vectors does a query scan?",
+      "options": ["About 31,000", "About 2,000", "About 125,000", "About 16,000"],
+      "answer": 0,
+      "explanation": "Each list holds about 16,000,000 / 8,192 ≈ 1,953 vectors, and 16 lists give about 31,250. That is about 0.2% of the index."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An IVF-PQ index has recall@10 of 0.80. Retrieving more candidates by PQ distance alone barely helps. What is the usual fix?",
+      "options": [
+        "Switch to cosine similarity",
+        "Re-rank the top few hundred PQ results with their full-precision vectors",
+        "Lower nlist to 16",
+        "Increase the embedding dimension"
+      ],
+      "answer": 1,
+      "explanation": "PQ distances are approximate, so close candidates are misordered. Re-scoring the top candidates exactly with full vectors recovers most of the lost precision at small extra cost."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A multi-tenant search returns only 2 results for a small tenant, although the index has recall@10 of 0.99 in benchmarks. What is the most likely cause?",
+      "options": [
+        "The embedding model is wrong for that tenant",
+        "efConstruction was too low",
+        "The tenant filter is applied after the ANN search, so most of the top k belong to other tenants and are dropped",
+        "The vectors are not normalised"
+      ],
+      "answer": 2,
+      "explanation": "Post-filtering with a selective filter removes most of the top k. The benchmark was unfiltered, so it hid the problem. Use filter-aware search, over-fetching, exact search on the subset, or a per-tenant index."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In HNSW search, why does the algorithm start in the top layer instead of searching layer 0 directly?",
+      "options": [
+        "Layer 0 does not contain all the nodes",
+        "The top layer stores full-precision vectors and layer 0 stores compressed ones",
+        "The top layer is sorted, so it can use binary search",
+        "The sparse upper layers have long links that cover large distances in few hops before the precise search in layer 0"
+      ],
+      "answer": 3,
+      "explanation": "Upper layers hold few nodes with long-range links, like motorways, so greedy search quickly reaches the right region. Layer 0 holds every node, so it does the final precise steps."
+    }
+  ]
+}

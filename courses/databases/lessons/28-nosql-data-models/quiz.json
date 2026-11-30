@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team moving to a document store starts by creating one collection per relational table. What is the main risk?",
+      "options": [
+        "Document stores cannot hold more than four collections",
+        "Pages that needed one join now need several round trips, with the joins done in application code",
+        "Documents cannot hold numeric fields",
+        "Indexes are not supported on collections"
+      ],
+      "answer": 1,
+      "explanation": "Copying a normalised schema keeps all the joins but loses the database's join engine. Document modelling should start from access patterns and shape aggregates so hot reads are one lookup."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An order's line items are always read with the order, belong only to it, and never exceed 10. How should a document model store them?",
+      "options": [
+        "Embed them in the order document",
+        "Store each item in its own collection and reference it",
+        "Store them in the customer document",
+        "Store them in a key-value cache only"
+      ],
+      "answer": 0,
+      "explanation": "Read together, owned and bounded: all three tests say embed. Referencing would add a second query to every order read for no benefit."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In a pure key-value store, the app writes order:ord_1 and then appends ord_1 to customer:c9:orders. The process crashes between the two writes. What is the result?",
+      "options": [
+        "The store rolls back the first write automatically",
+        "Both writes are lost",
+        "The order exists but is missing from the customer's list, so the app must repair or rebuild the list",
+        "The second write happens automatically on restart"
+      ],
+      "answer": 2,
+      "explanation": "Without multi-key transactions, each key is written independently. Treat the list as derived data that can be rebuilt from orders, and write the source of truth first."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A wide-column table for 'a sensor's readings in a time range' should use which primary key?",
+      "options": [
+        "PRIMARY KEY ((reading_time), sensor_id)",
+        "PRIMARY KEY ((reading_id))",
+        "PRIMARY KEY ((sensor_type), sensor_id, reading_time)",
+        "PRIMARY KEY ((sensor_id, day), reading_time)"
+      ],
+      "answer": 3,
+      "explanation": "Partition by what the query filters on (the sensor), add a day bucket to cap partition size, and cluster by time so a range is one sorted slice. Partitioning by time puts all sensors' current writes in one partition."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which query most clearly favours a graph database over the other models?",
+      "options": [
+        "Find accounts within three transfers of a known fraudulent account",
+        "Get a user profile by user ID",
+        "Count orders per day for last month",
+        "Store a session token with a 30-minute expiry"
+      ],
+      "answer": 0,
+      "explanation": "Multi-hop relationship traversal is the graph model's strength. Lookups by ID suit key-value or document stores, daily counts suit a relational or analytics store, and session tokens suit a key-value store."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A document store copies each book's title into every order. The publisher corrects a typo in a title. What is the right view of this?",
+      "options": [
+        "It is a bug; copies must never exist",
+        "Orders will update automatically",
+        "Copying is fine for snapshot data such as price paid; for truly mutable fields you need a plan, such as a background job, or a reference instead",
+        "The title must be removed from products"
+      ],
+      "answer": 2,
+      "explanation": "Denormalised copies are a deliberate trade. Snapshot values should not change. Values that must stay current need an update path or should be referenced and looked up."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In a wide-column store, the main table is keyed by customer_id. A new feature needs orders by product_id. What is the usual approach?",
+      "options": [
+        "Filter the existing table on product_id",
+        "Create a new table partitioned by product_id and fill it on write and by backfill",
+        "Add a join between two tables",
+        "Change the existing partition key in place"
+      ],
+      "answer": 1,
+      "explanation": "Wide-column stores are designed one table per query. Filtering on a non-key column is either refused or a full scan, joins are not available, and partition keys cannot be changed in place."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An app's data is 100 GB, queries change every sprint, and order placement must be atomic across several rows. Which choice fits best?",
+      "options": [
+        "A wide-column store designed one table per query",
+        "A key-value store with hand-built indexes",
+        "A graph database",
+        "A relational database, perhaps with JSON columns for flexible fields"
+      ],
+      "answer": 3,
+      "explanation": "The data fits one server, ad hoc and changing queries favour SQL, and multi-row transactions are native. The NoSQL options would require redesigning tables for every new question."
+    }
+  ]
+}

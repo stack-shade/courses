@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An ALTER TABLE that would take 5 ms has stalled all queries on a table for 3 minutes. What is the most likely cause?",
+      "options": [
+        "The ALTER is rewriting the table",
+        "The ALTER is waiting for its ACCESS EXCLUSIVE lock behind a long transaction, and new queries queue behind the ALTER",
+        "PostgreSQL disables reads during any DDL",
+        "The table has too many indexes"
+      ],
+      "answer": 1,
+      "explanation": "Locks are granted in queue order. A waiting ACCESS EXCLUSIVE request blocks every later request, even plain SELECTs. A short lock_timeout makes the ALTER give up and retry instead."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your migration tool wraps each file in BEGIN ... COMMIT. A file contains CREATE INDEX CONCURRENTLY. What happens?",
+      "options": [
+        "It runs, but blocks writes",
+        "It runs normally",
+        "PostgreSQL refuses: it cannot run inside a transaction block",
+        "It silently becomes a plain CREATE INDEX"
+      ],
+      "answer": 2,
+      "explanation": "CREATE INDEX CONCURRENTLY must run outside a transaction block. Put it in its own migration and disable the tool's automatic transaction for that file."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A CREATE INDEX CONCURRENTLY for a unique index fails because of duplicate values. What state is the table left in?",
+      "options": [
+        "No index exists; everything rolled back",
+        "An INVALID index exists that still adds write cost and must be dropped before retrying",
+        "A valid index exists that ignores the duplicates",
+        "The table is locked until a DBA intervenes"
+      ],
+      "answer": 1,
+      "explanation": "A failed concurrent build leaves the index marked invalid (pg_index.indisvalid = false). It is maintained on writes but not used for reads. Fix the duplicates, DROP INDEX CONCURRENTLY, and build again."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "On PostgreSQL 11 or later, which statement adds a column to a 200-million-row table without rewriting it?",
+      "options": [
+        "ALTER TABLE t ADD COLUMN status text NOT NULL DEFAULT 'active'",
+        "ALTER TABLE t ADD COLUMN token uuid NOT NULL DEFAULT gen_random_uuid()",
+        "ALTER TABLE t ADD COLUMN n int; then UPDATE t SET n = 0",
+        "ALTER TABLE t ALTER COLUMN id TYPE bigint"
+      ],
+      "answer": 0,
+      "explanation": "From PostgreSQL 11, a non-volatile default is stored in the catalog and old rows read it from there. A volatile default like gen_random_uuid() needs a value per row, so it rewrites. The UPDATE touches every row, and a type change usually rewrites."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does a backfill batch include AND new_col IS NULL in its WHERE clause?",
+      "options": [
+        "It makes the UPDATE use an index",
+        "It makes each batch idempotent, so the job can stop and resume without redoing or overwriting work",
+        "PostgreSQL requires it for UPDATE",
+        "It prevents replica lag"
+      ],
+      "answer": 1,
+      "explanation": "Rows already filled are skipped, so rerunning a batch after a crash or pause is harmless, and rows written correctly by new code are not overwritten."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "During expand and contract for a column rename, when is it safe to drop the old column?",
+      "options": [
+        "Right after the backfill finishes",
+        "In the same deploy that switches reads to the new column",
+        "After no running code, job or report reads or writes the old column, confirmed for a period",
+        "Before the backfill, to save space"
+      ],
+      "answer": 2,
+      "explanation": "Contract removes the old structure only when nothing depends on it. Dropping earlier breaks old app instances during a rolling deploy, or forgotten readers such as reports."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You backfill 60 million rows with 10,000-row batches, each taking 80 ms plus a 120 ms pause. Roughly how long does it take?",
+      "options": ["About 2 minutes", "About 20 minutes", "About 3 hours", "About 12 minutes"],
+      "answer": 1,
+      "explanation": "60,000,000 / 10,000 = 6,000 batches at 0.2 s each = 1,200 s, about 20 minutes, before any throttling."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why is rolling forward usually preferred to running a down migration in production?",
+      "options": [
+        "Down migrations are not supported by PostgreSQL",
+        "Down migrations can lose data written since the up migration, and some changes such as dropped columns cannot be reversed",
+        "Rolling forward is always faster",
+        "Down migrations require downtime by definition"
+      ],
+      "answer": 1,
+      "explanation": "Reversing a drop cannot restore data, and reversing a backfill can discard newer writes. Small expand-and-contract steps make a corrective forward migration simple and safe."
+    }
+  ]
+}

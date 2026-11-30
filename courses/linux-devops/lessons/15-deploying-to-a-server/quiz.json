@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does the deploy script build each release in a new directory instead of running git pull in the live one?",
+      "options": [
+        "A failure during the build cannot leave the live code half updated, and the old release stays available for rollback",
+        "git pull is slower than git clone",
+        "systemd cannot read code updated with git pull",
+        "Nginx caches files from the old directory"
+      ],
+      "answer": 0,
+      "explanation": "Building aside keeps the running release untouched until the build succeeds. It also keeps the previous release on disk, so rollback is a repoint rather than a rebuild."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why does the script create current.tmp and then run mv -T instead of ln -sfn directly onto current?",
+      "options": [
+        "mv -T is faster on large directories",
+        "ln cannot create links to directories",
+        "mv -T replaces the link with a single rename, so current always exists; ln -sfn removes then recreates it",
+        "systemd only follows links created by mv"
+      ],
+      "answer": 2,
+      "explanation": "ln -sfn unlinks the old symlink and creates a new one, leaving a brief moment with no link. rename(2) swaps it in one atomic step."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You repoint current to a new release but forget to restart the service. Which code is running?",
+      "options": [
+        "The new release, because the symlink changed",
+        "The old release, because systemd resolved the symlink when the service started",
+        "A mix of both releases",
+        "Nothing; the service crashes"
+      ],
+      "answer": 1,
+      "explanation": "The running process already has its working directory and loaded code from the old target. The switch only takes effect on restart, which is why the script restarts right after repointing."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which account setup limits the damage if an attacker exploits a bug in the app?",
+      "options": [
+        "Run the app as root so it can bind any port",
+        "Run the app as the deploy user that owns the code",
+        "Run the app as your personal admin account",
+        "Run the app as a system user with no shell that cannot write its own code"
+      ],
+      "answer": 3,
+      "explanation": "A dedicated system user without write access to the code, combined with systemd sandboxing, means a compromised app cannot modify what runs or log in interactively."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Release v2 adds a migration that drops a column v1 still reads. v2 has a bug and you roll back the code to v1. What happens?",
+      "options": [
+        "v1 works normally because the symlink restores everything",
+        "The migration is reversed automatically",
+        "v1 fails on queries that use the dropped column, because code rollback does not undo the schema",
+        "Nginx serves cached v1 pages"
+      ],
+      "answer": 2,
+      "explanation": "The database moved forward and the symlink only changes code. Expand-then-contract migrations keep the previous release compatible with the current schema."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A new release needs 30 seconds to warm up before /healthz responds. The script checks 10 times, 2 seconds apart. What happens?",
+      "options": [
+        "The script rolls back a release that would have become healthy",
+        "The deploy succeeds after warm-up",
+        "The script waits forever",
+        "Nginx holds requests until the app is ready"
+      ],
+      "answer": 0,
+      "explanation": "The checks span about 20 seconds, so the script gives up before warm-up ends. Extend the check window or make the health endpoint respond once the app can serve requests."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Where should the production database password live?",
+      "options": [
+        "In the git repository, in a config file",
+        "In an environment file outside the release directories, readable only by root and the app's group",
+        "In the systemd unit's ExecStart line",
+        "In the Nginx config"
+      ],
+      "answer": 1,
+      "explanation": "Secrets outside the code survive every release switch and stay out of git history. Mode 640 with the app's group lets the app read them and nobody else. Unit files are world-readable."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Users see a few seconds of 502 errors on every deploy. What change removes them?",
+      "options": [
+        "Increase proxy_read_timeout",
+        "Restart Nginx instead of the app",
+        "Disable the health check",
+        "Run two app instances behind an Nginx upstream and restart them one at a time, waiting for each to pass its health check"
+      ],
+      "answer": 3,
+      "explanation": "With one instance, requests during its restart find nothing listening, so Nginx returns 502. A second instance keeps serving while the first restarts."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A deploy script fails with 'apt-get: command not found' on a new server. /etc/os-release shows ID_LIKE=\"rhel centos fedora\". What is the most accurate explanation?",
+      "options": [
+        "The kernel is too old to run apt-get",
+        "The server is a Red Hat family distribution, which uses dnf and .rpm packages",
+        "apt-get was removed from Linux in recent kernel versions",
+        "The user lacks sudo rights, so the command is hidden"
+      ],
+      "answer": 1,
+      "explanation": "Package managers belong to the distribution, not the kernel. Red Hat family systems use dnf. A permissions problem would print 'Permission denied' or a sudo error, not 'command not found'."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which statement about system calls is correct?",
+      "options": [
+        "Only root's programs make system calls",
+        "System calls are shell builtins such as cd",
+        "A program must ask the kernel through a system call to open a file or send a packet",
+        "The C library reads disks directly and only calls the kernel for networking"
+      ],
+      "answer": 2,
+      "explanation": "Every user-space program, root or not, reaches files, devices and the network only through system calls. The C library wraps them but cannot bypass the kernel."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You installed a tool by hand, outside the package manager. Where should its binary and its persistent data go?",
+      "options": [
+        "Binary in /usr/local/bin, data in /var/lib/<tool>",
+        "Binary in /usr/bin, data in /tmp",
+        "Binary in /etc, data in /proc",
+        "Binary in /boot, data in /run"
+      ],
+      "answer": 0,
+      "explanation": "/usr/local is for software the package manager does not own, and /var/lib holds persistent service state. /usr/bin belongs to packages and /tmp and /run may be cleared."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does `cat /proc/meminfo` show current numbers even though nothing writes to that file?",
+      "options": [
+        "A cron job rewrites it every second",
+        "systemd updates it when memory changes",
+        "It is a cached copy that the shell refreshes",
+        "/proc is a virtual filesystem; the kernel generates the contents when you read it"
+      ],
+      "answer": 3,
+      "explanation": "/proc and /sys are not stored on disk. The kernel produces their contents on each read, which is why tools like free and ps can be thin wrappers around them."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A script starts with #!/bin/sh and uses bash arrays. It works on Rocky Linux but fails on Ubuntu. Why?",
+      "options": [
+        "Ubuntu's kernel does not support arrays",
+        "On Ubuntu /bin/sh is dash, which lacks bash arrays; on Rocky /bin/sh is bash",
+        "Ubuntu requires scripts to be in /usr/local/bin",
+        "Rocky Linux silently converts scripts to Python"
+      ],
+      "answer": 1,
+      "explanation": "Debian and Ubuntu use dash as /bin/sh for speed, while Red Hat family systems link /bin/sh to bash. Use a bash shebang if you need bash features."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What is process ID 1 on nearly every current Linux distribution, and why does it matter?",
+      "options": [
+        "bash; it runs every command you type",
+        "sshd; it accepts all logins",
+        "systemd; the kernel starts it first and every other process descends from it",
+        "The kernel itself, which appears as PID 1"
+      ],
+      "answer": 2,
+      "explanation": "The kernel starts one user-space program, the init system, as PID 1. On modern distributions that is systemd, which starts and supervises services, including sshd, which later starts your shell."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You must pick a base for a server that should run for eight years with minimal change and vendor certification. Which fits best?",
+      "options": [
+        "Fedora, for the newest kernel",
+        "Arch, because it never needs upgrades",
+        "Alpine, for small size",
+        "RHEL or a rebuild such as Rocky Linux, for its long lifecycle"
+      ],
+      "answer": 3,
+      "explanation": "Red Hat family major releases are supported for about ten years. Fedora releases last about 13 months and Arch is rolling, so both need frequent upgrades. Alpine is optimised for small images, not long certified lifecycles."
+    }
+  ]
+}

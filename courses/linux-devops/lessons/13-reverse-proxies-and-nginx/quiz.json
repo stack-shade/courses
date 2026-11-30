@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A server block has location /images/ and, later, location ~* \\.(png|jpg)$. Which handles /images/cat.png?",
+      "options": [
+        "location /images/, because it appears first",
+        "Neither; Nginx returns 404 on ambiguity",
+        "location /images/, because it is the longest prefix",
+        "location ~* \\.(png|jpg)$, because a matching regex beats a plain prefix"
+      ],
+      "answer": 3,
+      "explanation": "Nginx remembers the longest prefix but then checks regex locations in file order, and the first matching regex wins. Writing location ^~ /images/ would make the prefix win and skip the regex check."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Users report being redirected between http and https forever after you put Nginx in front of an app that forces HTTPS. What is the most likely fix?",
+      "options": [
+        "Increase proxy_read_timeout",
+        "Pass X-Forwarded-Proto $scheme and configure the app to trust it from the proxy",
+        "Remove the port 80 server block",
+        "Switch the upstream to least_conn"
+      ],
+      "answer": 1,
+      "explanation": "The proxy talks plain HTTP to the app, so the app thinks every request is insecure and redirects. X-Forwarded-Proto tells it the client used HTTPS."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "The server block sets Host, X-Forwarded-For and X-Forwarded-Proto with proxy_set_header. location /ws/ adds only proxy_set_header Upgrade $http_upgrade. What does the app receive on /ws/ requests?",
+      "options": [
+        "Only Upgrade; the server-level proxy_set_header lines are not inherited into that location",
+        "All the server-level headers plus Upgrade",
+        "Only the server-level headers; Upgrade is ignored",
+        "An error, because headers cannot be set in two places"
+      ],
+      "answer": 0,
+      "explanation": "proxy_set_header (like add_header) is inherited only when the inner block defines none. Defining one replaces the whole inherited set, so the location must repeat the others."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "With location /api/ { proxy_pass http://127.0.0.1:3000; }, what path does the app receive for /api/orders?",
+      "options": [
+        "/orders",
+        "/api/api/orders",
+        "/api/orders",
+        "/"
+      ],
+      "answer": 2,
+      "explanation": "With no URI part after the address, proxy_pass passes the original request path unchanged. Adding a trailing slash would replace /api/ with / and send /orders."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Nginx returns 502 Bad Gateway for every request to the app. What do you check first?",
+      "options": [
+        "Whether the certificate has expired",
+        "Whether the app process is running and listening on the upstream port",
+        "Whether gzip is enabled",
+        "Whether proxy_read_timeout is too short"
+      ],
+      "answer": 1,
+      "explanation": "502 means Nginx got no valid response, most often because nothing is listening. Check the app's service status and ss -ltnp. A too-short read timeout produces 504 instead."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A public endpoint gets 300 requests per second spread over 10 URLs. You add proxy_cache_valid 200 1m. About how many requests per minute reach the app in steady state?",
+      "options": [
+        "Zero",
+        "About 300",
+        "About 18,000",
+        "About 10"
+      ],
+      "answer": 3,
+      "explanation": "Each of the 10 URLs is fetched from the app about once per minute when its cache entry expires, so about 10 per minute instead of 18,000 (300 × 60)."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You run systemctl reload nginx after a change that has a syntax error. What happens?",
+      "options": [
+        "Nginx stops and the site goes down",
+        "Nginx loads the valid parts and skips the broken lines",
+        "The master logs the error and keeps serving with the old configuration",
+        "Existing connections drop while Nginx restarts"
+      ],
+      "answer": 2,
+      "explanation": "On reload the master tries to apply the new config. If it fails, it keeps the old workers and config. That is safe, but you may wrongly think the change is live, so run nginx -t first."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why is it fine to send plain HTTP from Nginx to an app on 127.0.0.1, but not to an app on another host across a shared network?",
+      "options": [
+        "Loopback traffic never leaves the machine, while a network hop can be read or changed by others on that network",
+        "Loopback traffic is encrypted by the kernel",
+        "HTTP is faster on loopback",
+        "Nginx refuses TLS to backends"
+      ],
+      "answer": 0,
+      "explanation": "TLS termination removes encryption for the last hop. On loopback that hop stays inside one machine. Across a network you do not control, re-encrypt to the backend."
+    }
+  ]
+}

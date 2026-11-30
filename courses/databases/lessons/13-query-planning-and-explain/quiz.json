@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A query became slow after a large data import, with no change to the query or indexes. EXPLAIN ANALYZE shows a scan estimated at 1 row that actually returns 90,000. What should you try first?",
+      "options": [
+        "Add a new index on the join column",
+        "Run ANALYZE on the affected tables so the planner sees the new data",
+        "Rewrite the query as a subquery",
+        "Increase max_connections"
+      ],
+      "answer": 1,
+      "explanation": "The estimate is wildly off, so the plan was chosen for the wrong input size. Fresh statistics usually fix the estimate and the plan. A new index does not help a planner that thinks there is only one row."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which join method is the best fit for joining two large, unsorted inputs on an equality condition?",
+      "options": [
+        "Nested Loop",
+        "Merge Join, which never needs sorted input",
+        "Hash Join",
+        "Bitmap Heap Scan"
+      ],
+      "answer": 2,
+      "explanation": "Hash Join reads each input once: it builds a hash table on the smaller one and probes it with the larger. Merge Join needs both inputs sorted, so unsorted inputs would need two sorts first. Bitmap Heap Scan is a scan, not a join."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In a plan, an inner Index Scan shows (rows=5) (actual rows=3 loops=20000). What does this tell you?",
+      "options": [
+        "The node ran 20,000 times and produced about 60,000 rows in total, so the outer side is much bigger than a nested loop would want if it was estimated small",
+        "The node produced 3 rows in total",
+        "The index is corrupt",
+        "The estimate of 5 rows is the main problem"
+      ],
+      "answer": 0,
+      "explanation": "Actual rows are per loop, so the total is 3 × 20,000 = 60,000. The per-loop estimate of 5 is close to 3; the real question is why the outer side produced 20,000 rows, so check the outer node's estimate."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "pg_stats shows status has most_common_vals {active, closed} with frequencies {0.9, 0.1} on a 2-million-row table. How many rows will the planner estimate for status = 'closed'?",
+      "options": [
+        "1 row",
+        "1,000,000 rows",
+        "1,800,000 rows",
+        "200,000 rows"
+      ],
+      "answer": 3,
+      "explanation": "'closed' is a most common value with frequency 0.1, so the estimate is 2,000,000 × 0.1 = 200,000 rows. 1,000,000 would come from assuming two equally common values."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A query filters WHERE city = 'Lyon' AND country = 'FR'. The planner estimates 500 rows; the real answer is 10,000. What is the most likely cause and fix?",
+      "options": [
+        "The columns are correlated, but the planner multiplies their selectivities as if independent; create extended statistics on (city, country)",
+        "The table needs VACUUM FULL",
+        "The query needs a LIMIT",
+        "The planner ignores AND conditions; rewrite with OR"
+      ],
+      "answer": 0,
+      "explanation": "Every Lyon row is also in France, so multiplying the two selectivities underestimates badly. CREATE STATISTICS with dependencies on the two columns, followed by ANALYZE, lets the planner account for the correlation."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why can Limit 10 above a Sort still be slow?",
+      "options": [
+        "Limit always reads the whole table",
+        "Sort is a blocking step: it must consume all of its input before emitting the first row",
+        "Limit disables indexes",
+        "Sort runs once per output row"
+      ],
+      "answer": 1,
+      "explanation": "Sort cannot know which row is first until it has seen them all, so everything below it runs to completion. An index that supplies rows already in order lets the plan stop after 10 rows."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You want to measure a slow DELETE statement's plan in production with EXPLAIN ANALYZE. What must you do?",
+      "options": [
+        "Nothing; EXPLAIN ANALYZE never executes statements",
+        "Run it on a replica, where deletes are ignored",
+        "Use EXPLAIN only, since ANALYZE is not allowed on DELETE",
+        "Run it inside BEGIN and ROLLBACK, because EXPLAIN ANALYZE really executes the statement"
+      ],
+      "answer": 3,
+      "explanation": "EXPLAIN ANALYZE runs the statement to measure it, so the rows would really be deleted. Wrapping it in a transaction and rolling back undoes the change. Replicas reject writes rather than ignore them."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Using PostgreSQL's default cost settings, which plan does the planner expect to be cheaper for reading 30,000 randomly scattered rows from a 50,000-page table, ignoring CPU costs?",
+      "options": [
+        "Index scan: about 30,000 × 4.0 = 120,000 units",
+        "They cost exactly the same",
+        "Sequential scan: about 50,000 × 1.0 = 50,000 units",
+        "Neither; the planner refuses to estimate"
+      ],
+      "answer": 2,
+      "explanation": "Random page reads cost 4.0 each by default and sequential reads 1.0. Up to 30,000 random reads cost more than reading all 50,000 pages in order, so a sequential scan (or a bitmap scan) is expected to be cheaper."
+    }
+  ]
+}

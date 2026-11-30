@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A config file has mode 640, owner root and group orders. The orders service runs as user orders, whose primary group is orders. What can the service do?",
+      "options": [
+        "Read and write the file",
+        "Read the file but not change it",
+        "Nothing, because it is not the owner",
+        "Execute the file"
+      ],
+      "answer": 1,
+      "explanation": "The service is not the owner but is in the file's group, so the group bits r-- apply. It can read but not write, which is exactly what you want for a secrets file."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Bob has write and execute permission on a directory, but a file inside it is mode 444 and owned by alice. The directory is not sticky. Can bob delete the file?",
+      "options": [
+        "No, he needs write permission on the file",
+        "No, only root can delete another user's file",
+        "Yes, because deleting a file changes the directory, not the file",
+        "Only if he first runs chmod on the file"
+      ],
+      "answer": 2,
+      "explanation": "Removing a name is a change to the directory, so it needs w and x on the directory. The sticky bit, as on /tmp, is what would stop bob from deleting alice's file."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A process has umask 027 and creates a file (requesting 666) and a directory (requesting 777). What modes do they get?",
+      "options": [
+        "640 and 750",
+        "644 and 755",
+        "600 and 700",
+        "666 and 777"
+      ],
+      "answer": 0,
+      "explanation": "The umask removes bits. 666 without 027 is 640, and 777 without 027 is 750. 644 and 755 come from umask 022."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An app gets 'Permission denied' reading /srv/app/data/config.yml, which is mode 644. What is the most likely cause?",
+      "options": [
+        "644 files cannot be read by services",
+        "The file needs the execute bit",
+        "A directory on the path is missing the x bit for the app's user",
+        "The file must be owned by root"
+      ],
+      "answer": 2,
+      "explanation": "To reach a file by name, a process needs x on every directory in the path. namei -l /srv/app/data/config.yml shows each component's mode. Files only need x to be run as programs."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A CI user must restart orders.service and do nothing else as root. Which sudoers entry is the best fit?",
+      "options": [
+        "ci ALL=(ALL) NOPASSWD: ALL",
+        "ci ALL=(root) NOPASSWD: /usr/bin/systemctl",
+        "Add ci to the wheel or sudo group",
+        "ci ALL=(root) NOPASSWD: /usr/bin/systemctl restart orders.service"
+      ],
+      "answer": 3,
+      "explanation": "Listing the full command with fixed arguments grants exactly one action. Allowing systemctl with any arguments lets the user stop or reconfigure any service, and the admin group gives full root."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You run `sudo usermod -G docker alice` to let alice use Docker. Afterwards she can no longer use sudo. Why?",
+      "options": [
+        "Without -a, -G replaced all her supplementary groups, removing her from the admin group",
+        "Docker group membership disables sudo by design",
+        "usermod resets passwords",
+        "She needs to reboot the machine"
+      ],
+      "answer": 0,
+      "explanation": "usermod -G sets the exact list of supplementary groups. Use usermod -aG to append. Group changes also need a new login session to take effect."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Several engineers share /srv/releases. New files keep ending up in each creator's personal group, so others cannot edit them. What fixes this?",
+      "options": [
+        "Set the sticky bit on /srv/releases",
+        "Set the setgid bit on /srv/releases (for example chmod 2775) and give it the team group",
+        "chmod -R 777 /srv/releases",
+        "Make root the owner of every file"
+      ],
+      "answer": 1,
+      "explanation": "On a directory, setgid makes new files inherit the directory's group. Combined with a group-writable umask such as 002, the team can edit each other's files. The sticky bit does the opposite: it restricts deletion."
+    }
+  ]
+}

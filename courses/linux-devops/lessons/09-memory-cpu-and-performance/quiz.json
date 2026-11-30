@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An 8-CPU server shows load average 14 while `top` reports 85% idle and 12% iowait. What should you check next?",
+      "options": [
+        "Whether more CPUs can be added",
+        "Disk latency and tasks in D state, with `vmstat 1`, `iostat -x 1` and `ps`",
+        "The network interface error counters",
+        "Whether swappiness is set to 60"
+      ],
+      "answer": 1,
+      "explanation": "Linux load counts tasks in uninterruptible sleep, usually waiting on I/O. Idle CPUs with high load point at an I/O queue, so look at vmstat's b column, D-state tasks and per-disk latency. More CPUs would not help."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A load average reads `9.80, 4.10, 1.90` on a 4-CPU machine. What does it tell you?",
+      "options": [
+        "Load has been falling for 15 minutes",
+        "The machine has been overloaded for 15 minutes",
+        "Load rose sharply in the last few minutes and is well above the CPU count now",
+        "The 1-minute value is an error"
+      ],
+      "answer": 2,
+      "explanation": "The 1-minute average is far above the 5- and 15-minute ones, so demand rose recently. At about 9.8 on 4 CPUs, roughly 6 tasks are waiting, for CPU or disk."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "`free -m` on a 32 GiB server shows free 400, buff/cache 24000, available 25100, and swap si/so are 0. Is the server short of memory?",
+      "options": [
+        "No: most RAM is page cache that can be reclaimed, and about 24.5 GiB is available",
+        "Yes: only 400 MiB is free",
+        "Yes: buff/cache should be below 50%",
+        "It cannot be told without rebooting"
+      ],
+      "answer": 0,
+      "explanation": "Linux fills spare RAM with page cache on purpose. available estimates what new work can use without swapping, and there is no swap activity. Low free alone is not a problem."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "On a host with procps-ng 4.0.4, how is the `used` column of `free` computed?",
+      "options": [
+        "total - free",
+        "total - free - buff/cache",
+        "Sum of RSS of all processes",
+        "total - available"
+      ],
+      "answer": 3,
+      "explanation": "Since procps-ng 4.0.1, used is total minus available. Older versions, such as those on RHEL 8 and 9, use total minus free minus buff/cache, so the same machine shows different used values."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Your database was killed by the OOM killer. Which change makes the kernel prefer another victim next time without disabling OOM protection for the whole host?",
+      "options": [
+        "Set `vm.swappiness=0`",
+        "Set `OOMScoreAdjust=-900` in the database's unit and put `MemoryMax=` limits on the other services",
+        "Drop caches every hour",
+        "Raise the database's nice value"
+      ],
+      "answer": 1,
+      "explanation": "The OOM killer picks the highest badness score, which oom_score_adj shifts. A strongly negative value protects the database, and cgroup limits make leaking services die inside their own cgroup first. Nice affects CPU scheduling, not OOM choice."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why does iowait (`wa`) not tell you how busy a disk is?",
+      "options": [
+        "It is measured in bytes, not percent",
+        "It only counts network I/O",
+        "It is CPU idle time while some I/O is outstanding, so it depends on how much other work the CPUs have",
+        "It is reset every 5 seconds"
+      ],
+      "answer": 2,
+      "explanation": "If the CPUs have other work, iowait drops even when the disk is saturated. Use iostat -x for per-device utilisation and latency, or PSI io for stall time."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "`vmstat 1` shows si and so both in the thousands every second, load rising, and CPUs mostly idle. What is happening?",
+      "options": [
+        "Thrashing: the working set does not fit in RAM, so pages move to and from swap constantly",
+        "The page cache is too large",
+        "The disk is full",
+        "The OOM killer is running"
+      ],
+      "answer": 0,
+      "explanation": "Constant swap-in and swap-out means tasks keep needing pages that were evicted. They wait in D state, which raises load while CPUs idle. Reduce memory use, add RAM or limit the culprit."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A worker service is killed and the kernel log says `Memory cgroup out of memory`. Other services on the host are unaffected. What does this tell you?",
+      "options": [
+        "The host ran out of RAM",
+        "Swap is disabled",
+        "systemd-oomd killed the whole host",
+        "The service exceeded its own cgroup memory limit, such as MemoryMax=, and the kill stayed inside that cgroup"
+      ],
+      "answer": 3,
+      "explanation": "A cgroup OOM is triggered by a per-cgroup limit, not by the whole machine running out. That is the containment you want; next decide whether the service leaks or the limit is too low."
+    }
+  ]
+}

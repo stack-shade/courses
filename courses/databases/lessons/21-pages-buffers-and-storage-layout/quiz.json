@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does a slotted page store an array of item identifiers instead of letting indexes point straight at a tuple's byte offset?",
+      "options": [
+        "Because the array makes the page smaller",
+        "So the engine can move tuples inside the page while the (page, slot) address stored in indexes stays valid",
+        "Because tuples must be sorted by key inside the page",
+        "So that deleted rows are removed immediately"
+      ],
+      "answer": 1,
+      "explanation": "The slot array is an indirection. Compaction moves tuple bytes and updates the slot, but the slot number in every index entry does not change. Tuples in a heap page are not sorted, and deletes are not immediate under MVCC."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A PostgreSQL row has 140 bytes of column data. With an 8 KB page (8,168 usable bytes), a 24-byte tuple header and a 4-byte slot, about how many rows fit per page?",
+      "options": [
+        "58",
+        "63",
+        "48",
+        "53"
+      ],
+      "answer": 2,
+      "explanation": "24 + 140 + 4 = 168 bytes per row, and 8,168 / 168 ≈ 48.6, so 48 rows fit. Forgetting the tuple header and slot (8,168 / 140) gives 58, which overstates capacity by about 20%."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A nightly report scans a 200 GB table on a server with a 32 GB buffer pool that uses plain LRU. What happens to daytime-style lookups running at the same time?",
+      "options": [
+        "Nothing, because LRU keeps frequently used pages",
+        "They get faster, because the scan prefetches pages",
+        "Their hot pages are evicted by scan pages that are used once, so their hit ratio collapses",
+        "They block until the scan finishes"
+      ],
+      "answer": 2,
+      "explanation": "LRU ranks by recency, not frequency, so each scan page becomes most recently used and pushes hot pages out. This is sequential flooding, which midpoint insertion, ring buffers and clock with usage counts are designed to resist."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does PostgreSQL use clock sweep rather than an exact LRU list?",
+      "options": [
+        "A hit only increments a counter, so no shared list must be reordered under a lock on every access",
+        "Clock sweep always evicts the truly least recently used page",
+        "Clock sweep never evicts dirty pages",
+        "Exact LRU cannot handle 8 KB pages"
+      ],
+      "answer": 0,
+      "explanation": "Exact LRU must move an entry to the head on every hit, which needs a lock and becomes a bottleneck with many cores. Clock approximates recency cheaply. It can evict dirty pages, after writing them."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "With illustrative costs of 1 µs per buffer hit and 100 µs per miss, how does a 95% hit ratio compare with 99%?",
+      "options": [
+        "About 4% slower",
+        "About 3 times slower: 5.95 µs versus 1.99 µs per page",
+        "About 20 times slower",
+        "The same, since both are above 90%"
+      ],
+      "answer": 1,
+      "explanation": "95%: 0.95 + 0.05 × 100 = 5.95 µs. 99%: 0.99 + 1 = 1.99 µs. The ratio is about 3. Misses dominate, so small changes in hit ratio have large effects."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "On an HDD with 10 ms random reads and 150 MB/s sequential reads, a 3 GB table is not cached. Roughly how many scattered rows can an index scan fetch before a full scan becomes cheaper?",
+      "options": [
+        "About 200",
+        "About 20,000",
+        "About 200,000",
+        "About 2,000"
+      ],
+      "answer": 3,
+      "explanation": "The full scan takes 3,000 MB / 150 MB/s = 20 s. Each scattered row costs one 10 ms read, so break-even is 20 s / 10 ms = 2,000 rows. Beyond that the scan wins, which is why planners compare pages and access patterns, not row counts."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "The buffer pool picks a dirty page as a victim to make room for a new page. What must happen first?",
+      "options": [
+        "The WAL records for the dirty page are flushed, the page is written, and only then is the new page read into the frame",
+        "The dirty page is discarded, because the WAL can rebuild it",
+        "The new page is read and the dirty page is written at the next checkpoint",
+        "The transaction that dirtied the page is rolled back"
+      ],
+      "answer": 0,
+      "explanation": "The frame's changes are not on disk yet, so the page must be written before reuse, and the write-ahead rule requires its log records to be durable first. Discarding it would force redo work later and is not what engines do."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You move a PostgreSQL server from HDDs to NVMe SSDs. Which planner change is most often justified?",
+      "options": [
+        "Raise seq_page_cost above random_page_cost",
+        "Disable sequential scans",
+        "Lower random_page_cost from its default of 4.0 towards 1.1 to 2, then verify with EXPLAIN (ANALYZE, BUFFERS)",
+        "Increase BLCKSZ to 64 KB"
+      ],
+      "answer": 2,
+      "explanation": "The default assumes random reads cost four times a sequential read, which overstates the gap on flash. Lowering it lets the planner pick index scans where they are now cheap. Sequential reads are still not more expensive than random ones, and BLCKSZ is a compile-time setting."
+    }
+  ]
+}

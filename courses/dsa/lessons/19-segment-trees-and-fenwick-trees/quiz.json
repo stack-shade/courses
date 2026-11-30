@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An array of 1,000,000 numbers never changes, and you must answer 1,000,000 range-sum queries. What is the best choice?",
+      "options": [
+        "A Fenwick tree, because it is O(log n)",
+        "Prefix sums: O(n) to build, then O(1) per query",
+        "A segment tree with lazy propagation",
+        "Summing each range directly"
+      ],
+      "answer": 1,
+      "explanation": "With no updates, prefix sums answer each query with one subtraction. A Fenwick tree would also work but pays O(log n) per query for an update ability you do not need."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In a recursive segment tree query, what does a node do when its range lies entirely inside the query range?",
+      "options": [
+        "Returns its stored value without visiting its children",
+        "Visits both children and adds their values",
+        "Returns 0",
+        "Visits only the left child"
+      ],
+      "answer": 0,
+      "explanation": "A fully covered node already stores the answer for its whole range, so descending would only repeat work. Splitting happens only at partially overlapping nodes, which is what keeps the query at O(log n)."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In the iterative segment tree with n = 8, leaves sit at indices 8 to 15. Which indices does an update to a[5] rewrite?",
+      "options": [
+        "5, 2, 1",
+        "13, 14, 15",
+        "13, 6, 3, 1",
+        "8 to 15"
+      ],
+      "answer": 2,
+      "explanation": "a[5] is at leaf index 5 + 8 = 13. Its ancestors are 13 // 2 = 6, 6 // 2 = 3 and 3 // 2 = 1. One index per level, four in total for n = 8."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What is 12 & -12 in Python, and which positions does Fenwick index 12 store?",
+      "options": [
+        "12; positions 1 to 12",
+        "1; position 12 only",
+        "8; positions 5 to 12",
+        "4; positions 9 to 12"
+      ],
+      "answer": 3,
+      "explanation": "12 is 1100 in binary, so its lowest set bit is 4. Index i stores the lowbit(i) positions ending at i: (12 − 4, 12], which is positions 9 to 12."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which Fenwick indices does prefix(11) read, with n = 16?",
+      "options": [
+        "11, 10, 8",
+        "11, 12, 16",
+        "1 to 11",
+        "11, 9, 1"
+      ],
+      "answer": 0,
+      "explanation": "Each step subtracts the lowest set bit: 11 (1011) − 1 = 10, 10 (1010) − 2 = 8, 8 − 8 = 0. Adding the lowest bit instead (11, 12, 16) is the update path, not the query path."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why can't a Fenwick tree answer range-minimum queries the way it answers range sums?",
+      "options": [
+        "Fenwick trees can only store integers",
+        "A range answer comes from prefix(r) minus prefix(l − 1), and minimum has no inverse to subtract",
+        "The index jumps only work for powers of two",
+        "Minimum is not associative"
+      ],
+      "answer": 1,
+      "explanation": "The range trick relies on undoing the prefix before l. You cannot remove values from a minimum. Minimum is associative, which is why a segment tree handles it fine."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You must add 5 to every element in a[l..r] and also answer range-sum queries, both thousands of times. What fits best?",
+      "options": [
+        "Prefix sums rebuilt after each range update",
+        "A plain array with a loop for each update",
+        "An iterative segment tree with one point update per element",
+        "A segment tree with lazy propagation"
+      ],
+      "answer": 3,
+      "explanation": "Lazy propagation records a pending addition on fully covered nodes instead of updating every leaf, so both range updates and range queries stay O(log n). Point updates per element cost O((r − l + 1) log n)."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You count inversions with a Fenwick tree indexed by value, but values go up to 10^9. What do you do first?",
+      "options": [
+        "Allocate a Fenwick array of 10^9 + 1 slots",
+        "Replace each value by its rank among the sorted distinct values",
+        "Use a hash set instead",
+        "Sort the array, which removes the inversions"
+      ],
+      "answer": 1,
+      "explanation": "Only the relative order matters for inversions, so compressing to ranks 1..m keeps the answer and needs only m slots. Sorting the array itself would destroy the positions you are counting."
+    }
+  ]
+}

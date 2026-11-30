@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Your permutation code forgets to reset used[i] = False after the recursive call. What happens on input [1, 2, 3]?",
+      "options": [
+        "It returns all 6 permutations, just more slowly",
+        "It returns duplicates",
+        "It returns only [1, 2, 3], because every element stays marked used after the first branch",
+        "It raises RecursionError"
+      ],
+      "answer": 2,
+      "explanation": "After the first full branch, all three elements are marked used and never released. Every later branch finds nothing available, so only the first permutation is produced. Undo every change, including flags."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "How many subsets does a 15-element set have, and what is the cost of listing them all with backtracking?",
+      "options": [
+        "32,768 subsets; O(n × 2ⁿ) time to build and copy them",
+        "15! subsets; O(n!) time",
+        "225 subsets; O(n²) time",
+        "32,768 subsets; O(2ⁿ) time, because copying is free"
+      ],
+      "answer": 0,
+      "explanation": "Each element is in or out, so there are 2¹⁵ = 32,768 subsets. Each result is a list of up to n elements that must be copied, so the total is O(n × 2ⁿ)."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In combinations(n = 10, k = 4), the path holds [7] and the loop is about to try 9 as the second element. Why does the loop bound skip it?",
+      "options": [
+        "9 is larger than k",
+        "After 9, only 10 remains, but the path still needs 2 more elements",
+        "9 was already used",
+        "Combinations must be consecutive"
+      ],
+      "answer": 1,
+      "explanation": "After choosing 9 the path would need 2 more elements from {10}, which is impossible. The bound range(start, n − need + 2) stops the loop before such dead branches, a free feasibility prune."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In N-Queens, why do the two diagonal sets store r − c and r + c?",
+      "options": [
+        "They are the row and column of the queen",
+        "They make the sets smaller than storing (r, c)",
+        "They count the number of queens on each diagonal",
+        "Every square on one \\ diagonal shares r − c, and every square on one / diagonal shares r + c, so one number identifies a diagonal"
+      ],
+      "answer": 3,
+      "explanation": "Moving down-right adds 1 to both r and c, so r − c stays constant; moving down-left adds 1 to r and subtracts 1 from c, so r + c stays constant. One integer per diagonal gives O(1) attack checks."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A teammate generates all 8! permutations and then filters for valid queen placements. Your backtracking visits 2,057 nodes. What explains the difference?",
+      "options": [
+        "Backtracking discards a partial board as soon as two queens attack, so it never builds the boards below that prefix",
+        "Backtracking uses symmetry to skip half the boards",
+        "Permutations count each board twice",
+        "Backtracking only finds one solution"
+      ],
+      "answer": 0,
+      "explanation": "Checking at each step kills invalid prefixes at depth 2 or 3, removing their whole subtrees. Filtering complete permutations must build all 40,320 of them. Both find all 92 solutions."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Input [2, 2, 3] produces the subset [2, 3] twice. What is the standard fix?",
+      "options": [
+        "Store results in a set of tuples and convert at the end",
+        "Remove duplicates from the input first",
+        "Sort the input and skip nums[i] when i > start and nums[i] == nums[i − 1]",
+        "Use permutations instead"
+      ],
+      "answer": 2,
+      "explanation": "Skipping equal siblings at the same level prevents the duplicate branch from ever being explored, while [2, 2] is still produced along one path. A result set works but wastes the time of generating duplicates, and removing duplicates from the input loses [2, 2]."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why does word search on a grid unmark a cell after exploring from it, when BFS and DFS in lesson 21 never unmark?",
+      "options": [
+        "Unmarking saves memory",
+        "Word search needs paths that use each cell at most once, so a cell on one failed path must be available to other paths",
+        "It turns the search into BFS",
+        "Grids have no cycles, so marking is optional"
+      ],
+      "answer": 1,
+      "explanation": "Reachability only needs each node once, so marking forever is correct and O(V + E). Path problems ask about each path separately, so the 'visited' state belongs to the current path and must be undone when the path backs up."
+    }
+  ]
+}

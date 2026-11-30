@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A Compose file lists `depends_on: [db]` for the api. The api sometimes crashes on boot with 'connection refused'. Why?",
+      "options": [
+        "The short form only waits for db's container to start, not for PostgreSQL to accept connections",
+        "depends_on is ignored without a version key",
+        "The api and db are on different default networks",
+        "Compose starts services in alphabetical order"
+      ],
+      "answer": 0,
+      "explanation": "Started is not ready. Add a health check to db and use `condition: service_healthy`. The version key is obsolete and has no effect on depends_on."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What should you do with `version: \"3.8\"` at the top of a compose.yaml?",
+      "options": [
+        "Change it to the latest version number",
+        "Keep it, or Compose will reject the file",
+        "Remove it: the Compose Specification made it obsolete and tools only warn about it",
+        "Move it under services"
+      ],
+      "answer": 2,
+      "explanation": "Under the Compose Specification the top-level version key is informative only and obsolete. Docker Compose ignores it and prints a warning."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A migration job must finish before the api starts. Which condition fits the api's depends_on entry for it?",
+      "options": [
+        "service_started",
+        "service_healthy",
+        "restart: on-failure",
+        "service_completed_successfully"
+      ],
+      "answer": 3,
+      "explanation": "service_completed_successfully waits for the dependency to run and exit with code 0. A one-shot job has no long-running health status, and service_started does not wait for completion."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A health check has interval 10s, timeout 3s and retries 3. The service hangs. Roughly how long until it is marked unhealthy?",
+      "options": [
+        "3 seconds",
+        "About 30 to 40 seconds",
+        "10 seconds",
+        "It is never marked unhealthy"
+      ],
+      "answer": 1,
+      "explanation": "Three consecutive failures spaced 10 s apart, each allowed up to 3 s, take roughly 30 to 40 s depending on where in the interval the hang began."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A server deploy runs `docker compose up -d` in a directory that also has a compose.override.yaml with debug settings. What happens and how do you prevent it?",
+      "options": [
+        "Nothing; override files are only used with --profile",
+        "Compose refuses to start because two files exist",
+        "The override is ignored on servers automatically",
+        "The override is merged; deploy with `-f compose.yaml` to load only the base file"
+      ],
+      "answer": 3,
+      "explanation": "Without -f, Compose loads compose.yaml and compose.override.yaml and merges them. Naming files explicitly with -f loads only those files."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Where should a database password go in a Compose file?",
+      "options": [
+        "In `environment:` as plain text so the app can read it",
+        "In a top-level `secrets:` entry mounted as a file, read via a *_FILE variable",
+        "In the image tag",
+        "In a label"
+      ],
+      "answer": 1,
+      "explanation": "Secrets are mounted as files under /run/secrets and do not appear in docker inspect's environment. Many official images read *_FILE variables. Plain environment variables are visible to inspect and to any process in the container."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You change only the api image tag and run `docker compose up -d`. What happens to the db container?",
+      "options": [
+        "It keeps running, because its configuration did not change",
+        "It is recreated, because all services restart together",
+        "It is stopped until the api is healthy",
+        "Its volume is deleted and recreated"
+      ],
+      "answer": 0,
+      "explanation": "Compose compares the desired state with what is running and recreates only services whose configuration or image changed."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which requirement is a good reason to move from Compose to an orchestrator?",
+      "options": [
+        "You need two services to talk by name",
+        "You need a named volume for the database",
+        "Containers must be rescheduled automatically when a host fails, across several machines",
+        "You need a health check"
+      ],
+      "answer": 2,
+      "explanation": "Compose manages one host. Name resolution, volumes and health checks all work in Compose; multi-host scheduling and automatic rescheduling need an orchestrator."
+    }
+  ]
+}

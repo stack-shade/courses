@@ -1,0 +1,802 @@
+[
+  {
+    "term": "Access pattern",
+    "definition": "A specific way the application reads or writes data, with its rate and latency target. NoSQL schemas are designed from a written list of them.",
+    "lesson": "28-nosql-data-models"
+  },
+  {
+    "term": "ACID",
+    "definition": "Atomicity, consistency, isolation and durability: the four guarantees a transactional database gives, each with defined limits.",
+    "lesson": "16-transactions-and-acid"
+  },
+  {
+    "term": "Anti-join",
+    "definition": "A query pattern that returns rows from one table with no matching row in another, written with NOT EXISTS or LEFT JOIN ... IS NULL.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "ARIES",
+    "definition": "A recovery method by Mohan et al. (1992) that uses write-ahead logging with analysis, redo and undo passes.",
+    "lesson": "20-write-ahead-logging-and-recovery"
+  },
+  {
+    "term": "Atomicity",
+    "definition": "The guarantee that a transaction's writes all take effect or none do, even across a crash. It is about failures, not concurrency.",
+    "lesson": "16-transactions-and-acid"
+  },
+  {
+    "term": "B+ tree",
+    "definition": "A B-tree variant that keeps all entries in linked leaves and only separator keys in internal nodes, giving higher fan-out and fast range scans.",
+    "lesson": "22-b-trees-in-depth"
+  },
+  {
+    "term": "B-link tree",
+    "definition": "Lehman and Yao's concurrent B-tree, in which each node has a high key and a link to its right sibling so readers can recover from concurrent splits.",
+    "lesson": "22-b-trees-in-depth"
+  },
+  {
+    "term": "B-tree",
+    "definition": "A balanced tree of pages with sorted keys, where every leaf is at the same depth. It is the default index type in most relational databases and supports equality, ranges and ordered reads.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Backfill",
+    "definition": "A job that fills a new column or table from existing data, usually in small, idempotent batches to limit locks and load.",
+    "lesson": "10-schema-migrations"
+  },
+  {
+    "term": "Bitmap scan",
+    "definition": "A PostgreSQL scan that first collects matching row addresses from one or more indexes, then reads each needed heap page once in page order.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Bloom filter",
+    "definition": "A compact bit array that says a key is definitely absent or probably present. Its false-positive rate is about 0.6185 to the power of bits per key at the best number of hashes.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Boyce-Codd normal form (BCNF)",
+    "definition": "A stricter form than 3NF in which the left side of every non-trivial functional dependency is a superkey.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Buffer pool",
+    "definition": "An in-memory cache of fixed-size data pages that the database reads and writes instead of going to disk every time.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Candidate key",
+    "definition": "A minimal set of columns that determines every other column in a table. A table can have several; one is chosen as the primary key.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Cardinality",
+    "definition": "The maximum number of instances on one side of a relationship that can link to one instance on the other side: one or many.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "CHECK constraint",
+    "definition": "A rule that rejects any row for which a boolean expression is false. A row where the expression is unknown, because of NULL, passes.",
+    "lesson": "05-writing-data-and-constraints"
+  },
+  {
+    "term": "Check-then-act race",
+    "definition": "A bug where an application reads a condition and then writes based on it, letting another session change the data in between.",
+    "lesson": "05-writing-data-and-constraints"
+  },
+  {
+    "term": "Checkpoint",
+    "definition": "A point at which all dirty pages have been written to disk, so crash recovery can start from the checkpoint's redo point.",
+    "lesson": "20-write-ahead-logging-and-recovery"
+  },
+  {
+    "term": "Clock sweep",
+    "definition": "An approximation of LRU in which a hand circles the frames, decrementing usage counts and evicting the first unpinned frame at zero.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Closure table",
+    "definition": "A table that stores every ancestor-descendant pair in a hierarchy, with the depth, so subtree and ancestor queries are single indexed lookups.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Column store",
+    "definition": "A database that stores each column in its own blocks, so queries read only the columns they use.",
+    "lesson": "24-column-stores-and-analytics"
+  },
+  {
+    "term": "Common table expression (CTE)",
+    "definition": "A named subquery defined in a WITH clause at the start of a statement, used to break a query into readable steps.",
+    "lesson": "04-subqueries-ctes-and-window-functions"
+  },
+  {
+    "term": "Compaction",
+    "definition": "Merging sorted files in an LSM tree, keeping the newest version of each key and dropping overwritten data and tombstones.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Composite index",
+    "definition": "An index on several columns, sorted by the first column, then the second within it, and so on. Also called a multicolumn or concatenated index.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Connection pool",
+    "definition": "A fixed set of reusable database connections shared by many application threads, so requests do not open a new connection each time.",
+    "lesson": "15-connections-pools-and-orms"
+  },
+  {
+    "term": "Consistent hashing",
+    "definition": "A mapping that places keys and servers on a hash ring so that adding a server moves only about 1/N of the keys.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Correlated subquery",
+    "definition": "A subquery that refers to columns of the outer query, so it is logically evaluated once per outer row.",
+    "lesson": "04-subqueries-ctes-and-window-functions"
+  },
+  {
+    "term": "Covering index",
+    "definition": "An index that holds every column a query needs, so the database can answer it without reading the table.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Data independence",
+    "definition": "The principle that programs describe what data they want, not how it is stored, so storage can change without changing programs.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Deadlock",
+    "definition": "A cycle of transactions each waiting for a lock held by the next, so none can proceed without the database aborting one.",
+    "lesson": "18-locking-and-deadlocks"
+  },
+  {
+    "term": "Declarative partitioning",
+    "definition": "Splitting one logical table into child tables by range, list or hash of a partition key, all on the same server.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Denormalization",
+    "definition": "Deliberately storing a copied or derived value to make a read cheaper, together with a plan to keep the copy in sync.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Dictionary encoding",
+    "definition": "Compression that stores each distinct value once and replaces values with small integer codes.",
+    "lesson": "24-column-stores-and-analytics"
+  },
+  {
+    "term": "Dirty page",
+    "definition": "A page changed in memory but not yet written back to disk. It must be written before its frame is reused.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Dirty read",
+    "definition": "Reading data written by a transaction that has not committed and may still roll back.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Document model",
+    "definition": "A data model that stores self-contained, nested records such as JSON, read and written as whole aggregates by ID.",
+    "lesson": "28-nosql-data-models"
+  },
+  {
+    "term": "Durability",
+    "definition": "The guarantee that a committed change survives a process crash, operating system crash or power cut.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Embedded database",
+    "definition": "A database that runs as a library inside the application's process and stores its data in local files, such as SQLite.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Entity",
+    "definition": "A thing with its own identity that you store facts about, such as a customer or an event. Entities usually become tables.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "ER diagram",
+    "definition": "An entity-relationship diagram: a picture of entities, their attributes and the relationships between them, with cardinality on each end.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "Exclusive arc",
+    "definition": "A design with one nullable foreign key per possible parent table and a check that exactly one is set, used instead of a polymorphic association.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Expand and contract",
+    "definition": "A way to make breaking schema changes without downtime: add the new structure, migrate data and code to it, then remove the old structure.",
+    "lesson": "10-schema-migrations"
+  },
+  {
+    "term": "EXPLAIN ANALYZE",
+    "definition": "A command that runs a query and shows its plan with actual row counts, loops and timings next to the planner's estimates. It really executes the statement.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Expression index",
+    "definition": "An index on the result of an expression, such as lower(email). Queries must use the same expression to benefit.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Extended statistics",
+    "definition": "PostgreSQL statistics on groups of columns, created with CREATE STATISTICS, that let the planner account for correlated columns.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Failover",
+    "definition": "Promoting a replica to primary when the primary fails, then repointing clients and other replicas to it.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Fan-out",
+    "definition": "The multiplication of rows when joining to the many side of a relationship. Summing a parent-level column after fan-out double counts it.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "Fencing",
+    "definition": "Actively cutting off a node that may still think it is the primary, for example by powering it down or removing its routing, so it cannot accept writes.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Fillfactor",
+    "definition": "The percentage of a page an engine fills when building or inserting, leaving the rest free for later changes.",
+    "lesson": "22-b-trees-in-depth"
+  },
+  {
+    "term": "Foreign key",
+    "definition": "A column whose values must match a key in another table, or the same table, so that references always point at real rows.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "Full-page write",
+    "definition": "Logging a complete page image on the first change to a page after a checkpoint, so recovery can repair torn pages.",
+    "lesson": "20-write-ahead-logging-and-recovery"
+  },
+  {
+    "term": "Functional dependency",
+    "definition": "A rule X → Y meaning that any two rows that agree on columns X also agree on columns Y. It is a business rule; data can only disprove it.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Gap lock",
+    "definition": "An InnoDB lock on the space between index records that stops other transactions inserting into that range.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Grain",
+    "definition": "What one row of a table or query result represents, such as one order or one order line.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "Graph model",
+    "definition": "A data model of nodes and edges with properties, suited to queries that follow relationships several hops deep.",
+    "lesson": "28-nosql-data-models"
+  },
+  {
+    "term": "Hash join",
+    "definition": "A join that builds a hash table on the smaller input, then streams the larger input and probes the table. It suits large, unsorted equality joins.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "HAVING",
+    "definition": "A clause that filters groups after aggregation, so it can test aggregate values. WHERE filters rows before grouping.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "Heap",
+    "definition": "PostgreSQL's table storage: an unordered set of pages where new rows go wherever there is free space.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Heap file",
+    "definition": "A table stored as an unordered collection of pages, with rows placed wherever there is free space.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Hot spot",
+    "definition": "A partition or shard that receives far more load than the others, often caused by monotonic keys or one very busy key.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "HOT update",
+    "definition": "A PostgreSQL heap-only tuple update: when no indexed column changes and the new row version fits on the same page, the indexes do not need new entries.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Identity column",
+    "definition": "A column whose values the database generates automatically from a sequence, typically used for surrogate primary keys. Values can have gaps.",
+    "lesson": "05-writing-data-and-constraints"
+  },
+  {
+    "term": "Index",
+    "definition": "A separate, sorted copy of some columns with pointers back to the full rows. It lets the database find matching rows without reading the whole table.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Index-only scan",
+    "definition": "A scan that returns values from the index alone. In PostgreSQL it still checks the visibility map and may read heap pages that are not all-visible.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Inner join",
+    "definition": "A join that returns only pairs of rows that satisfy the join condition, dropping rows with no match.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "Isolation level",
+    "definition": "A setting that controls which effects of concurrent transactions a transaction may observe, from READ UNCOMMITTED to SERIALIZABLE.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Junction table",
+    "definition": "A table that implements a many-to-many relationship with two foreign keys, usually forming its primary key. Relationship attributes live here too.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "Keyset pagination",
+    "definition": "Paging by remembering the last row's sort key and asking for rows after it, instead of skipping rows with OFFSET. Its cost does not grow with page depth.",
+    "lesson": "14-query-optimization-patterns"
+  },
+  {
+    "term": "Left outer join",
+    "definition": "A join that keeps every row of the left table, filling the right table's columns with NULL where no match exists.",
+    "lesson": "03-joins-and-aggregation"
+  },
+  {
+    "term": "Leftmost prefix",
+    "definition": "The leading columns of a composite index. Only conditions on a leftmost prefix give one contiguous range of index entries.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Leveled compaction",
+    "definition": "An LSM strategy with one sorted run per level, each level about ten times larger, favouring reads and low space use.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "lock_timeout",
+    "definition": "A PostgreSQL setting that makes a statement fail if it waits longer than the given time for a lock, so a migration cannot block traffic while queued.",
+    "lesson": "10-schema-migrations"
+  },
+  {
+    "term": "Log sequence number (LSN)",
+    "definition": "A position in the write-ahead log. Comparing a replica's replay LSN with a write's LSN shows whether the replica has that write.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Logical query order",
+    "definition": "The order in which SQL defines a query's result: FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. The physical plan may differ.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "Logical replication",
+    "definition": "Replication that sends decoded row changes for chosen tables, using publications and subscriptions. The target is writable and can run a different major version.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Logical shard",
+    "definition": "One of a fixed, large number of hash buckets that a directory maps to physical servers, so resharding moves whole buckets instead of rehashing keys.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Lossless decomposition",
+    "definition": "A split of one table into several whose join returns exactly the original rows. It is guaranteed when the shared columns are a key of one of the pieces.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Lost update",
+    "definition": "An anomaly where two read-modify-write cycles interleave and one overwrites the other's change.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "LSM tree",
+    "definition": "A log-structured merge tree: writes go to memory and are flushed as sorted immutable files, which are merged in the background.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Materialized path",
+    "definition": "A hierarchy design that stores each node's chain of ancestor IDs as a string, such as /1/2/3/, queried with prefix matches.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Materialized view",
+    "definition": "A view whose query result is stored and recomputed only when refreshed. PostgreSQL supports it with CREATE and REFRESH MATERIALIZED VIEW.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Memtable",
+    "definition": "The in-memory sorted structure that receives an LSM tree's writes before they are flushed to disk.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Merge join",
+    "definition": "A join that reads both inputs sorted on the join key and walks them together. It suits inputs that are already sorted.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Multi-tenancy",
+    "definition": "Serving many customer organisations (tenants) from one system, using shared tables, a schema per tenant or a database per tenant.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "MVCC",
+    "definition": "Multi-version concurrency control: keeping several versions of each row so readers see a consistent snapshot without blocking writers.",
+    "lesson": "19-mvcc"
+  },
+  {
+    "term": "N+1 query",
+    "definition": "A pattern that runs one query for a list of N items, then one more query per item for related data. It wastes round trips.",
+    "lesson": "14-query-optimization-patterns"
+  },
+  {
+    "term": "Natural key",
+    "definition": "An identifier taken from the real world, such as an email or ISBN. It is usually enforced with a UNIQUE constraint rather than used as the primary key.",
+    "lesson": "08-data-types-and-keys"
+  },
+  {
+    "term": "Nested loop join",
+    "definition": "A join that, for each row of the outer input, looks up matching rows in the inner input. It suits small outer inputs with an indexed inner side.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Next-key lock",
+    "definition": "An InnoDB lock combining a record lock on an index entry with a gap lock on the gap before it, used to prevent phantoms.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Node split",
+    "definition": "Dividing a full B-tree node into two siblings and adding a separator key to the parent. Only a root split adds a level.",
+    "lesson": "22-b-trees-in-depth"
+  },
+  {
+    "term": "Non-repeatable read",
+    "definition": "Reading the same row twice in one transaction and getting different values because another transaction committed a change in between.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "NULL",
+    "definition": "A marker meaning no value is present. It is not equal to anything, including another NULL.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "Optimistic concurrency control",
+    "definition": "Reading without locks and making the write conditional on a version that must be unchanged, retrying or reporting a conflict otherwise.",
+    "lesson": "18-locking-and-deadlocks"
+  },
+  {
+    "term": "Optionality",
+    "definition": "The minimum number of links on one end of a relationship: zero (optional) or at least one (required). It decides whether a foreign key is NULL or NOT NULL.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "Page",
+    "definition": "The fixed-size block a database reads and writes as one unit, such as 8 kB in PostgreSQL or 16 kB in InnoDB. Query cost is best counted in pages.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Partial index",
+    "definition": "An index that covers only rows matching a WHERE clause. The planner uses it only when it can prove the query's condition implies that clause.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Partition pruning",
+    "definition": "The planner skipping partitions that cannot contain matching rows because the query filters on the partition key.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Phantom",
+    "definition": "A row that newly matches a query's condition when the query is repeated, because another transaction inserted or changed it.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Planner statistics",
+    "definition": "Per-column summaries gathered by ANALYZE, such as null fraction, distinct count, most common values and histograms. PostgreSQL exposes them in pg_stats.",
+    "lesson": "13-query-planning-and-explain"
+  },
+  {
+    "term": "Polymorphic association",
+    "definition": "A link stored as a type column plus an ID column that can point into several tables. It cannot have a foreign key.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Prepared statement",
+    "definition": "A statement parsed once on a server session and executed many times with different parameters. It lives only in that session.",
+    "lesson": "15-connections-pools-and-orms"
+  },
+  {
+    "term": "Primary key",
+    "definition": "The column or columns chosen to identify each row uniquely. A table has one, and its values cannot be NULL.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "Query planner",
+    "definition": "The database component that chooses how to run a query, such as which index and join order to use, by estimating the cost of alternatives.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Range scan",
+    "definition": "An index read that descends once to the start of a key range, then walks the sorted leaves until the end of the range.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Read-your-writes",
+    "definition": "A guarantee that a user always sees their own earlier writes, even when reads go to replicas.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Recursive CTE",
+    "definition": "A CTE that refers to itself: an anchor query produces starting rows, and a recursive step adds rows from the previous round until none are produced.",
+    "lesson": "04-subqueries-ctes-and-window-functions"
+  },
+  {
+    "term": "Relation",
+    "definition": "A set of rows that all have the same named, typed columns. In SQL it is a table, which has no inherent row order.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "Replication",
+    "definition": "Keeping copies of a database on other machines by shipping the primary's changes to them. It enables fast failover and read scaling.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Replication lag",
+    "definition": "How far a replica is behind the primary, measured in WAL bytes or time. Reads from a lagging replica can return stale data.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Replication slot",
+    "definition": "A record on the primary of how far a consumer has read, which makes the primary keep all WAL after that point. An abandoned slot can fill the primary's disk.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "RETURNING",
+    "definition": "A clause that makes INSERT, UPDATE or DELETE return the rows it changed in the same round trip.",
+    "lesson": "05-writing-data-and-constraints"
+  },
+  {
+    "term": "Row lock",
+    "definition": "A lock on one row, taken by UPDATE, DELETE or SELECT ... FOR UPDATE, held until the transaction ends.",
+    "lesson": "18-locking-and-deadlocks"
+  },
+  {
+    "term": "Row-level security (RLS)",
+    "definition": "A PostgreSQL feature that applies policies to every query on a table, filtering which rows a role can read or write.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Run-length encoding",
+    "definition": "Compression that stores a run of repeated values as one value and a count.",
+    "lesson": "24-column-stores-and-analytics"
+  },
+  {
+    "term": "Sargable",
+    "definition": "Describes a predicate that the database can turn into an index search, usually a comparison on the bare indexed column. Short for search-argument-able.",
+    "lesson": "14-query-optimization-patterns"
+  },
+  {
+    "term": "Scatter-gather",
+    "definition": "Running a query on every shard and merging the results, needed when the query does not include the shard key.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Schema migration",
+    "definition": "A versioned, ordered change to a database schema, applied by a tool that records which migrations have run.",
+    "lesson": "10-schema-migrations"
+  },
+  {
+    "term": "Selectivity",
+    "definition": "The fraction of rows a condition matches. Indexes help most for highly selective conditions that match few rows.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "Sequential flooding",
+    "definition": "A large scan filling an LRU cache with pages read once, pushing out pages that other queries reuse.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Serializability",
+    "definition": "The property that the outcome of concurrent transactions equals some one-at-a-time order of them.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Serializable snapshot isolation (SSI)",
+    "definition": "A technique that runs transactions on snapshots and aborts one when it detects a dangerous pattern of read-write dependencies. PostgreSQL's SERIALIZABLE level uses it.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Serialization failure",
+    "definition": "An error (SQLSTATE 40001) raised when a transaction cannot be ordered consistently with concurrent ones. The whole transaction should be retried.",
+    "lesson": "16-transactions-and-acid"
+  },
+  {
+    "term": "Shard key",
+    "definition": "The column or columns that decide which server holds a row in a sharded database.",
+    "lesson": "27-partitioning-and-sharding"
+  },
+  {
+    "term": "Size-tiered compaction",
+    "definition": "An LSM strategy that merges several runs of similar size into one larger run, favouring lower write amplification.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "SKIP LOCKED",
+    "definition": "A locking clause option that makes a query pass over rows locked by other transactions instead of waiting, used to build job queues.",
+    "lesson": "18-locking-and-deadlocks"
+  },
+  {
+    "term": "Slotted page",
+    "definition": "A page layout with a header, an array of slots pointing to records, and records packed from the end, so records can move without changing their slot number.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Snapshot",
+    "definition": "A record of which transactions had committed at one moment, used to decide which row versions a reader sees.",
+    "lesson": "19-mvcc"
+  },
+  {
+    "term": "Snapshot isolation",
+    "definition": "An isolation level where each transaction reads from a snapshot of committed data and aborts on concurrent writes to the same row. It allows write skew.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Soft delete",
+    "definition": "Marking a row as deleted, usually with a deleted_at column, instead of removing it. It breaks unique constraints and cascades unless handled carefully.",
+    "lesson": "09-common-modeling-patterns"
+  },
+  {
+    "term": "Split brain",
+    "definition": "A failure in which two nodes both act as primary and accept writes, producing diverging histories.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "SSTable",
+    "definition": "A sorted string table: an immutable file of key-value pairs sorted by key, with a block index and often a Bloom filter.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Streaming replication",
+    "definition": "Physical replication in which a standby receives and replays the primary's WAL records as they are written, producing a byte-for-byte, read-only copy of the whole server.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Surrogate key",
+    "definition": "A primary key generated by the system, such as a bigint identity or a UUID, that has no meaning outside the database.",
+    "lesson": "08-data-types-and-keys"
+  },
+  {
+    "term": "Synchronous replication",
+    "definition": "A mode in which the primary reports a commit only after at least one standby confirms it has the change. It prevents data loss on failover at the cost of a round trip per commit.",
+    "lesson": "26-replication-and-high-availability"
+  },
+  {
+    "term": "Third normal form (3NF)",
+    "definition": "A table is in 3NF when every non-key column depends on the key, the whole key and nothing but the key: no partial or transitive dependencies.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Three-valued logic",
+    "definition": "SQL's logic with true, false and unknown. Comparisons with NULL are unknown, and WHERE keeps only rows that are true.",
+    "lesson": "02-relational-model-and-sql-basics"
+  },
+  {
+    "term": "TID (tuple identifier)",
+    "definition": "The physical address of a row version in a PostgreSQL heap, made of a page number and a slot number. Index entries store TIDs.",
+    "lesson": "11-how-indexes-work"
+  },
+  {
+    "term": "timestamptz",
+    "definition": "PostgreSQL's timestamp with time zone type. It stores an instant in UTC and displays it in the session's time zone; it does not store the original zone.",
+    "lesson": "08-data-types-and-keys"
+  },
+  {
+    "term": "TOAST",
+    "definition": "PostgreSQL's mechanism for large values: they are compressed and, if still too big, stored out of line in chunks in a separate table.",
+    "lesson": "25-inside-a-relational-database"
+  },
+  {
+    "term": "Tombstone",
+    "definition": "A record that marks a key as deleted in an LSM tree. It hides older versions until compaction reaches the bottom level.",
+    "lesson": "23-lsm-trees-and-compaction"
+  },
+  {
+    "term": "Transaction",
+    "definition": "A group of statements that either all take effect or none do, isolated from other concurrent transactions.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "Transaction ID wraparound",
+    "definition": "The risk that 32-bit transaction IDs wrap around and make old rows appear to be in the future, prevented by freezing.",
+    "lesson": "19-mvcc"
+  },
+  {
+    "term": "Transaction pooling",
+    "definition": "A server-side pooling mode, as in PgBouncer, that lends a server connection to a client only for one transaction. Session state does not carry over between transactions.",
+    "lesson": "15-connections-pools-and-orms"
+  },
+  {
+    "term": "Tuple identifier (TID)",
+    "definition": "A row's physical address as (page number, slot number). PostgreSQL calls it the ctid, and indexes store it.",
+    "lesson": "21-pages-buffers-and-storage-layout"
+  },
+  {
+    "term": "Update anomaly",
+    "definition": "An inconsistency caused by storing the same fact in several rows and changing only some of them.",
+    "lesson": "07-normalization-and-denormalization"
+  },
+  {
+    "term": "Upsert",
+    "definition": "A single statement that inserts a row or, if it conflicts with an existing unique key, updates or skips it. PostgreSQL and SQLite write it as INSERT ... ON CONFLICT.",
+    "lesson": "05-writing-data-and-constraints"
+  },
+  {
+    "term": "UUIDv7",
+    "definition": "A UUID version defined in RFC 9562 that starts with a 48-bit Unix timestamp in milliseconds followed by random bits, so values sort roughly by creation time.",
+    "lesson": "08-data-types-and-keys"
+  },
+  {
+    "term": "Vacuum",
+    "definition": "PostgreSQL's cleanup process that frees space held by dead row versions, updates the visibility map and freezes old transaction IDs.",
+    "lesson": "19-mvcc"
+  },
+  {
+    "term": "Vectorised execution",
+    "definition": "Query execution in which operators pass batches of about a thousand column values instead of one row at a time.",
+    "lesson": "24-column-stores-and-analytics"
+  },
+  {
+    "term": "Visibility map",
+    "definition": "A PostgreSQL structure that marks heap pages whose rows are visible to all transactions. Vacuum sets its bits, and changes to a page clear them.",
+    "lesson": "12-index-design"
+  },
+  {
+    "term": "Wait-for graph",
+    "definition": "A graph with one node per transaction and an edge from a waiter to the lock holder it waits for. A cycle means a deadlock.",
+    "lesson": "18-locking-and-deadlocks"
+  },
+  {
+    "term": "Weak entity",
+    "definition": "An entity that cannot be identified on its own, so its primary key includes its parent's key, such as a ticket tier within an event.",
+    "lesson": "06-data-modeling"
+  },
+  {
+    "term": "Wide-column model",
+    "definition": "A data model that groups rows into partitions by a partition key and sorts them within each partition by a clustering key.",
+    "lesson": "28-nosql-data-models"
+  },
+  {
+    "term": "Window frame",
+    "definition": "The subset of a partition that a window aggregate uses for the current row. With ORDER BY and no frame, it runs from the start of the partition to the current row and its ties.",
+    "lesson": "04-subqueries-ctes-and-window-functions"
+  },
+  {
+    "term": "Window function",
+    "definition": "A function computed over a set of rows related to the current row, defined with OVER, that adds a value to each row without collapsing them.",
+    "lesson": "04-subqueries-ctes-and-window-functions"
+  },
+  {
+    "term": "Write amplification",
+    "definition": "The ratio of bytes written to storage to bytes the application logically changed.",
+    "lesson": "22-b-trees-in-depth"
+  },
+  {
+    "term": "Write skew",
+    "definition": "An anomaly where two transactions read overlapping data, each write a different row, and together break a rule that each checked.",
+    "lesson": "17-isolation-levels-and-anomalies"
+  },
+  {
+    "term": "Write-ahead log (WAL)",
+    "definition": "A sequential log of changes that a database flushes to stable storage before reporting a commit. After a crash the database replays it to restore committed work.",
+    "lesson": "01-what-a-database-does"
+  },
+  {
+    "term": "xmin and xmax",
+    "definition": "PostgreSQL tuple header fields holding the IDs of the transactions that created and that deleted or replaced a row version.",
+    "lesson": "19-mvcc"
+  },
+  {
+    "term": "Zone map",
+    "definition": "Per-block minimum and maximum values that let a scan skip blocks that cannot match a filter.",
+    "lesson": "24-column-stores-and-analytics"
+  }
+]

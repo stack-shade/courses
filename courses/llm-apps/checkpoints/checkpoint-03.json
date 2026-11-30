@@ -1,0 +1,149 @@
+{
+  "title": "Checkpoint 3: Retrieval-augmented generation",
+  "module": "retrieval",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Unit vectors a and b have a dot product of 0.8. You switch the index metric from dot product to cosine similarity. What happens to the ranking?",
+      "options": [
+        "It changes, because cosine divides by the vector lengths",
+        "Nothing: for unit vectors cosine equals the dot product, so the ranking is identical",
+        "It reverses, because cosine is a distance",
+        "It becomes random until you re-embed"
+      ],
+      "answer": 1,
+      "explanation": "Both lengths are 1, so cosine = dot product / (1 × 1). Euclidean distance also gives the same order for unit vectors, since |a − b|² = 2 − 2·cos."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You upgrade the embedding model but only re-embed documents added after the upgrade. What is the main consequence?",
+      "options": [
+        "Older documents rank slightly lower but still correctly",
+        "Search gets faster",
+        "Old and new vectors live in unrelated spaces, so queries against the old ones return quietly wrong results",
+        "Nothing, if both models have the same dimension"
+      ],
+      "answer": 2,
+      "explanation": "Vectors are only comparable within one model. A mixed index returns plausible-looking noise without errors. Build a new index with the new model and switch over once it passes your eval."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A 12,000-token document is chunked with size 600 and overlap 100. How many chunks are produced?",
+      "options": ["20", "24", "22", "25"],
+      "answer": 1,
+      "explanation": "The stride is 500. Chunks = ceil((12,000 − 100) / 500) = ceil(23.8) = 24. Dividing 12,000 by 600 gives 20, which ignores overlap."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "After a policy page is shortened, the assistant still quotes the removed paragraph. The ingestion job re-chunks and upserts every changed page. What is missing?",
+      "options": [
+        "Deleting chunk ids that the new version of the page no longer produces",
+        "A larger chunk overlap",
+        "A reranker",
+        "A higher efSearch"
+      ],
+      "answer": 0,
+      "explanation": "Upserts overwrite only the ids they write. Orphaned chunks from the longer version stay in the index and keep being retrieved until they are explicitly deleted."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Approximately how much RAM does an HNSW index with M = 16 need for 20 million 768-dim float32 vectors?",
+      "options": ["About 2.6 GB", "About 15 GB", "About 128 GB", "About 64 GB"],
+      "answer": 3,
+      "explanation": "Vectors: 20,000,000 × 3,072 bytes = 61.4 GB. Links add about 132 bytes each, 2.6 GB. Total about 64 GB. The 2.6 GB option counts only the graph."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You must fit 500 million 768-dim vectors on a few machines. Which approach makes that feasible?",
+      "options": [
+        "HNSW over float32 vectors",
+        "IVF with product quantization (for example 96-byte codes), re-ranking the top candidates with full vectors",
+        "Exact search with more CPU cores",
+        "A larger efConstruction"
+      ],
+      "answer": 1,
+      "explanation": "Float32 vectors alone would take 500,000,000 × 3,072 bytes ≈ 1.5 TB. PQ codes of 96 bytes plus 8-byte ids take about 52 GB. Re-ranking with full vectors from SSD recovers precision."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In BM25, a query term appears in 2 of 10,000 documents and another appears in 6,000. Using IDF = ln(1 + (N − n + 0.5) / (n + 0.5)), roughly what are the two IDF values?",
+      "options": [
+        "About 8.3 and 0.51",
+        "About 4.0 and 0.6",
+        "About 8.3 and −0.4",
+        "Both about 1, because BM25 ignores rarity"
+      ],
+      "answer": 0,
+      "explanation": "For n = 2: ln(1 + 9,998.5 / 2.5) = ln(4,000.4) ≈ 8.29. For n = 6,000: ln(1 + 4,000.5 / 6,000.5) = ln(1.667) ≈ 0.51. The '1 +' keeps it positive; the classic form without it would go negative for the common term."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Vector search ranks a document 1st. BM25 ranks it 9th. Another document is 3rd in both lists. Using RRF with k = 60, which wins?",
+      "options": [
+        "The first document, because rank 1 beats rank 3",
+        "They tie",
+        "The second document, because 2/63 ≈ 0.0317 beats 1/61 + 1/69 ≈ 0.0309",
+        "Neither; RRF needs raw scores"
+      ],
+      "answer": 2,
+      "explanation": "First: 1/61 + 1/69 ≈ 0.01639 + 0.01449 = 0.03088. Second: 2 × 1/63 ≈ 0.03175. RRF uses only ranks, and consistent agreement beats one top placement."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Fused retrieval has recall@50 of 0.62. A teammate wants to add a cross-encoder reranker to improve recall@5. What is the problem with that plan?",
+      "options": [
+        "Cross-encoders cannot rerank 50 items",
+        "A reranker only reorders candidates; with the answer missing from the top 50 in 38% of queries, reranking cannot recover those",
+        "Rerankers lower recall@5",
+        "Rerankers only work with BM25"
+      ],
+      "answer": 1,
+      "explanation": "Reranking can at best move every found answer into the top 5, so recall@5 is capped at recall@50, here 0.62. Improve retrieval first."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "An answer contains 5 claims. The cited sources support 3, contradict 1 and do not mention 1. What is its faithfulness score?",
+      "options": ["0.8", "0.75", "0.2", "0.6"],
+      "answer": 3,
+      "explanation": "Faithfulness is supported claims divided by total claims: 3 / 5 = 0.6. Unmentioned claims count as unsupported, so 0.75 (ignoring them) is wrong."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "The relevant chunk was in the top 5 for a question, the answer cites it correctly and is faithful, but the answer is still wrong according to your test set. What should you check first?",
+      "options": [
+        "The embedding model",
+        "The reranker depth",
+        "Whether the source content is outdated, or the reference answer itself is wrong",
+        "The chunk overlap"
+      ],
+      "answer": 2,
+      "explanation": "Retrieval and generation both did their jobs. The remaining causes are a wrong or stale source document, or a wrong label in the test set."
+    }
+  ],
+  "designPrompt": {
+    "title": "A policy assistant for a 40,000-document intranet",
+    "prompt": "A company wants an internal assistant that answers employee questions about HR, IT and finance policies. The intranet has 40,000 documents (PDFs, wiki pages and spreadsheets), averaging 8,000 tokens each, and about 1% change each week. Some documents are restricted to certain departments. Employees ask in a chat interface, often with follow-up questions, and often mention form codes such as 'HR-217' or 'FIN-09'. The assistant must answer within 4 seconds at p95, cite its sources, and say when it does not know. Design the ingestion pipeline, the retrieval stack and the generation step, size the index, and describe how you will evaluate the system and diagnose failures. State your assumptions, including a hypothetical embedding price per million tokens.",
+    "rubric": [
+      "Describes parsing per format, including keeping tables with their headers and stripping boilerplate, and chooses structure-aware chunks with a token size limit, modest overlap and prepended titles or heading paths",
+      "Computes the chunk count, tokens to embed and their hypothetical cost, and the raw vector memory, with stated dimension and chunk size (for example 40,000 × 8,000 = 320 million tokens and roughly 700,000 to 800,000 chunks at 500 tokens with overlap)",
+      "Stores metadata per chunk (doc id, chunk id, heading path, updated date, access control, content hash, embedding model id) and filters every query by the user's permissions at retrieval time",
+      "Keeps the index fresh with change detection, hash-based upserts and deletion of orphaned chunks, and plans blue-green re-embedding for model upgrades",
+      "Chooses an index that fits the scale (exact or HNSW at this size, with the memory arithmetic) and addresses filtered search for restricted documents",
+      "Uses hybrid retrieval: BM25 with an exact field for form codes plus vector search, merged with reciprocal rank fusion, then a cross-encoder reranker on a candidate count chosen from a recall curve",
+      "Condenses follow-up questions with chat history before retrieval, and builds a grounded prompt with numbered sources, abstention rules and citation checks in code, passing a small number of chunks with the strongest at the edges",
+      "Evaluates with a labelled question set: recall@k and MRR for retrieval, faithfulness and correctness for answers, a validated model judge, and a failure-sorting procedure that separates retrieval misses, generation errors, stale content and label errors",
+      "Shows a latency budget across query rewrite, retrieval, reranking and generation that fits 4 seconds at p95"
+    ]
+  }
+}

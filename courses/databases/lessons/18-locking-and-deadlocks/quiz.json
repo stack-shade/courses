@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In PostgreSQL, a transaction runs UPDATE on a row in its first statement and then spends 10 seconds on other work before committing. How long is the row lock held?",
+      "options": [
+        "Only for the duration of the UPDATE statement",
+        "Until the transaction commits or rolls back, about 10 seconds",
+        "Until another transaction asks for it",
+        "Until deadlock_timeout expires"
+      ],
+      "answer": 1,
+      "explanation": "Row locks are released only at the end of the transaction. That is why long transactions block other writers; the lock does not end with the statement."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A transfer from A to B and a transfer from B to A run at the same moment. Each locks its source row first. Which prevention works reliably?",
+      "options": [
+        "Set deadlock_timeout to 100 ms",
+        "Run both at SERIALIZABLE",
+        "Lock both rows in a fixed order, such as ascending account ID, before updating",
+        "Use NOWAIT on the second lock"
+      ],
+      "answer": 2,
+      "explanation": "A global lock order makes a cycle impossible: both transactions request the lower ID first, so one simply waits. A shorter timeout only detects deadlocks faster, and NOWAIT turns waits into errors."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An optimistic update runs UPDATE docs SET body = $1, version = version + 1 WHERE id = 9 AND version = 4, and the driver reports 0 rows affected. What does that mean?",
+      "options": [
+        "Another writer changed the document after it was read; the app must reload and resolve the conflict",
+        "The document was deleted, so the app should insert it",
+        "The update succeeded but the driver failed to count",
+        "The row is locked; retry the same statement in a loop"
+      ],
+      "answer": 0,
+      "explanation": "The version no longer matches, so someone saved in between. Retrying the same statement will fail again; the app needs the current version and a merge or a user decision."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why is SKIP LOCKED appropriate for a job queue but not for a monthly revenue report?",
+      "options": [
+        "It is slower for reports",
+        "It only works on tables with fewer than one million rows",
+        "It takes table locks",
+        "It deliberately omits locked rows, so the result is an inconsistent view of the table"
+      ],
+      "answer": 3,
+      "explanation": "Skipping locked rows is exactly what lets queue workers spread out, but a report that skips rows being updated gives wrong totals."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A long analytics query holds ACCESS SHARE on a table. A migration runs ALTER TABLE ... ADD COLUMN on it, with no lock_timeout. What do users see?",
+      "options": [
+        "Nothing; ACCESS SHARE does not conflict with anything",
+        "Only writes are blocked",
+        "New SELECTs on the table queue behind the waiting ALTER, so reads stall until the analytics query ends",
+        "The ALTER cancels the analytics query"
+      ],
+      "answer": 2,
+      "explanation": "The ALTER waits for ACCESS EXCLUSIVE, and later requests queue behind it even though they would not conflict with the analytics query. A short lock_timeout on the migration avoids this."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "How does PostgreSQL decide that a deadlock exists?",
+      "options": [
+        "After a transaction has waited deadlock_timeout, it checks the wait-for graph for a cycle",
+        "It checks every lock request against every held lock immediately",
+        "It aborts any transaction that waits longer than lock_timeout",
+        "It relies on the application to report deadlocks"
+      ],
+      "answer": 0,
+      "explanation": "PostgreSQL defers the relatively expensive cycle check until a wait has lasted deadlock_timeout (1 s by default). lock_timeout is a separate setting that cancels long waits whether or not a cycle exists."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Users edit product descriptions in a form and often leave it open for 15 minutes. Conflicts are rare. Which approach fits best?",
+      "options": [
+        "SELECT ... FOR UPDATE when the form opens, commit on save",
+        "A version column checked in the UPDATE on save",
+        "An advisory lock held by the session while the form is open",
+        "SERIALIZABLE isolation for the form's read"
+      ],
+      "answer": 1,
+      "explanation": "Optimistic concurrency holds no lock during think time and catches the rare conflict at save. Holding a row or advisory lock for 15 minutes blocks every other writer and ties up a connection."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Eight workers each need 100 ms of processing per job, done after the claim commits. Roughly what maximum throughput can SKIP LOCKED reach?",
+      "options": [
+        "About 10 jobs per second",
+        "About 800 jobs per second",
+        "About 8 jobs per second",
+        "About 80 jobs per second"
+      ],
+      "answer": 3,
+      "explanation": "Each worker finishes 10 jobs per second, and with SKIP LOCKED they run in parallel: 8 × 10 = 80. 10 per second is what you get when they serialise on one row."
+    }
+  ]
+}

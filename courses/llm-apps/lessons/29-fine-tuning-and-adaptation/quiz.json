@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team wants its assistant to answer from internal policies that change every week, with a link to the source page. Which approach fits best?",
+      "options": [
+        "Retrieval over the current policies, with citations",
+        "Fine-tune the model on the policies every week",
+        "Full fine-tuning once, then prompt for citations",
+        "Preference tuning on policy answers"
+      ],
+      "answer": 0,
+      "explanation": "Facts that change and must be cited belong in retrieval: update the index, not the weights. A fine-tuned model holds a snapshot that goes stale and cannot point to where an answer came from."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which situation is the strongest case for fine-tuning?",
+      "options": [
+        "A brand-new task with 20 examples that may change next month",
+        "A stable, narrow extraction task at very high volume with thousands of reviewed examples",
+        "Answering questions about yesterday's news",
+        "A task the prompted model already passes at the target"
+      ],
+      "answer": 1,
+      "explanation": "Fine-tuning pays off when the task is stable, the data is plentiful and clean, and volume makes per-call savings large. Few examples and changing requirements favour prompting; fresh facts favour retrieval; a task that already passes needs nothing."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A LoRA adapter of rank 8 is applied to a 4,096 × 4,096 weight matrix. How many trainable parameters does it add?",
+      "options": ["32,768", "16,777,216", "65,536", "4,096"],
+      "answer": 2,
+      "explanation": "B is 4,096 × 8 and A is 8 × 4,096, so 8 × (4,096 + 4,096) = 65,536, about 0.39% of the full matrix. 16,777,216 is the full matrix; 32,768 counts only one of A or B."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does LoRA use so much less training memory than full fine-tuning?",
+      "options": [
+        "It trains in 4-bit precision",
+        "It skips the backward pass",
+        "It removes layers from the model",
+        "The base weights are frozen, so gradients and optimiser state are needed only for the small A and B matrices"
+      ],
+      "answer": 3,
+      "explanation": "With mixed-precision Adam, most memory is gradients and optimiser state, about 14 of 16 bytes per parameter. LoRA keeps those only for the adapters. Training the base in 4 bits is QLoRA's additional step, not LoRA's."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does QLoRA add on top of LoRA?",
+      "options": [
+        "It stores the frozen base model in 4 bits (NF4) while training 16-bit adapters, so large models fit on one GPU",
+        "It trains every weight in 4 bits",
+        "It replaces the adapters with a reward model",
+        "It removes the need for evaluation"
+      ],
+      "answer": 0,
+      "explanation": "QLoRA quantizes the frozen base to 4 bits and backpropagates through it into 16-bit LoRA adapters, with double quantization and paged optimisers to save more memory. The adapters themselves are not 4-bit."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You distil a large model into a small one by training on the large model's outputs. Which step most protects quality?",
+      "options": [
+        "Using as many outputs as possible without filtering",
+        "Training the small model at a very high rank",
+        "Filtering outputs with eval checks and reviewing a sample by hand before training",
+        "Evaluating the student on the training set"
+      ],
+      "answer": 2,
+      "explanation": "The student copies the teacher's mistakes as faithfully as its successes, so filtering and review matter most. Evaluating on training data hides problems; it does not protect quality."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "How does DPO differ from classic RLHF?",
+      "options": [
+        "DPO needs no preference data",
+        "DPO trains directly on preference pairs without a separate reward model",
+        "DPO only works on models under 1B parameters",
+        "DPO is a form of retrieval"
+      ],
+      "answer": 1,
+      "explanation": "RLHF trains a reward model on preference pairs, then optimises the language model against it. DPO uses the pairs directly with a simpler loss. Both need preference data."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "After fine-tuning, your task eval rises from 88% to 95%, but users report the assistant got worse at general questions. What most likely happened, and what should have caught it?",
+      "options": [
+        "The adapter was merged; never merge adapters",
+        "The eval set was too large",
+        "The base model was quantized; always train in 32 bits",
+        "Training degraded other skills (forgetting); a general regression eval run before and after would catch it"
+      ],
+      "answer": 3,
+      "explanation": "Training hard on one task can degrade others. A small general eval, run on the base and the fine-tuned model, shows the regression before users do. Merging an adapter does not change behaviour."
+    }
+  ]
+}

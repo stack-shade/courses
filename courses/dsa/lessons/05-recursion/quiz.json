@@ -1,0 +1,93 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A function is written as `def f(n): if n == 0: return 0; return 1 + f(n - 2)`. What happens for f(5)?",
+      "options": [
+        "It returns 3",
+        "It returns 2",
+        "It skips past the base case (5, 3, 1, -1, ...) and recurses until RecursionError",
+        "It returns 0"
+      ],
+      "answer": 2,
+      "explanation": "Odd n never equals 0, so the base case is unreachable. Use n <= 0 as the base case, or handle both parities. A base case must be reached by every chain of calls."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What is the auxiliary space of `total(a, i)`, which returns a[i] + total(a, i + 1) and stops at i == len(a)?",
+      "options": [
+        "O(1), because it creates no lists",
+        "O(n), for the n stack frames active at the deepest point",
+        "O(log n)",
+        "O(n²)"
+      ],
+      "answer": 1,
+      "explanation": "Each call waits for the next, so n frames are on the stack at once. The call stack counts as memory even when the function allocates nothing else."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "On a default CPython install, a recursive function processes a linked list of 20,000 nodes, one call per node. What is the most reliable fix for the RecursionError?",
+      "options": [
+        "Call sys.setrecursionlimit(10**9)",
+        "Move the recursive call to the last line so Python optimises it",
+        "Wrap the call in try/except and ignore the error",
+        "Rewrite it as a loop, or with an explicit stack in a list"
+      ],
+      "answer": 3,
+      "explanation": "The default limit is 1,000 frames. A very high limit can overflow the real stack and crash the interpreter, and CPython does not optimise tail calls. A loop or explicit stack has no depth limit."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "How many calls does naive fib(5) make, where fib(n) calls fib(n - 1) and fib(n - 2) for n >= 2?",
+      "options": ["15", "5", "8", "9"],
+      "answer": 0,
+      "explanation": "The call count is 2·fib(n + 1) − 1. fib(6) is 8, so 2 × 8 − 1 = 15. Drawing the tree confirms it: fib(5) plus the 9 calls under fib(4) plus the 5 under fib(3)."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A recursive function halves its input and does O(n) work at each call, calling itself twice: T(n) = 2T(n/2) + O(n). What is its time complexity?",
+      "options": ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+      "answer": 1,
+      "explanation": "Each level of the recursion tree does n work in total, and there are about log₂ n levels. This is the merge sort recurrence."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why does adding @cache to naive Fibonacci make it O(n)?",
+      "options": [
+        "It makes each addition faster",
+        "It converts the recursion into a loop",
+        "Each distinct n is computed once; repeated subtrees become dictionary lookups",
+        "It raises the recursion limit"
+      ],
+      "answer": 2,
+      "explanation": "The naive tree recomputes the same subproblems many times. With memoisation there are only n + 1 distinct calls that do real work. The recursion depth is still about n."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A helper is defined as `def walk(node, seen=[])` and appends to seen. Why does it misbehave across separate top-level calls?",
+      "options": [
+        "Lists cannot be passed to recursive functions",
+        "The default list is created once and shared by every call that omits seen",
+        "seen is copied on every call, so updates are lost",
+        "Python forbids default arguments in recursive functions"
+      ],
+      "answer": 1,
+      "explanation": "Default values are evaluated once, when the function is defined. Every call without an explicit seen reuses the same list, so results leak between walks. Use seen=None and create a new list inside."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Fast power computes half = power(x, n // 2) once and returns half * half, times x if n is odd. How many calls does power(2, 13) make?",
+      "options": ["13", "4", "7", "5"],
+      "answer": 3,
+      "explanation": "n goes 13, 6, 3, 1, 0: five calls. The recursion is O(log n) deep. Calling power(x, n // 2) twice per level would instead make about 2n calls."
+    }
+  ]
+}

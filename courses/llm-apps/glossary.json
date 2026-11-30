@@ -1,0 +1,802 @@
+[
+  {
+    "term": "Adapter rank",
+    "definition": "The inner size r of a LoRA adapter's two matrices. Higher rank allows more complex changes at more memory and overfitting risk.",
+    "lesson": "29-fine-tuning-and-adaptation"
+  },
+  {
+    "term": "Agent",
+    "definition": "A system in which a model runs in a loop, choosing tool calls based on earlier results until it decides it is done or a limit stops it.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "Agent harness",
+    "definition": "The loop code around an agent that carries messages, runs tools, enforces budgets, detects loops, logs steps and decides when to stop.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "Approximate nearest neighbour (ANN)",
+    "definition": "Search that examines only a small candidate set of vectors to find most of the true nearest neighbours much faster than exact search.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Autoregressive decoding",
+    "definition": "Generating text one token at a time, where each chosen token is appended to the input for the next step.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Batch API",
+    "definition": "An asynchronous interface for submitting many requests at once and collecting results later, usually at a discount.",
+    "lesson": "05-cost-and-latency"
+  },
+  {
+    "term": "Benchmark contamination",
+    "definition": "When a benchmark's questions or answers appear in a model's training data, so it can score well by recall rather than skill.",
+    "lesson": "26-choosing-a-model"
+  },
+  {
+    "term": "Bi-encoder",
+    "definition": "A retrieval model that encodes the query and each document separately into vectors, so document vectors can be computed once and stored.",
+    "lesson": "11-embeddings-and-similarity"
+  },
+  {
+    "term": "Bits per weight",
+    "definition": "The average storage cost of one parameter in a model file, including the scale factors that quantization adds.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "BM25",
+    "definition": "A keyword ranking function that sums, over query terms, inverse document frequency times a saturating, length-normalised term frequency.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "Byte-pair encoding (BPE)",
+    "definition": "A subword tokenization method that starts from characters or bytes and repeatedly merges the most frequent adjacent pair into a new token.",
+    "lesson": "02-tokens-and-context-windows"
+  },
+  {
+    "term": "Canary release",
+    "definition": "Sending a small share of real traffic to a new version and comparing its metrics with a control before rolling it out further.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "Chain-of-thought",
+    "definition": "Prompting a model to write intermediate reasoning steps before its final answer, either by showing worked examples or by asking for steps. It tends to help on multi-step tasks and costs extra output tokens.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Chunk",
+    "definition": "A piece of a document, usually a few hundred tokens, that is embedded, retrieved and shown to the model as one unit.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Chunk overlap",
+    "definition": "Tokens repeated at the end of one chunk and the start of the next, so content on a boundary appears whole in at least one chunk.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Code grader",
+    "definition": "A function that scores a model output without calling a model, for example by exact match, regex, schema validation or numeric tolerance.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Cohen's kappa",
+    "definition": "A measure of agreement between two raters that subtracts the agreement expected by chance; 0 means chance level and 1 means perfect agreement.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Compaction",
+    "definition": "Rewriting a long history into a much shorter summary when context usage crosses a threshold, then continuing from the summary and recent turns.",
+    "lesson": "19-context-engineering-and-memory"
+  },
+  {
+    "term": "Completion",
+    "definition": "The text a model generates in response to a prompt.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Confidence interval",
+    "definition": "A range around a measured score that likely contains the true value; for a pass rate p on n cases, the 95% interval is about p plus or minus 1.96 times sqrt(p(1 - p)/n).",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Config bundle",
+    "definition": "One versioned unit holding everything that decides a feature's output: prompt template, examples, model snapshot, parameters and schema.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "Confused deputy",
+    "definition": "A program with authority that is tricked by a party without that authority into using it on their behalf.",
+    "lesson": "23-prompt-injection-and-security"
+  },
+  {
+    "term": "Constrained decoding",
+    "definition": "Generation that sets the probability of every token that would break a grammar or schema to zero before sampling. It guarantees the shape of the output, not the correctness of its values.",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "Context engineering",
+    "definition": "Deciding deliberately what goes into the model's context window on each call, with budgets per section and rules to keep, summarize or drop content.",
+    "lesson": "19-context-engineering-and-memory"
+  },
+  {
+    "term": "Context window",
+    "definition": "The maximum number of tokens a model can handle in one call. In most APIs input and generated output share it.",
+    "lesson": "02-tokens-and-context-windows"
+  },
+  {
+    "term": "Continuous batching",
+    "definition": "Scheduling that admits new requests into a running batch at every decode step, so finished requests' slots are refilled at once.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "Contrastive training",
+    "definition": "Training that pulls matching pairs, such as a question and its answer, close together in vector space and pushes non-matching examples apart.",
+    "lesson": "11-embeddings-and-similarity"
+  },
+  {
+    "term": "Cosine similarity",
+    "definition": "The dot product of two vectors divided by the product of their lengths. It measures the angle between them, from −1 to 1, and ignores magnitude.",
+    "lesson": "11-embeddings-and-similarity"
+  },
+  {
+    "term": "Cross-encoder",
+    "definition": "A model that reads a query and one document together and outputs a relevance score. Accurate but costly, so it reranks short candidate lists.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "Data exfiltration",
+    "definition": "Getting private data out of a system, for example through a link, an auto-loaded image URL or a tool that sends messages.",
+    "lesson": "23-prompt-injection-and-security"
+  },
+  {
+    "term": "Decode",
+    "definition": "The phase in which a model produces output tokens one at a time, each step depending on the previous one.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Delimiter",
+    "definition": "A marker, such as an XML-style tag, that wraps a piece of content in a prompt and labels it, so instructions and data stay apart.",
+    "lesson": "06-prompt-design-fundamentals"
+  },
+  {
+    "term": "Drift",
+    "definition": "When an agent gradually works on something other than its task, often because the original goal is far back in a long history.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "efSearch",
+    "definition": "The size of the candidate list HNSW keeps while searching the bottom layer. Raising it improves recall at the cost of latency.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Embedding",
+    "definition": "A fixed-length vector of numbers that a model produces for a piece of input, placed so that inputs with similar meaning get nearby vectors.",
+    "lesson": "11-embeddings-and-similarity"
+  },
+  {
+    "term": "Eval set",
+    "definition": "A fixed set of real inputs with known good answers, used to measure model or prompt quality before and after changes.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Evaluator-optimizer",
+    "definition": "A workflow loop in which one call produces output and another critiques it against criteria, repeating until a check passes or a round limit is hit.",
+    "lesson": "20-workflows-and-multi-agent-systems"
+  },
+  {
+    "term": "EventSource",
+    "definition": "The browser interface that opens an SSE connection, parses events and reconnects automatically. It only makes GET requests and cannot set custom headers.",
+    "lesson": "21-streaming-and-ux"
+  },
+  {
+    "term": "Exact kNN search",
+    "definition": "Finding the k nearest vectors by scoring the query against every stored vector. Perfect recall, with cost that grows linearly with the corpus. Also called a flat index.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Exact response cache",
+    "definition": "A cache that stores a model's final answer under a hash of the full normalised request, including model, prompt version and parameters, and returns it for identical requests.",
+    "lesson": "22-caching-rate-limits-and-fallbacks"
+  },
+  {
+    "term": "Excessive agency",
+    "definition": "Giving an LLM system more tools, broader permissions or more autonomy than its task needs, so a manipulated model can cause more damage.",
+    "lesson": "23-prompt-injection-and-security"
+  },
+  {
+    "term": "Executor",
+    "definition": "The app code that receives tool calls and checks the tool name, arguments, permissions and limits before running anything. It is the safety boundary between the model and real systems.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "Faithfulness",
+    "definition": "The share of claims in an answer that are supported by the retrieved sources. Also called groundedness.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "False hit",
+    "definition": "A cache hit that returns a stored answer for a request that needed a different answer, such as a negated question matching its opposite.",
+    "lesson": "22-caching-rate-limits-and-fallbacks"
+  },
+  {
+    "term": "Few-shot prompting",
+    "definition": "Including a handful of worked input and output examples in the prompt so the model can copy the task's pattern without any training.",
+    "lesson": "06-prompt-design-fundamentals"
+  },
+  {
+    "term": "Full jitter",
+    "definition": "A retry wait chosen at random between zero and an exponentially growing ceiling, so clients that failed together do not retry together.",
+    "lesson": "04-calling-a-model-api"
+  },
+  {
+    "term": "GGUF",
+    "definition": "A single-file model format used by llama.cpp and related runtimes that stores weights, quantization details and tokenizer together.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Goodput",
+    "definition": "The number of requests per second a system serves while still meeting its latency targets. It is the right number for sizing a fleet.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "GPU offload",
+    "definition": "Running some of a model's layers on the GPU and the rest on the CPU when the model does not fit in GPU memory. It is much slower than a full GPU fit.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Greedy decoding",
+    "definition": "Always choosing the single most likely next token. Many APIs treat temperature 0 as greedy decoding.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Grounded prompt",
+    "definition": "A prompt that supplies numbered source passages and instructs the model to answer only from them, cite them and abstain when they do not contain the answer.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "Grouped-query attention",
+    "definition": "An attention design in which several query heads share one key head and one value head, shrinking the KV cache by the group size.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Guardrail",
+    "definition": "A check placed before, around or after a model that passes, blocks or reroutes inputs, tool calls or outputs according to a policy.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "Hallucination",
+    "definition": "A fluent, confident model output that is false or not supported by the provided information.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Heartbeat",
+    "definition": "A small message sent on an idle stream, such as an SSE comment line, so proxies and load balancers do not close the connection.",
+    "lesson": "21-streaming-and-ux"
+  },
+  {
+    "term": "Held-out set",
+    "definition": "Labelled examples kept aside and scored only before shipping, to detect a prompt that has overfitted the set it was tuned on.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "HNSW",
+    "definition": "Hierarchical Navigable Small World: a layered graph index where search moves greedily from a sparse top layer down to a dense bottom layer containing every vector.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Hybrid search",
+    "definition": "Running keyword search and vector search for the same query and merging their results, so each covers the other's failures.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "Implicit feedback",
+    "definition": "Quality signals taken from what users do rather than what they rate, such as regenerating, stopping, copying, editing or abandoning an answer.",
+    "lesson": "25-observability-and-feedback"
+  },
+  {
+    "term": "Indirect prompt injection",
+    "definition": "Prompt injection planted in content the application reads on a user's behalf, such as a web page, email or tool result, so the attacker never interacts with the app directly.",
+    "lesson": "23-prompt-injection-and-security"
+  },
+  {
+    "term": "Ingestion pipeline",
+    "definition": "The steps that turn raw documents into indexed chunks: load, parse, clean, chunk, attach metadata, embed and upsert, plus a sync job for changes.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Inverse document frequency (IDF)",
+    "definition": "A weight that is high for terms found in few documents and low for common terms, so rare terms dominate keyword scores.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "IVF (inverted file index)",
+    "definition": "A vector index that clusters vectors with k-means into nlist lists and, at query time, scans only the nprobe lists nearest to the query.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "JSON Schema",
+    "definition": "A JSON vocabulary for describing what a JSON document must contain, such as types, required fields and allowed values. One schema can instruct a model, configure a provider and drive validation.",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "JSON-RPC",
+    "definition": "A small protocol for requests, responses and notifications encoded as JSON. MCP messages use version 2.0.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "Large language model (LLM)",
+    "definition": "A neural network trained on a very large amount of text to predict the next token. Chat models are further trained so their continuations read as helpful replies.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Last-Event-ID",
+    "definition": "A request header that a reconnecting SSE client sends with the ID of the last event it received, so the server can resume from there.",
+    "lesson": "21-streaming-and-ux"
+  },
+  {
+    "term": "Least privilege",
+    "definition": "Granting each feature, tool and credential only the access it needs for its task, and nothing more.",
+    "lesson": "23-prompt-injection-and-security"
+  },
+  {
+    "term": "LLM gateway",
+    "definition": "One service between application code and model providers that holds API keys and applies limits, budgets, caching, retries, fallback and usage logging.",
+    "lesson": "22-caching-rate-limits-and-fallbacks"
+  },
+  {
+    "term": "LLM-as-judge",
+    "definition": "Using a language model with a rubric to grade another model's output, either one output at a time or by comparing two outputs.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Local runtime",
+    "definition": "Software that loads a model file on your own machine, manages memory and serves it through an API. llama.cpp and Ollama are examples.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Logits",
+    "definition": "The raw scores a model outputs for every token in its vocabulary at each step. Softmax turns them into probabilities.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Long-term memory",
+    "definition": "Facts stored outside the model that survive across sessions and are retrieved into the context when relevant.",
+    "lesson": "19-context-engineering-and-memory"
+  },
+  {
+    "term": "Loop detection",
+    "definition": "Harness checks that notice an agent repeating the same call, cycling between calls, or making no progress, and then nudge or stop it.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "LoRA",
+    "definition": "Low-Rank Adaptation: freezing a model's weights and training two thin matrices whose product is added to each adapted weight.",
+    "lesson": "29-fine-tuning-and-adaptation"
+  },
+  {
+    "term": "Lost in the middle",
+    "definition": "The finding that models use information at the start or end of a long context better than information in the middle.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "McNemar's test",
+    "definition": "A significance test for paired yes-or-no outcomes that uses only the disagreements: (b - c)^2 / (b + c), compared with 3.84 at the 5% level.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "MCP host",
+    "definition": "The AI application the user runs. It owns the model, the user interface and the user's consent, and creates one client per server connection.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "MCP resource",
+    "definition": "Read-only context identified by a URI that a server exposes and the host or user chooses to read.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "MCP server",
+    "definition": "A program that offers tools, resources or prompts to MCP clients, running locally or as a remote service.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "Mean reciprocal rank (MRR)",
+    "definition": "The average over queries of 1 divided by the rank of the first relevant result, counting 0 when none is retrieved.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "Memory poisoning",
+    "definition": "When untrusted content plants a false fact or instruction in long-term memory, so it affects every later session.",
+    "lesson": "19-context-engineering-and-memory"
+  },
+  {
+    "term": "Model cascade",
+    "definition": "A design that sends each request to a cheap model first and passes it to a stronger model only when the first is not confident.",
+    "lesson": "26-choosing-a-model"
+  },
+  {
+    "term": "Model Context Protocol (MCP)",
+    "definition": "An open protocol that standardizes how AI applications discover and use tools, data and prompt templates offered by external servers.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "Model routing",
+    "definition": "Sending each request to a suitable model, for example easy requests to a small model and hard ones to a frontier model, by a rule or classifier.",
+    "lesson": "05-cost-and-latency"
+  },
+  {
+    "term": "Moderation classifier",
+    "definition": "A fast model that scores text against harm categories, used as one input to a content policy.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "Multi-query attention",
+    "definition": "The extreme form of grouped-query attention, where all query heads share a single key and value head.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Normalisation (vectors)",
+    "definition": "Dividing a vector by its length so it has length 1. After normalising, cosine, dot product and Euclidean distance give the same ranking.",
+    "lesson": "11-embeddings-and-similarity"
+  },
+  {
+    "term": "Online eval",
+    "definition": "Scoring a sample of live production traces with code checks, a model grader or human review, off the request path.",
+    "lesson": "25-observability-and-feedback"
+  },
+  {
+    "term": "Open-weight model",
+    "definition": "A model whose trained parameters can be downloaded and run on your own hardware. Its licence may still restrict how you use it.",
+    "lesson": "26-choosing-a-model"
+  },
+  {
+    "term": "OpenTelemetry GenAI semantic conventions",
+    "definition": "Standard span and attribute names, under a gen_ai. prefix, for recording model calls, token usage, tools and agents. They are still evolving.",
+    "lesson": "25-observability-and-feedback"
+  },
+  {
+    "term": "Orchestrator-worker",
+    "definition": "A design in which one model plans subtasks at run time and hands each to a worker with its own fresh context, then combines the results.",
+    "lesson": "20-workflows-and-multi-agent-systems"
+  },
+  {
+    "term": "Orphaned chunk",
+    "definition": "A chunk left in the index after its source document shrank or was deleted. It keeps being retrieved until the sync job deletes it.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Output tokens per second",
+    "definition": "The speed at which a model generates output during decode. Total latency is roughly TTFT plus output tokens divided by this speed.",
+    "lesson": "05-cost-and-latency"
+  },
+  {
+    "term": "PagedAttention",
+    "definition": "A method that stores the KV cache in small fixed-size blocks mapped by a block table, removing most memory waste and allowing prefix sharing.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "Paired bootstrap",
+    "definition": "A way to compare two models on the same eval cases by resampling the cases many times and counting how often one model beats the other.",
+    "lesson": "26-choosing-a-model"
+  },
+  {
+    "term": "Paired comparison",
+    "definition": "Scoring two variants on the same examples and comparing them case by case, so only the cases where they disagree drive the result.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "Parallel tool calls",
+    "definition": "Several tool calls returned in one model reply. Independent calls can run concurrently, and each needs its own result.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "PII",
+    "definition": "Personally identifiable information: any data that identifies a person or can be linked to one, such as names, emails, phone numbers and account numbers.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "Pinned facts",
+    "definition": "A context section holding facts that every call must see, such as ids, constraints and the task, which trimming and compaction never remove.",
+    "lesson": "19-context-engineering-and-memory"
+  },
+  {
+    "term": "Position bias",
+    "definition": "A judge's tendency to prefer an answer because of where it appears, such as first, rather than because of its content.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Precision and recall",
+    "definition": "For a blocking check, recall is the share of truly harmful items it blocks, and precision is the share of blocked items that were truly harmful.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "Prefill",
+    "definition": "The phase in which a model processes all prompt tokens in parallel before producing the first output token.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Product quantization (PQ)",
+    "definition": "Compression that splits each vector into sub-vectors and replaces each with the id of its nearest centroid, often shrinking vectors by 32 times or more.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Prompt",
+    "definition": "The text, usually a list of messages, that you send to a model for one call. The model sees nothing outside it.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Prompt caching",
+    "definition": "A provider feature that reuses the processed form of an identical prompt prefix across calls, cutting input cost and time to first token.",
+    "lesson": "05-cost-and-latency"
+  },
+  {
+    "term": "Prompt chaining",
+    "definition": "Splitting a task into a fixed sequence of model calls, where each call does one job and passes its output to the next, usually with code checks between steps.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Prompt injection",
+    "definition": "Instructions hidden in data, such as a document or user message, that steer the model away from the developer's intent.",
+    "lesson": "01-what-an-llm-app-is"
+  },
+  {
+    "term": "Prompt template",
+    "definition": "Fixed prompt text with named slots for the parts that change per request, such as the user's input. It is stored and reviewed like code.",
+    "lesson": "06-prompt-design-fundamentals"
+  },
+  {
+    "term": "Pseudonymisation",
+    "definition": "Replacing personal values with placeholders and keeping a separate mapping, so the values can be restored only by whoever holds the mapping.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "QLoRA",
+    "definition": "LoRA training on top of a frozen base model stored in 4 bits, so large models can be fine-tuned on a single GPU.",
+    "lesson": "29-fine-tuning-and-adaptation"
+  },
+  {
+    "term": "Quantization",
+    "definition": "Storing model weights with fewer bits, for example 4 instead of 16, to cut memory and speed up generation at some cost in quality.",
+    "lesson": "27-running-models-locally"
+  },
+  {
+    "term": "Query condensing",
+    "definition": "Rewriting a follow-up message, using the chat history, into a standalone query before retrieval.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "Rate limit",
+    "definition": "A provider cap on how much an account may send, usually in requests per minute and tokens per minute. Exceeding it returns HTTP 429.",
+    "lesson": "04-calling-a-model-api"
+  },
+  {
+    "term": "ReAct",
+    "definition": "A prompting pattern from Yao et al. (2022) in which the model interleaves reasoning steps with actions and reads back observations.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "Reasoning budget",
+    "definition": "A setting on a reasoning model that caps or steers how many tokens it spends reasoning before it answers. Higher budgets cost more and take longer.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Reasoning model",
+    "definition": "A model trained to produce an extended reasoning phase before its answer. Its reasoning tokens are usually billed and add latency, even when the API hides them.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Recall@k",
+    "definition": "The fraction of relevant items that appear in the top k results. For ANN indexes, relevant means the true nearest neighbours from exact search.",
+    "lesson": "13-vector-search-and-indexes"
+  },
+  {
+    "term": "Reciprocal rank fusion (RRF)",
+    "definition": "A way to merge ranked lists by summing 1 / (k + rank) for each document across lists, usually with k = 60. It uses ranks, not scores.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "Regression suite",
+    "definition": "A fixed set of test cases that every prompt, model or configuration change must pass before it ships.",
+    "lesson": "10-eval-driven-iteration"
+  },
+  {
+    "term": "Repair loop",
+    "definition": "A bounded retry in which invalid model output and the exact validation errors are sent back to the model for correction. After a fixed number of attempts the input goes to a fallback such as a human queue.",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "Reranker",
+    "definition": "A second-stage model that re-scores the candidates from retrieval to put the most relevant ones first.",
+    "lesson": "14-hybrid-search-and-reranking"
+  },
+  {
+    "term": "Retention window",
+    "definition": "The period after which stored data, such as logs or traces, is automatically deleted.",
+    "lesson": "24-guardrails-safety-and-privacy"
+  },
+  {
+    "term": "Retrieval-augmented generation (RAG)",
+    "definition": "Answering by first retrieving relevant documents and then generating text conditioned on them, so knowledge can be updated by changing documents.",
+    "lesson": "15-building-and-evaluating-rag"
+  },
+  {
+    "term": "Routing",
+    "definition": "Sending each request to a different prompt, model or handler based on a quick first classification, so easy requests take cheap paths and hard ones take capable paths.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Self-consistency",
+    "definition": "Sampling several reasoning chains for the same input and taking the most common final answer. The share of chains that agree also works as a confidence signal.",
+    "lesson": "08-reasoning-and-decomposition"
+  },
+  {
+    "term": "Self-preference bias",
+    "definition": "A judge's possible tendency to favour answers written by itself or by similar models.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Semantic cache",
+    "definition": "A response cache that matches new questions to stored ones by embedding similarity, so paraphrases can hit. It risks returning answers to questions that look similar but mean something different.",
+    "lesson": "22-caching-rate-limits-and-fallbacks"
+  },
+  {
+    "term": "Semantic validation",
+    "definition": "Checks on the meaning of structured output that a schema cannot express, such as whether a quoted value really appears in the source text. It runs after syntax and schema checks.",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "Server-sent events (SSE)",
+    "definition": "A simple HTTP format in which the server keeps the response open and writes lines beginning with data:, used by most streaming model APIs.",
+    "lesson": "04-calling-a-model-api"
+  },
+  {
+    "term": "Small-to-big retrieval",
+    "definition": "Matching on small chunks for precision, then passing their larger parent sections to the model for context. Also called parent-child retrieval.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Span",
+    "definition": "One timed step inside a trace, such as a model call, retrieval or tool call, with a parent, a duration, a status and key-value attributes.",
+    "lesson": "25-observability-and-feedback"
+  },
+  {
+    "term": "Speculative decoding",
+    "definition": "A draft model guesses several tokens and the main model checks them in one pass, cutting latency without changing the output distribution.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "Static batching",
+    "definition": "Running a fixed batch until its longest request finishes before starting the next, leaving slots idle in between.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "Step budget",
+    "definition": "A cap on the number of model calls an agent may make for one task. It bounds latency and cost together with token and time budgets.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "Stop condition",
+    "definition": "Any rule that ends an agent loop, such as a final answer, a budget running out, a detected loop or a user cancel.",
+    "lesson": "17-the-agent-loop"
+  },
+  {
+    "term": "Stop reason",
+    "definition": "The field in an API response that says why generation ended, such as an end-of-sequence token, a stop sequence, the token limit or a tool call.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Streamable HTTP",
+    "definition": "The MCP transport for remote servers, in which messages are sent as HTTP POSTs to one endpoint and replies come back as JSON or a server-sent event stream.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "Streaming",
+    "definition": "Receiving generated text in small pieces as it is produced, usually over server-sent events, instead of waiting for the full reply.",
+    "lesson": "04-calling-a-model-api"
+  },
+  {
+    "term": "Structure-aware chunking",
+    "definition": "Splitting documents along their own structure, such as sections, tables and code blocks, with size limits as a fallback.",
+    "lesson": "12-chunking-and-ingestion"
+  },
+  {
+    "term": "Structured output mode",
+    "definition": "A provider feature that makes a model return JSON, either only guaranteed to parse (JSON mode) or guaranteed to match a supplied schema (schema-enforced mode).",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "Supervised fine-tuning",
+    "definition": "Further training of a model on input and target output pairs so that a behaviour or format becomes its default.",
+    "lesson": "29-fine-tuning-and-adaptation"
+  },
+  {
+    "term": "System prompt",
+    "definition": "Developer-written instructions that set a model's task, rules and output format for a conversation. Weighted heavily, but not a security boundary.",
+    "lesson": "04-calling-a-model-api"
+  },
+  {
+    "term": "Temperature",
+    "definition": "A sampling setting that divides logits before softmax. Lower values concentrate probability on the top tokens; higher values flatten the distribution.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Time per output token",
+    "definition": "The average time between streamed tokens for one request after the first token, also called inter-token latency.",
+    "lesson": "28-serving-models-at-scale"
+  },
+  {
+    "term": "Time to first token (TTFT)",
+    "definition": "The time from sending a request until the first output token arrives: network, queueing and prefill.",
+    "lesson": "05-cost-and-latency"
+  },
+  {
+    "term": "Token",
+    "definition": "The unit of text a model reads and writes: a whole word, part of a word, punctuation or bytes from a fixed vocabulary. Limits and prices are counted in tokens.",
+    "lesson": "02-tokens-and-context-windows"
+  },
+  {
+    "term": "Token bucket",
+    "definition": "A rate limiter with a capacity that refills at a steady rate. Each request removes tokens and is rejected when too few remain; for LLM apps the tokens are usually model tokens.",
+    "lesson": "22-caching-rate-limits-and-fallbacks"
+  },
+  {
+    "term": "Tokenizer",
+    "definition": "The component that converts text into token IDs and back, using a vocabulary learned before the model was trained.",
+    "lesson": "02-tokens-and-context-windows"
+  },
+  {
+    "term": "Tool call id",
+    "definition": "An identifier the model attaches to each tool call. The app returns the tool result with the same id so the model can match results to calls.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "Tool calling",
+    "definition": "A model feature where, instead of text, the model returns a structured request naming a function and its JSON arguments. The application decides whether to run it and sends the result back.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "Tool definition",
+    "definition": "The name, description and JSON Schema for a tool's arguments that the app sends to the model. The model chooses and fills in tools from this definition alone.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "Tool poisoning",
+    "definition": "An attack in which a tool's description or metadata contains hidden instructions that steer the model. It is a form of prompt injection.",
+    "lesson": "18-model-context-protocol"
+  },
+  {
+    "term": "Tool result",
+    "definition": "The message the app appends after running a tool, carrying the call id and the output or an error. It stays in the history for later calls.",
+    "lesson": "16-tool-calling"
+  },
+  {
+    "term": "Tool-based extraction",
+    "definition": "Getting structured data by defining a tool whose input schema is the record you want and requiring the model to call it. The app reads the call's arguments and never runs a tool.",
+    "lesson": "07-structured-output"
+  },
+  {
+    "term": "Top-k sampling",
+    "definition": "Sampling only from the k most likely tokens after rescaling their probabilities to sum to 1.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Top-p (nucleus) sampling",
+    "definition": "Sampling only from the smallest set of top tokens whose probabilities add up to at least p.",
+    "lesson": "03-how-generation-works"
+  },
+  {
+    "term": "Trace",
+    "definition": "The record of one request as a tree of timed steps (spans), all sharing one trace ID.",
+    "lesson": "25-observability-and-feedback"
+  },
+  {
+    "term": "Verbosity bias",
+    "definition": "A judge's tendency to prefer longer answers even when the extra length adds no quality.",
+    "lesson": "09-evaluating-llm-output"
+  },
+  {
+    "term": "Workflow",
+    "definition": "A system where models and tools follow predefined code paths, so the steps are fixed in advance and each can be tested.",
+    "lesson": "20-workflows-and-multi-agent-systems"
+  }
+]

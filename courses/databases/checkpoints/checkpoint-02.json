@@ -1,0 +1,174 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A clinic app: a doctor has many appointments, a patient has many appointments, and each appointment has a room and a start time. How should doctor and patient be linked?",
+      "options": [
+        "A patient_ids array on doctor",
+        "An appointment table with doctor_id, patient_id, room and starts_at, because the M:N link has its own attributes",
+        "A doctor_id column on patient",
+        "A doctor_patient junction table with no other columns, and appointments stored on patient"
+      ],
+      "answer": 1,
+      "explanation": "The doctor-patient relationship is many-to-many and carries data (time, room), so it becomes an entity of its own. A single foreign key on patient allows only one doctor; an array has no foreign keys."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Requirements say every invoice must have at least one line. Lines reference invoices with invoice_line.invoice_id NOT NULL. What else is needed?",
+      "options": [
+        "Nothing; the foreign key enforces it",
+        "ON DELETE CASCADE",
+        "Create the invoice and its lines in one transaction (or add a deferred check), because a foreign key cannot require children",
+        "A UNIQUE constraint on invoice_line.invoice_id"
+      ],
+      "answer": 2,
+      "explanation": "Foreign keys only constrain the child side. A minimum-one rule on the many side has to be enforced by the creating transaction or a trigger. UNIQUE would wrongly limit each invoice to one line."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "booking (booking_id, room_id, room_floor, guest_id, guest_email) has key booking_id. Which statement is correct?",
+      "options": [
+        "It violates 2NF because of partial dependencies",
+        "It is in 2NF but violates 3NF, because room_floor and guest_email depend on non-key columns",
+        "It is in BCNF because the key has one column",
+        "It violates 1NF"
+      ],
+      "answer": 1,
+      "explanation": "A single-column key rules out partial dependencies, so it is in 2NF. But booking_id → room_id → room_floor and booking_id → guest_id → guest_email are transitive, which 3NF forbids."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A product page shows review_count, and reviews arrive at 50 per second for popular products. The count may lag by a minute. Which design fits best?",
+      "options": [
+        "count(*) on every page view with no index",
+        "A trigger that updates product.review_count on every review insert",
+        "A stored review_count updated by a batching worker every few seconds, plus a nightly reconciliation",
+        "Drop the count from the page"
+      ],
+      "answer": 2,
+      "explanation": "Staleness is allowed, so an asynchronous batched copy removes read cost without turning the product row into a lock hot spot. Reconciliation catches drift. A per-insert trigger serializes writes on one row."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A PostgreSQL session with TimeZone = 'UTC' reads a timestamptz column that was written as '2026-06-01 10:00:00+02:00'. What is displayed?",
+      "options": [
+        "2026-06-01 10:00:00+02",
+        "2026-06-01 08:00:00+00",
+        "2026-06-01 10:00:00+00",
+        "2026-06-01 12:00:00+00"
+      ],
+      "answer": 1,
+      "explanation": "timestamptz stores the instant (08:00 UTC) and displays it in the session's zone. It does not remember the +02:00 offset it was given."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Several microservices create orders and must know the order ID before calling the database. The orders table will hold billions of rows. Which primary key strategy fits best?",
+      "options": [
+        "integer identity",
+        "UUIDv7 in a native uuid column",
+        "UUIDv4 stored as text",
+        "A composite of service name and local counter stored as text"
+      ],
+      "answer": 1,
+      "explanation": "UUIDv7 can be generated anywhere and starts with a millisecond timestamp, so inserts land near the end of the B-tree index. UUIDv4 inserts land on random pages, and text storage more than doubles key size."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An org chart is 15 levels deep, the breadcrumb for any employee is shown on every page, and reorganisations happen twice a year. Which design fits best?",
+      "options": [
+        "Adjacency list only, recursive CTE on every page view",
+        "Adjacency list as source of truth plus a closure table maintained in the same transaction",
+        "A polymorphic parent_type and parent_id",
+        "Materialized path with no parent_id and no checks"
+      ],
+      "answer": 1,
+      "explanation": "Reads are frequent and moves are rare, which is the closure table's sweet spot. Keeping parent_id as the source of truth preserves a real foreign key and lets you rebuild the closure if it drifts."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Attachments can belong to a ticket, an article or a message. Which design keeps foreign keys and enforces exactly one parent?",
+      "options": [
+        "attachable_type text plus attachable_id bigint",
+        "Three nullable foreign key columns with CHECK (num_nonnulls(ticket_id, article_id, message_id) = 1)",
+        "A JSON column holding the parent's type and ID",
+        "Three non-nullable foreign key columns"
+      ],
+      "answer": 1,
+      "explanation": "An exclusive arc gives each parent type a real foreign key, and the check enforces exactly one. A type-and-ID pair cannot have a foreign key; three non-nullable columns would require all three parents."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "A shared-table SaaS uses RLS on every tenant table, but a new report returned rows from all tenants. The report connects as the role that created the tables. What is the fix?",
+      "options": [
+        "Add an index on tenant_id",
+        "Connect as a separate non-owner role without BYPASSRLS, or ALTER TABLE ... FORCE ROW LEVEL SECURITY",
+        "Disable RLS and filter in the report",
+        "Move every tenant to its own schema"
+      ],
+      "answer": 1,
+      "explanation": "Table owners bypass RLS by default, and superusers or BYPASSRLS roles always do. Policies only protect queries from roles they apply to."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "You must make an existing column NOT NULL on a 300-million-row PostgreSQL 15 table without blocking traffic for minutes. Which sequence is right?",
+      "options": [
+        "ALTER COLUMN ... SET NOT NULL directly",
+        "Backfill NULLs in batches; add CHECK (col IS NOT NULL) NOT VALID; VALIDATE CONSTRAINT; SET NOT NULL; drop the check",
+        "Drop and recreate the table",
+        "Add a unique index on the column"
+      ],
+      "answer": 1,
+      "explanation": "SET NOT NULL alone scans under ACCESS EXCLUSIVE. A validated check is scanned with a lock that allows reads and writes, and PostgreSQL 12+ then sets NOT NULL without a second scan."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Old and new versions of the app run side by side for 15 minutes during each deploy. You want to rename users.fullname to users.display_name. What is the first migration?",
+      "options": [
+        "ALTER TABLE users RENAME COLUMN fullname TO display_name",
+        "Add display_name as a nullable column, leaving fullname in place",
+        "Drop fullname and add display_name",
+        "Create a view named users with the new column name"
+      ],
+      "answer": 1,
+      "explanation": "Expand first: add the new column so both app versions keep working. Dual writes, a batched backfill, switching reads and finally dropping fullname follow in later deploys. A direct rename breaks the old version mid-deploy."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A migration runs CREATE INDEX on a table with heavy write traffic. What do users experience?",
+      "options": [
+        "Nothing; index builds never block",
+        "Reads are blocked but writes continue",
+        "Inserts, updates and deletes on the table wait until the build finishes",
+        "The database restarts"
+      ],
+      "answer": 2,
+      "explanation": "A plain CREATE INDEX takes a SHARE lock, which allows reads but blocks writes for the whole build. CREATE INDEX CONCURRENTLY avoids that at the cost of a slower build that must run outside a transaction."
+    }
+  ],
+  "designPrompt": {
+    "title": "Schema and rollout for a multi-tenant course platform",
+    "prompt": "Design the PostgreSQL schema for a multi-tenant online course platform. About 4,000 schools are tenants; the largest 20 hold half the data and two of them require their data to stay in a specific region. Each school has teachers and students, courses organised in nested folders (up to 8 levels), lessons, enrolments with grades, and payments in several currencies. Comments can be attached to lessons, assignments and submissions. Deleted courses must be restorable for 30 days, and every grade change must be auditable. Draw the ER design with cardinalities, give the key tables as DDL with types and keys, and explain the normal form of your core tables and any deliberate denormalization. Then describe how you would roll out one change on the live system: splitting student.full_name into given_name and family_name on a 90-million-row table with rolling deploys.",
+    "rubric": [
+      "Identifies entities and relationships with cardinality and optionality on both ends, turns M:N links such as enrolment into tables with their own attributes, and notes minimum-one rules the schema cannot enforce",
+      "Core tables are in 3NF (or BCNF) with functional dependencies named; any denormalized copy (for example an enrolment count) has a stated source, sync mechanism, staleness and reconciliation",
+      "Uses timestamptz for instants, date for calendar dates, numeric or integer minor units with a currency code for money, text with CHECK constraints, and bigint or UUIDv7 keys with a reason",
+      "Chooses a hierarchy design for folders from read and move patterns (for example adjacency list plus closure table) and avoids polymorphic type-and-ID links for comments in favour of an exclusive arc or supertable",
+      "Handles 30-day restore with an archive table or a soft delete that accounts for partial unique indexes and cascades, and audits grade changes with an append-only trigger-written table",
+      "Chooses shared tables with tenant_id in every key and foreign key plus RLS with transaction-local settings and a non-owner role, with a path to dedicated databases for large or regulated tenants",
+      "Rolls out the name split with expand and contract: nullable new columns, dual writes or a trigger, an idempotent primary-key batched backfill with throttling, NOT VALID then VALIDATE before NOT NULL, switch reads, then drop the old column",
+      "Uses lock_timeout on migrations, CREATE INDEX CONCURRENTLY for new indexes with an indisvalid check, and gives backfill arithmetic (for example 90 million rows / 5,000 per batch = 18,000 batches)"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An app sends two UPDATE statements to PostgreSQL without BEGIN. The process crashes after the first one returns. What is the state of the data?",
+      "options": [
+        "Neither update is applied, because PostgreSQL groups statements from one connection",
+        "The first update is committed and the second never ran",
+        "Both updates are applied when the connection is cleaned up",
+        "The first update is held until the session reconnects"
+      ],
+      "answer": 1,
+      "explanation": "Without BEGIN, PostgreSQL autocommits each statement, so the first update was already durable. Grouping only happens inside an explicit transaction."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which statement about the C in ACID is most accurate?",
+      "options": [
+        "The database guarantees all business rules hold after every commit",
+        "Consistency means every replica returns the same value",
+        "The database enforces declared constraints; other invariants depend on correct application code",
+        "Consistency is provided by the write-ahead log"
+      ],
+      "answer": 2,
+      "explanation": "The database can only enforce rules it knows: NOT NULL, CHECK, UNIQUE, foreign keys and triggers. Replica agreement is a different meaning of 'consistency' from distributed systems."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A transaction at SERIALIZABLE fails with SQLSTATE 40001. What should the application do?",
+      "options": [
+        "Roll back and rerun the whole transaction, including its reads, with a capped number of attempts",
+        "Retry only the statement that failed",
+        "Report the error to the user as invalid input",
+        "Switch the session to READ UNCOMMITTED and retry"
+      ],
+      "answer": 0,
+      "explanation": "40001 means the transaction collided with a concurrent one. The earlier reads are stale, so only rerunning the whole transaction is correct. It is not invalid input."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In PostgreSQL, the second of three statements in a transaction fails with a unique violation. The code catches it and runs the third statement. What happens?",
+      "options": [
+        "The third statement runs and COMMIT saves statements one and three",
+        "PostgreSQL automatically retries the second statement",
+        "The third statement fails because the transaction is aborted until ROLLBACK",
+        "The first statement is rolled back but the third runs"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL puts the transaction into a failed state after any error; later statements return 25P02 until ROLLBACK or rollback to a savepoint taken earlier. MySQL, by contrast, would let the third statement run."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client's connection drops while COMMIT is in flight for a payment. Which design lets it retry safely?",
+      "options": [
+        "Retry immediately; the database discards duplicate transactions",
+        "Insert a caller-generated request ID under a UNIQUE constraint in the same transaction as the payment",
+        "Wait 30 seconds, then retry",
+        "Check the payment row in a separate transaction before the first attempt"
+      ],
+      "answer": 1,
+      "explanation": "The key lets a retry detect that the first attempt committed (unique violation) or did not (insert succeeds). Waiting does not resolve the ambiguity, and a check before the first attempt says nothing about its outcome."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which failure does durability NOT protect a committed transaction against?",
+      "options": [
+        "The database process being killed",
+        "An operating system crash",
+        "A power cut, on storage that honours flush requests",
+        "Permanent loss of the only disk holding the data"
+      ],
+      "answer": 3,
+      "explanation": "Durability covers crashes the log can recover from. A lost disk takes the log with it; replication and backups cover that radius."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An order service begins a transaction, updates the order row, calls a card provider that sometimes takes 20 s, then commits. What is the main problem?",
+      "options": [
+        "The provider call is not atomic with the database update anyway, and the row lock is held for up to 20 s",
+        "PostgreSQL forbids network calls inside transactions",
+        "The transaction will always deadlock",
+        "The update is not durable until the provider replies"
+      ],
+      "answer": 0,
+      "explanation": "The database cannot roll back the card charge, so wrapping it adds no atomicity, while the row lock blocks every other writer to that order for the length of the call. Split it into short transactions around the call."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A counter row receives 250 updates per second, each holding its lock for 2 ms. What happens to latency?",
+      "options": [
+        "It grows without bound, because the lock is needed 500 ms per second",
+        "It stays stable, with the row locked about half the time",
+        "It grows without bound, because any shared row is a bottleneck",
+        "It drops, because PostgreSQL batches updates to the same row"
+      ],
+      "answer": 1,
+      "explanation": "250 × 2 ms = 500 ms of lock time per second, so the row is busy about 50% of the time. Queues form during bursts but remain bounded. Above 1,000 ms per second the queue would grow without bound."
+    }
+  ]
+}

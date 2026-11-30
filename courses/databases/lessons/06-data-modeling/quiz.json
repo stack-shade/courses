@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Requirements say: \"A course has many students and a student takes many courses. Each enrolment records a grade.\" How should you map this?",
+      "options": [
+        "Add course_id and grade columns to the student table",
+        "Create an enrolment table with student_id, course_id and grade, keyed on the pair",
+        "Store an array of course IDs and an array of grades on each student",
+        "Add student_id and grade columns to the course table"
+      ],
+      "answer": 1,
+      "explanation": "The relationship is many-to-many and has its own attribute, so it needs a junction table that carries the grade. A single foreign key column on either side can hold only one link; parallel arrays have no foreign keys and drift apart."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "One order has exactly one customer; one customer has zero or more orders. Which column rule follows?",
+      "options": [
+        "order.customer_id NOT NULL, with no unique constraint",
+        "customer.order_id NOT NULL",
+        "order.customer_id nullable and UNIQUE",
+        "A junction table customer_order"
+      ],
+      "answer": 0,
+      "explanation": "This is one-to-many, so the foreign key goes on the many side (order). The minimum of one on the customer end makes it NOT NULL, and the maximum of many on the order end means it must not be unique."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A product must have at least one image. Images reference products with image.product_id NOT NULL. Does the schema now guarantee every product has an image?",
+      "options": [
+        "Yes, the NOT NULL foreign key enforces it",
+        "Yes, if you add ON DELETE CASCADE",
+        "No, a foreign key only proves each image has a real product; the minimum-one rule needs the creating transaction or a trigger",
+        "No, you must make product.image_id the primary key"
+      ],
+      "answer": 2,
+      "explanation": "Foreign keys constrain the child side. Nothing stops a product row from existing with zero images. Enforce the rule where products and images are created together, or with a deferred check."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Each hotel has rooms numbered 101, 102 and so on, and different hotels reuse the same numbers. What is the most natural primary key for room?",
+      "options": [
+        "room_number alone",
+        "(hotel_id, room_number), because room is a weak entity",
+        "hotel_id alone",
+        "A UNIQUE constraint on room_number plus a surrogate key"
+      ],
+      "answer": 1,
+      "explanation": "Room 101 only has meaning inside one hotel, so the room is identified by its parent plus a local part. room_number alone would collide across hotels; a global UNIQUE on room_number would reject valid data."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In PostgreSQL you create event.venue_id REFERENCES venue(venue_id) and nothing else. Deleting a venue is slow on a 50-million-row event table. Why?",
+      "options": [
+        "Foreign keys always lock the whole child table",
+        "PostgreSQL does not index foreign key columns automatically, so the check scans event",
+        "The primary key on venue is missing an index",
+        "DELETE cannot use indexes in PostgreSQL"
+      ],
+      "answer": 1,
+      "explanation": "PostgreSQL indexes primary keys and unique constraints but not referencing columns. To check for referencing events it must scan event unless you add an index on event(venue_id). MySQL's InnoDB would have created one."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An organizer hosts one event and sponsors another. Where should the value 'host' or 'sponsor' live?",
+      "options": [
+        "organizer.role",
+        "event.organizer_role",
+        "On the event_organizer junction row",
+        "In a separate role table with one row per organizer"
+      ],
+      "answer": 2,
+      "explanation": "The role describes the link between one organizer and one event, so it belongs to the relationship. On organizer it could hold only one role across all events; on event it could describe only one organizer."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A query joins venue to its 10 events and to its 4 staff members in one statement and sums ticket revenue by venue. The total is 4 times too high. What happened?",
+      "options": [
+        "A fan trap: two one-to-many joins from the same row multiplied the event rows by the staff rows",
+        "The revenue column uses the wrong numeric type",
+        "The join needs a LEFT JOIN",
+        "PostgreSQL double-counts when there is no index"
+      ],
+      "answer": 0,
+      "explanation": "Joining two independent 1:N relationships from one parent produces 10 × 4 = 40 rows, so each event's revenue appears 4 times. Aggregate each branch separately, then join the results."
+    }
+  ]
+}

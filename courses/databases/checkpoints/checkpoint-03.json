@@ -1,0 +1,162 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A table has 20 million rows. Its B-tree index has a fan-out of about 300. Roughly how many index pages does a single-key lookup read, and which of them are usually already in memory?",
+      "options": [
+        "About 3; the root and internal pages are usually cached, so a cold lookup often reads just the leaf",
+        "About 20; none are cached",
+        "1; B-tree lookups are constant time",
+        "About 4,500; the index must be scanned"
+      ],
+      "answer": 0,
+      "explanation": "300^3 is 27 million, so 3 levels suffice. Every lookup touches the root and internal pages, so they stay in cache, and a cold lookup usually costs the leaf plus the table page."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A query runs WHERE tenant_id = $1 AND status = 'open' AND due_at < $2 ORDER BY due_at LIMIT 25 and returns id and title. Which PostgreSQL index serves it best?",
+      "options": [
+        "(due_at, tenant_id, status)",
+        "(tenant_id) INCLUDE (status, due_at)",
+        "(tenant_id, status, due_at) INCLUDE (id, title)",
+        "Three single-column indexes on tenant_id, status and due_at"
+      ],
+      "answer": 2,
+      "explanation": "Equality columns first (tenant_id, status), then the range and sort column (due_at), so the scan reads one sorted run and stops after 25. INCLUDE makes it covering. With due_at first, the scan reads every tenant's entries; INCLUDE columns cannot be searched on."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A PostgreSQL query against a table with 1 million rows matches 250,000 of them. An index exists on the filter column, but EXPLAIN shows Seq Scan. What is the most likely reason?",
+      "options": [
+        "The index is broken and must be rebuilt",
+        "Following the index would cost a random heap read for most matches, which the planner estimates as more expensive than reading every page in order",
+        "PostgreSQL never uses an index when the table has more than 100,000 rows",
+        "The query needs a LIMIT before an index can be used"
+      ],
+      "answer": 1,
+      "explanation": "A quarter of the table is not selective. With random_page_cost at 4.0 by default, a sequential scan, or a bitmap scan, is cheaper. That is the planner working correctly."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An Index Only Scan in EXPLAIN ANALYZE shows Heap Fetches close to the number of rows returned. What does this mean?",
+      "options": [
+        "The index does not contain the selected columns",
+        "The query returned the wrong rows",
+        "The planner chose the wrong join method",
+        "Most heap pages are not marked all-visible, so PostgreSQL still visits them to check visibility"
+      ],
+      "answer": 3,
+      "explanation": "Index-only scans depend on the visibility map. On frequently changed or rarely vacuumed tables, pages are not all-visible, so the scan reads the heap anyway. More frequent vacuuming of that table helps."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "After a bulk import, a plan shows Seq Scan on accounts (rows=1) (actual rows=80000) feeding a Nested Loop whose inner Index Scan has loops=80000. What is the root cause and fix?",
+      "options": [
+        "Stale statistics caused a 1-row estimate; run ANALYZE so the planner can choose a hash join",
+        "The index on the inner table is missing; add it",
+        "Nested loops are always wrong; disable them for the whole server",
+        "The query should use OFFSET"
+      ],
+      "answer": 0,
+      "explanation": "The lowest node is off by 80,000 times, so the planner chose a plan built for one outer row. Fresh statistics fix the estimate. The inner index already exists, and disabling nested loops server-wide hides the cause and harms other queries."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "pg_stats for country shows most_common_vals {US, IN, BR} with frequencies {0.4, 0.2, 0.1}. The table has 5 million rows. What does the planner estimate for country = 'IN' AND plan = 'pro', if plan has frequency 0.05 for 'pro' and no extended statistics exist?",
+      "options": [
+        "1,000,000 rows",
+        "250,000 rows",
+        "50,000 rows",
+        "1 row"
+      ],
+      "answer": 2,
+      "explanation": "Without extended statistics PostgreSQL multiplies selectivities: 5,000,000 × 0.2 × 0.05 = 50,000. If the two columns were correlated, this estimate could be badly off, which is what CREATE STATISTICS fixes."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which join method fits best when the outer input has 12 rows and the inner table has an index on the join key?",
+      "options": [
+        "Hash Join, because it always wins",
+        "Merge Join, after sorting both inputs",
+        "Nested Loop with an inner index scan",
+        "A Bitmap Heap Scan"
+      ],
+      "answer": 2,
+      "explanation": "With 12 outer rows, 12 index lookups are cheap and need no hash table or sort. Hash and merge joins pay to read or sort the whole inner input. A bitmap scan is a scan method, not a join."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An endpoint paginates 40 million events with ORDER BY created_at DESC LIMIT 50 OFFSET $n. Page 20,000 takes seconds and users report duplicates. What is the right redesign?",
+      "options": [
+        "Add a second index on created_at",
+        "Keyset pagination: ORDER BY created_at DESC, id DESC with WHERE (created_at, id) < ($1, $2) and an index on (created_at, id)",
+        "Increase the page size to 500 so fewer pages are needed",
+        "Cache every page for an hour"
+      ],
+      "answer": 1,
+      "explanation": "OFFSET reads and discards every skipped row, and new rows shift positions, causing duplicates. Keyset seeks past the last row seen at constant cost, and the id tie-breaker makes the order unique."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Which predicate is sargable for a plain B-tree index on created_at?",
+      "options": [
+        "date(created_at) = '2026-05-04'",
+        "created_at::date = '2026-05-04'",
+        "to_char(created_at, 'YYYY-MM-DD') = '2026-05-04'",
+        "created_at >= '2026-05-04' AND created_at < '2026-05-05'"
+      ],
+      "answer": 3,
+      "explanation": "Only the half-open range compares the bare column with constants. The other three transform the column, so the index's stored values cannot be searched directly."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Twenty app instances each have a pool of 15. A rolling deploy briefly runs 40 instances. PostgreSQL has max_connections = 200 and 16 cores. What is the best plan?",
+      "options": [
+        "Raise max_connections to 1,000",
+        "Put a server-side pooler in transaction mode in front of PostgreSQL with a small server pool, after checking the app for session state and prepared-statement use",
+        "Give each instance a pool of 50",
+        "Disable rolling deploys"
+      ],
+      "answer": 1,
+      "explanation": "Peak demand is 40 × 15 = 600 client connections. A pooler decouples that from server connections, which should be sized to what 16 cores can run. Transaction mode needs an audit for session-level SET, LISTEN, advisory locks and prepared statements."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "An ORM page lists 30 authors and shows each author's book count by accessing author.books.count() in a template loop. Query logs show 31 queries. What is the best fix?",
+      "options": [
+        "One query with a join or a GROUP BY over books for the 30 author ids",
+        "Add an index on authors.name",
+        "Increase the connection pool",
+        "Cache the page for 10 seconds"
+      ],
+      "answer": 0,
+      "explanation": "This is N+1: one query for the authors and one per author for the count. A single aggregate query, such as SELECT author_id, count(*) FROM books WHERE author_id = ANY($1) GROUP BY author_id, returns all counts in one round trip."
+    }
+  ],
+  "designPrompt": {
+    "title": "Make a marketplace's order history fast",
+    "prompt": "A marketplace runs PostgreSQL on a 16-core server. The orders table has 80 million rows across 2 million buyers and 50,000 sellers, grows by 300,000 rows a day, and has indexes only on id and buyer_id. Three queries are slow: (1) the buyer's order history, filtered by status and a date range, newest first, 25 per page, with infinite scroll; (2) the seller dashboard, showing each of the seller's open orders with the buyer's display name; (3) a nightly import that loads 2 million rows and is followed by reports that sometimes take 20 times longer than usual. The API runs on 30 to 90 autoscaled instances, each with a pool of 10, and max_connections is 300. Design the indexes, query shapes, statistics handling and connection setup. Show your reasoning with page and connection estimates, explain how you would confirm each fix with EXPLAIN (ANALYZE, BUFFERS), and state what you would watch after the change.",
+    "rubric": [
+      "Designs composite indexes with equality columns first and the range or sort column next, for example (buyer_id, status, created_at, id), and justifies covering with INCLUDE where hot queries return few columns",
+      "Considers a partial index for open seller orders, such as (seller_id, created_at) WHERE status = 'open', and notes that the query must state the predicate literally",
+      "Replaces OFFSET with keyset pagination using a unique sort key, a row-value comparison and a matching index, and explains the cursor",
+      "Removes the N+1 in the seller dashboard with a join or a batched ANY / IN lookup, and estimates round trips before and after",
+      "Explains the post-import slowdown as stale statistics, adds ANALYZE to the import job, and shows how to spot the problem by comparing estimated and actual rows bottom up",
+      "Estimates page reads for each query before and after, using B-tree height and heap fetches, and states assumptions",
+      "Sizes connections with Little's law, sums pools across 90 instances plus workers and deploy overlap, and introduces a server-side pooler with a server pool sized to the cores",
+      "States transaction-pooling caveats accurately: session-level SET, LISTEN, advisory locks and SQL-level PREPARE; protocol-level prepared statements need a recent PgBouncer with max_prepared_statements set",
+      "Weighs write cost of each new index against the 300,000 daily inserts and plans to drop redundant indexes such as the single-column buyer_id index"
+    ]
+  }
+}

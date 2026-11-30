@@ -1,0 +1,90 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A category tree is 4 levels deep, categories are moved weekly, and subtree reads are rare. Which design fits best?",
+      "options": [
+        "Closure table only",
+        "Adjacency list with a recursive CTE for the rare subtree reads",
+        "Materialized path with no parent_id",
+        "A JSON document holding the whole tree"
+      ],
+      "answer": 1,
+      "explanation": "Shallow trees make recursive CTEs cheap, and an adjacency list makes moves a one-row update with a real foreign key. Closure tables and paths speed reads but make moves expensive, which is the wrong trade here."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In a closure table, how many rows does a node at depth 5 (root at depth 0) have as a descendant?",
+      "options": ["5", "1", "6", "It depends on how many children it has"],
+      "answer": 2,
+      "explanation": "It has 5 ancestors plus itself at depth 0, so 6 rows. The number of children affects rows where the node is the ancestor, not the descendant."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the main problem with comment(commentable_type, commentable_id)?",
+      "options": [
+        "It uses too many columns",
+        "It cannot be indexed",
+        "commentable_id cannot have a foreign key, so orphans and invalid references are possible and cascades cannot clean up",
+        "PostgreSQL does not allow text columns in composite indexes"
+      ],
+      "answer": 2,
+      "explanation": "A foreign key must reference one table. With a type column choosing the table, the database cannot check the reference. An exclusive arc or a supertable keeps real foreign keys."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A project row is soft-deleted with deleted_at. Its tasks reference it with ON DELETE CASCADE. What happens to the tasks?",
+      "options": [
+        "They are deleted by the cascade",
+        "They are soft-deleted automatically",
+        "Nothing; no DELETE ran, so the cascade never fires and the tasks stay live",
+        "The UPDATE fails with a foreign key error"
+      ],
+      "answer": 2,
+      "explanation": "Soft delete is an UPDATE, and foreign key actions respond to DELETE (or key updates). Children must be soft-deleted explicitly, or you delete for real into an archive table."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "The app connects to PostgreSQL as the owner of the project table, which has an RLS policy enabled. A query without a tenant filter returns every tenant's rows. Why?",
+      "options": [
+        "RLS only applies to INSERT",
+        "Table owners bypass RLS unless FORCE ROW LEVEL SECURITY is set",
+        "The policy needs an index to work",
+        "RLS requires schema per tenant"
+      ],
+      "answer": 1,
+      "explanation": "By default the table owner is exempt from its own policies, and superusers and BYPASSRLS roles always are. Connect as a separate non-owner role, or force RLS for the owner."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A pooled app runs SET app.tenant_id = '7' at the start of each request. Why is this dangerous?",
+      "options": [
+        "SET is not allowed inside transactions",
+        "The setting persists on the connection, so the next request on that connection may run as tenant 7",
+        "Custom settings must be integers",
+        "SET forces a table rewrite"
+      ],
+      "answer": 1,
+      "explanation": "A plain SET lasts for the session. Use SET LOCAL or set_config(name, value, true) inside the request's transaction so the value disappears at commit or rollback."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A SaaS has 40 enterprise tenants with strict data-residency contracts and 20,000 small tenants. Which layout fits best?",
+      "options": [
+        "Database per tenant for all 20,040",
+        "Schema per tenant for all",
+        "Shared tables with tenant_id and RLS for small tenants, separate databases for the 40 enterprise tenants",
+        "One shared table with no tenant_id, filtered in the app"
+      ],
+      "answer": 2,
+      "explanation": "Shared tables keep 20,000 small tenants cheap to run, while dedicated databases give the large tenants isolation and residency. Per-tenant databases for everyone would multiply operational cost by 20,000."
+    }
+  ]
+}

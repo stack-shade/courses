@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need each folder's total size, where a folder's size is its files plus all its subfolders. Which traversal order lets you compute it in one pass?",
+      "options": [
+        "Pre-order, because the root is visited first",
+        "Post-order, because each folder needs its children's totals before it can add them up",
+        "In-order, because it visits nodes in sorted order",
+        "Level order, because folders at the same depth are similar in size"
+      ],
+      "answer": 1,
+      "explanation": "A parent's total depends on its children's totals, so children must finish first: that is post-order. Pre-order is tempting because it starts at the root, but at that moment no child has reported yet."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A tree has root 1 with left child 2 and right child 3; node 2 has left child 4. What is the in-order sequence?",
+      "options": [
+        "1 2 4 3",
+        "4 2 3 1",
+        "4 2 1 3",
+        "1 2 3 4"
+      ],
+      "answer": 2,
+      "explanation": "In-order is left, node, right. From 1 go left to 2, then left to 4: record 4, then 2 (it has no right child), then 1, then 3. 1 2 4 3 is pre-order and 1 2 3 4 is level order."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A perfect binary tree has 1,048,575 nodes (height 19). Roughly how many nodes can a level-order traversal hold in its queue at once, versus the frames a recursive DFS holds?",
+      "options": [
+        "Both hold about 20",
+        "BFS about 524,288; DFS about 20",
+        "BFS about 20; DFS about 524,288",
+        "Both hold about 1 million"
+      ],
+      "answer": 1,
+      "explanation": "The last level of a perfect tree has 2^19 = 524,288 nodes, and BFS can hold most of a level at once, so its space is O(w). DFS holds only the current root-to-node path, so its space is O(h), about 20 frames here."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why can a recursive in-order traversal fail in Python on a tree built by inserting 50,000 sorted keys into a plain binary search tree?",
+      "options": [
+        "In-order is O(n^2) on sorted input",
+        "Python cannot store more than 1,000 objects in a tree",
+        "In-order only works on balanced trees",
+        "The tree is a chain of height 49,999, deeper than Python's default recursion limit of about 1,000"
+      ],
+      "answer": 3,
+      "explanation": "Sorted inserts make every node a right child, so the tree is a chain and recursion needs one frame per node. The time is still O(n); the problem is stack depth, which an explicit stack avoids."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In a level-order function that groups nodes by level, what goes wrong if you check `while q` and pop nodes until the queue is empty without first reading `len(q)` for the round?",
+      "options": [
+        "Nothing; the levels still come out separately",
+        "The function becomes O(n^2)",
+        "Children enqueued during the round are popped in the same round, so levels merge",
+        "The root is skipped"
+      ],
+      "answer": 2,
+      "explanation": "The queue grows while you pop, so without a fixed count the round never ends at the level boundary and every node lands in one list. Reading the size once per round fixes exactly how many nodes belong to the current level."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A diameter function returns 1 + max(left height, right height) and nothing else, then reports the root's left height + right height + 2. When is the answer wrong?",
+      "options": [
+        "When the longest path bends at a node below the root and does not touch the root",
+        "When the tree is empty only",
+        "When the tree is perfect",
+        "Never; the longest path always passes through the root"
+      ],
+      "answer": 0,
+      "explanation": "The longest path can live entirely inside one subtree, for example two deep branches under the root's left child with a short right side at the root. Track a global best at every node, not just the root."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An is_balanced function calls a separate height(node) on both children at every node. What is its worst-case time on a tree of n nodes, and what fixes it?",
+      "options": [
+        "O(n); nothing to fix",
+        "O(n log n) always; use BFS instead",
+        "O(n^2) on a skewed tree; return the height and the verdict from one post-order pass",
+        "O(2^n); add memoisation of node values"
+      ],
+      "answer": 2,
+      "explanation": "Each height call rewalks the whole subtree, so on a chain the work is n + (n - 1) + ... = O(n^2). Returning the height and a failure sentinel together visits each node once, giving O(n)."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You must find the depth of the nearest leaf in a very wide tree where one leaf sits at depth 2. Which approach usually does the least work?",
+      "options": [
+        "BFS that returns at the first leaf it dequeues",
+        "Recursive DFS that computes the minimum over all leaves",
+        "In-order traversal into a list, then a scan",
+        "Post-order with a global best"
+      ],
+      "answer": 0,
+      "explanation": "BFS visits nodes in order of depth, so the first leaf it reaches is the nearest one and it can stop after a few levels. Any DFS has to explore every branch to be sure no shallower leaf exists."
+    }
+  ]
+}

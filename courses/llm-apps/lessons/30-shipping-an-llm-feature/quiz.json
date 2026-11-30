@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why should launch targets be written in the design doc before the feature is built?",
+      "options": [
+        "So that results cannot be reinterpreted afterwards to fit whatever happened",
+        "Because targets are required by every model provider",
+        "So the eval set can be smaller",
+        "Because targets replace the need for a rollout"
+      ],
+      "answer": 0,
+      "explanation": "Targets set in advance make gates objective: the data either meets them or not. Targets set after launch tend to move to match the numbers."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A feature makes 40,000 calls a day with 2,000 input and 300 output tokens each. At hypothetical prices of $1 per million input and $5 per million output tokens, what is the cost over 30 days?",
+      "options": ["$2,400", "$4,200", "$1,400", "$3,500"],
+      "answer": 1,
+      "explanation": "Per call: 2,000 × $1 / 1M + 300 × $5 / 1M = $0.002 + $0.0015 = $0.0035. Daily: 40,000 × $0.0035 = $140. Over 30 days: $4,200. Ignoring output tokens gives $2,400."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does shadow mode give you that an offline eval set does not?",
+      "options": [
+        "User feedback on drafts",
+        "Proof of business impact",
+        "Behaviour, latency and cost on real production traffic, with no user exposure",
+        "A replacement for the red-team set"
+      ],
+      "answer": 2,
+      "explanation": "Shadow mode runs the feature on real inputs without showing output, so you see real distributions of latency, cost and failures at zero user risk. Nobody sees the output, so there is no user feedback or impact measurement yet."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Handle time drops 12% in the month after launch. Ticket volume also changed. How do you attribute the drop to the feature?",
+      "options": [
+        "Compare with the month before launch",
+        "Ask agents whether they feel faster",
+        "Look at the rubric pass rate",
+        "Compare against a randomly assigned holdout group over the same period"
+      ],
+      "answer": 3,
+      "explanation": "Only a concurrent, random holdout separates the feature's effect from changes in volume, mix or season. A before-and-after comparison confounds them, and quality scores do not measure impact."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "During the ramp to 25%, three drafts quote a retired policy, breaching the zero-critical-failures gate. What should happen?",
+      "options": [
+        "Continue the ramp, since 3 is a small number",
+        "Flip the feature flag back to the canary group, fix the cause, add those cases to the red-team set and re-run the gates",
+        "Hotfix the prompt in production and keep ramping",
+        "Switch to a larger model at 25% immediately"
+      ],
+      "answer": 1,
+      "explanation": "Critical failures trigger a pre-agreed rollback without debate. The fix and the new eval cases then pass through the same gates. Changing the prompt or model in production skips the gates and changes more than one thing at once."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Output checks need the full draft, but the team wants streaming. Which design choice keeps agents from ever seeing an unchecked policy claim?",
+      "options": [
+        "Stream directly to the agent and retract the draft if a check fails",
+        "Skip output checks for streamed drafts",
+        "Stream into a hidden buffer and show the draft only after checks pass",
+        "Run checks only on a daily sample"
+      ],
+      "answer": 2,
+      "explanation": "Buffering trades some perceived speed for the guarantee that only checked drafts are shown. Streaming then retracting means the agent may already have read or copied the bad text. Daily sampling is for monitoring, not per-draft protection."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In the canary, 70% of drafts are sent with zero edits, against 15% during dogfood. What is the most careful response?",
+      "options": [
+        "Spot-check zero-edit sends against the rubric and compare outcomes such as reopen rates with the holdout before ramping",
+        "Celebrate and ramp to 100% at once",
+        "Remove the edit tracking, since it is not needed",
+        "Lower the rubric target"
+      ],
+      "answer": 0,
+      "explanation": "A sudden jump in unedited sends may mean automation bias, with agents sending drafts unread. Checking a sample and comparing customer outcomes tells you whether the drafts are good or just trusted too much."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "After launch, traces show expensive regenerations cluster in two ticket categories. What is the best next step in the review loop?",
+      "options": [
+        "Raise the cost budget",
+        "Turn those tickets into new eval cases, fix the cause, and ship the fix through the same gates",
+        "Block regenerations entirely",
+        "Switch to a cheaper model for all categories"
+      ],
+      "answer": 1,
+      "explanation": "Regenerations are a symptom. Turning the failures into eval cases makes the cause measurable, and shipping the fix through the gates protects everything else. Budget increases or blanket model swaps treat the symptom without evidence."
+    }
+  ]
+}

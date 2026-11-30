@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 3: Networking and servers",
+  "module": "servers",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need a shell on app servers in a private subnet reachable only through a bastion. Which setup keeps your private key's signing on your laptop?",
+      "options": [
+        "ssh -A to the bastion, then ssh from there to each app server",
+        "Copy your private key to the bastion",
+        "ProxyJump bastion in ~/.ssh/config for the app server hosts",
+        "Open port 22 on the app servers to the internet"
+      ],
+      "answer": 2,
+      "explanation": "ProxyJump makes the bastion relay a TCP stream while your client runs the inner SSH session end to end. Agent forwarding exposes a socket that root on the bastion can use while you are connected."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You change PasswordAuthentication to no in a drop-in, run sshd -t (no errors) and reload. What should you do before closing your current session?",
+      "options": [
+        "Reboot to make sure the change persists",
+        "Open a new terminal and confirm a fresh key-based login works",
+        "Delete known_hosts on your laptop",
+        "Nothing; sshd -t guarantees you can log in"
+      ],
+      "answer": 1,
+      "explanation": "sshd -t checks syntax, not whether your key, user or AllowUsers settings let you in. The existing session survives the reload and is your way back if the new login fails."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An A record has TTL 3,600 s. You plan to move the site at 15:00. When should you lower the TTL to 300 s at the latest, to make the worst-case stale period about 5 minutes?",
+      "options": [
+        "At 14:55",
+        "TTL changes have no effect on cached records",
+        "At 15:00, together with the change",
+        "At 14:00 or earlier"
+      ],
+      "answer": 3,
+      "explanation": "Resolvers that cached the record with the old TTL may keep it for up to 3,600 s. Lowering the TTL at least one old TTL before the move ensures every cache has the 300 s TTL by 15:00."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In a TLS 1.3 handshake, what does the CertificateVerify message prove?",
+      "options": [
+        "That the client trusts the root CA",
+        "That the certificate has not expired",
+        "That the server holds the private key matching the certificate it sent",
+        "That HTTP/2 was negotiated"
+      ],
+      "answer": 2,
+      "explanation": "Anyone can send a copy of a public certificate. The signature over the handshake proves possession of the private key. Expiry and trust are separate checks the client performs on the chain."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Certbot renews certificates on schedule, but a site still showed an expired certificate. The Nginx config uses /etc/letsencrypt/live/site/fullchain.pem. What was missing?",
+      "options": [
+        "A deploy hook or other step that reloads Nginx after renewal",
+        "A DNS-01 challenge",
+        "A new path in ssl_certificate after each renewal",
+        "A CAA record"
+      ],
+      "answer": 0,
+      "explanation": "The live/ paths are symlinks to the newest files, so the config never changes. But Nginx reads certificates at start or reload, so without a reload it keeps serving the old one."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An Nginx server block has location ^~ /assets/ and location ~* \\.js$. Which handles /assets/app.js?",
+      "options": [
+        "location ~* \\.js$, because regex beats prefix",
+        "location ^~ /assets/, because ^~ on the longest prefix skips the regex checks",
+        "Whichever appears first in the file",
+        "Both, in order"
+      ],
+      "answer": 1,
+      "explanation": "Nginx finds the longest matching prefix. If that prefix is marked ^~, the regex locations are not checked at all."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your app is behind Nginx and logs every request as coming from 127.0.0.1. Which setting fixes this, and what must the app also do?",
+      "options": [
+        "gzip on; the app decompresses the header",
+        "proxy_pass with a trailing slash; nothing else",
+        "listen 0.0.0.0 in the app; nothing else",
+        "proxy_set_header X-Real-IP $remote_addr; the app reads it but trusts it only from the proxy"
+      ],
+      "answer": 3,
+      "explanation": "Nginx connects to the app itself, so the app sees loopback. Forwarded headers carry the client address, and the app must only trust them from the proxy, since anyone could send them otherwise."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A server's nftables input chain has policy drop and accepts 22, 80 and 443, but no established rule. Which symptom appears first?",
+      "options": [
+        "Inbound HTTPS connections fail",
+        "SSH sessions become slow",
+        "Outbound connections from the server, like apt update or DNS lookups, time out because their replies are dropped",
+        "Nothing; replies are always allowed"
+      ],
+      "answer": 2,
+      "explanation": "Replies to the server's own outgoing connections arrive on the input chain to high ports. Without ct state established,related accept, they hit the drop policy."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "You enabled unattended-upgrades six months ago and never rebooted. What is true about the kernel?",
+      "options": [
+        "Kernel updates are installed on disk but the running kernel is the old one",
+        "It is fully patched",
+        "unattended-upgrades applies kernel patches live",
+        "The server reboots itself by default after kernel updates"
+      ],
+      "answer": 0,
+      "explanation": "Kernel updates need a reboot, and automatic reboot is off by default. Schedule reboots or alert on /var/run/reboot-required."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A deploy script builds a new release, repoints the current symlink, restarts the service, and the health check fails. What should it do?",
+      "options": [
+        "Retry the build",
+        "Delete all releases",
+        "Leave the new release running so someone can debug it live",
+        "Repoint current to the previous release, restart, and exit with an error"
+      ],
+      "answer": 3,
+      "explanation": "Automatic rollback limits user-visible errors to the length of the health check window. The failed release stays on disk and the logs show why it failed."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Which statement about TLS termination at Nginx on the same host as the app is correct?",
+      "options": [
+        "The app must also hold the certificate",
+        "Traffic between Nginx and the app on 127.0.0.1 is plain HTTP but never leaves the machine",
+        "Browsers connect to the app directly after the handshake",
+        "Termination disables HTTP/2"
+      ],
+      "answer": 1,
+      "explanation": "The browser's TLS session ends at Nginx, which proxies over loopback. Re-encryption matters when the backend is across a network you do not control."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A Postgres container was started with -p 5432:5432 on a host with ufw denying 5432. It is reachable from the internet. What is the best fix?",
+      "options": [
+        "Publish the port as 127.0.0.1:5432:5432 so it listens only on loopback",
+        "Add a second ufw deny rule",
+        "Disable ufw",
+        "Change the Postgres password"
+      ],
+      "answer": 0,
+      "explanation": "Container engines such as Docker add rules for published ports ahead of ufw's rules. Binding the published port to loopback removes the exposure at the source."
+    }
+  ],
+  "designPrompt": {
+    "title": "Deploy and harden a two-service app on one server",
+    "prompt": "You must host a public web app (Python, port 8000) and an internal admin dashboard (port 9000) for a small company on one fresh Linux server with the domain app.example.com. The admin dashboard must only be reachable by three staff who work from home with changing IP addresses. Describe your setup: SSH access and hardening, DNS records and TTLs, the firewall ruleset, how each service runs (users, systemd units, binding), the Nginx config for the public app including TLS and certificate renewal, how staff reach the dashboard, the deploy and rollback process for the public app, and what you monitor. Give concrete directives or commands where they matter, and state the main trade-offs you accepted.",
+    "rubric": [
+      "SSH uses per-person keys, no root or password login, and a tested change procedure (sshd -t, second session)",
+      "Firewall is default-drop on input with established,related accepted, covers IPv4 and IPv6, and opens only 22, 80 and 443",
+      "Both apps run as dedicated system users under systemd, bound to 127.0.0.1, with restart and sandboxing options",
+      "The admin dashboard is reached through an SSH tunnel or VPN rather than a public port, with reasoning about changing IPs",
+      "Nginx terminates TLS with fullchain.pem, redirects HTTP to HTTPS, keeps the ACME challenge path on port 80, and sets forwarded headers",
+      "Certificates renew automatically with a reload hook, and renewal is tested with a dry run",
+      "Deploys use separate release directories, an atomic symlink switch, a health check and automatic rollback; migrations are backward compatible",
+      "Automatic security updates with a reboot plan, plus monitoring of service health, disk, certificate expiry and reboot-required"
+    ]
+  }
+}
