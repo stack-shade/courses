@@ -12,6 +12,7 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/fonts.css";
 @import "@astryxdesign/theme-neutral/theme.css";
+@import "../components/anim/anim.css";
 
 /* Dark variant follows the root Astryx Theme, which sets data-theme on <html>. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -191,7 +192,7 @@
     min-width: calc(var(--ss-diagram-width, 0px) * 0.75);
   }
   /* Prose keeps a readable measure; diagrams and tables may use the full column. */
-  .ss-article > :not(.ss-diagram, .ss-table) {
+  .ss-article > :not(.ss-diagram, .ss-table, .ss-anim) {
     max-width: 72ch;
   }
   .ss-article > :first-child {
@@ -681,6 +682,81 @@
 
   .ss-print-deck {
     display: none;
+  }
+
+  /* Live-slide motion: subtle, fast (<= 400 ms each), off for reduced motion. */
+  .ss-slide[data-animated="true"] .ss-slide-inner > :not(.ss-slide-bullets, .ss-slide-compare, .ss-slide-numbers, .ss-slide-options, .ss-slide-figure, .ss-anim) {
+    animation: ss-rise 300ms var(--ss-ease-out) both;
+  }
+  .ss-slide[data-animated="true"] .ss-slide-inner > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .ss-slide[data-animated="true"] .ss-slide-inner > :nth-child(n + 3) {
+    animation-delay: 100ms;
+  }
+  .ss-slide[data-animated="true"] :is(.ss-slide-bullets > li, .ss-slide-number, .ss-slide-option) {
+    animation: ss-rise 280ms var(--ss-ease-out) both;
+    animation-delay: calc(90ms + var(--i, 0) * 50ms);
+  }
+  .ss-slide[data-animated="true"] .ss-slide-column .ss-slide-bullets > li {
+    animation: none;
+  }
+  .ss-slide[data-animated="true"] .ss-slide-figure,
+  .ss-slide[data-animated="true"] .ss-anim-slide {
+    animation: ss-scale-in 380ms var(--ss-ease-out) 60ms both;
+  }
+  .ss-slide[data-animated="true"] .ss-slide-column:first-child {
+    animation: ss-from-start 360ms var(--ss-ease-out) 80ms both;
+  }
+  .ss-slide[data-animated="true"] .ss-slide-column:last-child {
+    animation: ss-from-end 360ms var(--ss-ease-out) 140ms both;
+  }
+  .ss-slide-option,
+  .ss-slide-option-letter {
+    transition: border-color 260ms ease, background-color 260ms ease, opacity 260ms ease, color 260ms ease;
+  }
+  .ss-slide[data-revealed="true"] .ss-slide-option[data-correct="true"] {
+    animation: ss-pulse 400ms var(--ss-ease-out);
+  }
+}
+
+:root {
+  --ss-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9cqw);
+  }
+}
+@keyframes ss-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes ss-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5cqw);
+  }
+}
+@keyframes ss-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(2.5cqw);
+  }
+}
+@keyframes ss-pulse {
+  50% {
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-slide,
+  .ss-slide * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

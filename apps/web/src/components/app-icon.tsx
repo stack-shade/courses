@@ -22,6 +22,7 @@ import {
   Presentation,
   Search,
   Target,
+  Terminal,
   Youtube,
 } from "lucide-react";
 
@@ -50,6 +51,7 @@ const ICONS = {
   Presentation,
   Search,
   Target,
+  Terminal,
   Youtube,
 } as const;
 

@@ -11,6 +11,8 @@ import { CONTENT_ROOT } from "../src/lib/content/fs";
 import { extractMermaid } from "../src/lib/content/diagrams";
 import { courseSlugs, getDeck, listDecks } from "../src/lib/content/course";
 import { renderDiagrams } from "./mermaid";
+import { renderAnims } from "./anim";
+import { renderOgImages } from "./og-image";
 import { writePptx } from "./pptx";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,6 +42,25 @@ async function main() {
     for (const f of stats.failed) {
       console.warn(`[prebuild]   ! ${f.hash}: ${f.error}\n${f.code.split("\n").slice(0, 3).map((l) => "      " + l).join("\n")}`);
     }
+  }
+
+  // Anim slides: final frame as PNG for the .pptx (articles animate in the browser).
+  const animSpecs = courses.flatMap((course) =>
+    listDecks(course).flatMap((ref) => (getDeck(course, ref.kind, ref.slug)?.slides ?? []).flatMap((s) => (s.anim ? [s.anim] : []))),
+  );
+  if (process.env.SKIP_ANIM === "1" || skip) {
+    console.log(`[prebuild] SKIP_ANIM=1: ${animSpecs.length} anim slides export as text lists`);
+  } else if (animSpecs.length) {
+    const stats = await renderAnims(animSpecs);
+    console.log(`[prebuild] anim: ${stats.total} unique, ${stats.rendered} rendered, ${stats.cached} cached, ${stats.failed.length} failed`);
+    for (const f of stats.failed) console.warn(`[prebuild]   ! ${f.title}: ${f.error}`);
+  }
+
+  // One social card per course (public/og/<course>.png), cached by content.
+  if (process.env.SKIP_OG === "1" || skip) console.log("[prebuild] SKIP_OG=1: course OG images not generated");
+  else {
+    const og = await renderOgImages(courses);
+    console.log(`[prebuild] og images: ${og.rendered} rendered, ${og.cached} cached`);
   }
 
   fs.rmSync(DOWNLOADS, { recursive: true, force: true });

@@ -14,10 +14,11 @@ import { Markdown } from "@/components/markdown";
 import { CheckList } from "@/components/check-list";
 import { Quiz } from "@/components/quiz";
 import { CurriculumNav, MarkComplete } from "@/components/learning";
-import { courseSlugs, getDoc, getOutline, getQuiz } from "@/lib/content/course";
+import { courseSlugs, docFile, getDoc, getOutline, getQuiz } from "@/lib/content/course";
+import { lastModified } from "@/lib/content/dates";
 import { PLACEHOLDER, nonEmpty, paths } from "@/lib/paths";
 import { absoluteUrl } from "@/lib/site";
-import { JsonLd, PROVIDER, breadcrumbLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, PROVIDER, breadcrumbLd, ogImagePath, pageMetadata } from "@/lib/seo";
 import { shortTitle } from "@/lib/nav";
 
 type Params = { course: string; slug: string };
@@ -37,7 +38,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { course, slug } = await params;
   const doc = getDoc(course, "lessons", slug);
   if (!doc) return { title: "Not found", robots: { index: false } };
-  return pageMetadata({ title: doc.title, description: doc.summary, path: paths.lesson(course, slug), type: "article" });
+  const short = shortTitle(getOutline(course).json.title);
+  return pageMetadata({
+    title: `${doc.title} (${short})`,
+    description: doc.summary || `Lesson: ${doc.title}`,
+    path: paths.lesson(course, slug),
+    type: "article",
+    course,
+    imageAlt: short,
+    modifiedTime: lastModified(docFile(course, "lessons", slug)),
+    section: short,
+  });
 }
 
 export default async function LessonPage({ params }: { params: Promise<Params> }) {
@@ -76,10 +87,17 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
       <JsonLd
         data={[
           {
-            "@type": "LearningResource",
+            "@type": ["Article", "LearningResource"],
+            headline: doc.title,
             name: doc.title,
             description: doc.summary,
             url: absoluteUrl(paths.lesson(course, slug)),
+            mainEntityOfPage: absoluteUrl(paths.lesson(course, slug)),
+            image: absoluteUrl(ogImagePath(course)),
+            dateModified: lastModified(docFile(course, "lessons", slug)),
+            author: PROVIDER,
+            publisher: PROVIDER,
+            wordCount: doc.rendered.wordCount,
             learningResourceType: "Lesson",
             educationalLevel: o.json.level,
             inLanguage: "en",

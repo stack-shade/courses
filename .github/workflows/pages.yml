@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: the sitemap's lastModified comes from each file's last commit.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,13 +45,16 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Cache rendered diagrams
+      # Mermaid SVG/PNG, anim PNG and OG renders, keyed by content hash inside
+      # the cache, so a partial restore still skips every unchanged render.
+      - name: Cache rendered diagrams, animations and social cards
         uses: actions/cache@v4
         with:
-          path: apps/web/.cache/mermaid
-          key: mermaid-${{ hashFiles('apps/web/bun.lock', 'apps/web/scripts/mermaid.ts', 'apps/web/src/lib/content/diagrams.ts') }}-${{ github.sha }}
+          path: apps/web/.cache
+          key: render-${{ hashFiles('apps/web/bun.lock') }}-${{ hashFiles('courses/**/*.md') }}
           restore-keys: |
-            mermaid-${{ hashFiles('apps/web/bun.lock', 'apps/web/scripts/mermaid.ts', 'apps/web/src/lib/content/diagrams.ts') }}-
+            render-${{ hashFiles('apps/web/bun.lock') }}-
+            render-
 
       - name: Install Chromium for diagram rendering
         run: bunx playwright-core install --with-deps chromium
@@ -67,6 +73,14 @@ jobs:
         with:
           path: apps/web/out
 
+      - name: Keep the sitemap for IndexNow
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap
+          path: apps/web/out/sitemap.xml
+          retention-days: 1
+
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
@@ -78,3 +92,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # Tell Bing, Yandex and other IndexNow engines about every URL. Only
+      # after a successful deploy from main; a failure here never fails the run.
+      - name: Checkout (IndexNow script and key)
+        if: success() && github.ref == 'refs/heads/main'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/web
+
+      - name: Download the built sitemap
+        if: success() && github.ref == 'refs/heads/main'
+        uses: actions/download-artifact@v4
+        with:
+          name: sitemap
+          path: apps/web/out
+
+      - name: Setup Bun
+        if: success() && github.ref == 'refs/heads/main'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+
+      - name: Submit URLs to IndexNow
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        working-directory: apps/web
+        run: bun scripts/indexnow.ts

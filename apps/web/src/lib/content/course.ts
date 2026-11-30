@@ -217,7 +217,7 @@ export function getDoc(course: string, kind: DocKind, slug: string): DocPage | n
     const source = readText(file);
     if (source === null) return null;
     const codeBase = kind === "labs" ? githubBlob(course, kind, slug) + "/" : undefined;
-    const rendered = renderMarkdown(source, { course, kind, codeBase });
+    const rendered = renderMarkdown(source, { course, kind, codeBase, file: path.relative(contentPath(".."), file) });
     const data = rendered.data;
     const outline = getOutline(course);
     const listed =
@@ -248,8 +248,9 @@ export function getQuiz(course: string, slug: string): Quiz | null {
 
 export function getDeck(course: string, kind: "lessons" | "case-studies", slug: string): Deck | null {
   return cached(`deck:${course}:${kind}:${slug}`, () => {
-    const text = readText(contentPath(course, kind, slug, "slides.md"));
-    return text === null ? null : parseDeck(text, slug);
+    const file = contentPath(course, kind, slug, "slides.md");
+    const text = readText(file);
+    return text === null ? null : parseDeck(text, slug, path.relative(contentPath(".."), file));
   });
 }
 

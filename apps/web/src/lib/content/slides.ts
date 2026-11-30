@@ -1,5 +1,6 @@
 import matter from "gray-matter";
 import { normalizeMermaid } from "./mermaid-source";
+import { parseAnim, type AnimSpec } from "./anim";
 
 /**
  * Parser for slides.md decks (content-format.md, "Slide deck"). Pure and
@@ -17,6 +18,7 @@ export const LAYOUTS = [
   "code",
   "quiz",
   "recap",
+  "anim",
 ] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
@@ -36,6 +38,8 @@ export interface Slide {
   columns: Column[];
   code?: { language: string; code: string };
   mermaid?: string;
+  /** The ```anim block of an `anim` slide (parsed and checked). */
+  anim?: AnimSpec;
   options: { text: string; correct: boolean }[];
   notes: string;
 }
@@ -46,20 +50,25 @@ export interface Deck {
   slides: Slide[];
 }
 
-/** Split on lines that are exactly `---`, ignoring ones inside code fences. */
-function splitSlides(body: string): string[] {
-  const chunks: string[][] = [[]];
+/** Split on lines that are exactly `---`, ignoring ones inside code fences. Keeps each chunk's first line number. */
+function splitSlides(body: string, offset: number): { text: string; line: number }[] {
+  const chunks: { lines: string[]; line: number }[] = [{ lines: [], line: offset + 1 }];
   let fence: string | null = null;
-  for (const line of body.split("\n")) {
+  body.split("\n").forEach((line, i) => {
     const f = line.match(/^\s*(`{3,}|~{3,})/);
     if (f) fence = fence === null ? f[1] : line.trim().startsWith(fence) ? null : fence;
-    if (fence === null && /^---\s*$/.test(line)) chunks.push([]);
-    else chunks[chunks.length - 1].push(line);
-  }
-  return chunks.map((c) => c.join("\n").trim()).filter(Boolean);
+    if (fence === null && /^---\s*$/.test(line)) chunks.push({ lines: [], line: offset + i + 2 });
+    else chunks[chunks.length - 1].lines.push(line);
+  });
+  return chunks
+    .map((c) => {
+      const lead = c.lines.findIndex((l) => l.trim() !== "");
+      return { text: c.lines.join("\n").trim(), line: c.line + Math.max(0, lead) };
+    })
+    .filter((c) => c.text);
 }
 
-function parseSlide(chunk: string, index: number): Slide {
+function parseSlide(chunk: string, index: number, file: string, startLine: number): Slide {
   const lines = chunk.split("\n");
   let layout: Layout = "bullets";
   const slide: Slide = {
@@ -78,7 +87,8 @@ function parseSlide(chunk: string, index: number): Slide {
   let inNotes = false;
   const notes: string[] = [];
 
-  for (const raw of lines) {
+  let fenceLine = 0;
+  for (const [n, raw] of lines.entries()) {
     const line = raw.replace(/\s+$/, "");
     if (inNotes) {
       notes.push(line);
@@ -88,6 +98,7 @@ function parseSlide(chunk: string, index: number): Slide {
       if (line.trim().startsWith(fence.marker) && line.trim().replace(/[`~]/g, "") === "") {
         const code = fence.body.join("\n");
         if (fence.lang === "mermaid") slide.mermaid = normalizeMermaid(code);
+        else if (fence.lang === "anim") slide.anim = parseAnim(code, `${file}:${fenceLine}`);
         else slide.code = { language: fence.lang || "text", code: code.replace(/\s+$/, "") };
         fence = null;
       } else {
@@ -108,6 +119,7 @@ function parseSlide(chunk: string, index: number): Slide {
     const open = line.match(/^\s*(`{3,}|~{3,})\s*([\w+#-]*)/);
     if (open) {
       fence = { marker: open[1], lang: open[2].toLowerCase(), body: [] };
+      fenceLine = startLine + n;
       continue;
     }
     if (/^#\s+/.test(line)) {
@@ -146,9 +158,12 @@ function parseSlide(chunk: string, index: number): Slide {
   return slide;
 }
 
-export function parseDeck(source: string, fallbackTitle = ""): Deck {
-  const { data, content } = matter(source.replace(/\r\n/g, "\n"));
-  const slides = splitSlides(content).map(parseSlide);
+export function parseDeck(source: string, fallbackTitle = "", file = "slides.md"): Deck {
+  const text = source.replace(/\r\n/g, "\n");
+  const { data, content } = matter(text);
+  // Line of the body's first line in the file, so errors point at the right place.
+  const offset = text.length > content.length ? text.slice(0, text.length - content.length).split("\n").length - 1 : 0;
+  const slides = splitSlides(content, offset).map((c, i) => parseSlide(c.text, i, file, c.line));
   const first = slides[0];
   return {
     title: String(data.title ?? first?.title ?? fallbackTitle),

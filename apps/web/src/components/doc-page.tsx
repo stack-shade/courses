@@ -9,11 +9,12 @@ import { Card } from "@astryxdesign/core/Card";
 import { AppIcon } from "./app-icon";
 import { DocBody, DocHeader } from "./doc-layout";
 import { Markdown } from "./markdown";
-import { courseSlugs, getDoc, getLabFiles, getOutline, githubBlob } from "@/lib/content/course";
+import { courseSlugs, docFile, getDoc, getLabFiles, getOutline, githubBlob } from "@/lib/content/course";
+import { lastModified } from "@/lib/content/dates";
 import type { DocKind } from "@/lib/content/types";
 import { PLACEHOLDER, nonEmpty, paths } from "@/lib/paths";
 import { absoluteUrl } from "@/lib/site";
-import { JsonLd, PROVIDER, breadcrumbLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, PROVIDER, breadcrumbLd, ogImagePath, pageMetadata } from "@/lib/seo";
 import { shortTitle } from "@/lib/nav";
 
 type Kind = Exclude<DocKind, "lessons">;
@@ -23,6 +24,23 @@ const LABEL: Record<Kind, { one: string; route: (c: string, s: string) => string
   labs: { one: "Lab", route: paths.lab, type: "Lab" },
   projects: { one: "Project", route: paths.project, type: "Project" },
 };
+
+/** Short label for a lab file, by extension. */
+function fileKind(name: string): string | undefined {
+  if (/\.py$/.test(name)) return "Python";
+  if (/\.(sh|bash)$/.test(name)) return "Bash script";
+  if (/\.sql$/.test(name)) return "SQL";
+  if (/\.(ya?ml)$/.test(name)) return "YAML";
+  if (/^Dockerfile/.test(name)) return "Dockerfile";
+  return undefined;
+}
+
+function labFilesNote(names: string[]): string {
+  const py = names.some((n) => n.endsWith(".py"));
+  const sh = names.some((n) => /\.(sh|bash)$/.test(n));
+  const what = [py && "Python 3.10+ (standard library only)", sh && "Bash scripts"].filter(Boolean).join(" and ");
+  return `${what || "Lab files"}. View or download each file on GitHub.`;
+}
 
 function items(course: string, kind: Kind) {
   const o = getOutline(course);
@@ -41,7 +59,17 @@ export function docStaticParams(kind: Kind) {
 export function docMetadata(kind: Kind, course: string, slug: string): Metadata {
   const doc = getDoc(course, kind, slug);
   if (!doc) return { title: "Not found", robots: { index: false } };
-  return pageMetadata({ title: doc.title, description: doc.summary || `${LABEL[kind].one}: ${doc.title}`, path: LABEL[kind].route(course, slug), type: "article" });
+  const short = shortTitle(getOutline(course).json.title);
+  return pageMetadata({
+    title: `${doc.title} (${short} ${LABEL[kind].one.toLowerCase()})`,
+    description: doc.summary || `${LABEL[kind].one} from ${short}: ${doc.title}`,
+    path: LABEL[kind].route(course, slug),
+    type: "article",
+    course,
+    imageAlt: short,
+    modifiedTime: lastModified(docFile(course, kind, slug)),
+    section: short,
+  });
 }
 
 export function DocPageView({ kind, course, slug }: { kind: Kind; course: string; slug: string }) {
@@ -62,10 +90,16 @@ export function DocPageView({ kind, course, slug }: { kind: Kind; course: string
       <JsonLd
         data={[
           {
-            "@type": "LearningResource",
+            "@type": ["Article", "LearningResource"],
+            headline: doc.title,
             name: doc.title,
             description: doc.summary,
             url: absoluteUrl(route),
+            mainEntityOfPage: absoluteUrl(route),
+            image: absoluteUrl(ogImagePath(course)),
+            dateModified: lastModified(docFile(course, kind, slug)),
+            author: PROVIDER,
+            publisher: PROVIDER,
             learningResourceType: label.type,
             educationalLevel: level || o.json.level,
             inLanguage: "en",
@@ -123,7 +157,7 @@ export function DocPageView({ kind, course, slug }: { kind: Kind; course: string
               <Heading level={2} id="code-files">
                 Code files
               </Heading>
-              <Text color="secondary">Python 3.10+, standard library only. Download or view each file on GitHub.</Text>
+              <Text color="secondary">{labFilesNote(files.map((f) => f.name))}</Text>
               <List hasDividers density="compact">
                 {files.map((f) => (
                   <ListItem
@@ -132,7 +166,8 @@ export function DocPageView({ kind, course, slug }: { kind: Kind; course: string
                     href={f.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    startContent={<AppIcon name="Code2" size="sm" color="secondary" />}
+                    description={fileKind(f.name)}
+                    startContent={<AppIcon name={/\.(sh|bash)$/.test(f.name) ? "Terminal" : "Code2"} size="sm" color="secondary" />}
                     endContent={<AppIcon name="ExternalLink" size="sm" color="secondary" />}
                   />
                 ))}

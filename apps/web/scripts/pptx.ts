@@ -8,6 +8,8 @@ import path from "node:path";
 import PptxGenJS from "pptxgenjs";
 import { diagramFile, diagramHash } from "../src/lib/content/diagrams";
 import { parseInline, plainInline, type Deck, type Slide } from "../src/lib/content/slides";
+import { animCaptions } from "../src/lib/content/anim";
+import { animPng } from "./anim";
 
 type Pptx = InstanceType<typeof PptxGenJS>;
 type PSlide = ReturnType<Pptx["addSlide"]>;
@@ -185,6 +187,31 @@ function addSlide(pptx: Pptx, deck: Deck, slide: Slide, total: number) {
         s.addText(runs(slide.lines[0], { fontFace: FONT, fontSize: 18, color: C.muted }), { x: PAD, y: 6.25, w: W - PAD * 2, h: 0.5, align: "center" });
       break;
     }
+    case "anim": {
+      // Final frame as an image (rendered by scripts/anim.ts); a native list of the steps if it is missing.
+      heading(s, slide.title);
+      const spec = slide.anim;
+      const captions = spec ? animCaptions(spec) : [];
+      const note = slide.lines[0];
+      const box = { x: PAD, y: 1.7, w: W - PAD * 2, h: note ? 4.05 : 4.5 };
+      const png = spec ? animPng(spec) : null;
+      if (png && fs.existsSync(png)) {
+        const { w, h } = pngSize(png);
+        const scale = Math.min(box.w / w, box.h / h);
+        const iw = w * scale;
+        const ih = h * scale;
+        s.addImage({ path: png, x: box.x + (box.w - iw) / 2, y: box.y + (box.h - ih) / 2, w: iw, h: ih, altText: spec?.title });
+        s.addText(captions[captions.length - 1] ?? "", { x: PAD, y: box.y + box.h + 0.1, w: W - PAD * 2, h: 0.45, fontFace: FONT, fontSize: 16, color: C.body, align: "center" });
+      } else if (captions.length) {
+        const items = captions.map((c, i) => `${i + 1}. ${c}`);
+        s.addText(paragraphs(items, { fontFace: FONT, fontSize: items.length > 6 ? 16 : 20, color: C.body }, false), {
+          ...box, h: box.h + 0.5, valign: "top", fit: "shrink",
+        });
+      }
+      if (note)
+        s.addText(runs(note, { fontFace: FONT, fontSize: 16, color: C.muted }), { x: PAD, y: 6.4, w: W - PAD * 2, h: 0.4, align: "center" });
+      break;
+    }
     case "code": {
       heading(s, slide.title);
       const code = slide.code?.code ?? "";
@@ -227,6 +254,10 @@ function addSlide(pptx: Pptx, deck: Deck, slide: Slide, total: number) {
   if (slide.layout === "quiz") {
     const i = slide.options.findIndex((o) => o.correct);
     if (i >= 0) notes += `\n\nAnswer: ${String.fromCharCode(65 + i)}. ${plainInline(slide.options[i].text)}`;
+  }
+  if (slide.layout === "anim" && slide.anim) {
+    const steps = animCaptions(slide.anim).map((c, i) => `${i + 1}. ${c}`);
+    notes += `${notes ? "\n\n" : ""}Animation steps (${slide.anim.title}):\n${steps.join("\n")}`;
   }
   if (notes) s.addNotes(notes);
 }

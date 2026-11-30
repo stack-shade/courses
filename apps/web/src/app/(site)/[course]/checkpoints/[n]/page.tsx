@@ -11,7 +11,7 @@ import { CheckList } from "@/components/check-list";
 import { AppIcon } from "@/components/app-icon";
 import { courseSlugs, getCheckpoint, getOutline } from "@/lib/content/course";
 import { nonEmpty, paths } from "@/lib/paths";
-import { JsonLd, PROVIDER, pageMetadata } from "@/lib/seo";
+import { JsonLd, PROVIDER, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { shortTitle } from "@/lib/nav";
 
@@ -33,7 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const cp = getCheckpoint(course, Number(n));
   if (!cp) return { title: "Not found", robots: { index: false } };
   return pageMetadata({
-    title: `Checkpoint ${n}: ${cp.entry.moduleTitle}`,
+    title: `Checkpoint ${n}: ${cp.entry.moduleTitle} (${shortTitle(getOutline(course).json.title)})`,
+    course,
     description: `Test yourself on module ${n} of ${getOutline(course).json.title}: ${cp.questions.length} questions and a design exercise with a rubric.`,
     path: paths.checkpoint(course, Number(n)),
   });
@@ -51,14 +52,21 @@ export default async function CheckpointPage({ params }: { params: Promise<Param
   return (
     <VStack gap={8} maxWidth={880} paddingInline={6} paddingBlock={10} className="mx-auto w-full">
       <JsonLd
-        data={{
-          "@type": "Quiz",
-          name: `Checkpoint ${n}: ${cp.entry.moduleTitle}`,
-          url: absoluteUrl(paths.checkpoint(course, Number(n))),
-          educationalLevel: o.json.level,
-          provider: PROVIDER,
-          isPartOf: { "@type": "Course", name: o.json.title, url: absoluteUrl(paths.course(course)) },
-        }}
+        data={[
+          {
+            "@type": "Quiz",
+            name: `Checkpoint ${n}: ${cp.entry.moduleTitle}`,
+            url: absoluteUrl(paths.checkpoint(course, Number(n))),
+            educationalLevel: o.json.level,
+            provider: PROVIDER,
+            isPartOf: { "@type": "Course", name: o.json.title, url: absoluteUrl(paths.course(course)) },
+          },
+          breadcrumbLd([
+            { name: "Courses", path: "/" },
+            { name: shortTitle(o.json.title), path: paths.course(course) },
+            { name: `Checkpoint ${n}`, path: paths.checkpoint(course, Number(n)) },
+          ]),
+        ]}
       />
       <DocHeader
         crumbs={[

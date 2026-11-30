@@ -29,6 +29,7 @@ import {
   VideoOff,
 } from "lucide-react";
 import type { Deck } from "@/lib/content/slides";
+import { animSteps } from "@/lib/content/anim";
 import { useColorMode } from "@/app/providers";
 import { SlideView, type DiagramMap } from "./slide-view";
 import { Webcam } from "./webcam";
@@ -43,8 +44,8 @@ export interface PresenterProps {
 }
 
 const KEYS: [string, string][] = [
-  ["→ Space PageDown", "Next slide"],
-  ["← PageUp", "Previous slide"],
+  ["→ Space PageDown", "Next step or slide"],
+  ["← PageUp", "Previous step or slide"],
   ["Home End", "First / last slide"],
   ["F", "Full screen"],
   ["N", "Speaker notes"],
@@ -65,6 +66,8 @@ function readHash(total: number): number {
 export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHref }: PresenterProps) {
   const total = deck.slides.length;
   const [index, setIndex] = useState(0);
+  // Step of an `anim` slide; the right arrow walks through it before moving on.
+  const [anim, setAnim] = useState<{ step: number; prev?: number }>({ step: 0 });
   const [isNotes, setNotes] = useState(false);
   const [isOverview, setOverview] = useState(false);
   const [isHelp, setHelp] = useState(false);
@@ -78,15 +81,40 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
   const channel = useRef<BroadcastChannel | null>(null);
   const { mode, toggle } = useColorMode();
 
+  const stepsOf = useCallback((i: number) => {
+    const s = deck.slides[i];
+    return s?.layout === "anim" && s.anim ? animSteps(s.anim) : 0;
+  }, [deck]);
+
   const go = useCallback(
-    (i: number, broadcast = true) => {
+    (i: number, broadcast = true, step?: number) => {
       const next = Math.min(Math.max(i, 0), total - 1);
       setIndex(next);
       setRevealed(false);
-      if (broadcast) channel.current?.postMessage({ type: "goto", index: next });
+      const st = step ?? 0;
+      setAnim({ step: st });
+      if (broadcast) channel.current?.postMessage({ type: "goto", index: next, step: st });
     },
     [total],
   );
+
+  const setStep = useCallback((step: number, prev?: number, broadcast = true) => {
+    setAnim({ step, prev });
+    if (broadcast) channel.current?.postMessage({ type: "step", step, prev });
+  }, []);
+
+  /** Next anim step if there is one, else the next slide. */
+  const forward = useCallback(() => {
+    const steps = stepsOf(index);
+    if (steps && anim.step < steps - 1) setStep(anim.step + 1, anim.step);
+    else if (index < total - 1) go(index + 1);
+  }, [stepsOf, index, anim.step, setStep, go, total]);
+
+  /** Previous anim step if there is one, else the previous slide (an anim slide shows its last step). */
+  const backward = useCallback(() => {
+    if (stepsOf(index) && anim.step > 0) setStep(anim.step - 1);
+    else if (index > 0) go(index - 1, true, Math.max(0, stepsOf(index - 1) - 1));
+  }, [stepsOf, index, anim.step, setStep, go]);
 
   // Initial slide from the URL hash; presenter view from ?view=presenter.
   useEffect(() => {
@@ -107,12 +135,13 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
     if (typeof BroadcastChannel === "undefined") return;
     const ch = new BroadcastChannel(`ss-deck:${deckId}`);
     channel.current = ch;
-    ch.onmessage = (e: MessageEvent<{ type: string; index: number; revealed?: boolean }>) => {
-      if (e.data?.type === "goto") go(e.data.index, false);
+    ch.onmessage = (e: MessageEvent<{ type: string; index: number; revealed?: boolean; step?: number; prev?: number }>) => {
+      if (e.data?.type === "goto") go(e.data.index, false, e.data.step);
+      if (e.data?.type === "step") setStep(e.data.step ?? 0, e.data.prev, false);
       if (e.data?.type === "reveal") setRevealed(Boolean(e.data.revealed));
     };
     return () => ch.close();
-  }, [deckId, go]);
+  }, [deckId, go, setStep]);
 
   const reveal = useCallback(() => {
     setRevealed((r) => {
@@ -140,12 +169,12 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
       const k = e.key;
       if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey)) {
         e.preventDefault();
-        go(index + 1);
+        forward();
       } else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) {
         e.preventDefault();
-        go(index - 1);
+        backward();
       } else if (k === "Home") go(0);
-      else if (k === "End") go(total - 1);
+      else if (k === "End") go(total - 1, true, Math.max(0, stepsOf(total - 1) - 1));
       else if (k === "f" || k === "F") fullscreen();
       else if (k === "n" || k === "N") setNotes((v) => !v);
       else if (k === "o" || k === "O") setOverview((v) => !v);
@@ -162,7 +191,7 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, index, total, fullscreen, openPresenter, reveal, toggle]);
+  }, [go, forward, backward, stepsOf, total, fullscreen, openPresenter, reveal, toggle]);
 
   // Hide the toolbar and cursor when the mouse is still (clean recordings).
   useEffect(() => {
@@ -206,10 +235,11 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
       <main className="ss-presenter" aria-label="Presenter view">
         <HStack gap={3} vAlign="center" justify="between" className="col-span-2">
           <HStack gap={2} vAlign="center">
-            <IconButton label="Previous slide" variant="secondary" icon={<Icon icon={ChevronLeft} size="sm" />} onClick={() => go(index - 1)} />
-            <IconButton label="Next slide" variant="primary" icon={<Icon icon={ChevronRight} size="sm" />} onClick={() => go(index + 1)} />
+            <IconButton label="Previous" variant="secondary" icon={<Icon icon={ChevronLeft} size="sm" />} onClick={backward} />
+            <IconButton label="Next" variant="primary" icon={<Icon icon={ChevronRight} size="sm" />} onClick={forward} />
             <Text weight="semibold" hasTabularNumbers>
               Slide {index + 1} / {total}
+              {stepsOf(index) > 0 && ` · step ${anim.step + 1} / ${stepsOf(index)}`}
             </Text>
           </HStack>
           <Text type="large" weight="semibold" hasTabularNumbers>
@@ -221,7 +251,7 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
           </HStack>
         </HStack>
         <VStack gap={3} className="min-h-0">
-          <SlideView slide={slide} total={total} deckTitle={deck.title} diagrams={diagrams} isRevealed={isRevealed} />
+          <SlideView slide={slide} total={total} deckTitle={deck.title} diagrams={diagrams} isRevealed={isRevealed} animStep={anim.step} animPrev={anim.prev} />
         </VStack>
         <VStack gap={4} className="min-h-0">
           <VStack gap={2}>
@@ -247,8 +277,25 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
 
   return (
     <main className="ss-deck" data-idle={isIdle && !isOverview && !isHelp ? "true" : "false"} aria-label={`${deck.title} slides`}>
-      <section className="ss-deck-stage">
-        <SlideView slide={slide} total={total} deckTitle={deck.title} diagrams={diagrams} isRevealed={isRevealed} />
+      <section
+        className="ss-deck-stage"
+        onClick={(e) => {
+          // A click on the slide advances (anim steps first), except on links, buttons or selected text.
+          if ((e.target as HTMLElement).closest("a, button, input, textarea, select")) return;
+          if (window.getSelection()?.toString()) return;
+          forward();
+        }}>
+        <SlideView
+          key={slide.index}
+          slide={slide}
+          total={total}
+          deckTitle={deck.title}
+          diagrams={diagrams}
+          isRevealed={isRevealed}
+          isAnimated
+          animStep={anim.step}
+          animPrev={anim.prev}
+        />
       </section>
 
       {isNotes && (
@@ -297,11 +344,18 @@ export function Presenter({ deck, diagrams, deckId, backHref, backLabel, pptxHre
         <Card padding={2} elevation="med">
           <HStack gap={1} vAlign="center" wrap="wrap" justify="center">
             <IconButton label={backLabel} tooltip={backLabel} variant="ghost" icon={<Icon icon={ArrowLeft} size="sm" />} href={backHref} />
-            <IconButton label="Previous slide" tooltip="Previous (←)" variant="ghost" icon={<Icon icon={ChevronLeft} size="sm" />} onClick={() => go(index - 1)} isDisabled={index === 0} />
+            <IconButton label="Previous" tooltip="Previous (←)" variant="ghost" icon={<Icon icon={ChevronLeft} size="sm" />} onClick={backward} isDisabled={index === 0 && anim.step === 0} />
             <Text type="supporting" weight="semibold" hasTabularNumbers>
               {index + 1} / {total}
             </Text>
-            <IconButton label="Next slide" tooltip="Next (→)" variant="ghost" icon={<Icon icon={ChevronRight} size="sm" />} onClick={() => go(index + 1)} isDisabled={index === total - 1} />
+            <IconButton
+              label="Next"
+              tooltip="Next (→)"
+              variant="ghost"
+              icon={<Icon icon={ChevronRight} size="sm" />}
+              onClick={forward}
+              isDisabled={index === total - 1 && anim.step >= stepsOf(index) - 1}
+            />
             {slide.layout === "quiz" && (
               <IconButton label={isRevealed ? "Hide answer" : "Reveal answer"} tooltip="Reveal (R)" variant="ghost" icon={<Icon icon={Eye} size="sm" />} onClick={reveal} />
             )}
