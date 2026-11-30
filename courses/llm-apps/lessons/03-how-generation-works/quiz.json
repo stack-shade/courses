@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "What does a language model produce at each generation step, before any sampling?",
+      "options": [
+        "A single chosen word",
+        "A score (logit) for every token in its vocabulary",
+        "A full sentence that the sampler then shortens",
+        "A list of the five best answers"
+      ],
+      "answer": 1,
+      "explanation": "The model outputs one logit per vocabulary entry. Softmax turns these into probabilities, and the sampler, controlled by your settings, picks one token."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You lower temperature from 1.0 to 0.5. What happens to the ranking of candidate tokens?",
+      "options": [
+        "The ranking reverses",
+        "Unlikely tokens move up the ranking",
+        "The ranking is random",
+        "The ranking stays the same; the most likely tokens just become more likely"
+      ],
+      "answer": 3,
+      "explanation": "Dividing all logits by the same positive number keeps their order. Lower temperature widens the gaps, concentrating probability on the top tokens."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Probabilities for the top tokens are 0.45, 0.30, 0.15, 0.06 and 0.04. Which tokens survive top-p with p = 0.85?",
+      "options": [
+        "Only the first",
+        "The first two",
+        "The first three",
+        "All five"
+      ],
+      "answer": 2,
+      "explanation": "Cumulative sums are 0.45, 0.75 and 0.90. The third token is the first to reach at least 0.85, so the smallest set is the top three, which are then rescaled to sum to 1."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An extraction job runs at temperature 0, yet two runs on the same email occasionally differ. What is the most likely explanation?",
+      "options": [
+        "Temperature 0 is ignored by all providers",
+        "Serving-side numeric differences, such as batching on GPUs, can flip near-tied tokens, so many APIs do not guarantee identical output",
+        "The tokenizer is random",
+        "The context window was exceeded"
+      ],
+      "answer": 1,
+      "explanation": "Greedy decoding removes sampling randomness, but floating-point results can vary with how requests are batched. A near tie can flip, and later tokens then diverge. Also rule out model updates and prompts that are not truly identical."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A summary API call returns text and a stop reason indicating the maximum token limit was reached. What should your code do?",
+      "options": [
+        "Treat the output as incomplete: regenerate, ask for a shorter summary, or flag it",
+        "Save it; the model always finishes its sentence",
+        "Lower the temperature and retry",
+        "Increase top-p"
+      ],
+      "answer": 0,
+      "explanation": "A length stop means generation was cut off, possibly mid-sentence or mid-JSON. Sampling settings do not cause it. Size max tokens to the longest good output and handle the truncated case explicitly."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which feature should most likely use a higher temperature?",
+      "options": [
+        "Extracting invoice totals",
+        "Classifying tickets into six queues",
+        "Generating ten varied slogan ideas for a person to choose from",
+        "Converting dates to ISO format"
+      ],
+      "answer": 2,
+      "explanation": "Brainstorming benefits from variety, and a human picks the result. Tasks with one correct answer should use temperature at or near 0, and date conversion belongs in code."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why can a single wrong early token lead to a long, fluent but wrong answer?",
+      "options": [
+        "The model rereads the prompt only once",
+        "Stop sequences are ignored after an error",
+        "Temperature increases automatically after a mistake",
+        "Each token is appended and becomes input for later steps, and the model cannot revise tokens it already produced"
+      ],
+      "answer": 3,
+      "explanation": "Autoregressive decoding builds on its own output. Once a wrong digit or claim is written, later tokens continue from it. Validate key facts against the source."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Two candidate tokens have logits 3.0 and 1.0; ignore all others. Roughly how likely is the first token at temperature 1?",
+      "options": ["About 50%", "About 75%", "About 88%", "About 99%"],
+      "answer": 2,
+      "explanation": "p = 1 / (1 + e^−2) ≈ 0.88. Only the gap between logits matters. At temperature 0.5 the gap doubles to 4 and p rises to about 0.98."
+    }
+  ]
+}

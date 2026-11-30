@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You `rm` a 20 GiB log file, but `df` shows no change. What is the most likely reason?",
+      "options": [
+        "The filesystem caches deletes for 24 hours",
+        "A process still has the file open, so its inode and blocks are not freed",
+        "df only updates after a reboot",
+        "The file was on a different mount"
+      ],
+      "answer": 1,
+      "explanation": "rm removes a directory entry. The kernel frees the inode only when the link count is zero and no process has it open. lsof +L1 finds such files; truncating or restarting the process frees the space."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An ext4 filesystem shows 28% used with `df -h`, but creating a file fails with 'No space left on device'. What should you check?",
+      "options": [
+        "`free -h`",
+        "`lsblk`",
+        "`df -i`, because the filesystem may have run out of inodes",
+        "`mount -a`"
+      ],
+      "answer": 2,
+      "explanation": "ext4 fixes its inode count when the filesystem is created. Millions of small files can use every inode while most bytes are free. df -i shows inode use."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why use `UUID=` instead of `/dev/sdb1` in /etc/fstab?",
+      "options": [
+        "Kernel device names can change between boots when disks are added or reordered",
+        "UUIDs mount faster",
+        "fstab does not accept /dev paths",
+        "UUIDs enable encryption"
+      ],
+      "answer": 0,
+      "explanation": "Device names are assigned in discovery order, which can change. The filesystem UUID is stored in the filesystem itself, so it always identifies the same filesystem."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A cloud VM has a data disk in fstab without `nofail`. The disk is detached and the VM reboots. What happens?",
+      "options": [
+        "The VM boots normally and skips the disk",
+        "The VM mounts an empty tmpfs at that path",
+        "The mount is retried every minute in the background",
+        "Boot waits for the device, then drops into emergency mode"
+      ],
+      "answer": 3,
+      "explanation": "Without nofail, the mount is required for the local-fs target, so its failure stops a normal boot. On a VM without a console that can lock you out. nofail lets boot continue."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A 50 GiB ext4 filesystem has the default one inode per 16 KiB. About how many inodes does it have?",
+      "options": [
+        "About 3.3 million",
+        "About 50,000",
+        "About 13 million",
+        "Unlimited, allocated as needed"
+      ],
+      "answer": 0,
+      "explanation": "50 GiB / 16 KiB = 50 × 65,536 = 3,276,800 inodes. 'Allocated as needed' describes XFS, not ext4."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You need to shrink a 2 TiB XFS volume to 1 TiB. What are your options?",
+      "options": [
+        "`xfs_growfs -D` with a smaller size",
+        "Unmount it and run `resize2fs`",
+        "XFS cannot shrink; create a smaller filesystem and copy the data",
+        "`lvreduce` alone, while mounted"
+      ],
+      "answer": 2,
+      "explanation": "XFS supports growing only. resize2fs is for ext filesystems, and reducing the logical volume under a filesystem without shrinking the filesystem first destroys data."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "After growing a cloud volume from 100 GiB to 200 GiB, `df -h` still shows 100 GiB on an ext4 root partition. What is missing?",
+      "options": [
+        "A reboot",
+        "`mkfs.ext4` on the new space",
+        "`fsck` of the root filesystem",
+        "Growing the partition with `growpart`, then the filesystem with `resize2fs`"
+      ],
+      "answer": 3,
+      "explanation": "Growing the volume only enlarges the block device. The partition and then the filesystem must be grown too, and both steps work online. mkfs would wipe the data."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why does `du -x` matter when you look for what filled `/`?",
+      "options": [
+        "It shows hidden files",
+        "It stays on one filesystem, so other mounts like /data are not counted under /",
+        "It includes deleted open files",
+        "It reports inodes instead of bytes"
+      ],
+      "answer": 1,
+      "explanation": "Without -x, du descends into other mounted filesystems and its totals no longer describe the filesystem df is complaining about. du never sees deleted files, because it walks names."
+    }
+  ]
+}

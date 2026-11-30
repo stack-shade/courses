@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "x = 0b10110000. What is x & (x - 1)?",
+      "options": ["0b10100000", "0b10101111", "0b00010000", "0b10110001"],
+      "answer": 0,
+      "explanation": "x - 1 = 0b10101111: the lowest 1 (bit 4) becomes 0 and the zeros below become 1. AND with x clears bit 4 and keeps the higher bits: 0b10100000. 0b00010000 is x & -x, the isolated lowest bit."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "This Python loop counts bits: while x: count += x & 1; x >>= 1. What happens when x = -3?",
+      "options": [
+        "It returns 31, as in 32-bit two's complement",
+        "It never terminates, because -3 >> 1 stays negative and never reaches 0",
+        "It returns 2",
+        "It raises ValueError for negative numbers"
+      ],
+      "answer": 1,
+      "explanation": "Python shifts negative numbers arithmetically on an unbounded int: -3 >> 1 is -2, then -1, and -1 >> 1 is -1 forever. Mask first, for example x &= 0xFFFFFFFF, to emulate a fixed width."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "With items numbered 0 to 3, which mask represents the set {0, 3}, and how do you test whether item 2 is in a mask S?",
+      "options": [
+        "0b0110; S & 2",
+        "0b1001; S >> 2 & 1",
+        "0b1001; S & 2",
+        "9; S >> 3 & 1"
+      ],
+      "answer": 1,
+      "explanation": "Bits 0 and 3 give 1 + 8 = 9 = 0b1001. To test item 2, shift it to the bottom and mask: S >> 2 & 1. S & 2 tests item 1, because 2 is bit 1."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "How many multiplications does square-and-multiply need for an exponent near 10^18, roughly?",
+      "options": ["About 18", "About 1,000", "About 120", "About 10^9"],
+      "answer": 2,
+      "explanation": "10^18 has about 60 bits. Each bit costs one squaring and at most one multiply into the result: up to about 120 multiplications, O(log b)."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You need (a / b) mod p where p = 10^9 + 7 is prime and b is not a multiple of p. What is correct?",
+      "options": [
+        "(a % p) // (b % p)",
+        "(a // b) % p, computed after reducing a and b",
+        "a * pow(b, p - 2, p) % p",
+        "a * pow(b, p, p) % p"
+      ],
+      "answer": 2,
+      "explanation": "Division modulo a prime is multiplication by the inverse, and Fermat gives b^(p-2) as the inverse of b. Integer division does not commute with reduction. pow(b, p, p) is just b mod p."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why does the sieve start crossing out multiples of p at p² rather than 2p?",
+      "options": [
+        "Because smaller multiples k·p with k < p were already crossed out by the prime factors of k",
+        "Because p² is always prime",
+        "Because multiples below p² are prime",
+        "Because it saves memory"
+      ],
+      "answer": 0,
+      "explanation": "Each k·p with k < p has a prime factor of k smaller than p, whose pass already crossed it out. Starting at 2p is still correct, just slower. Memory is the same either way."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Trace Euclid's algorithm on gcd(84, 36). What sequence of pairs does it visit?",
+      "options": [
+        "(84, 36), (36, 48), (48, 12), (12, 0)",
+        "(84, 36), (48, 36), (12, 36), (12, 0)",
+        "(84, 36), (36, 12), (12, 6), (6, 0)",
+        "(84, 36), (36, 12), (12, 0)"
+      ],
+      "answer": 3,
+      "explanation": "84 % 36 = 12, so (36, 12); 36 % 12 = 0, so (12, 0) and the gcd is 12. The subtraction version would visit (48, 36) and more steps; the modulo version jumps straight there."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which statement about Python integers is true?",
+      "options": [
+        "They overflow at 2^63 - 1 like Java longs",
+        "bin(-5) returns the 8-bit pattern '0b11111011'",
+        "They are unbounded, and bitwise operations act as if negatives had infinitely many leading 1 bits",
+        "~x equals 255 - x"
+      ],
+      "answer": 2,
+      "explanation": "Python ints grow as needed, and the docs define bitwise results as infinite two's complement. So ~x == -x - 1, and bin(-5) is '-0b101'. Use a mask such as & 0xFF to see a fixed-width pattern."
+    }
+  ]
+}

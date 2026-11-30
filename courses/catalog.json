@@ -21,6 +21,74 @@
         "distributed-systems",
         "reliability"
       ]
+    },
+    {
+      "slug": "llm-apps",
+      "title": "Build LLM Apps: From API Call to Production Agent",
+      "description": "Design, build, evaluate and ship applications on top of large language models.",
+      "level": "Beginner to advanced",
+      "status": "review",
+      "category": "AI Engineering",
+      "featured": true,
+      "path": "llm-apps/course.json",
+      "topics": [
+        "llm",
+        "rag",
+        "agents",
+        "evaluation",
+        "ai-engineering"
+      ]
+    },
+    {
+      "slug": "linux-devops",
+      "title": "Linux and DevOps for Developers: From Shell to Production",
+      "description": "Run, ship and operate software on Linux with confidence, from the first command to a monitored cluster.",
+      "level": "Beginner to advanced",
+      "status": "review",
+      "category": "DevOps and Infrastructure",
+      "featured": false,
+      "path": "linux-devops/course.json",
+      "topics": [
+        "linux",
+        "devops",
+        "docker",
+        "kubernetes",
+        "ci-cd"
+      ]
+    },
+    {
+      "slug": "databases",
+      "title": "Databases in Depth: From SQL to Storage Engines",
+      "description": "Model data well, write fast queries, keep it correct under concurrency, and know how the engine works underneath.",
+      "level": "Beginner to advanced",
+      "status": "review",
+      "category": "Databases",
+      "featured": false,
+      "path": "databases/course.json",
+      "topics": [
+        "databases",
+        "sql",
+        "postgresql",
+        "indexes",
+        "transactions"
+      ]
+    },
+    {
+      "slug": "dsa",
+      "title": "Data Structures and Algorithms: Patterns for Interviews and Real Code",
+      "description": "Learn the patterns behind coding problems, see every algorithm move, and write solutions you can explain.",
+      "level": "Beginner to advanced",
+      "status": "review",
+      "category": "Computer Science",
+      "featured": false,
+      "path": "dsa/course.json",
+      "topics": [
+        "algorithms",
+        "data-structures",
+        "coding-interviews",
+        "python",
+        "dynamic-programming"
+      ]
     }
   ]
 }

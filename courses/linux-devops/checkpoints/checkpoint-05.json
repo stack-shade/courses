@@ -1,0 +1,171 @@
+{
+  "title": "Checkpoint 5: CI/CD and infrastructure as code",
+  "module": "automation",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team ships a desktop app with numbered releases and supports the last three versions with security fixes. A second team runs one web service and deploys ten times a day. Which pairing of branching models fits best?",
+      "options": [
+        "Trunk-based for both",
+        "GitFlow or release branches for the desktop app; trunk-based for the web service",
+        "GitFlow for both",
+        "Trunk-based for the desktop app; GitFlow for the web service"
+      ],
+      "answer": 1,
+      "explanation": "Several supported versions need somewhere to land fixes for each, which release branches provide. A continuously deployed service has one production version, so short branches into one main give the fastest feedback."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A library at 1.9.3 removes a deprecated function and adds a new one in the same release. What is the next version under semantic versioning?",
+      "options": ["1.10.0", "1.9.4", "2.0.0", "2.1.0"],
+      "answer": 2,
+      "explanation": "Removing anything from the public API is incompatible, so MAJOR goes up and MINOR and PATCH reset to zero. The new function does not add a separate bump on top."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A CI workflow has lint (2 min) and unit tests (12 min) with no dependencies, build (4 min) that needs both, and integration (3 min) that needs build. What is the wall time, and which change helps most?",
+      "options": [
+        "21 minutes; cache the lint step",
+        "9 minutes; split the build",
+        "19 minutes; shard the unit tests",
+        "21 minutes; add more matrix versions"
+      ],
+      "answer": 2,
+      "explanation": "Lint and tests run in parallel, so the critical path is tests (12) + build (4) + integration (3) = 19 minutes. Tests dominate it, so sharding them helps most; lint is not on the critical path."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which practice keeps cloud deploy credentials out of a CI system's stored secrets entirely?",
+      "options": [
+        "Masking secrets in logs",
+        "Base64-encoding the access key before storing it",
+        "Using a read-only GITHUB_TOKEN",
+        "OIDC federation, where the job exchanges a signed identity token for short-lived cloud credentials"
+      ],
+      "answer": 3,
+      "explanation": "With OIDC the cloud trusts the workflow's identity and issues credentials that expire in minutes, so no long-lived key is stored. Masking and encoding still leave a static key to leak."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A busy API serves 2,000 requests per second with good per-version metrics. A risky release is ready. Which approach limits user impact best while still testing with real traffic?",
+      "options": [
+        "A canary that starts at a small share and is promoted only while its error rate and latency match the stable version",
+        "Deploy to all instances at once with a fast rollback script",
+        "A rolling deploy in 25% batches with no pause",
+        "Blue-green with a full switch after smoke tests"
+      ],
+      "answer": 0,
+      "explanation": "A canary exposes only a small share of users and compares health against the stable version at each step. Blue-green and all-at-once deploys expose everyone at the switch; rolling deploys reach everyone within minutes unless paused."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A release must stop reading a column and drop it. The team also wants to be able to roll back the code. What is the safe sequence?",
+      "options": [
+        "Drop the column and deploy the new code in one release",
+        "Deploy the code that no longer reads the column, keep the column until rollback is no longer needed, then drop it in a later release",
+        "Drop the column first, then deploy the code",
+        "Use a feature flag to drop the column"
+      ],
+      "answer": 1,
+      "explanation": "Expand and contract keeps every step compatible with the previous code version. Dropping the column with or before the code change breaks old instances during the rollout and makes code rollback fail."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A Terraform plan in a pull request shows '# forces replacement' on a database instance. What does apply do if nobody intervenes?",
+      "options": [
+        "Updates the database in place with no downtime",
+        "Skips the database because replacements need a flag",
+        "Destroys the database and creates a new one, losing its data unless it is backed up or restored",
+        "Creates a read replica"
+      ],
+      "answer": 2,
+      "explanation": "Some arguments cannot change on a live resource, so the plan replaces it. For stateful resources that means data loss. Read plan summaries in review and protect such resources with prevent_destroy."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why must Terraform or OpenTofu state be stored in a shared backend with locking when a team and CI all apply changes?",
+      "options": [
+        "So that concurrent runs cannot both write state and lose each other's records, and everyone plans against the latest state",
+        "Because local state files are not supported in recent versions",
+        "Because locking makes plans faster",
+        "So that the state file can be edited by hand safely"
+      ],
+      "answer": 0,
+      "explanation": "Without a shared, locked state, two runs can read the same version and the second write can discard the first, orphaning resources. Locking serialises writers and a shared backend gives everyone current state."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "During an incident an engineer opened a port on a managed security group in the console. The fix was correct. What should happen next?",
+      "options": [
+        "Nothing; the console change is now the source of truth",
+        "Run apply so the code removes the port again",
+        "Delete the state file so the tool re-reads the cloud",
+        "Add the change to the code through a reviewed pull request so the next plan shows no drift"
+      ],
+      "answer": 3,
+      "explanation": "Drift that should stay must be adopted into code, or the next apply will silently revert the incident fix. Reverting would undo a correct change; deleting state breaks ownership."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Fourteen services share one database password that must be rotated with no downtime. Which plan works?",
+      "options": [
+        "Change the password and restart all fourteen services at the same moment",
+        "Give each service its own credential in a secret store, add a second valid credential during rotation, let services switch on refresh, and revoke the old one after logs show zero use",
+        "Encrypt the password with Ansible Vault and commit it",
+        "Move the password into an environment variable in each service's image"
+      ],
+      "answer": 1,
+      "explanation": "Per-service credentials limit blast radius, and overlapping valid credentials let each service switch on its own schedule. A coordinated restart is fragile, and baking the secret into images or files does not make rotation easier."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "What does the Twelve-Factor App's config principle ask you to keep out of the codebase?",
+      "options": [
+        "Everything that varies between deploys, such as credentials and resource hostnames",
+        "All constants, including internal timeouts the code depends on",
+        "Third-party libraries",
+        "Unit tests"
+      ],
+      "answer": 0,
+      "explanation": "Config is what differs per deploy; it should come from the environment so one build runs everywhere. Constants that are the same in every deploy can stay in code."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Which statement about Ansible and Terraform is most accurate?",
+      "options": [
+        "They are the same tool with different names",
+        "Ansible can only run on the hosts it manages, as an agent",
+        "Terraform typically provisions infrastructure such as networks and servers, while Ansible typically configures what runs on hosts over SSH, though their scopes overlap",
+        "Terraform cannot create servers"
+      ],
+      "answer": 2,
+      "explanation": "Both describe desired state, but Terraform and OpenTofu focus on provisioning cloud resources via APIs with state, while Ansible is agentless and configures packages, files and services on hosts. Each can do some of the other's work."
+    }
+  ],
+  "designPrompt": {
+    "title": "Ship a web app from commit to production",
+    "prompt": "A team of 10 runs a Python web API (about 1,500 requests per second at peak) on a cloud provider, with a PostgreSQL database, an object storage bucket for uploads, and a nightly batch worker. Today, infrastructure was created by hand, deploys are run from a laptop with SSH, the database password is in the repository, and releases are named by date. Design the delivery system: the branching model and repository rules, the CI pipeline and its target duration, how artifacts are built, named and promoted through staging to production, the deployment strategy for the API and for the worker, how the database schema changes without breaking rollback, how infrastructure is defined and changed with plan review, remote state and drift detection, and how config and secrets are stored, injected and rotated. Give the key numbers that drive your choices.",
+    "rubric": [
+      "Chooses trunk-based development with short branches, protected main (required checks, approvals, dismissed stale approvals, no force pushes) and justifies it by deploy frequency; uses SemVer or SHA tags appropriately",
+      "Designs a CI pipeline that orders checks from cheap to expensive, runs independent jobs in parallel with caching keyed on lockfiles, targets roughly 10 minutes or less, and computes the critical path",
+      "Builds one artifact per commit, tags it immutably by commit SHA or digest, and promotes the same artifact through staging and production with environment gates",
+      "Uses a canary with automated comparison against the stable version for the API, and blue-green or a paused rolling deploy for the low-traffic worker, with reasoning about traffic needed to detect regressions (for example 5% of 1,500 req/s over 10 minutes is 45,000 requests)",
+      "Uses expand and contract for schema changes so every release works with the previous schema, and keeps previous artifacts for fast rollback; mentions feature flags to separate deploy from release",
+      "Defines infrastructure in Terraform or OpenTofu with modules, one state per environment in a locked, versioned, encrypted remote backend, plans posted on pull requests, applies only from CI, and a scheduled plan with -detailed-exitcode for drift",
+      "Keeps config in the environment and validates it at startup; moves secrets to a secret store with per-service identities and audit logs; rotates the leaked database password immediately and sets up overlapping-credential rotation or dynamic credentials",
+      "Secures the pipeline with least-privilege tokens, OIDC to the cloud instead of stored keys, pinned third-party actions and no secrets for fork pull requests"
+    ]
+  }
+}

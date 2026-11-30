@@ -195,6 +195,30 @@ Every hop passes the W3C traceparent header. The trace ID stays the same through
 
 ---
 
+<!-- layout: anim -->
+# One trace ID, new parent at each hop
+
+```anim
+{
+  "type": "sequence",
+  "title": "traceparent across three services",
+  "participants": ["Gateway", "Checkout", "Payments"],
+  "messages": [
+    { "from": "Gateway", "to": "Checkout", "label": "POST /checkout (T, parent g1)", "caption": "The gateway sends trace T with its span g1 as parent." },
+    { "from": "Checkout", "to": "Payments", "label": "POST /charge (T, parent c1)", "caption": "Checkout keeps trace T and sets its own span c1 as parent." },
+    { "from": "Payments", "to": "Checkout", "label": "200 OK", "caption": "Payments replies; every span carries trace T." },
+    { "from": "Checkout", "to": "Gateway", "label": "200 OK", "caption": "The backend rebuilds the tree from the parent span IDs." }
+  ]
+}
+```
+
+The trace ID is fixed; the parent span ID changes.
+
+???
+The gateway starts trace T and passes its span g1 as the parent. Checkout keeps the same trace ID but sends its own span c1 as the parent when it calls payments. The responses come back, and the backend joins every span with the same trace ID into one tree. If any hop dropped the header, the trace would split here.
+
+---
+
 <!-- layout: compare -->
 # Head versus tail sampling
 ## Head
@@ -221,6 +245,29 @@ Head sampling is simple but cannot know which requests will fail. Tail sampling,
 
 ???
 To find where latency goes, follow the chain of spans that sets the total duration. In our example, forty sequential price lookups took over a second of a one point eight second request. Batching them into one query is the fix.
+
+---
+
+<!-- layout: anim -->
+# Where the 1.8 seconds went
+
+```anim
+{
+  "type": "bars",
+  "title": "Span durations in the checkout trace",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 1760 }, { "label": "charge", "value": 430 }], "highlight": ["build_order"], "caption": "build_order takes 1,760 ms of the 1,820 ms request." },
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 1760 }, { "label": "charge", "value": 430 }, { "label": "SELECT price x40", "value": 1240 }], "highlight": ["SELECT price x40"], "caption": "Inside it, 40 sequential lookups take 1,240 ms." },
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 555 }, { "label": "charge", "value": 430 }, { "label": "batched SELECT", "value": 35 }], "highlight": ["build_order"], "caption": "One batched query cuts build_order to about 555 ms." }
+  ]
+}
+```
+
+Fix the long leaf on the critical path.
+
+???
+The root span says the request took one point eight two seconds. Almost all of it sits under build_order. Drilling in, forty sequential price lookups of thirty-one milliseconds each add up to one point two four seconds. A single batched query of about thirty-five milliseconds would cut build_order to about five hundred and fifty-five milliseconds.
 
 ---
 

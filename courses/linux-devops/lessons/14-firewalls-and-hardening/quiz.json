@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why is ct state established,related accept usually the first rule in an input chain?",
+      "options": [
+        "It is required by nftables syntax",
+        "It accepts replies and later packets of already-accepted connections with one cheap rule, so other rules only handle new connections",
+        "It blocks port scans",
+        "It enables logging for dropped packets"
+      ],
+      "answer": 1,
+      "explanation": "Connection tracking marks packets in known connections as established. Accepting them first lets replies in and stops most packets after one check. Without it, replies to the server's own outgoing connections would be dropped."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You write your rules in a table of family ip with policy drop. What happens to IPv6 traffic?",
+      "options": [
+        "It is not filtered by that table, so IPv6 services stay reachable",
+        "It is also dropped",
+        "nftables converts it to IPv4",
+        "It is rejected with an ICMP error"
+      ],
+      "answer": 0,
+      "explanation": "The ip family filters only IPv4. Use the inet family to cover both, and allow ICMPv6 so neighbour discovery and path MTU discovery keep working."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A teammate runs firewall-cmd --add-service=https without --permanent. What is true?",
+      "options": [
+        "The change applies now and survives reboots",
+        "The change only applies after firewall-cmd --reload",
+        "The change applies now but is lost on the next reload or reboot",
+        "The command fails without --permanent"
+      ],
+      "answer": 2,
+      "explanation": "firewalld keeps runtime and permanent configurations. Without --permanent only the runtime changes, which a reload or reboot replaces with the permanent config."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "ufw denies port 5432, but a database container started with -p 5432:5432 is reachable from the internet. Why?",
+      "options": [
+        "ufw only filters UDP",
+        "The container engine added its own rules for the published port that are evaluated before ufw's rules",
+        "Postgres bypasses the kernel",
+        "ufw was not enabled at boot"
+      ],
+      "answer": 1,
+      "explanation": "Engines such as Docker insert rules for published ports into the forwarding path ahead of ufw's rules. Publish with -p 127.0.0.1:5432:5432 when only the host needs access."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Before applying a new nftables ruleset on a remote server, which step best protects you from lockout?",
+      "options": [
+        "Reboot the server first",
+        "Close your SSH session so it is not affected",
+        "Apply the rules and then check them with nft -c",
+        "Schedule an automatic restore of the old rules with a timer, apply, test a new SSH session, then cancel the timer"
+      ],
+      "answer": 3,
+      "explanation": "nft -c catches syntax errors but not logic errors, like forgetting SSH. A rollback timer restores access automatically if the new rules cut you off, and the existing session helps you verify."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "unattended-upgrades has installed a new kernel on a server that has not rebooted in 60 days. Which statement is correct?",
+      "options": [
+        "The new kernel is already running",
+        "unattended-upgrades never installs kernels",
+        "The server is still running the old kernel until it reboots",
+        "The kernel is applied on the next apt update"
+      ],
+      "answer": 2,
+      "explanation": "A kernel update takes effect only after a reboot. Debian and Ubuntu create /var/run/reboot-required to flag this. Schedule reboots or alert on that file."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "With maxretry = 5, findtime = 10m and bantime = 1h, which address gets banned?",
+      "options": [
+        "One that fails 5 times between 09:00 and 09:08",
+        "One that fails 3 times at 09:00 and 3 times at 09:20",
+        "One that fails 4 times in 2 minutes",
+        "One that fails once every 15 minutes all day"
+      ],
+      "answer": 0,
+      "explanation": "Five failures must fall inside one 10-minute window. Only the third case reaches 5 within 10 minutes. The slow attacker never does, which is why fail2ban does not replace strong authentication."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Your firewall already drops port 6379. Why also set Redis to bind 127.0.0.1?",
+      "options": [
+        "Redis refuses to start otherwise",
+        "Defence in depth: if a firewall rule is wrong or removed, Redis is still not exposed",
+        "It makes Redis faster",
+        "The firewall cannot filter Redis traffic"
+      ],
+      "answer": 1,
+      "explanation": "Layers fail independently. A service listening only on loopback is unreachable from outside no matter what the firewall does."
+    }
+  ]
+}

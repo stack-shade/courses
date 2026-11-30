@@ -157,6 +157,114 @@ Head-of-line blocking is the root cause of the late OTP. Separate queues and wor
 
 ---
 
+<!-- layout: anim -->
+# Why the OTP was late
+
+```anim
+{
+  "type": "array",
+  "title": "Head-of-line blocking in one shared queue",
+  "frames": [
+    {
+      "values": [
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "OTP"
+      ],
+      "pointers": {
+        "head": 0
+      },
+      "highlight": [
+        6
+      ],
+      "caption": "One shared push queue: a login OTP lands behind campaign sends."
+    },
+    {
+      "values": [
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "OTP"
+      ],
+      "pointers": {
+        "head": 3
+      },
+      "done": [
+        0,
+        1,
+        2
+      ],
+      "highlight": [
+        6
+      ],
+      "caption": "Workers drain in order, so the OTP waits for every bulk send ahead of it."
+    },
+    {
+      "values": [
+        "OTP",
+        "|",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk"
+      ],
+      "pointers": {
+        "critical": 0,
+        "bulk": 2
+      },
+      "muted": [
+        1
+      ],
+      "highlight": [
+        0
+      ],
+      "caption": "Split the queues: push.critical gets its own reserved worker pool."
+    },
+    {
+      "values": [
+        "OTP",
+        "|",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk",
+        "bulk"
+      ],
+      "pointers": {
+        "critical": 0,
+        "bulk": 4
+      },
+      "muted": [
+        1
+      ],
+      "done": [
+        0,
+        2,
+        3
+      ],
+      "caption": "The OTP sends at once while the bulk backlog drains on its own."
+    }
+  ]
+}
+```
+
+One queue means critical work waits behind bulk work.
+
+???
+Here is the late-OTP bug step by step. In one shared queue the OTP sits behind campaign sends, and workers drain strictly in order. Splitting queues by priority gives the OTP its own reserved workers. It goes out immediately while the bulk backlog drains separately.
+
+---
+
 <!-- layout: bullets -->
 # Campaign fan-out
 - Resolve the segment to user IDs in pages

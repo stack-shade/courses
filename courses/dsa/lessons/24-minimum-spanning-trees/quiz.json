@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A connected graph has 50 nodes and 300 edges. How many edges does every minimum spanning tree have?",
+      "options": [
+        "49",
+        "50",
+        "It depends on the weights",
+        "300 − 50 = 250"
+      ],
+      "answer": 0,
+      "explanation": "Any spanning tree on V nodes has exactly V − 1 edges, whatever the weights. Weights decide which 49 edges are chosen, not how many."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Nodes are split into groups {P, Q} and {R, S, T}. The edges crossing this cut weigh 9, 4 and 6, and 4 is the unique lightest. What does the cut property tell you?",
+      "options": [
+        "The 9-weight edge is in no MST",
+        "The 4-weight edge is in every MST",
+        "Exactly one crossing edge is in the MST, and it could be any of them",
+        "Nothing, unless all weights in the graph are distinct"
+      ],
+      "answer": 1,
+      "explanation": "A unique lightest edge across a cut belongs to every MST. The 9-weight edge could still be needed elsewhere if it is the only link for another cut, and the MST may use more than one crossing edge."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Kruskal is processing edge (U, V) with weight 3, and union-find reports U and V have the same root. What should happen?",
+      "options": [
+        "Accept the edge, because 3 is small",
+        "Accept it and remove the heaviest edge in the component",
+        "Stop the algorithm, the MST is complete",
+        "Reject it: U and V are already connected, so the edge would close a cycle"
+      ],
+      "answer": 3,
+      "explanation": "Same root means same component, so a path between U and V already exists through cheaper or equal edges. Adding the edge would close a cycle. By the cycle property, an edge that is heaviest on a cycle is never needed."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A teammate's Prim code updates keys with key[v] = key[u] + w. What have they built?",
+      "options": [
+        "A correct Prim implementation",
+        "Kruskal's algorithm",
+        "Something close to Dijkstra's shortest-path tree, which is not an MST in general",
+        "An algorithm that detects negative cycles"
+      ],
+      "answer": 2,
+      "explanation": "Prim's key is the weight of a single edge into the tree. Adding key[u] makes it a path distance from the start, which is Dijkstra's rule. The shortest-path tree minimises distances from one node, not total edge weight."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You need the MST of 5,000 points in the plane, with every pair connectable. Which approach is most sensible?",
+      "options": [
+        "Prim with an array of keys, O(V²) ≈ 25 million steps, without building an edge list",
+        "Kruskal, after building and sorting about 12.5 million edges",
+        "Run Dijkstra from every point",
+        "Brute force over all spanning trees"
+      ],
+      "answer": 0,
+      "explanation": "The complete graph has 5,000 × 4,999 / 2 ≈ 12.5 million edges. Dense Prim computes distances on the fly in O(V²) and O(V) memory. Kruskal would need memory for all 12.5 million edges plus an O(E log E) sort."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A graph has edges with weights 1, 2, 2 and 3, and two different MSTs exist. What must be true?",
+      "options": [
+        "One of the algorithms has a bug",
+        "The two MSTs have different total weights",
+        "The graph must be disconnected",
+        "Both MSTs have the same total weight; ties allow different edge sets"
+      ],
+      "answer": 3,
+      "explanation": "Uniqueness is guaranteed only when weights are distinct. With ties, several MSTs can exist, but by definition they all have the minimum total weight."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You want to split 1,000 photos into 5 groups so that the closest pair of photos in different groups is as far apart as possible. How can an MST help?",
+      "options": [
+        "Run Prim 5 times from random starts",
+        "Build the MST and delete its 4 heaviest edges; the 5 components are the groups",
+        "Build the MST and delete its 5 lightest edges",
+        "MSTs cannot help with clustering"
+      ],
+      "answer": 1,
+      "explanation": "This is single-linkage clustering. Removing the k − 1 heaviest MST edges leaves k components whose minimum separation is as large as possible. Removing light edges would split photos that are very similar."
+    }
+  ]
+}

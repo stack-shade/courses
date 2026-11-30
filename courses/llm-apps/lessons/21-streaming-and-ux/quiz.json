@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An answer has a time to first token of 1 s and 500 output tokens at 50 tokens per second. What does streaming change?",
+      "options": [
+        "Total time drops from 11 s to 1 s",
+        "The user starts reading after about 1 s instead of 11 s, but the answer still takes about 11 s to finish",
+        "The model generates tokens faster because the connection stays open",
+        "Nothing, because the browser still waits for the full response"
+      ],
+      "answer": 1,
+      "explanation": "Streaming moves the first readable moment to the time to first token. Total time is still about 1 + 500 / 50 = 11 s. Claiming total time drops to 1 s is the common confusion."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In the server-sent events format, what ends one event and makes the browser dispatch it?",
+      "options": [
+        "A line containing only `---`",
+        "A `done` field",
+        "A blank line",
+        "Closing the HTTP response"
+      ],
+      "answer": 2,
+      "explanation": "Fields accumulate until a blank line, which dispatches the event. A `done` event is an application convention you add on top so the client can tell a finished answer from a dropped connection."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your chat endpoint needs a POST body with the conversation and an Authorization header. Why might you use fetch with a streamed body instead of EventSource?",
+      "options": [
+        "EventSource only makes GET requests and cannot set arbitrary headers",
+        "EventSource cannot parse multi-line data",
+        "fetch reconnects automatically with Last-Event-ID",
+        "EventSource requires WebSockets"
+      ],
+      "answer": 0,
+      "explanation": "EventSource is GET-only and sends cookies but not custom headers. fetch handles POST and headers, but you lose automatic reconnection, which EventSource has and fetch does not."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A user presses Stop after 30 tokens. The browser aborts the request, but your server code has no disconnect handling. What is the likely result?",
+      "options": [
+        "The provider stops immediately because the browser closed its connection",
+        "The server crashes",
+        "The browser keeps receiving tokens in the background",
+        "Your server keeps reading the provider stream, so the provider keeps generating tokens you probably pay for"
+      ],
+      "answer": 3,
+      "explanation": "The browser's connection is to your server, not the provider. Unless your server closes its own upstream stream, generation continues. Close it in a finally block and log the stop."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Streaming works against localhost, but through the production URL all events appear at once when the answer ends. What is the most likely cause?",
+      "options": [
+        "The model is slower in production",
+        "A layer in between, such as a reverse proxy or compression, is buffering the response",
+        "EventSource does not work over HTTPS",
+        "The events are missing id fields"
+      ],
+      "answer": 1,
+      "explanation": "Events arriving together at the end is the signature of buffering. Check the proxy, the CDN and compression settings for text/event-stream responses. A slower model would delay events, not bunch them."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An agent calls a document search tool that takes 25 s and sends nothing meanwhile. The load balancer closes connections idle for 20 s. What is the best fix?",
+      "options": [
+        "Send a tool status event when the call starts and a comment heartbeat every 10 s",
+        "Switch to polling every 25 s",
+        "Raise the model's max output tokens",
+        "Buffer the whole answer and send it at the end"
+      ],
+      "answer": 0,
+      "explanation": "A status event tells the user what is happening and comment lines keep the connection active without affecting the parser. Buffering would remove streaming; polling adds latency and load."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A stream fails with a provider overload error after 120 tokens. The HTTP status was already 200. How should the server tell the client?",
+      "options": [
+        "Change the status code to 503",
+        "Close the connection; the client will understand",
+        "Send an in-band error event with a code and a retryable flag, and let the UI keep and mark the partial text",
+        "Send a done event so the UI looks finished"
+      ],
+      "answer": 2,
+      "explanation": "Once the body has started, the status cannot change. An explicit error event lets the client distinguish failure from completion and offer Retry. A silent close looks like a finished answer, and a fake done event hides the failure."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "When is running generation as a background job with an event log better than relaying the stream directly?",
+      "options": [
+        "For every short chat reply",
+        "When answers are long or expensive and should survive a closed tab or dropped connection",
+        "When you want Stop to cancel automatically on disconnect",
+        "When the provider does not support streaming"
+      ],
+      "answer": 1,
+      "explanation": "A job decouples generation from delivery, and Last-Event-ID lets clients replay missed events. The cost is storage and an explicit cancel endpoint, because closing the connection no longer cancels the work."
+    }
+  ]
+}

@@ -1,0 +1,802 @@
+[
+  {
+    "term": "0-1 BFS",
+    "definition": "A shortest path method for graphs whose weights are only 0 or 1. It uses a deque, pushing 0-weight neighbours to the front and 1-weight neighbours to the back, in O(V + E).",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "0/1 knapsack",
+    "definition": "Choosing whole items, each at most once, to maximise total value without exceeding a capacity.",
+    "lesson": "28-dp-on-grids-knapsack-and-intervals"
+  },
+  {
+    "term": "Adjacency list",
+    "definition": "A graph representation that stores, for each node, the list of its neighbours. It uses O(V + E) memory and is the default for sparse graphs.",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Adjacency matrix",
+    "definition": "A V × V table whose entry (u, v) records whether an edge from u to v exists. Edge checks are O(1) but memory is O(V²).",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Amortised analysis",
+    "definition": "Analysis that bounds the total cost of a sequence of operations, so an occasional expensive step is averaged over many cheap ones.",
+    "lesson": "07-sliding-window"
+  },
+  {
+    "term": "Amortised cost",
+    "definition": "The total cost of a worst-case sequence of operations divided by the number of operations. A rare expensive step is spread over many cheap ones.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Auxiliary space",
+    "definition": "Memory an algorithm uses beyond its input. It is what most space complexity statements report.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "AVL tree",
+    "definition": "A self-balancing binary search tree in which the heights of every node's two subtrees differ by at most 1, giving a height of at most about 1.44 log2 n.",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "Back edge",
+    "definition": "In DFS of a directed graph, an edge to a node that is still on the current recursion path (gray). A directed graph has a cycle if and only if DFS finds one.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "Backpressure",
+    "definition": "Slowing or blocking a producer when a bounded queue is full, so a slow consumer is not overwhelmed.",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Backtracking",
+    "definition": "A depth-first search over a tree of decisions that makes a choice, explores it, then undoes it before trying the next choice.",
+    "lesson": "25-backtracking"
+  },
+  {
+    "term": "Base case",
+    "definition": "The input a recursive function answers directly, without calling itself. Every chain of recursive calls must reach one.",
+    "lesson": "05-recursion"
+  },
+  {
+    "term": "Bellman-Ford algorithm",
+    "definition": "A shortest path algorithm that relaxes every edge V − 1 times, in O(V × E). It allows negative weights and detects reachable negative cycles with one extra pass.",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "Big-O notation",
+    "definition": "An upper bound on growth: f(n) = O(g(n)) means f grows no faster than g, ignoring constant factors, for large n.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Big-Omega notation",
+    "definition": "A lower bound on growth: f(n) = Ω(g(n)) means f grows at least as fast as g for large n.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Big-Theta notation",
+    "definition": "A tight bound on growth: f(n) = Θ(g(n)) means f grows at the same rate as g, up to constant factors.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Binary heap",
+    "definition": "A complete binary tree stored in an array where every parent is ordered relative to its children. It supports push and pop in O(log n) and peek in O(1).",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Binary search",
+    "definition": "A search that halves the set of candidates at each step by testing the middle, taking O(log n) steps on a sorted range or monotone condition.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Binary search on the answer",
+    "definition": "Finding the smallest (or largest) value that satisfies a monotone feasibility check by binary searching over candidate answers instead of an array.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Binary search tree (BST)",
+    "definition": "A binary tree where every key in a node's left subtree is smaller than the node's key and every key in its right subtree is larger.",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "Binary tree",
+    "definition": "A tree in which every node has at most two children, called left and right.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Bitmask",
+    "definition": "An integer whose individual bits represent membership of items in a set, so set operations become bitwise operations.",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Branch and bound",
+    "definition": "Backtracking for optimisation that prunes any branch whose best possible result cannot beat the best complete answer found so far.",
+    "lesson": "25-backtracking"
+  },
+  {
+    "term": "Breadth-first search (BFS)",
+    "definition": "A traversal that visits nodes in layers of increasing edge distance from the start, using a FIFO queue. It finds fewest-edge paths in O(V + E).",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Brute force",
+    "definition": "A solution that tries every possibility the problem allows. It is usually slow but easy to get right, which makes it a good first answer and a test oracle.",
+    "lesson": "01-how-to-solve-problems"
+  },
+  {
+    "term": "Call stack",
+    "definition": "The stack of frames for function calls that have started but not returned. Each frame holds a call's arguments, locals and return point.",
+    "lesson": "05-recursion"
+  },
+  {
+    "term": "Capacity",
+    "definition": "The number of slots a dynamic array has allocated, which can exceed the number of items it currently holds.",
+    "lesson": "03-arrays-and-strings"
+  },
+  {
+    "term": "Circular buffer",
+    "definition": "A fixed-size array used as a queue whose front and back indices wrap around with modulo arithmetic. Also called a ring buffer.",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Collision",
+    "definition": "Two different keys mapping to the same slot in a hash table.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Comparison sort lower bound",
+    "definition": "Any sort that learns order only by comparing pairs needs Ω(n log n) comparisons in the worst case, because its decision tree has at least n! leaves.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Compressed trie",
+    "definition": "A trie in which chains of single-child nodes are merged into one edge labelled with a substring. Also called a radix tree or Patricia trie.",
+    "lesson": "18-tries"
+  },
+  {
+    "term": "Connected component",
+    "definition": "A maximal group of nodes in an undirected graph where every node can reach every other. One traversal from an unseen node discovers one component.",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Constraint-driven complexity",
+    "definition": "Using the input size limits of a problem to infer which time complexity, and therefore which pattern, the solution needs.",
+    "lesson": "30-interview-strategy"
+  },
+  {
+    "term": "Counting sort",
+    "definition": "A non-comparison sort for small integer keys that counts each key and places items by running totals; O(n + k) for k possible keys.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Critical path",
+    "definition": "The longest chain of dependent tasks in a schedule. Its total duration is the shortest possible completion time with unlimited parallel workers.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "Cut property",
+    "definition": "For any split of the nodes into two groups, a lightest edge crossing between them belongs to some minimum spanning tree. It is why Kruskal's and Prim's greedy choices are safe.",
+    "lesson": "24-minimum-spanning-trees"
+  },
+  {
+    "term": "Cycle entrance",
+    "definition": "The first node of a linked list that lies on its cycle, where the straight tail joins the loop.",
+    "lesson": "11-linked-lists"
+  },
+  {
+    "term": "Degenerate tree",
+    "definition": "A tree in which every node has at most one child, so it behaves like a linked list with height n - 1.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Depth-first search (DFS)",
+    "definition": "A traversal that follows one branch as deep as possible before backing up, using recursion or an explicit stack. It runs in O(V + E).",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Deque",
+    "definition": "A double-ended queue that supports adding and removing items at both ends in O(1). Python provides it as collections.deque.",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Difference array",
+    "definition": "An array of differences between neighbouring elements, which turns a range update into two writes and is converted back with a prefix sum.",
+    "lesson": "08-prefix-sums"
+  },
+  {
+    "term": "Dijkstra's algorithm",
+    "definition": "A single-source shortest path algorithm for non-negative weights that repeatedly settles the closest unsettled node. With a binary heap it runs in O((V + E) log V).",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "Directed acyclic graph (DAG)",
+    "definition": "A directed graph with no directed cycle. A graph has a topological order if and only if it is a DAG.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "Discovery and finish times",
+    "definition": "Timestamps DFS records when it first enters a node and when it has finished all of that node's descendants. A descendant's interval nests inside its ancestor's.",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Doubly linked list",
+    "definition": "A linked list whose nodes point to both the next and the previous node, so any held node can be removed in O(1).",
+    "lesson": "11-linked-lists"
+  },
+  {
+    "term": "DP state",
+    "definition": "The smallest set of facts, usually one or two indices or values, that fully describes a subproblem in a dynamic program.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Dummy head",
+    "definition": "A placeholder node put before the real head of a list so that every real node has a predecessor. It removes special cases when the head may change; the answer is dummy.next.",
+    "lesson": "11-linked-lists"
+  },
+  {
+    "term": "Dynamic array",
+    "definition": "An array that grows automatically by allocating a larger block and copying its items when full. Python's list is one.",
+    "lesson": "03-arrays-and-strings"
+  },
+  {
+    "term": "Dynamic programming",
+    "definition": "A method that solves a problem by solving each overlapping subproblem once, storing the answer, and combining stored answers into the final result.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Edge case",
+    "definition": "An input at the boundary of what the problem allows, such as an empty list, one item, all-equal values or the largest size. Most wrong answers come from edge cases.",
+    "lesson": "01-how-to-solve-problems"
+  },
+  {
+    "term": "Edit distance",
+    "definition": "The fewest single-character insertions, deletions and substitutions needed to turn one string into another; also called Levenshtein distance.",
+    "lesson": "27-dp-on-sequences-and-strings"
+  },
+  {
+    "term": "End flag",
+    "definition": "A boolean on a trie node that marks that a stored word ends there, which separates whole words from prefixes that merely exist.",
+    "lesson": "18-tries"
+  },
+  {
+    "term": "Euclid's algorithm",
+    "definition": "Computes the greatest common divisor by repeatedly replacing (a, b) with (b, a mod b) until b is 0, in O(log min(a, b)) steps.",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Exchange argument",
+    "definition": "A proof technique for greedy algorithms: take any optimal solution, swap one of its choices for the greedy choice, and show the result is still valid and no worse.",
+    "lesson": "15-intervals-and-greedy"
+  },
+  {
+    "term": "Fast and slow pointers",
+    "definition": "Two pointers moving at different speeds, typically two steps and one step, used to find the middle of a linked list or detect a cycle.",
+    "lesson": "06-two-pointers"
+  },
+  {
+    "term": "Feasibility check",
+    "definition": "A function that answers whether a candidate value works, used as the predicate in binary search on the answer.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Fenwick tree",
+    "definition": "An array of n + 1 numbers in which index i stores the sum of the lowbit(i) positions ending at i, giving O(log n) prefix sums and point updates. Also called a binary indexed tree.",
+    "lesson": "19-segment-trees-and-fenwick-trees"
+  },
+  {
+    "term": "FIFO",
+    "definition": "First in, first out: items leave in the order they arrived.",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Floyd's cycle detection",
+    "definition": "An algorithm that detects a cycle in a linked list or iterated function by moving one pointer one step and another two steps until they meet, using O(1) memory. A second phase from the head finds the cycle's entrance.",
+    "lesson": "11-linked-lists"
+  },
+  {
+    "term": "Frontier",
+    "definition": "The set of discovered nodes waiting to be processed during a graph search. BFS keeps it in a queue and DFS in a stack.",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "functools.cache",
+    "definition": "A Python decorator (3.9 and later) that stores a function's results in an unbounded dictionary keyed by its arguments.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Greedy algorithm",
+    "definition": "An algorithm that makes the choice that looks best at each step and never revisits it. It needs a proof, because many plausible greedy rules are wrong.",
+    "lesson": "15-intervals-and-greedy"
+  },
+  {
+    "term": "Half-open interval",
+    "definition": "A range [lo, hi) that includes lo and excludes hi, the convention that keeps binary search and slicing free of off-by-one errors.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Hash function",
+    "definition": "A function that turns a key into an integer. Equal keys must get equal hashes, and good hashes spread different keys evenly.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Hash table",
+    "definition": "A structure that stores entries in an array of slots chosen by hashing the key, giving O(1) average lookup, insert and delete. Python's dict and set are hash tables.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Hashable",
+    "definition": "In Python, an object whose hash never changes during its lifetime and that can be compared for equality, so it can be a dict key or set member.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Heap property",
+    "definition": "In a min-heap, every parent is less than or equal to its children, so the root is the minimum. A max-heap reverses the comparison.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Heap sort",
+    "definition": "An in-place sort that builds a max-heap and repeatedly moves the maximum to the end; O(n log n) worst case, O(1) extra space, not stable.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Heapify",
+    "definition": "Building a heap from an unordered array by sifting down every internal node from the last one to the root, which takes O(n) time.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Immutable",
+    "definition": "Unable to change after creation. Python strings and tuples are immutable, so every modification builds a new object.",
+    "lesson": "03-arrays-and-strings"
+  },
+  {
+    "term": "In place",
+    "definition": "Changing data within its existing storage using only O(1) extra memory, rather than building a copy.",
+    "lesson": "03-arrays-and-strings"
+  },
+  {
+    "term": "In-degree",
+    "definition": "The number of edges pointing into a node. Kahn's algorithm repeatedly removes nodes whose in-degree has dropped to 0.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "In-order successor",
+    "definition": "The next larger key in a binary search tree. For a node with a right child, it is the smallest key in the right subtree.",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "In-order traversal",
+    "definition": "A depth-first walk that records the left subtree, then the node, then the right subtree. On a binary search tree it produces the keys in sorted order.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Interval DP",
+    "definition": "Dynamic programming whose state is a range i to j, solved by trying every split point and filling the table by increasing range length.",
+    "lesson": "28-dp-on-grids-knapsack-and-intervals"
+  },
+  {
+    "term": "Inverse Ackermann function",
+    "definition": "An extremely slowly growing function, written α(n), that is at most 4 for any practical input size. Union-find with both optimisations runs in O(α(n)) amortised time per operation.",
+    "lesson": "20-union-find"
+  },
+  {
+    "term": "Inversion",
+    "definition": "A pair of positions i < j in an array with a[i] > a[j]. The inversion count measures how far the array is from sorted.",
+    "lesson": "19-segment-trees-and-fenwick-trees"
+  },
+  {
+    "term": "K-way merge",
+    "definition": "Combining k sorted sequences into one by repeatedly taking the smallest front item from a heap of size k, in O(N log k) for N items.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Kahn's algorithm",
+    "definition": "A topological sort that repeatedly outputs nodes with in-degree 0 and decrements their neighbours. If fewer than V nodes are output, the graph has a cycle.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "Kruskal's algorithm",
+    "definition": "An MST algorithm that takes edges in increasing weight order and keeps each one that joins two different union-find components. It runs in O(E log V).",
+    "lesson": "24-minimum-spanning-trees"
+  },
+  {
+    "term": "Lazy deletion",
+    "definition": "Leaving outdated entries in a heap instead of updating them, and skipping each one when it is popped. Python's heapq has no decrease-key, so Dijkstra uses this.",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "Lazy propagation",
+    "definition": "A segment tree technique that stores a pending update on a node covering a whole range and pushes it to the children only when needed, so range updates cost O(log n).",
+    "lesson": "19-segment-trees-and-fenwick-trees"
+  },
+  {
+    "term": "Level-order traversal",
+    "definition": "A breadth-first walk that visits the tree one depth at a time, using a first-in, first-out queue.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "LIFO",
+    "definition": "Last in, first out: the most recently added item is the first one removed.",
+    "lesson": "12-stacks-and-monotonic-stacks"
+  },
+  {
+    "term": "Linked list",
+    "definition": "A sequence of nodes where each node holds a value and a reference to the next node. Reaching position i takes i steps, but splicing after a held node is O(1).",
+    "lesson": "11-linked-lists"
+  },
+  {
+    "term": "Load factor",
+    "definition": "The number of stored keys divided by the number of slots in a hash table. Tables resize when it gets too high to keep operations fast.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Longest common subsequence",
+    "definition": "The longest sequence of characters that appears, in order but not necessarily contiguously, in both of two strings.",
+    "lesson": "27-dp-on-sequences-and-strings"
+  },
+  {
+    "term": "Longest increasing subsequence",
+    "definition": "The longest sequence of elements, taken in order with gaps allowed, whose values strictly increase.",
+    "lesson": "27-dp-on-sequences-and-strings"
+  },
+  {
+    "term": "Loop invariant",
+    "definition": "A statement about the program's variables that is true at the start of every loop iteration. Showing it holds, and what it means at the end, proves the loop correct.",
+    "lesson": "01-how-to-solve-problems"
+  },
+  {
+    "term": "Lower bound",
+    "definition": "The first index whose value is greater than or equal to x in a sorted list; Python's bisect.bisect_left.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Lowest set bit",
+    "definition": "The value of the rightmost 1 bit of an integer, computed in Python as i & -i. Fenwick trees use it to jump between indices.",
+    "lesson": "19-segment-trees-and-fenwick-trees"
+  },
+  {
+    "term": "Memoisation",
+    "definition": "Storing the result of each function call the first time it is computed and reusing it for repeated calls with the same arguments.",
+    "lesson": "05-recursion"
+  },
+  {
+    "term": "Memoization",
+    "definition": "Top-down dynamic programming: keep the recursion, but store each result the first time it is computed and look it up afterwards.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Merge sort",
+    "definition": "A divide-and-conquer sort that splits the list in half, sorts each half and merges them; O(n log n) in every case, stable, O(n) extra memory.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Minimum spanning tree (MST)",
+    "definition": "A spanning tree with the smallest total edge weight. It is unique when all weights are distinct.",
+    "lesson": "24-minimum-spanning-trees"
+  },
+  {
+    "term": "Modular inverse",
+    "definition": "A number y such that b times y leaves remainder 1 modulo m; it exists when b and m share no common factor and replaces division in modular arithmetic.",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Monotone condition",
+    "definition": "A condition that, once true, stays true as the input grows (or once false, stays false), which lets a window or binary search discard candidates safely.",
+    "lesson": "07-sliding-window"
+  },
+  {
+    "term": "Monotonic deque",
+    "definition": "A deque of indices kept in increasing or decreasing value order, with stale items removed from the front and dominated items from the back. It gives the maximum or minimum of every sliding window in O(n).",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Monotonic stack",
+    "definition": "A stack whose values stay sorted from bottom to top, kept that way by popping items before a push. Each pop answers a next-greater or next-smaller query in O(n) total time.",
+    "lesson": "12-stacks-and-monotonic-stacks"
+  },
+  {
+    "term": "Multi-source BFS",
+    "definition": "A BFS that starts with several source nodes in the queue at distance 0. It gives each node its distance to the nearest source in one pass.",
+    "lesson": "21-graphs-bfs-and-dfs"
+  },
+  {
+    "term": "Negative cycle",
+    "definition": "A cycle whose edge weights sum to less than zero. If one is reachable, shortest distances through it are undefined because each lap lowers the cost.",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "Next greater element",
+    "definition": "For each item in a sequence, the first later item that is strictly larger, or a sentinel such as -1 if none exists.",
+    "lesson": "12-stacks-and-monotonic-stacks"
+  },
+  {
+    "term": "Node depth",
+    "definition": "The number of edges from the root down to a node. The root has depth 0.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Open addressing",
+    "definition": "A collision strategy where every entry lives in the slot array itself, and a taken slot sends the entry to other slots in a fixed probe order.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Optimal substructure",
+    "definition": "The property that the best answer to a problem is built from best answers to its smaller subproblems.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Overlapping subproblems",
+    "definition": "The property that a recursive solution asks the same smaller question many times, which is what makes caching worthwhile.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Path compression",
+    "definition": "A union-find optimisation in which find points every node on the searched path directly at the root, making later finds on those nodes take one step.",
+    "lesson": "20-union-find"
+  },
+  {
+    "term": "Patience sorting",
+    "definition": "An O(n log n) method for the longest increasing subsequence that keeps the smallest possible tail value for each run length and updates it with binary search.",
+    "lesson": "27-dp-on-sequences-and-strings"
+  },
+  {
+    "term": "Pivot",
+    "definition": "The element a partition compares every other element against; it ends in its final sorted position.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Popcount",
+    "definition": "The number of 1 bits in an integer; available in Python 3.10 and later as int.bit_count().",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Post-order traversal",
+    "definition": "A depth-first walk that records each node after both of its subtrees. It is the natural order for computing sizes, heights and other values that depend on the children.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Pre-order traversal",
+    "definition": "A depth-first walk that records each node before its left and right subtrees. It lists every parent before its children.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Prefix sum",
+    "definition": "An array P where P[i] is the sum of the first i elements, so any range sum equals P[r + 1] - P[l].",
+    "lesson": "08-prefix-sums"
+  },
+  {
+    "term": "Prefix sum with hash map",
+    "definition": "A one-pass technique that counts or finds subarrays with a target sum by looking up earlier prefix values in a dictionary.",
+    "lesson": "08-prefix-sums"
+  },
+  {
+    "term": "Prim's algorithm",
+    "definition": "An MST algorithm that grows one tree from a start node, always adding the cheapest edge to a node outside it. O(E log V) with a heap, or O(V²) with an array.",
+    "lesson": "24-minimum-spanning-trees"
+  },
+  {
+    "term": "Priority queue",
+    "definition": "An abstract collection where each removal returns the item with the highest priority, such as the smallest key, rather than the oldest.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Pruning",
+    "definition": "Skipping a whole subtree of a search as soon as a partial solution cannot lead to a valid or better answer.",
+    "lesson": "25-backtracking"
+  },
+  {
+    "term": "Pseudo-polynomial time",
+    "definition": "A running time polynomial in the numeric value of an input, such as a capacity W, rather than in the number of bits needed to write it.",
+    "lesson": "28-dp-on-grids-knapsack-and-intervals"
+  },
+  {
+    "term": "Queue",
+    "definition": "A first-in, first-out collection where items join at the back and leave from the front. In Python, collections.deque gives O(1) append and popleft.",
+    "lesson": "13-queues-and-deques"
+  },
+  {
+    "term": "Quicksort",
+    "definition": "A divide-and-conquer sort that partitions around a pivot and sorts each side; O(n log n) expected with a random pivot, O(n²) worst case, in place, not stable.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Read and write pointers",
+    "definition": "Two same-direction indices where read visits every element and write marks the end of the kept output, used to filter an array in place.",
+    "lesson": "06-two-pointers"
+  },
+  {
+    "term": "Recursion tree",
+    "definition": "A tree with one node per recursive call and children for the calls it makes. Total work across nodes gives the time; the depth gives the stack space.",
+    "lesson": "05-recursion"
+  },
+  {
+    "term": "Red-black tree",
+    "definition": "A self-balancing binary search tree that colours nodes red or black under rules that keep its height at most 2 log2(n + 1).",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "Relaxation",
+    "definition": "Checking whether the path through u improves the best known distance to v, and updating dist[v] if it does. Every shortest path algorithm is built from it.",
+    "lesson": "23-shortest-paths"
+  },
+  {
+    "term": "Representative",
+    "definition": "The root of a union-find tree, used as the name of its set. Two elements are in the same set when they have the same representative.",
+    "lesson": "20-union-find"
+  },
+  {
+    "term": "Reverse Polish notation",
+    "definition": "Postfix notation that writes each operator after its operands, such as 3 4 + for 3 + 4. A stack evaluates it in one pass without brackets.",
+    "lesson": "12-stacks-and-monotonic-stacks"
+  },
+  {
+    "term": "Rolling array",
+    "definition": "A space optimisation that keeps only the last row or two of a DP table, because each cell reads only those rows.",
+    "lesson": "26-dynamic-programming-fundamentals"
+  },
+  {
+    "term": "Rotated sorted array",
+    "definition": "A sorted array that has been cut at some index and had its two parts swapped, forming two sorted runs.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Rotation",
+    "definition": "A constant-time change of a few pointers that lifts a child above its parent while keeping the in-order sequence of keys unchanged.",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "Segment tree",
+    "definition": "A binary tree over an array in which each node stores the answer, such as a sum or minimum, for a contiguous range, supporting range queries and point updates in O(log n).",
+    "lesson": "19-segment-trees-and-fenwick-trees"
+  },
+  {
+    "term": "Self-balancing BST",
+    "definition": "A binary search tree that restructures itself after inserts and deletes so its height stays O(log n) regardless of insert order.",
+    "lesson": "17-binary-search-trees"
+  },
+  {
+    "term": "Separate chaining",
+    "definition": "A collision strategy where each slot holds a list of the entries that hashed to it.",
+    "lesson": "04-hash-maps-and-sets"
+  },
+  {
+    "term": "Sieve of Eratosthenes",
+    "definition": "An algorithm that finds all primes up to n by crossing out multiples of each prime, starting from its square, in O(n log log n) time.",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Sift down",
+    "definition": "Restoring the heap property after the root is replaced by swapping it with its smaller child while that child is smaller.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Sift up",
+    "definition": "Restoring the heap property after an insert by swapping the new item with its parent while it is smaller.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Sliding window",
+    "definition": "A contiguous range [L, R] that moves right through a sequence while a summary of its contents is updated as elements enter and leave.",
+    "lesson": "07-sliding-window"
+  },
+  {
+    "term": "Space complexity",
+    "definition": "How the extra memory an algorithm needs grows with the size of its input. It includes the call stack used by recursion.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Spanning tree",
+    "definition": "A subset of a connected undirected graph's edges that connects all V nodes with no cycle. It always has exactly V − 1 edges.",
+    "lesson": "24-minimum-spanning-trees"
+  },
+  {
+    "term": "Square-and-multiply",
+    "definition": "Fast exponentiation that squares the base once per bit of the exponent and multiplies it into the result when the bit is 1, taking O(log b) steps.",
+    "lesson": "29-bit-manipulation-and-math"
+  },
+  {
+    "term": "Stable sort",
+    "definition": "A sort that keeps items with equal keys in their original relative order.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Stack",
+    "definition": "A last-in, first-out collection where items are added and removed only at the top. In Python, list.append and list.pop() give O(1) amortised push and pop.",
+    "lesson": "12-stacks-and-monotonic-stacks"
+  },
+  {
+    "term": "Stress test",
+    "definition": "A test that runs a fast solution and a trusted slow one on many random inputs and compares their outputs. It finds bugs that hand-picked examples miss.",
+    "lesson": "01-how-to-solve-problems"
+  },
+  {
+    "term": "Summed-area table",
+    "definition": "A two-dimensional prefix sum that answers any rectangle sum with four lookups. Also called an integral image.",
+    "lesson": "08-prefix-sums"
+  },
+  {
+    "term": "Sweep line",
+    "definition": "A technique that processes events sorted by position or time, such as interval starts and ends, while maintaining a running state like the number of active intervals.",
+    "lesson": "15-intervals-and-greedy"
+  },
+  {
+    "term": "Test oracle",
+    "definition": "A trusted way to compute the correct answer, often a brute force, used to check another solution's output.",
+    "lesson": "01-how-to-solve-problems"
+  },
+  {
+    "term": "Three-way partition",
+    "definition": "A one-pass rearrangement into values less than, equal to and greater than a pivot, using lo, mid and hi pointers. Also called the Dutch national flag problem.",
+    "lesson": "06-two-pointers"
+  },
+  {
+    "term": "Time complexity",
+    "definition": "How the number of basic steps an algorithm takes grows with the size of its input.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Timsort",
+    "definition": "The adaptive, stable merge-sort hybrid behind Python's sorted and list.sort; O(n log n) worst case and O(n) on already sorted input.",
+    "lesson": "10-sorting"
+  },
+  {
+    "term": "Top-k",
+    "definition": "Finding the k largest or smallest items, usually with a heap of size k for O(n log k) time and O(k) memory.",
+    "lesson": "14-heaps-and-priority-queues"
+  },
+  {
+    "term": "Topological order",
+    "definition": "A line-up of all nodes of a directed graph in which every edge points from an earlier node to a later one.",
+    "lesson": "22-topological-sort"
+  },
+  {
+    "term": "Tree diameter",
+    "definition": "The number of edges on the longest path between any two nodes of a tree. The path does not have to pass through the root.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Tree height",
+    "definition": "The number of edges on the longest path from a node down to a leaf. In this course a leaf has height 0 and an empty tree has height -1.",
+    "lesson": "16-binary-trees-and-traversals"
+  },
+  {
+    "term": "Trie",
+    "definition": "A tree that stores strings as paths of characters from the root, so words with a common prefix share nodes. Also called a prefix tree.",
+    "lesson": "18-tries"
+  },
+  {
+    "term": "Two pointers",
+    "definition": "A technique that moves two indices through an array, for example inward from both ends, to solve a problem in one pass.",
+    "lesson": "03-arrays-and-strings"
+  },
+  {
+    "term": "Union by rank",
+    "definition": "A union-find rule that attaches the root of lower rank under the root of higher rank, which keeps every tree at most log2 n tall.",
+    "lesson": "20-union-find"
+  },
+  {
+    "term": "Union-find",
+    "definition": "A structure that keeps elements in disjoint sets, each stored as a tree of parent pointers, and supports merging sets and finding an element's set. Also called a disjoint-set union.",
+    "lesson": "20-union-find"
+  },
+  {
+    "term": "Upper bound",
+    "definition": "The first index whose value is strictly greater than x in a sorted list; Python's bisect.bisect_right.",
+    "lesson": "09-binary-search"
+  },
+  {
+    "term": "Window invariant",
+    "definition": "The condition every recorded window must satisfy, such as sum at least k or no repeated characters.",
+    "lesson": "07-sliding-window"
+  },
+  {
+    "term": "Worst case",
+    "definition": "The most work an algorithm does over all inputs of a given size. It is the default meaning of an algorithm's complexity.",
+    "lesson": "02-big-o-and-complexity"
+  },
+  {
+    "term": "Write pointer",
+    "definition": "An index that marks where the next kept item goes while a separate read pointer scans the array, used to filter or compact in place.",
+    "lesson": "03-arrays-and-strings"
+  }
+]

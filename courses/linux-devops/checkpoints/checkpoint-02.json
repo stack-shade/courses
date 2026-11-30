@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 2: How Linux runs your code",
+  "module": "linux-internals",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A cron script starts with `set -euo pipefail`. Inside it, `check_db` is a function whose first line fails. The script calls it as `if check_db; then echo ok; fi`. What happens?",
+      "options": [
+        "The script exits at the failing line",
+        "check_db returns 1 immediately",
+        "errexit is ignored inside the if condition, so check_db keeps running its remaining lines",
+        "Bash refuses to run a function under set -e"
+      ],
+      "answer": 2,
+      "explanation": "Commands in an if condition, including everything in a function called there, do not trigger errexit. Important checks need an explicit return status, not reliance on set -e."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`dir=\"\"; rm -rf \"$dir\"/*` runs as root. What does the rm see, and what would have prevented it?",
+      "options": [
+        "Every top-level directory such as /bin and /etc; `\"${dir:?}\"/*` would have stopped the script",
+        "Nothing, because the quoted empty string makes the glob invalid",
+        "Only the current directory; `cd` first would have prevented it",
+        "An error, because rm rejects empty arguments"
+      ],
+      "answer": 0,
+      "explanation": "An empty quoted string followed by /* expands to /* and matches every top-level entry. The :? expansion aborts when the value is empty or unset."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A unit has `Restart=on-failure`, `RestartSec=1s`, `StartLimitIntervalSec=30` and `StartLimitBurst=3`. The app exits with status 1 right after starting. What is the end state?",
+      "options": [
+        "It restarts forever, once per second",
+        "It stops after the first failure because the exit code is 1",
+        "It restarts until the host reboots",
+        "After 3 starts within 30 s, the next start is refused and the unit is failed with start-limit-hit"
+      ],
+      "answer": 3,
+      "explanation": "The start limit counts starts, including automatic restarts. Once the burst is used up inside the interval, systemd refuses further starts and records start-limit-hit, which monitoring can alert on."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which command shows error-level messages and worse from both nginx and orders since the current boot, interleaved by time?",
+      "options": [
+        "`journalctl -u nginx -u orders -b -p err`",
+        "`journalctl -k -p err`",
+        "`systemctl status nginx orders`",
+        "`grep -i error /var/log/*.log`"
+      ],
+      "answer": 0,
+      "explanation": "Several -u filters are combined, -b limits to this boot and -p err keeps priority err and above. -k is only the kernel, and status shows only the last few lines per unit."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A team holds `openssl` at its current version with `apt-mark hold openssl` to avoid surprises. What is the main risk?",
+      "options": [
+        "apt will uninstall it",
+        "Held packages do not get security updates until they are unheld",
+        "The system will not boot",
+        "Other packages cannot depend on it"
+      ],
+      "answer": 1,
+      "explanation": "A hold freezes the package completely, including for security fixes. Holds need a reason, an owner and a date to revisit, especially for security-sensitive libraries."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "`df -h /` shows 100% used and `du -xsh /` totals 61% of the size. What is the most likely cause, and the tool to confirm it?",
+      "options": [
+        "Inode exhaustion; `df -i`",
+        "Filesystem corruption; `fsck`",
+        "Files deleted while a process still has them open; `lsof +L1`",
+        "A tmpfs mounted over /; `findmnt`"
+      ],
+      "answer": 2,
+      "explanation": "du walks names, so it cannot see deleted files whose inodes are still held open. lsof +L1 lists open files with zero links; truncating them or restarting the holder frees the space."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A data disk is in fstab as `/dev/sdb /data xfs defaults 0 0`. Which change makes the boot both reliable and correct when disks are added or removed?",
+      "options": [
+        "Change the pass field to 2",
+        "Mount it from a script in rc.local instead",
+        "Use `noatime`",
+        "Use `UUID=...` instead of /dev/sdb and add `nofail`"
+      ],
+      "answer": 3,
+      "explanation": "Device names can change between boots, while the UUID identifies the filesystem itself. nofail stops a missing data disk from dropping the system into emergency mode."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A 4-CPU host shows load average 10 while CPUs are 70% idle. `vmstat 1` shows r=1 and b=9. What is the queue?",
+      "options": [
+        "A CPU queue: add more CPUs",
+        "An I/O queue: tasks in uninterruptible sleep waiting on storage",
+        "A network queue",
+        "A memory leak"
+      ],
+      "answer": 1,
+      "explanation": "Linux load counts D-state tasks. vmstat's b column shows 9 blocked tasks, which make up most of the load. Check iostat -x and the processes in D state."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "`free -m` on a 64 GiB database host shows free 900, buff/cache 51000, available 50200. The team wants to drop caches. What is your advice?",
+      "options": [
+        "Do not: about 49 GiB is available, and dropping the cache would push the next reads to disk",
+        "Drop caches hourly to keep free memory high",
+        "Add swap immediately",
+        "Restart the database to release memory"
+      ],
+      "answer": 0,
+      "explanation": "The page cache uses spare RAM on purpose and is reclaimed when needed. available, not free, measures headroom. Dropping caches only makes reads slower until the cache refills."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "At 03:00 a database process disappears. `journalctl -k` shows `Out of memory: Killed process 4121 (postgres) ... oom_score_adj:0`. Which pair of changes best prevents a repeat?",
+      "options": [
+        "Raise vm.swappiness and reboot nightly",
+        "Disable the OOM killer globally",
+        "Set a negative `OOMScoreAdjust=` for the database and `MemoryMax=` limits on the other services",
+        "Increase the database's nice value"
+      ],
+      "answer": 2,
+      "explanation": "The kernel killed the process with the highest badness score. A negative adjustment protects the database, and cgroup limits make other services' leaks end inside their own cgroups. There is no safe global off switch."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "From the load balancer, `curl` to the app times out. On the app host, `tcpdump` shows SYNs arriving with no replies, and `ss -tlnp` shows `0.0.0.0:8000` LISTEN. Where is the fault?",
+      "options": [
+        "The app is bound to loopback",
+        "DNS on the load balancer",
+        "The load balancer's routing table",
+        "The host firewall is dropping port 8000"
+      ],
+      "answer": 3,
+      "explanation": "Packets arrive and a socket listens on every address, yet nothing replies, not even a reset. The only thing between the interface and the socket is the host firewall, which is dropping them."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A service's unit has `After=network-online.target` and it connects to `db.internal`. It fails at boot with 'Could not resolve host' but works when restarted by hand a minute later. What should you check and change?",
+      "options": [
+        "Raise TimeoutStopSec",
+        "Add `Wants=network-online.target`, since After= alone does not pull the target in, and make the app retry resolution",
+        "Replace the name with an IP in the code",
+        "Add the host to /etc/hosts on every server"
+      ],
+      "answer": 1,
+      "explanation": "After= only orders units that are both being started; without Wants= the network-online target may not be part of the boot transaction at all. Retrying the first lookup also covers DNS that is up but not yet reachable."
+    }
+  ],
+  "designPrompt": {
+    "title": "Run a small API reliably on one Linux server",
+    "prompt": "You are given one Linux VM (4 vCPUs, 8 GiB RAM, a 40 GiB root disk and a separate 100 GiB data disk) to run an internal API written in Python. The API listens on a TCP port, writes uploads to disk, talks to a PostgreSQL server on another host by name, and is reached through a load balancer on 10.0.0.0/24. A nightly bash script backs up the uploads to object storage. Design the setup: how software is installed and kept at known versions on Debian/Ubuntu or Fedora/RHEL, the systemd unit or units, where logs go and how long they are kept, how the data disk is mounted, how you protect the host from the API's memory growth and the backup's disk I/O, how the API is exposed on the network, and the safety properties of the backup script. Then describe how you would diagnose three incidents: the API returning errors because the disk is full, the load balancer marking the host unhealthy after a deploy, and the API process disappearing overnight.",
+    "rubric": [
+      "Installs packages with apt or dnf, pins or holds only the dependencies that matter with a stated review plan, and keeps Python dependencies in a virtual environment rather than the system Python",
+      "Writes a service unit with a dedicated system user, Wants= and After= for network-online.target, Restart=on-failure with a start limit, an EnvironmentFile with restrictive permissions, TimeoutStopSec and sandboxing such as ProtectSystem=strict with StateDirectory= or ReadWritePaths=",
+      "Logs to stdout into a persistent journal with a size cap, and shows the journalctl commands used to investigate",
+      "Mounts the data disk by UUID with nofail, chooses ext4 or XFS with a reason (inode budget, shrinking), and separates uploads from the root filesystem",
+      "Limits the API with MemoryMax= and protects other processes with OOMScoreAdjust=, and limits the backup's disk use with IOReadBandwidthMax= or scheduling",
+      "Binds the API to the right address, allows only the load balancer subnet in the host firewall, and verifies with ss, curl and the firewall tool for the chosen distribution",
+      "Makes the backup script safe: strict mode with known caveats, quoted expansions, ${var:?} guards, a temporary file plus rename, an EXIT trap, flock against overlapping runs and a non-zero exit on failure",
+      "Diagnoses each incident layer by layer with numbers: df -h, df -i, du -x and lsof +L1 for the full disk; curl exit codes, tcpdump, ss and firewall rules for the health check; journalctl -k, oom-kill results and memory limits for the vanished process"
+    ]
+  }
+}

@@ -39,7 +39,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATUSES = {"planned", "draft", "review", "published"}
 LAYOUTS = {"title", "section", "bullets", "statement", "numbers", "compare",
-           "diagram", "code", "quiz", "recap"}
+           "diagram", "code", "quiz", "recap", "anim"}
+ANIM_TYPES = {"array", "graph", "bars", "table", "terminal", "sequence"}
 CALLOUTS = {"NOTE", "TIP", "IMPORTANT", "WARNING"}
 MERMAID_TYPES = re.compile(r"^(flowchart (LR|TD)|sequenceDiagram|stateDiagram-v2)\s*$")
 MERMAID_BANNED = re.compile(r"^\s*(style|classDef|class|linkStyle)\s|<br|<[a-z]+>", re.I | re.M)
@@ -215,7 +216,88 @@ def section(body, title):
 
 # ---------------------------------------------------------- shared checks ---
 
-def check_markdown_common(path, body, min_mermaid=0, need_sequence=False):
+def check_anim(path, content, line):
+    """Check one ```anim block against shared/standards/animations.md."""
+    where = "line {}: anim".format(line)
+    try:
+        d = json.loads(content)
+    except ValueError as exc:
+        R.error(path, "{} is not valid JSON: {}".format(where, exc))
+        return
+    if not isinstance(d, dict):
+        R.error(path, "{} must be a JSON object".format(where))
+        return
+    t = d.get("type")
+    if t not in ANIM_TYPES:
+        R.error(path, "{} type '{}' not in {}".format(where, t, sorted(ANIM_TYPES)))
+        return
+    if not d.get("title"):
+        R.error(path, "{} needs a title".format(where))
+    steps = d.get("messages") if t == "sequence" else d.get("frames")
+    if not isinstance(steps, list) or not 2 <= len(steps) <= 12:
+        R.error(path, "{} needs 2-12 {}".format(where, "messages" if t == "sequence" else "frames"))
+        return
+    for i, f in enumerate(steps):
+        if not isinstance(f, dict):
+            R.error(path, "{} step {} must be an object".format(where, i + 1))
+            continue
+        if not f.get("caption"):
+            R.warn(path, "{} step {} has no caption".format(where, i + 1))
+        if t == "array":
+            v = f.get("values")
+            if not isinstance(v, list) or not 1 <= len(v) <= 16:
+                R.error(path, "{} step {}: values must be a list of 1-16 items".format(where, i + 1))
+                continue
+            for k in ("highlight", "muted", "done"):
+                if any(not isinstance(x, int) or not 0 <= x < len(v) for x in f.get(k, [])):
+                    R.error(path, "{} step {}: {} index out of range".format(where, i + 1, k))
+            if any(not isinstance(x, int) or not 0 <= x < len(v) for x in f.get("pointers", {}).values()):
+                R.error(path, "{} step {}: pointer out of range".format(where, i + 1))
+        elif t == "graph":
+            ids = {n.get("id") for n in d.get("nodes", []) if isinstance(n, dict)}
+            pairs = {(e.get("from"), e.get("to")) for e in d.get("edges", []) if isinstance(e, dict)}
+            if any(x not in ids for x in f.get("active", []) + f.get("muted", []) + list(f.get("status", {}))):
+                R.error(path, "{} step {}: unknown node id".format(where, i + 1))
+            if any(not isinstance(e, list) or tuple(e) not in pairs for e in f.get("edges", [])):
+                R.error(path, "{} step {}: active edge not in edges".format(where, i + 1))
+        elif t == "bars":
+            b = f.get("bars")
+            if not isinstance(b, list) or not 1 <= len(b) <= 8 or any(
+                    not isinstance(x, dict) or not isinstance(x.get("value"), (int, float)) or x["value"] < 0 for x in b):
+                R.error(path, "{} step {}: bars must be 1-8 items with non-negative values".format(where, i + 1))
+        elif t == "table":
+            cols = d.get("columns", [])
+            rows = f.get("rows")
+            if not isinstance(rows, list) or not 1 <= len(rows) <= 8 or any(
+                    not isinstance(r, list) or len(r) != len(cols) for r in rows):
+                R.error(path, "{} step {}: rows must be 1-8 rows of {} cells".format(where, i + 1, len(cols)))
+        elif t == "terminal":
+            ls = f.get("lines")
+            if not isinstance(ls, list) or not 1 <= len(ls) <= 12:
+                R.error(path, "{} step {}: lines must be a list of 1-12 strings".format(where, i + 1))
+            elif any(len(str(x)) > 90 for x in ls):
+                R.warn(path, "{} step {}: a line is longer than 90 characters".format(where, i + 1))
+        elif t == "sequence":
+            ps = d.get("participants", [])
+            if f.get("from") not in ps or f.get("to") not in ps:
+                R.error(path, "{} message {}: from/to must be participants".format(where, i + 1))
+    if t == "graph":
+        nodes = d.get("nodes", [])
+        if not isinstance(nodes, list) or not 2 <= len(nodes) <= 12:
+            R.error(path, "{}: graph needs 2-12 nodes".format(where))
+        else:
+            cells = [(n.get("col"), n.get("row")) for n in nodes if isinstance(n, dict)]
+            if len(set(cells)) != len(cells):
+                R.error(path, "{}: two graph nodes share a grid cell".format(where))
+            if any(not isinstance(c, int) or not isinstance(r, int) or not (0 <= c <= 5 and 0 <= r <= 4) for c, r in cells):
+                R.error(path, "{}: graph node col must be 0-5 and row 0-4".format(where))
+    if t == "bars" and not d.get("unit"):
+        R.error(path, "{}: bars needs a unit".format(where))
+    if t == "table" and not 1 <= len(d.get("columns", [])) <= 8:
+        R.error(path, "{}: table needs 1-8 columns".format(where))
+
+
+def check_markdown_common(path, body, min_mermaid=0, need_sequence=False, min_anim=0):
     blocks = list(fenced_blocks(body))
     mermaid = []
     for lang, content, line in blocks:
@@ -223,6 +305,8 @@ def check_markdown_common(path, body, min_mermaid=0, need_sequence=False):
             R.error(path, "line {}: code block without a language".format(line))
         if lang == "mermaid":
             mermaid.append((content, line))
+        if lang == "anim":
+            check_anim(path, content, line)
     for content, line in mermaid:
         first = next((l.strip() for l in content.splitlines() if l.strip()), "")
         if not MERMAID_TYPES.match(first):
@@ -230,6 +314,9 @@ def check_markdown_common(path, body, min_mermaid=0, need_sequence=False):
                           "'sequenceDiagram' or 'stateDiagram-v2' (found '{}')".format(line, first))
         if MERMAID_BANNED.search(content):
             R.error(path, "line {}: mermaid uses styling or HTML".format(line))
+    anims = sum(1 for b in blocks if b[0] == "anim")
+    if min_anim and anims < min_anim:
+        R.warn(path, "needs at least {} anim blocks, found {}".format(min_anim, anims))
     if len(mermaid) < min_mermaid:
         R.warn(path, "needs at least {} mermaid diagrams, found {}".format(min_mermaid, len(mermaid)))
     if need_sequence and not any(c.lstrip().startswith("sequenceDiagram") for c, _ in mermaid):
@@ -362,7 +449,7 @@ def check_lesson(path, entry, slugs):
         if positions[-1] != len(found) - 1:
             R.error(path, "'## Further reading' must be the last H2")
 
-    check_markdown_common(path, body, min_mermaid=3)
+    check_markdown_common(path, body, min_mermaid=3, min_anim=2)
     if not re.search(r"^\|.*\|\s*$\n^\|\s*:?-{3,}", strip_code(body), re.M):
         R.warn(path, "needs at least one table")
     n = words(body)
@@ -396,7 +483,7 @@ def check_case_study(path, entry, slugs, lessons_by_num):
     n_h3 = len(re.findall(r"^### ", deep, re.M))
     if not 2 <= n_h3 <= 4:
         R.warn(path, "Deep dives has {} H3s (want 2-4)".format(n_h3))
-    check_markdown_common(path, body, min_mermaid=4, need_sequence=True)
+    check_markdown_common(path, body, min_mermaid=4, need_sequence=True, min_anim=1)
     n = words(body)
     if not 3000 <= n <= 4500:
         R.warn(path, "word count {} outside 3,000-4,500".format(n))
@@ -419,8 +506,8 @@ def check_lab(path, entry, slugs, lessons_by_num):
     if steps and not re.search(r"^\s*1\. ", steps, re.M):
         R.error(path, "'## Steps' must be a numbered list")
     scripts = sorted(path.parent.glob("*.py"))
-    if not scripts:
-        R.error(path, "lab has no Python script next to README.md")
+    if not scripts and not list(path.parent.glob("*.sh")):
+        R.error(path, "lab has no Python or shell script next to README.md")
     for py in scripts:
         src = py.read_text(encoding="utf-8")
         if sys.version_info >= (3, 10):
@@ -513,6 +600,11 @@ def check_deck(path, kind):
             blocks = [b for b in fenced_blocks(content) if b[0] == "mermaid"]
             if len(blocks) != 1:
                 R.error(path, "slide {}: diagram layout needs exactly one mermaid block".format(n))
+            check_markdown_common(path, content)
+        elif layout == "anim":
+            blocks = [b for b in fenced_blocks(content) if b[0] == "anim"]
+            if len(blocks) != 1:
+                R.error(path, "slide {}: anim layout needs exactly one anim block".format(n))
             check_markdown_common(path, content)
         elif layout == "code":
             blocks = list(fenced_blocks(content))

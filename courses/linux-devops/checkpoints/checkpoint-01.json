@@ -1,0 +1,161 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A teammate's provisioning script runs `apt-get install nginx` and then copies a site config into /etc/nginx/sites-enabled/. On a Rocky Linux server both steps fail. Which statement explains both failures?",
+      "options": [
+        "The Rocky Linux kernel is older than Ubuntu's",
+        "Package managers and config layouts are distribution choices; Red Hat family systems use dnf and /etc/nginx/conf.d/",
+        "The script must run as root on Rocky Linux but not on Ubuntu",
+        "Nginx is not available for Red Hat family distributions"
+      ],
+      "answer": 1,
+      "explanation": "Both failures live in the distribution layer, not the kernel. Check ID and ID_LIKE in /etc/os-release and branch on the family, or use a configuration tool that abstracts it."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which statement about the kernel and user space is correct?",
+      "options": [
+        "The shell runs in kernel space so it can start programs",
+        "systemd is part of the kernel",
+        "Programs, including root's, reach files and the network only through system calls into the kernel",
+        "Containers each bring their own kernel inside the image"
+      ],
+      "answer": 2,
+      "explanation": "Only the kernel runs in kernel space. Shells, systemd and apps are user-space programs that make system calls. Containers share the host kernel."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A cleanup cron job runs `rm -rf $CACHE/*`. What is the safest rewrite?",
+      "options": [
+        "rm -rf -- \"${CACHE:?}\"/*",
+        "rm -rf '$CACHE/*'",
+        "sudo rm -rf $CACHE/*",
+        "rm -rf \"$CACHE/*\""
+      ],
+      "answer": 0,
+      "explanation": "${CACHE:?} stops with an error if the variable is empty, so the path cannot become /*. The quotes keep the value as one word, and -- ends options. The quoted-glob versions do not expand the glob at all, and sudo only makes a mistake worse."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You run `./build.sh 2>&1 | tee build.log` and the build fails, but the CI step shows success. Why, and what fixes it?",
+      "options": [
+        "tee swallows stderr; remove 2>&1",
+        "A pipeline returns the last command's status, here tee's; enable set -o pipefail",
+        "CI ignores exit codes from scripts",
+        "2>&1 converts errors into successes"
+      ],
+      "answer": 1,
+      "explanation": "Without pipefail, the pipeline's status is tee's, which succeeded. pipefail makes the pipeline fail if any stage fails."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You need the top 5 endpoints (field 7) that returned status 5xx (field 9) in an access log. Which pipeline is correct?",
+      "options": [
+        "grep 5 access.log | cut -d' ' -f7 | uniq -c | head -5",
+        "awk '{print $7}' access.log | sort | head -5",
+        "awk '$9 >= 500 {print $7}' access.log | sort | uniq -c | sort -rn | head -5",
+        "sort access.log | uniq -c | awk '$9 >= 500' | head -5"
+      ],
+      "answer": 2,
+      "explanation": "Filter on the status field, print the path, sort so duplicates are adjacent, count with uniq -c, then rank. An unanchored grep 5 matches far too much, and uniq without sort gives wrong counts."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A service writes JSON logs, one object per line. Which command prints the msg of every error-level entry as plain text?",
+      "options": [
+        "grep error app.log | cut -d, -f4",
+        "jq '.msg' app.log | grep error",
+        "awk -F: '/error/ {print $5}' app.log",
+        "jq -r 'select(.level == \"error\") | .msg' app.log"
+      ],
+      "answer": 3,
+      "explanation": "jq parses the JSON, select keeps error entries and -r prints strings without quotes. Field positions in JSON are not fixed, so cut and awk break."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "The app user orders gets Permission denied reading /srv/orders/app.env, mode 0640 root:orders. orders is in group orders. /srv/orders is mode 0700 root:root. What is wrong?",
+      "options": [
+        "orders lacks x on /srv/orders, so it cannot reach any file inside",
+        "The file needs mode 0777",
+        "Files owned by root can never be read by other users",
+        "The file needs the setuid bit"
+      ],
+      "answer": 0,
+      "explanation": "The file's group bits would allow reading, but the parent directory blocks the path. Give the app's group access to the directory, for example 0750 root:orders. namei -l shows every component's mode."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A shell has umask 022. A program creates a file requesting mode 0666 and a directory requesting 0777. What modes result?",
+      "options": [
+        "0666 and 0777",
+        "0644 and 0755",
+        "0640 and 0750",
+        "0600 and 0700"
+      ],
+      "answer": 1,
+      "explanation": "The umask removes the group and other write bits from the requested modes. 0640 and 0750 come from umask 027."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Which sudoers drop-in best gives the CI user permission to reload nginx and nothing else?",
+      "options": [
+        "ci ALL=(ALL) NOPASSWD: ALL, edited in nano",
+        "Add ci to the sudo or wheel group",
+        "ci ALL=(root) NOPASSWD: /usr/bin/vim /etc/nginx/nginx.conf",
+        "ci ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx.service, created with visudo -f"
+      ],
+      "answer": 3,
+      "explanation": "A fixed command with fixed arguments is least privilege, and visudo checks the syntax. Admin groups and ALL give full root, and vim can spawn a root shell."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "systemd stops a service. The app ignores SIGTERM. What happens with default settings?",
+      "options": [
+        "systemd waits forever",
+        "systemd sends SIGHUP, then gives up",
+        "After TimeoutStopSec (90 s by default) systemd sends SIGKILL",
+        "systemd reboots the machine"
+      ],
+      "answer": 2,
+      "explanation": "systemd sends the KillSignal (SIGTERM), waits TimeoutStopSec, 90 seconds by default, then escalates to SIGKILL. Set a shorter timeout and a proper SIGTERM handler for faster, clean stops."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "`df` reports the root disk full, but `du` on all directories adds up to 20 GB less. Which explanation and fix fit best?",
+      "options": [
+        "A process still holds deleted files open; find them with lsof +L1 and restart or signal that process",
+        "du cannot count files larger than 1 GB",
+        "The disk has bad sectors; run dd over it",
+        "Zombie processes are using the space; kill them"
+      ],
+      "answer": 0,
+      "explanation": "Deleting a file removes its name, but the data stays until every process closes it. A running process with a deleted log open is the classic cause. Zombies hold no disk space, and dd would destroy data."
+    }
+  ],
+  "designPrompt": {
+    "title": "Set up a shared server for a small team",
+    "prompt": "You are handed a fresh Linux VM (you do not yet know which distribution) that will run an orders API as a long-running service and a nightly report job. Three developers need SSH access: two deploy new releases, and one is on-call and must be able to restart the API and read its logs, but not become root. The API reads a database password from a file and writes user uploads to disk. Its access log grows by about 2 GB per day on a 50 GB disk. Describe, with exact commands where possible: how you identify the system and adapt to its family; the users, groups, directory layout, owners and modes you create; the sudo rules; how the API is started and stopped so deploys drop no requests; how the nightly job runs without hurting the API; and a short runbook (pipelines included) for answering 'why are we returning 5xx?' and 'why is the disk full?'.",
+    "rubric": [
+      "Starts with read-only discovery (/etc/os-release, uname -r, ps -p 1, df -h) and shows both apt and dnf variants and the sudo versus wheel group difference",
+      "Creates a dedicated system user with a nologin shell for the API, a deploy group added with usermod -aG, and no shared or root logins",
+      "Lays out directories with correct owners and modes: root-owned code, a single app-writable uploads directory, a secrets file at 0600 or 0640 with a service group, x on every parent directory, and a setgid releases directory for the team",
+      "Avoids chmod -R 777 and explains why, and warns about recursive chmod, chown and rm with a preview step",
+      "Writes command-limited sudoers drop-ins via visudo (for example restart of one unit for on-call), and explains why editors and shells must not be granted",
+      "Runs the API under a supervisor (systemd) with a SIGTERM handler, a stop timeout above the slowest request, and SIGKILL only as a fallback; explains exit codes 143 and 137",
+      "Runs the nightly job supervised (systemd timer or systemd-run) with lower CPU and I/O priority, and notes that nice is not a hard cap",
+      "Provides working pipelines for 5xx triage (status, endpoint, client, latency) and for disk usage (du -xh | sort -h, find -mtime with -print then -delete), plus log retention and the deleted-but-open-file check"
+    ]
+  }
+}

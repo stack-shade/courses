@@ -194,6 +194,87 @@ flowchart LR
 
 There are two loops running at different speeds. The **serving loop** on the left answers requests from memory. The **data loop** turns submitted searches (not keystrokes; only completed searches count) into hourly counts, then into a daily index snapshot that serving nodes load. A fast side path feeds the trending overlay every few minutes.
 
+```anim
+{
+  "type": "bars",
+  "title": "Suggestion traffic at each stage",
+  "unit": "req/s",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "Average",
+          "value": 42000
+        }
+      ],
+      "caption": "3.6 billion suggestion requests per day average about 42,000 per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Average",
+          "value": 42000
+        },
+        {
+          "label": "Peak",
+          "value": 125000
+        }
+      ],
+      "highlight": [
+        "Peak"
+      ],
+      "caption": "Peak is 3 times average: about 125,000 per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Average",
+          "value": 42000
+        },
+        {
+          "label": "Peak",
+          "value": 125000
+        },
+        {
+          "label": "After caches",
+          "value": 60000
+        }
+      ],
+      "highlight": [
+        "After caches"
+      ],
+      "caption": "Client and CDN caches absorb about half, so about 60,000 per second reach the service."
+    },
+    {
+      "bars": [
+        {
+          "label": "Average",
+          "value": 42000
+        },
+        {
+          "label": "Peak",
+          "value": 125000
+        },
+        {
+          "label": "After caches",
+          "value": 60000
+        },
+        {
+          "label": "Pipeline input",
+          "value": 7000
+        }
+      ],
+      "highlight": [
+        "Pipeline input"
+      ],
+      "caption": "Only submitted searches feed the data loop: about 7,000 per second."
+    }
+  ]
+}
+```
+
+Notice the gap between the two loops: the serving loop takes about 60,000 requests per second at peak, nearly 9 times the pipeline input, so it only does memory lookups.
+
 ### Serving a keystroke
 
 ```mermaid
@@ -217,6 +298,165 @@ sequenceDiagram
 ```
 
 Notice that the service does exactly two memory lookups and a tiny merge. No counting and no sorting of large sets happen at request time. If the suggest service holds all shards locally (a 40 GB index fits on one large-memory host), the shard lookup is an in-process call; with more languages it becomes one network hop to a shard replica.
+
+```anim
+{
+  "type": "graph",
+  "title": "Serving the prefix how to b",
+  "nodes": [
+    {
+      "id": "u",
+      "label": "Client",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "c",
+      "label": "CDN",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "s",
+      "label": "Suggest service",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "x",
+      "label": "Prefix shard",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "t",
+      "label": "Trending overlay",
+      "col": 3,
+      "row": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "u",
+      "to": "c",
+      "label": "GET suggest"
+    },
+    {
+      "from": "c",
+      "to": "s",
+      "label": "miss"
+    },
+    {
+      "from": "s",
+      "to": "x",
+      "label": "top 10"
+    },
+    {
+      "from": "s",
+      "to": "t",
+      "label": "trending"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "u"
+      ],
+      "status": {
+        "u": "debounce"
+      },
+      "caption": "The client waits out the debounce and misses its local cache."
+    },
+    {
+      "active": [
+        "u",
+        "c"
+      ],
+      "edges": [
+        [
+          "u",
+          "c"
+        ]
+      ],
+      "status": {
+        "c": "miss"
+      },
+      "caption": "The CDN has no fresh copy, so it forwards the request."
+    },
+    {
+      "active": [
+        "c",
+        "s"
+      ],
+      "edges": [
+        [
+          "c",
+          "s"
+        ]
+      ],
+      "status": {
+        "s": "shard 5"
+      },
+      "caption": "The service normalises the prefix and hashes it to shard 5."
+    },
+    {
+      "active": [
+        "s",
+        "x"
+      ],
+      "edges": [
+        [
+          "s",
+          "x"
+        ]
+      ],
+      "status": {
+        "x": "10 IDs"
+      },
+      "caption": "One memory lookup returns 10 query IDs with scores."
+    },
+    {
+      "active": [
+        "s",
+        "t"
+      ],
+      "edges": [
+        [
+          "s",
+          "t"
+        ]
+      ],
+      "status": {
+        "t": "1 query"
+      },
+      "caption": "A second lookup adds one trending query."
+    },
+    {
+      "active": [
+        "u",
+        "c",
+        "s"
+      ],
+      "edges": [
+        [
+          "u",
+          "c"
+        ],
+        [
+          "c",
+          "s"
+        ]
+      ],
+      "status": {
+        "c": "max-age 300"
+      },
+      "caption": "The merged, filtered list goes back, and the CDN caches it for 300 seconds."
+    }
+  ]
+}
+```
+
+Notice that nothing is counted or sorted on this path: two lookups and a small merge are the whole cost of a keystroke.
 
 ## Deep dives
 

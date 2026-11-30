@@ -6,10 +6,11 @@ import remarkRehype from "remark-rehype";
 import rehypeSlug from "rehype-slug";
 import { visit, SKIP } from "unist-util-visit";
 import { toString as hastToString } from "hast-util-to-string";
-import type { Root as MdRoot, Blockquote, Paragraph, Link, Heading } from "mdast";
+import type { Root as MdRoot, Blockquote, Paragraph, Link, Heading, Code } from "mdast";
 import type { Root as HastRoot, Element } from "hast";
 import type { DocKind, TocItem } from "./types";
 import { paths } from "../paths";
+import { animCaptions, parseAnim } from "./anim";
 
 /**
  * Markdown → HAST at build time. Supported extras (content-format.md):
@@ -101,6 +102,21 @@ function remarkLinks(options: { course: string; kind: DocKind; codeBase?: string
   };
 }
 
+/**
+ * ```anim fences become <ss-anim spec="…"> elements rendered by AnimFigure.
+ * Invalid JSON fails the build with the file and line.
+ */
+function remarkAnim(options: { file?: string }) {
+  return (tree: MdRoot) => {
+    visit(tree, "code", (node: Code) => {
+      if (node.lang !== "anim") return;
+      const where = `${options.file ?? "markdown"}:${node.position?.start.line ?? "?"}`;
+      const spec = parseAnim(node.value, where);
+      node.data = { ...node.data, hName: "ss-anim", hProperties: { spec: JSON.stringify(spec) }, hChildren: [] };
+    });
+  };
+}
+
 /** Drop a leading H1 (front matter already provides the title). */
 function remarkDropH1() {
   return (tree: MdRoot) => {
@@ -122,7 +138,7 @@ export interface RenderedMarkdown {
 
 export function renderMarkdown(
   source: string,
-  options: { course: string; kind: DocKind; codeBase?: string },
+  options: { course: string; kind: DocKind; codeBase?: string; file?: string },
 ): RenderedMarkdown {
   const { data, content } = matter(source.replace(/\r\n/g, "\n"));
   const processor = unified()
@@ -131,6 +147,7 @@ export function renderMarkdown(
     .use(remarkDropH1)
     .use(remarkAlerts)
     .use(remarkLinks, options)
+    .use(remarkAnim, options)
     .use(remarkRehype)
     .use(rehypeSlug);
   const tree = processor.runSync(processor.parse(content)) as HastRoot;
@@ -155,6 +172,11 @@ export function renderMarkdown(
       const code = el.children[0] as Element | undefined;
       const cls = (code?.properties?.className as string[] | undefined) ?? [];
       if (cls.includes("language-mermaid")) continue;
+    }
+    if (el.tagName === "ss-anim") {
+      const spec = JSON.parse(String(el.properties?.spec ?? "{}"));
+      current.text.push([spec.title, ...animCaptions(spec)].join(" "));
+      continue;
     }
     current.text.push(hastToString(el));
   }

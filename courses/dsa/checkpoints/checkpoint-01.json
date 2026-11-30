@@ -1,0 +1,171 @@
+{
+  "title": "Checkpoint 1: Foundations",
+  "module": "foundations",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You have a fast solution and a slow brute force for the same problem. What is the most effective way to use the brute force?",
+      "options": [
+        "Delete it once the fast solution passes the given examples",
+        "Run both on many small random inputs and compare their outputs",
+        "Submit both and let the judge pick",
+        "Use it only for inputs larger than 10⁶"
+      ],
+      "answer": 1,
+      "explanation": "The brute force is a trusted oracle. A stress test on small random inputs finds cases that hand-picked examples miss, and small inputs keep the oracle fast and failing cases easy to trace."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A problem allows n up to 200,000. Which target complexity should you aim for?",
+      "options": [
+        "O(n²), because 200,000 is small",
+        "O(2ⁿ) with pruning",
+        "O(n log n) or O(n)",
+        "O(n³)"
+      ],
+      "answer": 2,
+      "explanation": "n² is 4 × 10¹⁰ steps, far too slow. n log n is about 3.5 million steps, which is comfortable."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the time complexity of `for x in a: if x in b_list: count += 1`, with len(a) = n and len(b_list) = m?",
+      "options": ["O(n · m)", "O(n + m)", "O(n)", "O(m log n)"],
+      "answer": 0,
+      "explanation": "Each membership test on a list is a linear scan of up to m items, done n times. Converting b_list to a set first gives O(n + m) on average."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Measured times for a function are 0.2 s at n = 50,000 and 0.42 s at n = 100,000 on the same machine. Which class is most consistent with this?",
+      "options": [
+        "O(n²)",
+        "O(log n)",
+        "O(2ⁿ)",
+        "O(n) or O(n log n)"
+      ],
+      "answer": 3,
+      "explanation": "Doubling n roughly doubled the time (ratio 2.1). Quadratic growth would give about 4×, and logarithmic growth would barely change. Comparing ratios on one machine is the reliable way to read timings."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why is appending to a Python list O(1) amortised rather than O(1) in the worst case?",
+      "options": [
+        "Python appends in a background thread",
+        "An append that finds the list full must allocate a bigger block and copy every pointer, but proportional growth makes these copies rare",
+        "Appends become slower as the list grows",
+        "Every append copies the list, but copying is fast"
+      ],
+      "answer": 1,
+      "explanation": "Most appends write into spare capacity. Resizes cost O(n) but happen after a number of appends proportional to the size, so the total over n appends is O(n)."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which loop builds a long string in linear time on every Python implementation?",
+      "options": [
+        "s = s + piece",
+        "s = piece + s",
+        "Append pieces to a list, then \"\".join(parts)",
+        "s += piece"
+      ],
+      "answer": 2,
+      "explanation": "Strings are immutable, so concatenation copies. CPython can sometimes extend s in place for s += piece, but that is an implementation detail PEP 8 says not to rely on. join copies each piece once."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You remove zeros from a list in place with a read pointer r and a write pointer w. What invariant holds after processing index r?",
+      "options": [
+        "a[0:w] holds exactly the non-zero values from a[0..r], in their original order",
+        "a[w:] contains only zeros",
+        "w equals r",
+        "a is sorted"
+      ],
+      "answer": 0,
+      "explanation": "Each kept value is copied to position w, which then advances. The tail beyond w is leftover data and need not be zeros. w never passes r, so nothing is overwritten before it is read."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Python's dict and set are hash tables. Which statement about them is correct?",
+      "options": [
+        "Lookups are O(log n) because keys are kept sorted",
+        "Lookups are O(1) in every case",
+        "A set iterates in insertion order",
+        "Lookups are O(1) on average and O(n) in the worst case, when many keys collide"
+      ],
+      "answer": 3,
+      "explanation": "Hashing jumps straight to a slot, and resizing keeps the load factor low, so a lookup inspects only a few slots on average. Collisions from a poor hash or crafted keys degrade it. dict keeps insertion order; set has no defined order."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "An open-addressing table of 16 slots holds 12 keys. What is its load factor, and what should happen soon?",
+      "options": [
+        "0.75; the table should resize and rehash, because probe counts rise sharply as it fills",
+        "1.33; it should switch to chaining",
+        "0.75; nothing, open addressing works up to 100%",
+        "12; it should delete old keys"
+      ],
+      "answer": 0,
+      "explanation": "Load factor is n / m = 12 / 16 = 0.75. In a linear-probing simulation, a failed lookup inspects about 8.5 slots at 0.75 and about 47 at 0.9, so tables grow and rehash before reaching that range."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A recursive function calls itself twice on n − 1 and does O(1) other work. What are its time and space?",
+      "options": [
+        "O(n) time, O(n) space",
+        "O(2ⁿ) time, O(2ⁿ) space",
+        "O(2ⁿ) time, O(n) space",
+        "O(n²) time, O(1) space"
+      ],
+      "answer": 2,
+      "explanation": "The recursion tree is a full binary tree of depth n with about 2ⁿ⁺¹ nodes, so time is O(2ⁿ). Only one root-to-leaf path is on the stack at a time, so space is O(n)."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "On a default CPython install, a recursive sum over a 5,000-item list raises RecursionError. What is the default limit, and the safest fix?",
+      "options": [
+        "100; raise it to 10⁹",
+        "1,000; rewrite the sum as a loop",
+        "10,000; pass a slice instead of an index",
+        "There is no limit; the list is too large for memory"
+      ],
+      "answer": 1,
+      "explanation": "sys.getrecursionlimit() returns 1,000 by default. Raising it very high can crash the interpreter, and slicing only adds O(n²) copying. A loop uses O(1) stack."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Two-sum on an unsorted list of 10⁵ integers must run fast. Which approach, with which costs, is best?",
+      "options": [
+        "Check every pair: O(n²) time, O(1) space",
+        "Recursively try every subset: O(2ⁿ)",
+        "Binary search each complement in the unsorted list: O(n log n)",
+        "One pass with a value-to-index dict, checking the complement before storing: O(n) average time, O(n) space"
+      ],
+      "answer": 3,
+      "explanation": "The map turns the inner search into an O(1) average lookup. Binary search needs a sorted list, and sorting loses the original indices unless you keep them. Checking before storing prevents an element pairing with itself."
+    }
+  ],
+  "designPrompt": {
+    "title": "Duplicate detection for an upload service",
+    "prompt": "A photo upload service receives batches of up to 2,000,000 file records. Each record has a content fingerprint (a 32-character hex string), an uploader ID and a nested folder path given as a list of folder names, sometimes over 5,000 levels deep for machine-generated archives. For each batch you must: report every fingerprint that appears more than once, with the uploader IDs involved; group records by top-level folder; count records per uploader; and compute the total depth of every path. The first version uses nested loops to compare every pair of fingerprints, keeps results by prepending to a string report, and walks paths with a recursive function. Explain how you would solve the problem with the method from lesson 1, analyse the original design, and redesign it. State the time and space of every part, explain which structures you choose and why, and show how you would test it.",
+    "rubric": [
+      "Follows the method: restates the problem, lists constraints and edge cases (empty batch, one record, all duplicates, empty paths, very deep paths) and keeps the pairwise version as a test oracle",
+      "Analyses the original design: pairwise comparison is O(n²), about 2 × 10¹² comparisons for 2,000,000 records; prepending to a string is O(n²) copying; recursion over 5,000 levels exceeds CPython's default limit of 1,000",
+      "Replaces pairwise comparison with a dict from fingerprint to a list of uploader IDs, giving O(n) average time and O(n) space, and states the O(n) worst case under heavy collisions",
+      "Uses Counter or a dict of ints for per-uploader counts and defaultdict(list) for grouping by top-level folder, with tuples or strings as hashable keys",
+      "Builds the report by collecting lines in a list and joining once, and explains why repeated string concatenation is quadratic in general",
+      "Replaces deep recursion with a loop or an explicit stack, notes that raising sys.setrecursionlimit is unsafe for unbounded depth, and gives O(depth) per path",
+      "Explains when hashing is the wrong tool, for example if results must be sorted or range-queried, and the memory cost of hash tables at 2,000,000 entries",
+      "Describes a test plan with fixed edge cases plus a randomized stress test against the brute force on small batches, using a narrow fingerprint alphabet to force duplicates"
+    ]
+  }
+}

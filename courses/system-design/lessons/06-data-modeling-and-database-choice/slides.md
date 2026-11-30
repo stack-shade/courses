@@ -148,6 +148,51 @@ Once the model is chosen, pick the product from written requirements. Transactio
 
 ---
 
+<!-- layout: anim -->
+# One board load, three models
+
+```anim
+{
+  "type": "bars",
+  "title": "Reads needed to load one board of 200 tasks",
+  "unit": "reads",
+  "frames": [
+    { "bars": [{ "label": "Document", "value": 1 }], "caption": "One project document holds the whole board: one read." },
+    { "bars": [{ "label": "Document", "value": 1 }, { "label": "Relational", "value": 1 }], "caption": "Relational sends one query: an index range scan plus joins." },
+    { "bars": [{ "label": "Document", "value": 1 }, { "label": "Relational", "value": 1 }, { "label": "Key-value", "value": 200 }], "highlight": ["Key-value"], "caption": "Key-value by task ID needs 200 separate lookups." }
+  ]
+}
+```
+
+The same page costs very different amounts in each model.
+
+???
+Here is the hottest access pattern, the board, priced in three models. A document per project makes it one read. The relational design is one query, an index range scan with joins to small cached tables. A key-value store keyed by task turns it into two hundred lookups, which is why the access pattern must come first.
+
+---
+
+<!-- layout: anim -->
+# Sizing the data, row by row
+
+```anim
+{
+  "type": "table",
+  "title": "Size the project app",
+  "columns": ["Data", "Size"],
+  "frames": [
+    { "rows": [["Tasks", "450 GB"]], "caption": "900 million tasks at 500 bytes each." },
+    { "rows": [["Tasks", "450 GB"], ["Comments", "1.8 TB"]], "highlight": [[1, 1]], "caption": "3 billion comments at 600 bytes each." },
+    { "rows": [["Tasks", "450 GB"], ["Comments", "1.8 TB"], ["Other", "under 50 GB"], ["Total rows", "about 2.3 TB"]], "highlightRows": [3], "caption": "Everything else is small; rows total about 2.3 TB." },
+    { "rows": [["Tasks", "450 GB"], ["Comments", "1.8 TB"], ["Other", "under 50 GB"], ["Total rows", "about 2.3 TB"], ["With indexes", "3 to 4.5 TB"]], "highlightRows": [4], "caption": "Indexes add 30% to 100%." }
+  ]
+}
+```
+
+???
+We size the data one line at a time. Tasks are 450 gigabytes and comments 1.8 terabytes, so comments dominate. Everything else is under 50 gigabytes, for about 2.3 terabytes of rows. Indexes push the plan to 3 to 4.5 terabytes.
+
+---
+
 <!-- layout: numbers -->
 # Worked example: sizing
 - **450 GB** tasks at 500 bytes each

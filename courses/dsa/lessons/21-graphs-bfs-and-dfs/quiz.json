@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A road network has 2 million intersections and 5 million two-way roads. Which representation fits, and roughly how many neighbour entries does it store?",
+      "options": [
+        "Adjacency matrix, with 4 × 10¹² cells",
+        "Adjacency list, with about 10 million entries",
+        "Adjacency list, with about 5 million entries",
+        "Edge list, because it gives O(1) neighbour lookups"
+      ],
+      "answer": 1,
+      "explanation": "The graph is sparse, so an adjacency list is right. Each two-way road appears in both endpoints' lists, so 5 million roads give about 10 million entries. A matrix would need (2 × 10⁶)² = 4 × 10¹² cells. An edge list makes neighbour lookups O(E), not O(1)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your BFS marks a node as visited when it is popped from the queue rather than when it is pushed. What goes wrong?",
+      "options": [
+        "Distances become wrong for every node",
+        "BFS turns into DFS",
+        "A node can be queued once per incoming edge, so the queue and running time can grow towards O(E) extra work",
+        "Nothing; the two are equivalent"
+      ],
+      "answer": 2,
+      "explanation": "Until a node is marked, every neighbour that sees it pushes it again. Distances can still come out right if you skip repeats when popping, but the queue fills with duplicates. Marking on enqueue guarantees each node enters the queue once."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Edges in a delivery graph carry travel times of 2, 5 and 30 minutes. You run BFS from the depot. What does BFS's distance to a customer mean?",
+      "options": [
+        "The fewest road segments to reach the customer, which may not be the quickest route",
+        "The quickest travel time to the customer",
+        "The longest possible travel time",
+        "Nothing; BFS crashes on weighted graphs"
+      ],
+      "answer": 0,
+      "explanation": "BFS treats every edge as one step, so it returns hop counts. A route of three 2-minute roads (6 minutes) beats one 30-minute road even though it has more hops. Weighted shortest paths need Dijkstra."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Recursive DFS works on your tests but raises RecursionError on a 300 × 300 maze shaped like one long winding corridor. Why, and what is the fix?",
+      "options": [
+        "The maze has a cycle; add a visited set",
+        "The corridor creates a path about 90,000 cells deep, past Python's default limit of about 1,000 frames; use an explicit stack or BFS",
+        "DFS is O(V²) on grids; switch to BFS for speed",
+        "Python cannot recurse on tuples; convert cells to integers"
+      ],
+      "answer": 1,
+      "explanation": "Recursion depth equals the length of the current path. A winding corridor through 90,000 cells nests that many calls. An explicit stack has no such limit, and BFS avoids depth entirely."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You need, for every open cell of a grid, the distance to the nearest of 50 charging stations. What is the most efficient approach?",
+      "options": [
+        "Run a BFS from every open cell",
+        "Run a separate BFS from each station and take the minimum per cell",
+        "Run DFS from each station",
+        "Run one BFS with all 50 stations in the queue at distance 0"
+      ],
+      "answer": 3,
+      "explanation": "Multi-source BFS starts every station at distance 0. Layers then grow from all stations at once, and each cell is claimed by the nearest one, in a single O(R × C) pass. Fifty separate BFS runs cost 50 times as much."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In a DFS of an undirected graph, node B has discovery/finish times 2/15 and node C has 6/7. What do these intervals tell you?",
+      "options": [
+        "C was discovered while B was still open, so C is a descendant of B in the DFS tree",
+        "B and C are in different connected components",
+        "C is closer to the start than B",
+        "B is a descendant of C"
+      ],
+      "answer": 0,
+      "explanation": "The interval [6, 7] sits inside [2, 15]. By the parenthesis property, nested intervals mean C was discovered and finished while B was on the recursion stack, so C is B's descendant. Intervals say nothing about BFS distance."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Counting connected components on 10 nodes with only 3 edges, how many traversals does the outer loop start, at minimum?",
+      "options": [
+        "3, one per edge",
+        "10, one per node",
+        "7, because each edge can merge at most two components into one",
+        "1, because one traversal covers the whole graph"
+      ],
+      "answer": 2,
+      "explanation": "Each traversal covers one component. With 10 nodes, each edge can reduce the number of components by at most 1, so 3 edges leave at least 10 − 3 = 7 components. The outer loop starts one traversal per component."
+    }
+  ]
+}

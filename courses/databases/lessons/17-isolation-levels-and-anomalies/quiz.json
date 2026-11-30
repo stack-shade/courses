@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "At PostgreSQL READ COMMITTED, two transactions each run UPDATE products SET qty = qty - 1 WHERE sku = 'A' at the same time, starting from qty = 10. What is qty after both commit?",
+      "options": [
+        "9, because both computed from 10",
+        "8, because the second UPDATE waits and then re-evaluates on the new version",
+        "One transaction fails with 40001",
+        "It depends on which one commits first"
+      ],
+      "answer": 1,
+      "explanation": "The second UPDATE waits for the first one's row lock, then applies qty - 1 to the committed value 9. Lost updates at READ COMMITTED need a separate read followed by a write of a constant."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You set a PostgreSQL transaction to READ UNCOMMITTED. What can it see?",
+      "options": [
+        "Uncommitted rows from other transactions",
+        "Only data committed before the transaction started",
+        "The same as READ COMMITTED: data committed before each statement began",
+        "Nothing; PostgreSQL rejects the level"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL accepts the name but treats it as READ COMMITTED, so dirty reads never happen. A snapshot fixed at the start of the transaction is REPEATABLE READ behaviour."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two transactions at PostgreSQL REPEATABLE READ each read a row with balance 100, then each set balance = 80. The first commits. What happens to the second?",
+      "options": [
+        "It fails with 'could not serialize access due to concurrent update'",
+        "It commits and the balance is 80, losing the first update",
+        "It commits and the balance is 60",
+        "It deadlocks with the first"
+      ],
+      "answer": 0,
+      "explanation": "Snapshot isolation applies first-committer-wins: the row changed after the second transaction's snapshot, so its UPDATE raises SQLSTATE 40001 and must be retried."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does snapshot isolation allow write skew?",
+      "options": [
+        "Because it permits dirty reads",
+        "Because it only takes a snapshot per statement",
+        "Because it does not take any locks",
+        "Because it only checks for conflicts between writes to the same row, and write skew writes different rows"
+      ],
+      "answer": 3,
+      "explanation": "Snapshot isolation detects write-write conflicts. In write skew each transaction writes a different row based on what it read, so no write conflict exists. Detecting it needs tracking of reads, as SSI does."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does PostgreSQL's SERIALIZABLE level do when it detects a dangerous pattern of read-write dependencies?",
+      "options": [
+        "Blocks the reading transaction until the writer commits",
+        "Aborts one transaction with SQLSTATE 40001, which the application should retry",
+        "Silently reorders the transactions",
+        "Escalates to a table lock"
+      ],
+      "answer": 1,
+      "explanation": "SSI never blocks reads; it records predicate locks and aborts a transaction when two consecutive read-write dependencies form. Blocking readers is how lock-based serializable implementations work."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Code on MySQL InnoDB at its default level runs a plain SELECT of qty = 10, then UPDATE ... SET qty = 9. Another transaction already committed qty = 9 in between. What happens?",
+      "options": [
+        "The UPDATE fails with a serialization error",
+        "The UPDATE blocks forever",
+        "The UPDATE succeeds and writes 9, so one decrement is lost",
+        "The SELECT would have returned 9 because InnoDB has no snapshots"
+      ],
+      "answer": 2,
+      "explanation": "InnoDB's plain SELECT is a consistent read from a snapshot, while UPDATE acts on the latest version without raising an error. Use SELECT ... FOR UPDATE or an atomic UPDATE to avoid the lost update."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A booking service checks for overlapping bookings with a SELECT, then inserts. Which fix prevents double booking without a retry loop?",
+      "options": [
+        "REPEATABLE READ",
+        "SELECT ... FOR UPDATE on the overlapping bookings",
+        "READ UNCOMMITTED",
+        "An exclusion constraint on room and time range"
+      ],
+      "answer": 3,
+      "explanation": "An EXCLUDE constraint is enforced on every insert regardless of isolation level. FOR UPDATE locks only rows that already exist, so two inserts into an empty slot both pass; REPEATABLE READ allows the write skew."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Berenson et al. (1995) is best known for showing what?",
+      "options": [
+        "That the ANSI phenomena are ambiguous, and that snapshot isolation is not serializable",
+        "That two-phase locking is always faster than snapshots",
+        "That READ COMMITTED prevents lost updates",
+        "How to implement SSI in PostgreSQL"
+      ],
+      "answer": 0,
+      "explanation": "The critique added dirty write, lost update and write skew to the list of phenomena and defined snapshot isolation, showing it allows write skew. SSI came later, from Cahill et al. in 2008."
+    }
+  ]
+}

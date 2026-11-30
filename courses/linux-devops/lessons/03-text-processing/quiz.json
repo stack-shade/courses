@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You want the 3 client IPs (field 1) with the most requests. Which pipeline is correct?",
+      "options": [
+        "cut -d' ' -f1 access.log | uniq -c | sort -rn | head -3",
+        "cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -3",
+        "sort access.log | head -3 | uniq -c",
+        "cut -d' ' -f1 access.log | sort -rn | head -3"
+      ],
+      "answer": 1,
+      "explanation": "uniq only merges adjacent duplicates, so the IPs must be sorted first. The first option counts runs in log order and gives wrong counts; the last option never counts at all."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`grep -c 500 access.log` returns a much higher number than the real count of HTTP 500 responses. What is the most likely cause?",
+      "options": [
+        "grep counts bytes instead of lines",
+        "The pattern also matches 500 inside sizes, times or IDs, such as 1500 or 0.500",
+        "grep -c counts every line in the file",
+        "grep ignores case by default"
+      ],
+      "answer": 1,
+      "explanation": "An unanchored pattern matches anywhere in the line. Anchor it on the surrounding characters, for example grep -c ' 500 ' or grep -E '\" 500 '."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does `awk '$9 >= 500 {c[$7]++} END {for (p in c) print c[p], p}' access.log` print?",
+      "options": [
+        "Every line whose status is at least 500",
+        "The total number of 5xx responses",
+        "For each path, how many responses had status 500 or above",
+        "The average response time per path"
+      ],
+      "answer": 2,
+      "explanation": "The pattern keeps 5xx lines, c[$7]++ counts them per path in an associative array, and END prints each path with its count."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A script runs `sed -i 's/^Port .*/Port 2222/' /etc/ssh/sshd_config` and the regex is wrong. What is the safest habit to prevent damage?",
+      "options": [
+        "Run sed with -n so nothing is written",
+        "Run the expression without -i first and read the output, or use -i.bak to keep a backup",
+        "Use grep -i instead",
+        "Add the g flag so it matches more lines"
+      ],
+      "answer": 1,
+      "explanation": "sed -i overwrites the file with no undo. A dry run shows the result, and -i.bak keeps the original as sshd_config.bak."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Your service logs one JSON object per line. Why is jq better than grep and cut for pulling out the latency field?",
+      "options": [
+        "jq is always faster than grep",
+        "grep cannot read files that contain braces",
+        "jq parses JSON, so it finds the field by name regardless of field order and spacing",
+        "cut cannot handle files larger than 1 GB"
+      ],
+      "answer": 2,
+      "explanation": "JSON field order and spacing are not fixed, so column-based tools break. jq parses the structure and selects fields by name, for example jq '.ms'."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "`sort` puts 10 before 9 in a list of response sizes. Which fix is correct?",
+      "options": [
+        "Use sort -n for numbers, or sort -h for sizes like 2K and 1G",
+        "Use sort -r",
+        "Use uniq before sort",
+        "Use LC_ALL=C sort"
+      ],
+      "answer": 0,
+      "explanation": "By default sort compares text character by character, so '1' sorts before '9'. -n compares numeric values; -h understands human-readable suffixes. LC_ALL=C changes collation, not numeric order."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "During a 5xx spike, all failures are POST /api/orders from many different clients and average 1.8 s, while successes take about 30 ms. What is the best next hypothesis?",
+      "options": [
+        "One client is sending malformed requests",
+        "The web server is out of disk space",
+        "DNS for the site is broken",
+        "A dependency of the order-creation path, such as the database, is slow or timing out"
+      ],
+      "answer": 3,
+      "explanation": "Many clients rule out a single bad caller, other endpoints work so the server is up, and slow failures on a write path point at a downstream dependency timing out."
+    }
+  ]
+}

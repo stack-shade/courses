@@ -9,12 +9,20 @@ Live at **https://stack-shade.github.io/courses/**. This repository holds severa
 | Course | Level | Contents | Status |
 |---|---|---|---|
 | [System Design: From First Principles to Production](courses/system-design/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 12 case studies, 8 labs, 4 projects | In review |
+| [Build LLM Apps: From API Call to Production Agent](courses/llm-apps/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 12 case studies, 10 labs, 4 projects | In review |
+| [Linux and DevOps for Developers: From Shell to Production](courses/linux-devops/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 8 case studies, 10 labs, 4 projects | In review |
+| [Databases in Depth: From SQL to Storage Engines](courses/databases/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 8 case studies, 10 labs, 4 projects | In review |
+| [Data Structures and Algorithms: Patterns for Interviews and Real Code](courses/dsa/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 6 case studies, 10 labs, 4 projects | In review |
 
 New courses go in their own `courses/<course-slug>/` folder.
 
 ## Start here
 
 - [System Design course](courses/system-design/README.md)
+- [Build LLM Apps course](courses/llm-apps/README.md)
+- [Linux and DevOps course](courses/linux-devops/README.md)
+- [Databases in Depth course](courses/databases/README.md)
+- [Data Structures and Algorithms course](courses/dsa/README.md)
 - [Course catalogue](courses/README.md)
 - [Product and multi-course plan](PLAN.md)
 - [Website and publishing](shared/publishing.md)

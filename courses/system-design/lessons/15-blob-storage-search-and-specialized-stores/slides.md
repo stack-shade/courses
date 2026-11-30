@@ -96,6 +96,28 @@ Multipart splits a large file into parts uploaded in parallel and then stitched 
 
 ---
 
+<!-- layout: anim -->
+# Multipart: retry a part, not the file
+```anim
+{
+  "type": "sequence",
+  "title": "A 2 GB upload in 16 MiB parts",
+  "participants": ["Client", "API", "Object storage"],
+  "messages": [
+    { "from": "API", "to": "Client", "label": "upload ID + signed part URLs", "caption": "The API signs about 120 part URLs." },
+    { "from": "Client", "to": "Object storage", "label": "PUT parts 1 to 4 in parallel", "caption": "Parts go straight to storage, four at a time." },
+    { "from": "Object storage", "to": "Client", "label": "part 3: connection reset", "caption": "Part 3 fails." },
+    { "from": "Client", "to": "Object storage", "label": "retry part 3 only", "caption": "Only 16 MiB is resent." },
+    { "from": "API", "to": "Object storage", "label": "complete multipart upload", "caption": "The API stitches the parts into one object." }
+  ]
+}
+```
+
+???
+The API hands the client an upload ID and a signed URL for each sixteen mebibyte part, about one hundred and twenty for two gigabytes. The client uploads four parts at a time directly to storage. When part three fails, only that part is sent again. Finally the API issues the complete call and storage joins the parts into one object.
+
+---
+
 <!-- layout: diagram -->
 # Media pipeline states
 ```mermaid
@@ -139,6 +161,26 @@ gradient  -> 1, 2
 
 ???
 Analysis lowercases and stems the text, so explained becomes explain. Each term has a sorted postings list. A query intersects lists by walking them in step. Positions let you check phrases, and BM25 ranks the matches.
+
+---
+
+<!-- layout: anim -->
+# Answering a query from postings
+```anim
+{
+  "type": "table",
+  "title": "Postings from the three example documents",
+  "columns": ["term", "doc IDs"],
+  "frames": [
+    { "rows": [["descent", "1, 2"], ["explain", "1, 3"], ["gradient", "1, 2"], ["regression", "3"]], "caption": "Four terms and their sorted postings lists." },
+    { "rows": [["descent", "1, 2"], ["explain", "1, 3"], ["gradient", "1, 2"], ["regression", "3"]], "highlightRows": [0, 2], "caption": "gradient descent: intersect [1, 2] with [1, 2] to get docs 1 and 2." },
+    { "rows": [["descent", "1, 2"], ["explain", "1, 3"], ["gradient", "1, 2"], ["regression", "3"]], "highlightRows": [1, 3], "caption": "explained AND regression: [1, 3] meets [3], so only doc 3." }
+  ]
+}
+```
+
+???
+Here are four terms from our three documents, each with a sorted list of doc IDs. For gradient descent we fetch two lists and intersect them, which gives docs one and two. For explained and regression, analysis first turns explained into explain, and the intersection is doc three. The engine never reads a document to find matches.
 
 ---
 

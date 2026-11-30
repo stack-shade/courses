@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You have a clever idea for a problem but no working solution yet. According to the method, what should you do first?",
+      "options": [
+        "Code the clever idea and debug it until it passes",
+        "Write a correct brute force and state its complexity",
+        "Look for a library function that solves it",
+        "Optimise the clever idea before coding it"
+      ],
+      "answer": 1,
+      "explanation": "A correct brute force gives you something to submit, a clear view of the wasted work, and an oracle to test the clever idea against. Coding the clever idea first leaves you with nothing to check it against if it is subtly wrong."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "For the buy-once, sell-later problem, why does max(prices) - min(prices) fail?",
+      "options": [
+        "It is too slow for large inputs",
+        "It fails when all prices are equal",
+        "It ignores that the sale must come after the purchase",
+        "It cannot handle an empty list"
+      ],
+      "answer": 2,
+      "explanation": "When the maximum comes before the minimum, as in [9, 5, 1, 1], the shortcut reports 8 but no legal trade makes money, so the answer is 0. The shortcut is O(n), so speed is not the problem."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An input can have up to 3,000 items. Which approach is the most reasonable first target?",
+      "options": [
+        "O(n²), about 9 million steps, is usually acceptable",
+        "Only O(log n) will pass",
+        "O(2ⁿ) is fine because n is small",
+        "O(n³) is fine because Python is fast"
+      ],
+      "answer": 0,
+      "explanation": "3,000 squared is 9 million simple steps, which runs in well under a few seconds even in Python. O(n³) would be 2.7 × 10¹⁰ steps, far too many, and 2³⁰⁰⁰ is astronomically large."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In the one-pass solution, what fact does the loop invariant state at the start of day j?",
+      "options": [
+        "best is the profit of selling on day j",
+        "lowest is the cheapest price among days 0 to j - 1, and best is the best profit using only those days",
+        "lowest is the cheapest price in the whole list",
+        "best equals prices[j] - prices[0]"
+      ],
+      "answer": 1,
+      "explanation": "The invariant describes what the variables hold given only the days already seen. That is what makes the comparison on day j correct. The cheapest price in the whole list is not known until the end, and using it would allow buying after selling."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does a stress test use small random inputs, such as 4 values between 1 and 9?",
+      "options": [
+        "Small inputs run faster in the fast solution",
+        "Large inputs never expose bugs",
+        "The judge only uses small inputs",
+        "The brute force oracle stays fast, collisions and ties are common, and a failing case is short enough to trace by hand"
+      ],
+      "answer": 3,
+      "explanation": "Small inputs keep the quadratic oracle cheap, a narrow value range makes duplicates and ties likely, and a four-item failing case is easy to debug. Large inputs still matter, but for performance, not as the main correctness check."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A contains-duplicate solution uses `for j in range(i, n)` instead of `range(i + 1, n)`. What happens?",
+      "options": [
+        "It misses duplicates at the end of the list",
+        "It runs out of range and crashes",
+        "Every non-empty list is reported as containing a duplicate",
+        "Nothing changes; the extra comparison is harmless"
+      ],
+      "answer": 2,
+      "explanation": "When j equals i, the code compares a value with itself, which is always equal. This off-by-one error turns every non-empty input into True. An edge-case test like [5] catches it immediately."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You must check whether any value repeats in 10⁵ integers and you may not use extra memory proportional to n. Which approach fits best?",
+      "options": [
+        "Sort the list in place with nums.sort(), then compare neighbours",
+        "Add each value to a set and check membership",
+        "Compare every pair",
+        "Build a dictionary of counts"
+      ],
+      "answer": 0,
+      "explanation": "Sorting in place takes O(n log n) time and avoids a second list or set (Python's sort may still use some temporary space while merging). The set and dictionary both use O(n) memory. Comparing every pair is O(n²), about 5 × 10⁹ comparisons here."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In an interview, which order of talking points is strongest?",
+      "options": [
+        "Code immediately, then explain if asked",
+        "State the optimal complexity, then code",
+        "Ask about edge cases only after coding",
+        "Restate and ask about constraints, give a brute force with complexity, name the waste, propose the fix, code, then trace a test"
+      ],
+      "answer": 3,
+      "explanation": "Interviewers assess the path as well as the answer. Restating catches misunderstandings early, the brute force shows a correct baseline, and naming the waste shows how you found the optimisation rather than recalling it."
+    }
+  ]
+}

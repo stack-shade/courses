@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A VM with a 500 GB block volume is stopped for the whole month. Using hypothetical prices of $0.20 per VM-hour and $0.08 per GB-month, roughly what does it cost?",
+      "options": [
+        "$0, because the VM is stopped",
+        "$146 for compute and $40 for storage",
+        "$40, because the volume is still allocated even though the VM is not running",
+        "$146, because stopped VMs are billed as if running"
+      ],
+      "answer": 2,
+      "explanation": "Compute is billed while the VM runs, but block storage is billed by allocated size whether or not anything uses it: 500 × $0.08 = $40. Forgotten volumes are a classic idle cost."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A CI pipeline needs to push images and update one service. Which setup follows least privilege best?",
+      "options": [
+        "An administrator access key stored as a CI secret and rotated yearly",
+        "OIDC federation to assume a role that can only push to one image repository and update that one service",
+        "A personal access key of the team lead, so actions are traceable",
+        "A role with read-only access to everything plus write access to everything in the production account"
+      ],
+      "answer": 1,
+      "explanation": "Federation gives short-lived credentials with no stored key, and the role allows only the needed actions. Rotating an admin key still leaves broad rights; a personal key ties automation to a human."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A policy allows s3:GetObject on a bucket, and a separate organisation guardrail explicitly denies all access from outside the company network. A request comes from outside. What happens?",
+      "options": [
+        "Denied, because an explicit deny overrides any allow",
+        "Allowed, because the allow is more specific",
+        "Allowed, because the request is read-only",
+        "It depends on which policy was created last"
+      ],
+      "answer": 0,
+      "explanation": "In the common evaluation model an explicit deny always wins, and without a matching allow the default is deny. Specificity and creation order do not matter."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which workload is the worst fit for spot or preemptible capacity?",
+      "options": [
+        "A CI runner pool",
+        "Image thumbnail workers that read from a queue",
+        "A nightly report job that checkpoints its progress",
+        "The single primary database for the shop"
+      ],
+      "answer": 3,
+      "explanation": "Spot can be reclaimed with seconds to minutes of notice. Stateless or restartable work loses little; a single primary database would go down at an unpredictable moment."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Production steadily runs 10 VMs all year and peaks at 16 for a few hours on weekdays. How should you buy compute?",
+      "options": [
+        "Commit to 16 VMs for 3 years",
+        "Commit to about 10 VMs for the steady base and run the peak on demand or spot",
+        "Run all 16 on spot",
+        "Run everything on demand, because commitments are always risky"
+      ],
+      "answer": 1,
+      "explanation": "Commit only to the floor you are sure to use; unused commitment is still paid. The peak is a few hours a day, so on-demand or spot capacity fits it better."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your app servers in private subnets pull 10 TB a month of container images and object storage data through a NAT gateway. What is the likely cost fix?",
+      "options": [
+        "Give each app server a public IP so traffic bypasses the NAT",
+        "Move the app servers to a public subnet",
+        "Reach the registry and object storage through private endpoints where your provider offers them",
+        "Increase the size of the NAT gateway"
+      ],
+      "answer": 2,
+      "explanation": "NAT gateways usually charge per GB processed. Private endpoints keep provider traffic off the NAT path. Public IPs or public subnets would cut that charge but expose every server to the internet."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why is object storage a poor place for a database's data files?",
+      "options": [
+        "It is less durable than block storage",
+        "It can only store files under 1 MB",
+        "It is always more expensive per GB",
+        "It is reached over HTTP by key and does not support in-place edits, appends or locks like a filesystem"
+      ],
+      "answer": 3,
+      "explanation": "Databases need a block device or filesystem with in-place writes and locking. Object storage is very durable and cheap per GB, which makes it right for backups, not live data files."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A staging environment of 8 VMs runs all month on demand at a hypothetical $0.20 per hour. About how much do you save by running it only 50 hours a week?",
+      "options": [
+        "About $820 a month",
+        "About $350 a month",
+        "About $1,170 a month",
+        "Nothing, because on-demand is billed monthly"
+      ],
+      "answer": 0,
+      "explanation": "Always on: 8 × 0.20 × 730 = $1,168. At 50 of 168 hours, you pay about 30%: roughly $348. The saving is about $820 a month."
+    }
+  ]
+}

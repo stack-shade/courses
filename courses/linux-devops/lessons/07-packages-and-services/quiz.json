@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You edit `/etc/systemd/system/orders.service` to add `MemoryMax=512M` and run `systemctl restart orders`. The limit does not apply. What did you forget?",
+      "options": [
+        "`systemctl enable orders`",
+        "`systemctl daemon-reload`",
+        "`journalctl --flush`",
+        "Rebooting the server"
+      ],
+      "answer": 1,
+      "explanation": "systemd caches unit files. After editing one you must run daemon-reload so it rereads them; until then it uses the old definition and warns that the file changed on disk. enable only affects boot."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which pair of directives makes systemd start PostgreSQL and wait for it before starting your app?",
+      "options": [
+        "`After=postgresql.service` only",
+        "`Wants=postgresql.service` only",
+        "`Wants=postgresql.service` and `After=postgresql.service`",
+        "`WantedBy=postgresql.service`"
+      ],
+      "answer": 2,
+      "explanation": "Wants= pulls the dependency into the start transaction and After= orders it. With only Wants= both start in parallel; with only After= the database is not started unless something else starts it. WantedBy= belongs in [Install] and controls enable."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A service with `Restart=on-failure` is stopped with `sudo systemctl stop app`. What does systemd do?",
+      "options": [
+        "Sends SIGTERM, waits up to TimeoutStopSec, sends SIGKILL if needed, and does not restart it",
+        "Restarts it after RestartSec because the process exited",
+        "Sends SIGKILL immediately",
+        "Marks it failed with start-limit-hit"
+      ],
+      "answer": 0,
+      "explanation": "An explicit stop is not a failure, so on-failure does not restart. The stop sequence is SIGTERM to the unit's cgroup, then SIGKILL after TimeoutStopSec (90 s by default)."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A server rebooted unexpectedly overnight. `journalctl -b -1` prints 'Specifying boot ID or boot offset has no effect, no persistent journal was found.' What is the likely cause?",
+      "options": [
+        "The journal was rate limited",
+        "You are not in the systemd-journal group",
+        "The previous boot's logs were vacuumed by SystemMaxUse",
+        "The journal is volatile, stored under /run, so the previous boot's logs were lost"
+      ],
+      "answer": 3,
+      "explanation": "With volatile storage, or auto without /var/log/journal, logs live in memory and vanish at reboot. Create /var/log/journal or set Storage=persistent. Missing group membership would hide system logs but not stop journalctl from finding the files."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "On a Fedora server, which command tells you which package installed `/usr/bin/curl`?",
+      "options": [
+        "`dpkg -S /usr/bin/curl`",
+        "`rpm -qf /usr/bin/curl`",
+        "`dnf versionlock list curl`",
+        "`which curl`"
+      ],
+      "answer": 1,
+      "explanation": "rpm -qf queries the RPM database for the package owning a file. dpkg -S is the Debian and Ubuntu equivalent and does not apply on Fedora. which only finds the path."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why should you avoid editing `/usr/lib/systemd/system/nginx.service` to change a setting?",
+      "options": [
+        "systemd ignores that directory",
+        "It requires a reboot to take effect",
+        "The next package upgrade can overwrite it; use `systemctl edit nginx` to create a drop-in in /etc instead",
+        "Only root can read it"
+      ],
+      "answer": 2,
+      "explanation": "Files under /usr/lib belong to the package. A drop-in in /etc/systemd/system/nginx.service.d/ overrides only the directives you set and survives upgrades."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your unit sets `ProtectSystem=strict` and the app fails writing `/var/lib/orders/cache.db` with 'Read-only file system'. What is the cleanest fix?",
+      "options": [
+        "Add `StateDirectory=orders` so systemd creates a writable /var/lib/orders for the service",
+        "Remove `ProtectSystem=strict`",
+        "Run the service as root",
+        "Mount /var with the rw option"
+      ],
+      "answer": 0,
+      "explanation": "ProtectSystem=strict makes the whole filesystem read-only for the service except allowed paths. StateDirectory= (or ReadWritePaths=) opens just the directory the app needs. Removing the sandbox or running as root throws away the protection."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You need errors from both nginx and your app between 14:00 and 14:10 today, interleaved by time. Which command?",
+      "options": [
+        "`journalctl -u nginx && journalctl -u app`",
+        "`journalctl -k --since 14:00`",
+        "`grep error /var/log/syslog`",
+        "`journalctl -u nginx -u app --since 14:00 --until 14:10 -p err`"
+      ],
+      "answer": 3,
+      "explanation": "Several -u filters are combined and the output is merged by time; -p err keeps error priority and worse. Running two commands loses the interleaving, -k shows only kernel messages, and /var/log/syslog may not exist on Fedora or RHEL."
+    }
+  ]
+}

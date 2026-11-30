@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "The customers table has 5 rows, and one has a NULL city. `WHERE city = 'Pune'` returns 2 rows and `WHERE city <> 'Pune'` returns 2 rows. Why don't they add up to 5?",
+      "options": [
+        "The NULL row matches both conditions and is deduplicated",
+        "For the NULL row both comparisons are unknown, and WHERE keeps only rows where the condition is true",
+        "<> ignores rows with empty strings",
+        "One row is locked by another transaction"
+      ],
+      "answer": 1,
+      "explanation": "Comparing NULL with anything gives unknown, and WHERE treats unknown like false. So the NULL row is in neither result. Add OR city IS NULL to include it."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In PostgreSQL, `SELECT price * 1.2 AS gross FROM products WHERE gross > 50` fails. Which fix is correct and portable?",
+      "options": [
+        "Quote the alias: WHERE \"gross\" > 50",
+        "Move the condition to ORDER BY",
+        "Repeat the expression: WHERE price * 1.2 > 50",
+        "Add DISTINCT so the alias is computed first"
+      ],
+      "answer": 2,
+      "explanation": "Logically, WHERE runs before SELECT creates the alias, so the alias does not exist yet. Repeating the expression (or wrapping the query in a subquery) works everywhere. SQLite happens to accept the alias, which is not portable."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does `WHERE status <> 'cancelled' AND customer_id = 1 OR customer_id = 4` return on the shop data?",
+      "options": [
+        "Non-cancelled orders for customers 1 and 4",
+        "Only customer 1's orders",
+        "No rows, because the conditions conflict",
+        "Customer 1's non-cancelled orders plus every order of customer 4, including cancelled ones"
+      ],
+      "answer": 3,
+      "explanation": "AND binds tighter than OR, so it reads as (not cancelled AND customer 1) OR customer 4. Customer 4's cancelled order 105 is included. Use parentheses or customer_id IN (1, 4)."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An API pages through orders with `ORDER BY order_date LIMIT 20 OFFSET n`. Users report the same order on two pages. What is the most likely cause?",
+      "options": [
+        "Many orders share a date, so the sort is not unique and tied rows can come back in a different order on each query",
+        "OFFSET skips rows randomly",
+        "LIMIT is applied before ORDER BY",
+        "The primary key index is corrupt"
+      ],
+      "answer": 0,
+      "explanation": "With ties in the sort key, the database may order tied rows differently between queries. Adding a unique tiebreaker such as order_id makes the order deterministic. LIMIT is logically applied after ORDER BY."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "`created_at` is a timestamp. Which filter returns every row from 7 March 2026?",
+      "options": [
+        "created_at = '2026-03-07'",
+        "created_at >= '2026-03-07' AND created_at < '2026-03-08'",
+        "created_at BETWEEN '2026-03-07' AND '2026-03-07'",
+        "created_at LIKE '2026-03-07%'"
+      ],
+      "answer": 1,
+      "explanation": "A half-open range covers the whole day. The BETWEEN and = versions only match midnight exactly, and in PostgreSQL LIKE does not work on a timestamp unless you cast it to text, which also prevents a normal index from helping."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A sort of customers by city ascending puts Chen (NULL city) last in PostgreSQL. Where does SQLite put Chen for the same query?",
+      "options": [
+        "Last, the same as PostgreSQL",
+        "SQLite raises an error for NULL in ORDER BY",
+        "First, because SQLite sorts NULL before other values in ascending order",
+        "SQLite removes NULL rows from sorted output"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL treats NULL as larger than any value, so it is last in ascending order. SQLite and MySQL put NULL first. Use NULLS FIRST or NULLS LAST (PostgreSQL, and SQLite 3.30+) when the position matters."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which statement about keys is true?",
+      "options": [
+        "A table can have several unique constraints but only one primary key, and the primary key cannot be NULL",
+        "A foreign key must refer to a column in a different table",
+        "A primary key must be a single column",
+        "A unique constraint forbids NULL values"
+      ],
+      "answer": 0,
+      "explanation": "There is one primary key per table, and it is implicitly NOT NULL. Primary keys can span several columns (order_items uses two), foreign keys can point at the same table (referred_by), and unique constraints allow NULLs by default."
+    }
+  ]
+}

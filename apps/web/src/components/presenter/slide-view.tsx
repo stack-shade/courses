@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { parseInline } from "@/lib/content/inline";
 import type { Slide } from "@/lib/content/slides";
+import { AnimStage } from "../anim/anim-figure";
 
 export type DiagramMap = Record<string, { light: string; dark: string } | null>;
 
@@ -20,11 +21,49 @@ export function Inline({ text }: { text: string }) {
   );
 }
 
+/**
+ * Count a bold number up from zero ("10,000 QPS", "95%", "1.2 s"): the first
+ * number in the text animates, the rest stays. Only on the live slide.
+ */
+function CountUp({ value, isAnimated }: { value: string; isAnimated: boolean }) {
+  const m = value.match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)(.*)$/s);
+  const target = m ? Number(m[2].replace(/,/g, "")) : NaN;
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isAnimated || !Number.isFinite(target) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    const dur = 400;
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setShown(t >= 1 ? null : target * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isAnimated, target]);
+  if (!m || shown === null) return <>{value}</>;
+  const decimals = m[2].split(".")[1]?.length ?? 0;
+  const formatted = shown.toLocaleString("en", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: m[2].includes(","),
+  });
+  return (
+    <>
+      {m[1]}
+      {formatted}
+      {m[3]}
+    </>
+  );
+}
+
 function Bullets({ items }: { items: string[] }) {
   return (
     <ul className="ss-slide-bullets" data-dense={items.length > 5 ? "true" : undefined}>
       {items.map((b, i) => (
-        <li key={i}>
+        <li key={i} style={{ "--i": i } as React.CSSProperties}>
           <Inline text={b} />
         </li>
       ))}
@@ -32,7 +71,7 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-function Body({ slide, diagrams }: { slide: Slide; diagrams: DiagramMap }) {
+function Body({ slide, diagrams, animStep, animPrev, isAnimated }: { slide: Slide; diagrams: DiagramMap; animStep?: number; animPrev?: number; isAnimated: boolean }) {
   const title = (
     <h2 className="ss-slide-title">
       <Inline text={slide.title} />
@@ -76,8 +115,10 @@ function Body({ slide, diagrams }: { slide: Slide; diagrams: DiagramMap }) {
           {title}
           <section className="ss-slide-numbers" data-count={slide.numbers.length}>
             {slide.numbers.map((n, i) => (
-              <figure key={i} className="ss-slide-number">
-                <strong className="ss-slide-number-value">{n.value}</strong>
+              <figure key={i} className="ss-slide-number" style={{ "--i": i } as React.CSSProperties}>
+                <strong className="ss-slide-number-value">
+                  <CountUp value={n.value} isAnimated={isAnimated} />
+                </strong>
                 <p className="ss-slide-number-label">
                   <Inline text={n.label} />
                 </p>
@@ -125,6 +166,22 @@ function Body({ slide, diagrams }: { slide: Slide; diagrams: DiagramMap }) {
         </>
       );
     }
+    case "anim":
+      return (
+        <>
+          {title}
+          {slide.anim ? (
+            <AnimStage spec={slide.anim} step={animStep} prev={animPrev} isAnimated={isAnimated} />
+          ) : (
+            <p className="ss-slide-lead">Animation missing.</p>
+          )}
+          {slide.lines[0] && (
+            <p className="ss-slide-caption ss-slide-anim-note">
+              <Inline text={slide.lines[0]} />
+            </p>
+          )}
+        </>
+      );
     case "code":
       return (
         <>
@@ -148,7 +205,7 @@ function Body({ slide, diagrams }: { slide: Slide; diagrams: DiagramMap }) {
           {title}
           <ol className="ss-slide-options">
             {slide.options.map((o, i) => (
-              <li key={i} className="ss-slide-option" data-correct={o.correct ? "true" : "false"}>
+              <li key={i} className="ss-slide-option" data-correct={o.correct ? "true" : "false"} style={{ "--i": i } as React.CSSProperties}>
                 <span className="ss-slide-option-letter">{String.fromCharCode(65 + i)}</span>
                 <span>
                   <Inline text={o.text} />
@@ -178,6 +235,9 @@ export function SlideView({
   diagrams,
   isRevealed = false,
   hasChrome = true,
+  isAnimated = false,
+  animStep,
+  animPrev,
 }: {
   slide: Slide;
   total: number;
@@ -185,16 +245,22 @@ export function SlideView({
   diagrams: DiagramMap;
   isRevealed?: boolean;
   hasChrome?: boolean;
+  /** The live slide: entrance transitions, count-up numbers and anim motion. */
+  isAnimated?: boolean;
+  /** Current step of an `anim` slide; undefined shows the final frame (overview, print). */
+  animStep?: number;
+  animPrev?: number;
 }) {
   return (
     <section
       className="ss-slide"
       data-layout={slide.layout}
+      data-animated={isAnimated ? "true" : undefined}
       data-revealed={isRevealed ? "true" : undefined}
       aria-roledescription="slide"
       aria-label={`Slide ${slide.index + 1} of ${total}: ${slide.title}`}>
       <article className="ss-slide-inner">
-        <Body slide={slide} diagrams={diagrams} />
+        <Body slide={slide} diagrams={diagrams} animStep={animStep} animPrev={animPrev} isAnimated={isAnimated} />
       </article>
       {hasChrome && (
         <>

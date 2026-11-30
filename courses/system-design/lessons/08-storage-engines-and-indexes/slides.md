@@ -105,6 +105,28 @@ With about sixty-four rows per leaf and four hundred keys per internal page, a b
 
 ---
 
+<!-- layout: anim -->
+# Building the tree from the leaves up
+
+```anim
+{
+  "type": "table",
+  "title": "B-tree levels for 1 billion rows",
+  "columns": ["Level", "Pages"],
+  "frames": [
+    { "rows": [["Leaves", "15.6 M"]], "caption": "64 rows per 8 KB leaf: about 15.6 million leaves." },
+    { "rows": [["Leaves", "15.6 M"], ["Internal", "39,000"]], "highlight": [[1, 1]], "caption": "400 keys per internal page divides by 400." },
+    { "rows": [["Leaves", "15.6 M"], ["Internal", "39,000"], ["Internal", "98"]], "highlight": [[2, 1]], "caption": "Divide by 400 again: about 98 pages." },
+    { "rows": [["Leaves", "15.6 M"], ["Internal", "39,000"], ["Internal", "98"], ["Root", "1"]], "highlightRows": [3], "caption": "One root: 4 levels, about 320 MB above the leaves." }
+  ]
+}
+```
+
+???
+We build the tree bottom up. A billion rows at sixty-four per page need about 15.6 million leaves. Each internal level divides by four hundred: thirty-nine thousand pages, then ninety-eight, then one root. Everything above the leaves is about 320 megabytes, so it stays in memory and a lookup costs one disk read.
+
+---
+
 <!-- layout: bullets -->
 # B-tree costs
 - Reads: about **1 disk read**, fast range scans
@@ -152,6 +174,27 @@ An LSM-tree buffers writes in memory, flushes them as immutable sorted files, an
 
 ???
 These are illustrative estimates for one billion hundred-byte keys. The LSM writes much less and stores more compactly. It pays with memory for Bloom filters, background compaction, and range scans that must merge about nine sorted runs.
+
+---
+
+<!-- layout: anim -->
+# The event store's disk writes
+
+```anim
+{
+  "type": "bars",
+  "title": "Device writes for 2 MB/s of data",
+  "unit": "MB/s",
+  "frames": [
+    { "bars": [{ "label": "App data", "value": 2 }], "caption": "The application writes 2 MB/s." },
+    { "bars": [{ "label": "App data", "value": 2 }, { "label": "B-tree worst", "value": 160 }, { "label": "B-tree seen", "value": 100 }], "highlight": ["B-tree seen"], "caption": "Page rewrites push the B-tree to 100 MB/s, worst case 160." },
+    { "bars": [{ "label": "App data", "value": 2 }, { "label": "B-tree worst", "value": 160 }, { "label": "B-tree seen", "value": 100 }, { "label": "LSM typical", "value": 30 }, { "label": "LSM worst", "value": 66 }], "highlight": ["LSM typical", "LSM worst"], "caption": "Leveled LSM: about 30 to 66 MB/s." }
+  ]
+}
+```
+
+???
+The application only writes two megabytes per second. On a B-tree, each random small change can flush a whole eight kilobyte page, so the worst case is about 160 megabytes per second, and we observed 100. A leveled LSM with fifteen to thirty-three times amplification writes about 30 to 66, which is why it suits this workload.
 
 ---
 

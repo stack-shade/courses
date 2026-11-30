@@ -15,6 +15,13 @@ export function GET() {
     "",
   ];
   const catalog = getCatalog();
+  lines.push("## Courses", "");
+  for (const course of courseSlugs()) {
+    const o = getOutline(course);
+    const ready = o.lessons.filter((l) => l.available).length;
+    lines.push(`- [${o.json.title}](${absoluteUrl(paths.course(course))}): ${o.json.tagline} ${ready} of ${o.lessons.length} lessons published.`);
+  }
+  lines.push(`- [Search](${absoluteUrl(paths.search())}) across every course`, `- [Sitemap](${absoluteUrl("/sitemap.xml")})`, "");
   for (const course of courseSlugs()) {
     const o = getOutline(course);
     const entry = catalog.courses.find((c) => c.slug === course);

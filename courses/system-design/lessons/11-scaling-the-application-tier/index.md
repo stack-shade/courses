@@ -199,6 +199,23 @@ Fixes, in rough order:
 
 Thread pools fail the same way. Suppose an instance has 50 worker threads and normally runs 8 requests at once. A downstream payment service slows from 100 ms to 3 s. By Little's law, in-flight requests jump to 80 req/s × 3 s = 240. All 50 threads are now stuck waiting on payments. Requests that never touch payments, such as browsing the catalogue, queue behind them. Health checks queue too, fail, and the load balancer removes the instance. Its traffic moves to the others, which fail the same way.
 
+```anim
+{
+  "type": "bars",
+  "title": "In-flight requests against 50 worker threads at 80 req/s",
+  "unit": "requests",
+  "max": 240,
+  "frames": [
+    { "bars": [{ "label": "Worker threads", "value": 50 }, { "label": "In flight", "value": 8 }], "caption": "Payments take 100 ms: 80 × 0.1 = 8 requests in flight." },
+    { "bars": [{ "label": "Worker threads", "value": 50 }, { "label": "In flight", "value": 40 }], "caption": "Payments slow to 500 ms: 40 in flight, still under 50 threads." },
+    { "bars": [{ "label": "Worker threads", "value": 50 }, { "label": "In flight", "value": 80 }], "highlight": ["In flight"], "caption": "At 1 s, 80 in flight exceeds the pool and requests start to queue." },
+    { "bars": [{ "label": "Worker threads", "value": 50 }, { "label": "In flight", "value": 240 }], "highlight": ["In flight"], "caption": "At 3 s, 240 in flight: every thread waits and health checks queue." }
+  ]
+}
+```
+
+Notice that traffic stays at 80 req/s throughout; latency alone pushes in-flight work past the pool.
+
 ```mermaid
 sequenceDiagram
   participant LB as Load balancer
@@ -242,6 +259,25 @@ A ticketing service expects a peak of 6,000 req/s when a popular event goes on s
 **Step 7: protect against a slow dependency.** Give the payment client its own pool of 10 threads and a 2-second timeout. If payments slow down, at most 10 threads wait; browsing and search keep working.
 
 The result: 75 instances, 300 pooled client connections funnelled into about 64 database connections, and a clear rule for when each limit bites.
+
+```anim
+{
+  "type": "table",
+  "title": "Sizing the ticketing fleet step by step",
+  "columns": ["quantity", "calculation", "result"],
+  "frames": [
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"]], "highlightRows": [0], "caption": "Four vCPUs at 20 ms of CPU each cap one instance at 200 req/s." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"]], "highlightRows": [1], "caption": "Plan at 60% CPU: 120 req/s per instance." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"], ["peak need", "6,000 / 120", "50 instances"]], "highlightRows": [2], "caption": "Peak traffic needs 50 instances." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"], ["peak need", "6,000 / 120", "50 instances"], ["survive a zone loss", "3 zones × 25", "75 instances"]], "highlightRows": [3], "caption": "Two zones must hold 50, so run 25 per zone, 75 in total." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"], ["peak need", "6,000 / 120", "50 instances"], ["survive a zone loss", "3 zones × 25", "75 instances"], ["in flight each", "80 req/s × 0.05 s", "4 requests"]], "highlightRows": [4], "caption": "Each instance sees 80 req/s, so only 4 requests are in flight." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"], ["peak need", "6,000 / 120", "50 instances"], ["survive a zone loss", "3 zones × 25", "75 instances"], ["in flight each", "80 req/s × 0.05 s", "4 requests"], ["busy DB connections", "6,000 × 0.008 s", "48"]], "highlightRows": [5], "caption": "Across the fleet only 48 connections are busy on average." },
+    { "rows": [["ceiling", "4 × 1,000 / 20 ms", "200 req/s"], ["plan at 60% CPU", "200 × 0.6", "120 req/s"], ["peak need", "6,000 / 120", "50 instances"], ["survive a zone loss", "3 zones × 25", "75 instances"], ["in flight each", "80 req/s × 0.05 s", "4 requests"], ["busy DB connections", "6,000 × 0.008 s", "48"], ["client connections", "75 × pool of 4", "300"]], "highlightRows": [6], "caption": "Pools of 4 give 300 client connections, which the pooler maps to 64." }
+  ]
+}
+```
+
+Notice that the 75-instance fleet, not the 50-instance peak need, sets the 300 client connections.
 
 ## Trade-offs and failure modes
 

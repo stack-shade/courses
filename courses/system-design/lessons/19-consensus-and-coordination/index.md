@@ -95,6 +95,36 @@ A node grants its vote if it has not already voted in this term and the candidat
 
 A candidate with votes from a majority becomes leader and starts sending heartbeats. If the vote splits and nobody wins, candidates time out and try again with a higher term. Raft makes split votes rare by **randomising election timeouts**; the paper suggests choosing them from a range such as 150 to 300 ms, so one node usually times out first and wins before others start.
 
+```anim
+{
+  "type": "graph",
+  "title": "Raft elects a new leader",
+  "nodes": [
+    {"id": "s1", "label": "S1", "col": 0, "row": 0},
+    {"id": "s2", "label": "S2", "col": 4, "row": 0},
+    {"id": "s3", "label": "S3", "col": 2, "row": 2},
+    {"id": "s4", "label": "S4", "col": 0, "row": 4},
+    {"id": "s5", "label": "S5", "col": 4, "row": 4}
+  ],
+  "edges": [
+    {"from": "s1", "to": "s3", "label": "heartbeat"},
+    {"from": "s3", "to": "s2", "label": "RequestVote"},
+    {"from": "s3", "to": "s4", "label": "RequestVote"},
+    {"from": "s3", "to": "s5", "label": "RequestVote"}
+  ],
+  "frames": [
+    {"active": ["s1", "s3"], "edges": [["s1", "s3"]], "status": {"s1": "leader t1", "s2": "follower", "s3": "follower", "s4": "follower", "s5": "follower"}, "caption": "S1 leads term 1 and sends heartbeats to the followers."},
+    {"muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "follower", "s4": "follower", "s5": "follower"}, "caption": "S1 crashes, so the heartbeats stop."},
+    {"active": ["s3"], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "candidate t2", "s4": "follower", "s5": "follower"}, "caption": "S3's randomised timeout fires first; it moves to term 2 and votes for itself."},
+    {"active": ["s3", "s2", "s4", "s5"], "edges": [["s3", "s2"], ["s3", "s4"], ["s3", "s5"]], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "candidate t2", "s4": "follower", "s5": "follower"}, "caption": "S3 sends RequestVote to every other node."},
+    {"active": ["s3", "s2", "s4"], "edges": [["s3", "s2"], ["s3", "s4"]], "muted": ["s1"], "status": {"s1": "crashed", "s2": "votes S3", "s3": "candidate t2", "s4": "votes S3", "s5": "follower"}, "caption": "S2 and S4 grant their votes: with its own, S3 has 3 of 5."},
+    {"active": ["s3"], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "leader t2", "s4": "follower", "s5": "follower"}, "caption": "A majority makes S3 leader of term 2, and it starts heartbeats."}
+  ]
+}
+```
+
+Notice that S3 needs only 3 of 5 votes, so S1 and S5 play no part in the decision.
+
 Raft's timing requirement is: broadcast time ≪ election timeout ≪ mean time between failures. Too short causes needless elections; too long slows failover. etcd, for example, defaults to a 100 ms heartbeat interval and a 1,000 ms election timeout, and its documentation explains how to tune both for higher-latency networks.
 
 ## Raft: log replication and the commit rule
@@ -141,6 +171,24 @@ Why the second condition? Entries from earlier terms can be on a majority and st
 4. Term 5: S5 can still win an election: its last entry has term 3, newer than term 2, so S2, S3 and S4 vote for it. It then overwrites index 2 with B on everyone. A, "committed", is gone.
 
 With the real rule, S1 in term 4 does not count replicas of A. It must first get an entry of its own term 4, at index 3, onto a majority. Once that happens, a majority's last entry has term 4, so S5 (last term 3) can no longer win, and A at index 2 is committed indirectly as part of the prefix.
+
+```anim
+{
+  "type": "table",
+  "title": "Why old-term entries are not counted",
+  "columns": ["Node", "Index 2", "Index 3"],
+  "frames": [
+    {"rows": [["S1", "A (t2)", "-"], ["S2", "A (t2)", "-"], ["S3", "-", "-"], ["S4", "-", "-"], ["S5", "-", "-"]], "highlight": [[0, 1], [1, 1]], "caption": "Term 2: leader S1 writes A at index 2, copies it to S2, then crashes."},
+    {"rows": [["S1", "A (t2)", "-"], ["S2", "A (t2)", "-"], ["S3", "-", "-"], ["S4", "-", "-"], ["S5", "B (t3)", "-"]], "highlight": [[4, 1]], "caption": "Term 3: S5 wins with votes from S3, S4, S5, writes B, then crashes."},
+    {"rows": [["S1", "A (t2)", "-"], ["S2", "A (t2)", "-"], ["S3", "A (t2)", "-"], ["S4", "-", "-"], ["S5", "B (t3)", "-"]], "highlight": [[2, 1]], "caption": "Term 4: S1 leads again and copies A to S3, a majority."},
+    {"rows": [["S1", "A (t2)", "-"], ["S2", "A (t2)", "-"], ["S3", "A (t2)", "-"], ["S4", "-", "-"], ["S5", "B (t3)", "-"]], "highlight": [[0, 1], [1, 1], [2, 1]], "caption": "Counting A as committed is unsafe: S5's last term 3 could still win."},
+    {"rows": [["S1", "A (t2)", "t4 entry"], ["S2", "A (t2)", "t4 entry"], ["S3", "A (t2)", "t4 entry"], ["S4", "-", "-"], ["S5", "B (t3)", "-"]], "highlight": [[0, 2], [1, 2], [2, 2]], "caption": "The real rule: S1 first puts a term 4 entry at index 3 on a majority."},
+    {"rows": [["S1", "A (t2)", "t4 entry"], ["S2", "A (t2)", "t4 entry"], ["S3", "A (t2)", "t4 entry"], ["S4", "-", "-"], ["S5", "B (t3)", "-"]], "highlightRows": [0, 1, 2], "caption": "S5 can no longer win, so A commits as part of the prefix."}
+  ]
+}
+```
+
+Notice that A sits on a majority in step 3 yet is safe only after a term 4 entry joins it.
 
 Together, the election restriction and the commit rule give **Leader Completeness**: every committed entry is present in the log of every later leader. From that follows **State Machine Safety**: no two nodes ever apply different commands at the same index.
 
@@ -233,6 +281,25 @@ A platform runs a scheduler that must have exactly one active instance. It uses 
 **Step 4: scheduler leadership.** Each scheduler instance holds a lease with a TTL of 10 s, renewed every 3 s. If the active scheduler crashes, its key disappears within 10 s and a standby takes over, receiving a higher creation revision, say 9,812 instead of 9,640.
 
 **Step 5: fencing the work.** The scheduler writes job state to a database table. Each write includes the token: `UPDATE jobs SET ..., fence = 9812 WHERE id = ? AND fence <= 9812`. The old scheduler, waking from a 40 s pause with token 9,640, has its writes rejected (zero rows updated) and exits when it sees that. The billing charge itself is protected by an idempotency key derived from the job run (lesson 16), so even an external side effect that slipped through before the takeover cannot be applied twice.
+
+```anim
+{
+  "type": "sequence",
+  "title": "A paused scheduler is fenced off",
+  "participants": ["Old scheduler", "etcd", "New scheduler", "Jobs DB"],
+  "messages": [
+    {"from": "Old scheduler", "to": "Old scheduler", "label": "40 s pause, token 9,640", "caption": "The active scheduler, holding token 9,640, freezes in a 40 s pause."},
+    {"from": "etcd", "to": "etcd", "label": "lease expires after 10 s", "caption": "Its lease is not renewed, so the key disappears within 10 s."},
+    {"from": "New scheduler", "to": "etcd", "label": "create election key", "caption": "A standby creates the key."},
+    {"from": "etcd", "to": "New scheduler", "label": "revision 9,812", "caption": "The creation revision, 9,812, becomes its fencing token."},
+    {"from": "New scheduler", "to": "Jobs DB", "label": "UPDATE ... fence = 9812", "caption": "The new scheduler writes job state with token 9,812."},
+    {"from": "Old scheduler", "to": "Jobs DB", "label": "UPDATE ... fence = 9640", "caption": "The old scheduler wakes and writes with its stale token."},
+    {"from": "Jobs DB", "to": "Old scheduler", "label": "0 rows updated", "caption": "The condition fails, so zero rows change and the old instance exits."}
+  ]
+}
+```
+
+Notice that the database, not the paused scheduler, decides which writes count.
 
 **Result.** At most 10 s without an active scheduler after a crash, never two schedulers able to change job state, and a coordination cluster that survives a full zone outage.
 

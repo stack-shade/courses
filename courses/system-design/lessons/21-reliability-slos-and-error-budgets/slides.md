@@ -178,6 +178,52 @@ The original chain gave ninety-nine point seven nine percent, which cannot meet 
 
 ---
 
+<!-- layout: anim -->
+# Fix the weakest link first
+
+```anim
+{
+  "type": "bars",
+  "title": "Expected bad minutes per 30 days",
+  "unit": "min",
+  "frames": [
+    { "bars": [{ "label": "Budget", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }], "highlight": ["Serial chain"], "caption": "The serial chain expects 90.7 bad minutes against a 43.2-minute budget." },
+    { "bars": [{ "label": "Budget", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }, { "label": "+2nd payment", "value": 47.5 }], "highlight": ["+2nd payment"], "caption": "A second payment provider gets it to 47.5 minutes." },
+    { "bars": [{ "label": "Budget", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }, { "label": "+2nd payment", "value": 47.5 }, { "label": "+DB standby", "value": 26.0 }], "highlight": ["+DB standby"], "caption": "A database standby gets it to 26.0 minutes, under budget." }
+  ]
+}
+```
+
+Each step removes the weakest link in the chain.
+
+???
+The original chain expects about ninety-one bad minutes a month, more than double the budget. A second payment provider brings that down to forty-seven and a half minutes, which is still over. Adding a database standby in another zone gets us to twenty-six minutes. That leaves about seventeen minutes of headroom, assuming independent failures.
+
+---
+
+<!-- layout: anim -->
+# One bad push and the policy reacts
+
+```anim
+{
+  "type": "table",
+  "title": "Spending the 2,000-request budget",
+  "columns": ["Failed", "Spent", "State"],
+  "frames": [
+    { "rows": [["0", "0%", "Healthy"]], "caption": "The window starts with 2,000 failures allowed." },
+    { "rows": [["0", "0%", "Healthy"], ["1,400", "70%", "Caution"]], "highlightRows": [1], "caption": "A config push fails 1,400 checkouts: 70% spent." },
+    { "rows": [["0", "0%", "Healthy"], ["1,400", "70%", "Caution"], ["2,000", "100%", "Frozen"]], "highlightRows": [2], "caption": "600 more failures empty the budget and freeze releases." }
+  ]
+}
+```
+
+The thresholds were agreed before the incident.
+
+???
+We start the window with two thousand failed checkouts to spend. A bad config push fails fourteen hundred of them, which is seventy percent and past the fifty percent caution line. Rollouts now go to one percent of traffic first, and the incident gets a postmortem. Six hundred more failures would empty the budget and freeze feature releases.
+
+---
+
 <!-- layout: quiz -->
 # Two independent 99.9% replicas share one zone. What is realistic?
 - 99.9999%, because the formula says so

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You changed an A record 10 minutes ago. The authoritative server returns the new IP, but your resolver returns the old one. What is happening?",
+      "options": [
+        "Your resolver cached the old record and will keep it until its TTL expires",
+        "The change failed and must be repeated",
+        "The authoritative server is serving stale data",
+        "A records cannot be changed while a CNAME exists"
+      ],
+      "answer": 0,
+      "explanation": "Resolvers cache answers for the TTL they received. The authoritative answer is already correct, so you are waiting for the cache to expire. Lowering the TTL ahead of the change would have shortened the wait."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why can't you put a CNAME record on example.com itself?",
+      "options": [
+        "CNAME records only work for subdomains under www",
+        "Browsers do not follow CNAME records on the apex",
+        "CNAME records are not allowed to point to another domain",
+        "A name with a CNAME cannot have other records, and the apex must have SOA and NS records"
+      ],
+      "answer": 3,
+      "explanation": "RFC 1034 says a CNAME cannot coexist with other data at the same name. The zone apex always carries SOA and NS records, so a CNAME there breaks the zone. Providers offer non-standard alias records instead."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "One server with one IP hosts both a.example.com and b.example.com over HTTPS, each with its own certificate. How does the server know which certificate to present?",
+      "options": [
+        "From the HTTP Host header",
+        "From the SNI extension in the TLS ClientHello",
+        "From the reverse DNS of the client IP",
+        "It cannot; each site needs its own IP"
+      ],
+      "answer": 1,
+      "explanation": "The certificate is sent during the handshake, before any HTTP is exchanged, so the Host header arrives too late. SNI carries the requested name in the ClientHello so the server can pick the right certificate."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does HTTP/2 change compared with HTTP/1.1?",
+      "options": [
+        "It sends binary frames and multiplexes many streams over one connection, keeping the same methods and status codes",
+        "It replaces status codes with new error types",
+        "It removes headers to save bandwidth",
+        "It runs over UDP instead of TCP"
+      ],
+      "answer": 0,
+      "explanation": "HTTP semantics (RFC 9110) are shared by all versions. HTTP/2 changes framing and connection use. UDP transport is HTTP/3 over QUIC."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "With a 40 ms round-trip time, roughly how long after the first TCP packet can a client send its first HTTP request on a new TLS 1.3 connection?",
+      "options": [
+        "About 40 ms",
+        "About 160 ms",
+        "About 80 ms",
+        "About 240 ms"
+      ],
+      "answer": 2,
+      "explanation": "TCP needs one round trip and a full TLS 1.3 handshake needs one more, so the request leaves after about 2 × 40 = 80 ms. TLS 1.2 needed two round trips for its handshake."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You need a certificate for *.example.com. Which ACME challenge can you use?",
+      "options": [
+        "HTTP-01 on port 80",
+        "DNS-01 with a TXT record at _acme-challenge.example.com",
+        "Either, as long as port 443 is open",
+        "Neither; wildcard certificates need manual validation"
+      ],
+      "answer": 1,
+      "explanation": "Wildcard names can only be validated with DNS-01. HTTP-01 proves control of one exact host name by serving a file on port 80."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "certbot renew runs on a timer and succeeds, but browsers show an expired certificate a month later. What is the most likely gap?",
+      "options": [
+        "The renewal used the staging environment",
+        "The DNS TTL is too long",
+        "Renewed certificates are written to a new directory each time",
+        "The web server was never reloaded, so it still serves the old certificate from memory"
+      ],
+      "answer": 3,
+      "explanation": "The web server loads the certificate at startup or reload. Without a deploy hook such as systemctl reload nginx, it keeps serving the old one. The live/ paths are stable symlinks, so the config does not need to change."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You want to test a new server for shop.example.com before changing DNS. Which command does that while keeping the right Host header and TLS name?",
+      "options": [
+        "curl https://203.0.113.10/",
+        "dig @203.0.113.10 shop.example.com",
+        "curl --resolve shop.example.com:443:203.0.113.10 https://shop.example.com/",
+        "curl -H 'Host: 203.0.113.10' https://shop.example.com/"
+      ],
+      "answer": 2,
+      "explanation": "--resolve pins the name to a chosen IP for this request only, so SNI, certificate checks and Host all use the real name. Connecting to the bare IP sends the wrong SNI and fails the name check."
+    }
+  ]
+}

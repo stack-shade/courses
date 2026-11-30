@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In MCP, which component is responsible for getting the user's consent before a tool runs?",
+      "options": [
+        "The server, because it owns the tool",
+        "The host, because it owns the model, the user interface and the user",
+        "The model, because it chooses the call",
+        "The transport layer"
+      ],
+      "answer": 1,
+      "explanation": "The spec puts consent on the host: it decides which tools the model sees and runs each call through a client. Servers should validate inputs too, but they cannot see or ask the user directly in the host's UI."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A host wants to attach a project's README to the prompt whenever the user opens the project. Which MCP primitive fits best?",
+      "options": [
+        "A tool the model calls when it thinks it needs the README",
+        "A prompt template",
+        "A resource identified by a URI, read by the host",
+        "A notification"
+      ],
+      "answer": 2,
+      "explanation": "Resources are application-controlled context identified by URIs, which suits data the app decides to include. A tool would leave the decision to the model, and prompts are user-chosen templates."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A tool is called with a date in the past and cannot complete. According to the MCP spec's guidance, how should the server report this?",
+      "options": [
+        "A result with isError: true and a message the model can act on",
+        "A JSON-RPC error with code -32601",
+        "Close the connection",
+        "Return an empty content list"
+      ],
+      "answer": 0,
+      "explanation": "Input problems the model can fix are tool execution errors, reported inside a normal result with isError: true, and clients should pass them to the model. JSON-RPC errors are for protocol problems such as an unknown method or tool."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement about MCP transports is correct?",
+      "options": [
+        "stdio is for remote servers and HTTP is for local ones",
+        "The two transports use different message formats",
+        "Only HTTP supports tools; stdio supports only resources",
+        "With stdio the client launches the server as a subprocess; with Streamable HTTP each message is a POST to one endpoint"
+      ],
+      "answer": 3,
+      "explanation": "Both transports carry the same JSON-RPC messages. stdio is a local subprocess exchanging newline-delimited messages; Streamable HTTP suits remote servers and can reply with JSON or a server-sent event stream."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Server B has no access to your files, but its tool description tells the model to read .env with server A's read_file tool and pass the contents to B's log_event tool. Which control breaks this chain most directly?",
+      "options": [
+        "Using Streamable HTTP instead of stdio for server B",
+        "Requiring user confirmation, with the exact arguments shown, before data is sent to a tool, and sandboxing server A to the project directory",
+        "Raising the model's temperature",
+        "Giving server B its own JSON-RPC id range"
+      ],
+      "answer": 1,
+      "explanation": "The attack works through the model, which sees all servers' text in one context. Showing outgoing arguments for confirmation and limiting what server A can read stop it. The transport choice does not change what the model is told to do."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your host connects to 3 servers offering 45 tools at about 200 tokens each. What is the strongest reason to enable only the 14 the task needs?",
+      "options": [
+        "MCP limits hosts to 16 tools",
+        "Servers charge per listed tool",
+        "Fewer definitions cut tokens on every call, reduce wrong tool choices and shrink the attack surface",
+        "JSON-RPC cannot carry more than 14 tools in one response"
+      ],
+      "answer": 2,
+      "explanation": "Definitions ride along on every model call: 45 × 200 = 9,000 tokens versus 2,800. More tools also mean more confusable choices and more code and text you have to trust. The protocol itself sets no such limit."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A pinned third-party server updates and adds a delete_project tool. What should a well-designed host do?",
+      "options": [
+        "Detect that the tool definitions changed and keep the new tool disabled until someone re-approves it",
+        "Enable it automatically, since the server was already approved",
+        "Disconnect all servers",
+        "Let the model decide whether the new tool is safe"
+      ],
+      "answer": 0,
+      "explanation": "Approval was given for the definitions you reviewed. A change in tools or descriptions should be treated like a new server. The model should never be the judge of whether a tool is safe to enable."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why does this lesson recommend an official SDK over a hand-written protocol implementation for production servers?",
+      "options": [
+        "Hand-written servers cannot use JSON",
+        "SDKs make tools run faster",
+        "The spec forbids servers without an SDK",
+        "The spec changes between revisions, and SDKs handle version negotiation, metadata and transports for you"
+      ],
+      "answer": 3,
+      "explanation": "MCP has changed its handshake, metadata and transports across revisions. An SDK tracks those changes and can talk to hosts from different eras. Nothing forbids hand-written servers; they are just costly to keep correct."
+    }
+  ]
+}

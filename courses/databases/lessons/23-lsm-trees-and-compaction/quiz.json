@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In an LSM tree, when is a write acknowledged to the client?",
+      "options": [
+        "After it is appended to the WAL and inserted into the memtable",
+        "After it is written into an SSTable",
+        "After compaction moves it to the last level",
+        "After its Bloom filter bits are written to disk"
+      ],
+      "answer": 0,
+      "explanation": "The WAL gives durability and the memtable makes the value readable, so no data file is touched on the write path. SSTables are written later by a background flush."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A Bloom filter uses 8 bits per key with the best number of hash functions. About what fraction of lookups for absent keys will wrongly say 'maybe'?",
+      "options": ["About 0.8%", "About 9%", "About 2%", "0%, Bloom filters are exact"],
+      "answer": 2,
+      "explanation": "At the best k, p ≈ 0.6185^(m/n) = 0.6185^8 ≈ 2.1%. About 0.8% needs 10 bits per key. Bloom filters have no false negatives, but they do have false positives."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why do Bloom filters not reduce the cost of a range scan from key a to key m?",
+      "options": [
+        "Range scans bypass the memtable",
+        "A filter only answers whether one exact key may be present, so the scan must still merge every overlapping sorted run",
+        "Filters are deleted during compaction",
+        "Range scans only read L0"
+      ],
+      "answer": 1,
+      "explanation": "A standard Bloom filter tests membership of single keys. A range scan opens an iterator on every run whose key range overlaps and merges them, so its cost depends on how many runs exist, which compaction controls."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A user deletes key k. Compaction later merges L1 into L2, and L3 still exists. What happens to the tombstone?",
+      "options": [
+        "It is dropped, because the newest version of k is a delete",
+        "It is turned into a NULL value",
+        "It is moved back to the memtable",
+        "It is kept and written into L2, because an older value of k may exist in L3"
+      ],
+      "answer": 3,
+      "explanation": "A tombstone hides older versions below it. Dropping it before the bottom level could make an old value in L3 visible again. Only when no older data can lie beneath can both go."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A team's disk is 55% full with an LSM database using size-tiered compaction. Why might it fill up?",
+      "options": [
+        "Size-tiered compaction never deletes old files",
+        "Bloom filters grow with every read",
+        "Merging the largest runs needs space for inputs and output at once, which can briefly approach twice the data size",
+        "The WAL is never truncated"
+      ],
+      "answer": 2,
+      "explanation": "Inputs are deleted only after the merged output is written. A merge of the biggest runs can therefore need about as much free space again. Leveled compaction merges in smaller pieces and has lower space amplification."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement about leveled compaction with a level ratio of 10 is accurate?",
+      "options": [
+        "Space amplification is about 1.1, because the last level holds about 90% of the data",
+        "Write amplification is always exactly 1",
+        "Point reads must check every file in every level",
+        "Levels below L0 may contain overlapping files"
+      ],
+      "answer": 0,
+      "explanation": "Each level is about ten times the previous, so the last level holds most data and stale copies above it add only around 11%. Below L0 files in a level do not overlap, so a lookup checks one file per level. The cost is extra rewriting, so write amplification is well above 1."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A leveled LSM has 3 L0 files and 4 deeper levels, with 10 bits per key filters. A lookup is for a key that exists only in the last level. About how many disk reads do you expect?",
+      "options": ["7", "About 1.05", "About 3", "0"],
+      "answer": 1,
+      "explanation": "Six filters guard files that do not contain the key, each with about 0.82% false positives: 6 × 0.0082 ≈ 0.05 wasted reads. Plus one real read in the last level gives about 1.05. Without filters it could be 7."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A service writes 5 MB/s of new data, and the storage engine shows write amplification of 30. What should you check first when planning hardware?",
+      "options": [
+        "That the CPU has 30 cores",
+        "That memory is 30 times the data size",
+        "Nothing, because amplification only affects reads",
+        "That the SSD can sustain about 150 MB/s of writes and that its endurance covers that rate"
+      ],
+      "answer": 3,
+      "explanation": "Write amplification multiplies device writes: 5 MB/s × 30 = 150 MB/s. That uses bandwidth that reads also need and wears out flash faster. Size-tiered compaction or larger memtables can lower it at other costs."
+    }
+  ]
+}

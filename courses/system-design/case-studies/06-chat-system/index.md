@@ -267,6 +267,212 @@ sequenceDiagram
 
 The ordering of steps matters. The ack to the sender happens only after the durable write, so "one tick" means "the server will not lose this". Delivery happens after the write, so a recipient never sees a message that could later vanish. If the recipient has no live connection, the chat service calls the push notifier instead, and the message waits in the store for sync.
 
+```anim
+{
+  "type": "graph",
+  "title": "Sending one message, seq 1042",
+  "nodes": [
+    {
+      "id": "a",
+      "label": "Sender device",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "g1",
+      "label": "Gateway 1",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "cs",
+      "label": "Chat service",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "ms",
+      "label": "Message store",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "reg",
+      "label": "Registry",
+      "col": 3,
+      "row": 3
+    },
+    {
+      "id": "g2",
+      "label": "Gateway 2",
+      "col": 4,
+      "row": 1
+    },
+    {
+      "id": "b",
+      "label": "Recipient device",
+      "col": 5,
+      "row": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "g1"
+    },
+    {
+      "from": "g1",
+      "to": "cs"
+    },
+    {
+      "from": "cs",
+      "to": "ms",
+      "label": "write"
+    },
+    {
+      "from": "cs",
+      "to": "g1",
+      "label": "ack"
+    },
+    {
+      "from": "cs",
+      "to": "reg",
+      "label": "lookup"
+    },
+    {
+      "from": "cs",
+      "to": "g2",
+      "label": "deliver"
+    },
+    {
+      "from": "g2",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "g2",
+      "label": "delivered"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "a",
+        "g1",
+        "cs"
+      ],
+      "edges": [
+        [
+          "a",
+          "g1"
+        ],
+        [
+          "g1",
+          "cs"
+        ]
+      ],
+      "caption": "The sender sends the body with a clientMsgId through its gateway."
+    },
+    {
+      "active": [
+        "cs"
+      ],
+      "status": {
+        "cs": "seq 1042"
+      },
+      "caption": "The chat service checks membership, dedups and assigns seq = last_seq + 1."
+    },
+    {
+      "active": [
+        "cs",
+        "ms"
+      ],
+      "edges": [
+        [
+          "cs",
+          "ms"
+        ]
+      ],
+      "status": {
+        "ms": "stored"
+      },
+      "caption": "The message is written durably with seq 1042."
+    },
+    {
+      "active": [
+        "cs",
+        "g1",
+        "a"
+      ],
+      "edges": [
+        [
+          "cs",
+          "g1"
+        ]
+      ],
+      "status": {
+        "a": "1 tick"
+      },
+      "caption": "Only after the write does the sender get its ack and one tick."
+    },
+    {
+      "active": [
+        "cs",
+        "reg"
+      ],
+      "edges": [
+        [
+          "cs",
+          "reg"
+        ]
+      ],
+      "caption": "The registry says which gateway holds the recipient's devices."
+    },
+    {
+      "active": [
+        "cs",
+        "g2",
+        "b"
+      ],
+      "edges": [
+        [
+          "cs",
+          "g2"
+        ],
+        [
+          "g2",
+          "b"
+        ]
+      ],
+      "status": {
+        "b": "seq 1042"
+      },
+      "caption": "Gateway 2 pushes the message frame to the recipient."
+    },
+    {
+      "active": [
+        "b",
+        "g2",
+        "cs",
+        "a"
+      ],
+      "edges": [
+        [
+          "b",
+          "g2"
+        ]
+      ],
+      "status": {
+        "a": "2 ticks"
+      },
+      "caption": "A delivered watermark returns, and the sender shows two ticks."
+    }
+  ]
+}
+```
+
+Notice that the durable write sits before both the ack and the delivery, which is what lets one tick mean the server will not lose the message.
+
 ## Deep dives
 
 ### Ordering per conversation, and exactly-once on screen
@@ -284,6 +490,104 @@ What if the owner crashes after assigning seq 1042 but before writing? The next 
 - **Sender to server:** dedup on `(conversation_id, clientMsgId)`. A resend returns the original ack.
 - **Server to device:** the device stores messages keyed by `(conversation_id, seq)`. A redelivered seq overwrites itself.
 - **Gap detection:** the device knows the last seq it holds. If it receives 1045 while holding up to 1042, it fetches 1043 to 1044 over HTTPS before rendering. This makes the real-time stream an optimisation; correctness comes from the sequence.
+
+```anim
+{
+  "type": "array",
+  "title": "Gap detection on the recipient device",
+  "frames": [
+    {
+      "values": [
+        1040,
+        1041,
+        1042
+      ],
+      "pointers": {
+        "last": 2
+      },
+      "done": [
+        0,
+        1,
+        2
+      ],
+      "caption": "The device holds messages up to seq 1042."
+    },
+    {
+      "values": [
+        1040,
+        1041,
+        1042,
+        "?",
+        "?",
+        1045
+      ],
+      "pointers": {
+        "last": 2
+      },
+      "done": [
+        0,
+        1,
+        2
+      ],
+      "highlight": [
+        5
+      ],
+      "muted": [
+        3,
+        4
+      ],
+      "caption": "A real-time frame arrives with seq 1045, leaving a gap."
+    },
+    {
+      "values": [
+        1040,
+        1041,
+        1042,
+        1043,
+        1044,
+        1045
+      ],
+      "pointers": {
+        "last": 2
+      },
+      "done": [
+        0,
+        1,
+        2
+      ],
+      "highlight": [
+        3,
+        4
+      ],
+      "caption": "The device fetches 1043 to 1044 over HTTPS before rendering."
+    },
+    {
+      "values": [
+        1040,
+        1041,
+        1042,
+        1043,
+        1044,
+        1045
+      ],
+      "pointers": {
+        "last": 5
+      },
+      "done": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "caption": "The sequence is complete, so the device renders and advances to 1045."
+    }
+  ]
+}
+```
+
+Notice that the device never renders across a gap: the sequence number, not the real-time stream, decides what is complete.
 
 This combination, at-least-once transport plus idempotent receivers, is the practical way to get exactly-once behaviour, as covered in [asynchronous messaging](../../lessons/14-asynchronous-messaging/index.md) and [partial failure and retries](../../lessons/16-partial-failure-timeouts-and-retries/index.md).
 

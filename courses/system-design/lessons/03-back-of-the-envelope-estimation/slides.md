@@ -178,6 +178,26 @@ Fleet size depends on the per-server number, which must come from a load test, n
 
 ---
 
+<!-- layout: anim -->
+# Latency is a capacity problem
+```anim
+{
+  "type": "bars",
+  "title": "Little's Law at 4,000 QPS",
+  "unit": "requests in flight",
+  "frames": [
+    { "bars": [{ "label": "pool size", "value": 200 }, { "label": "at 50 ms", "value": 200 }], "caption": "At 50 ms, 200 requests are in flight." },
+    { "bars": [{ "label": "pool size", "value": 200 }, { "label": "at 50 ms", "value": 200 }, { "label": "at 100 ms", "value": 400 }], "highlight": ["at 100 ms"], "caption": "At 100 ms, 400 are in flight and 200 queue." }
+  ]
+}
+```
+In flight = arrival rate × time in the system.
+
+???
+Little's Law says requests in flight equal the arrival rate times the time each one spends in the system. At four thousand requests per second and fifty milliseconds, that is two hundred, which fills a two-hundred-slot pool exactly. If latency doubles to one hundred milliseconds, you need four hundred slots. Nothing about the traffic changed, yet half the requests now wait in a queue.
+
+---
+
 <!-- layout: numbers -->
 # Worked example: photo app
 - **~7,000 QPS** peak feed reads
@@ -187,6 +207,29 @@ Fleet size depends on the per-server number, which must come from a load test, n
 
 ???
 For ten million users, the photo app peaks near seven thousand reads per second. Photos dominate storage and belong in object storage. Thumbnail egress near fifty-six gigabits per second means a CDN is required. The metadata hot set fits on one cache node, and writes at thirty-five per second need no sharding yet.
+
+---
+
+<!-- layout: anim -->
+# Worked example: sizing the fleet
+```anim
+{
+  "type": "table",
+  "title": "From peak QPS to servers",
+  "columns": ["step", "value"],
+  "frames": [
+    { "rows": [["peak QPS", "7,000"]], "highlight": [[0, 1]], "caption": "Start from the peak, not the average." },
+    { "rows": [["peak QPS", "7,000"], ["per server (assumed)", "1,000"]], "highlight": [[1, 1]], "caption": "Assume 1,000 QPS per server until a load test confirms it." },
+    { "rows": [["peak QPS", "7,000"], ["per server (assumed)", "1,000"], ["servers for peak", "7"]], "highlight": [[2, 1]], "caption": "Seven servers carry the peak." },
+    { "rows": [["peak QPS", "7,000"], ["per server (assumed)", "1,000"], ["servers for peak", "7"], ["per zone (2 carry 7)", "4"]], "highlight": [[3, 1]], "caption": "Two surviving zones must hold 7, so each zone needs 4." },
+    { "rows": [["peak QPS", "7,000"], ["per server (assumed)", "1,000"], ["servers for peak", "7"], ["per zone (2 carry 7)", "4"], ["total, 3 zones", "12"]], "highlight": [[4, 1]], "caption": "Three zones of 4 gives 12 servers." }
+  ]
+}
+```
+Size for the peak and for a lost zone.
+
+???
+Start from the peak of seven thousand requests per second. With an assumed thousand per server, seven servers carry it. To survive losing one of three zones, the other two must hold seven servers between them, so each zone gets four, three and a half rounded up. That is twelve servers, and with a zone down each survivor handles about eight hundred seventy-five requests per second.
 
 ---
 

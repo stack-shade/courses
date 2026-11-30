@@ -1,0 +1,93 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Roughly how much memory do the weights of a 7-billion-parameter model need at 16 bits per weight?",
+      "options": ["7 GB", "3.5 GB", "14 GB", "28 GB"],
+      "answer": 2,
+      "explanation": "16 bits is 2 bytes, so 7 × 10⁹ × 2 = 14 × 10⁹ bytes. 28 GB is the 32-bit figure and 7 GB is the 8-bit figure."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A quantization scheme stores blocks of 32 weights at 4 bits each, plus one 16-bit scale per block. What is the effective bits per weight?",
+      "options": ["4.0", "4.5", "5.0", "6.0"],
+      "answer": 1,
+      "explanation": "(32 × 4 + 16) / 32 = 144 / 32 = 4.5 bits per weight. Ignoring the scale gives 4.0, which underestimates the file size."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A model has 32 layers, 8 KV heads and head size 128, with 16-bit keys and values. About how large is the KV cache for one 8,192-token conversation?",
+      "options": ["About 0.27 GB", "About 4.3 GB", "About 0.13 GB", "About 1.07 GB"],
+      "answer": 3,
+      "explanation": "Per token: 2 × 32 × 8 × 128 × 2 = 131,072 bytes. Times 8,192 tokens is about 1.07 × 10⁹ bytes. Using 32 KV heads instead of 8 gives the 4.3 GB distractor."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does grouped-query attention change compared with classic multi-head attention?",
+      "options": [
+        "Several query heads share one key head and one value head, so fewer keys and values are cached",
+        "It removes attention from half the layers",
+        "It quantizes the weights to 4 bits",
+        "It reduces the number of query heads to one"
+      ],
+      "answer": 0,
+      "explanation": "GQA keeps all query heads but groups them over shared KV heads, shrinking the KV cache by the group size. Having a single shared KV head is multi-query attention; it still keeps many query heads."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does a 4.5-bit model usually generate tokens faster than the same model at 16 bits on a laptop?",
+      "options": [
+        "Quantized models use a shorter context",
+        "Generating each token reads every weight, and decode is limited by memory bandwidth, so fewer bytes means faster tokens",
+        "Quantized models skip some layers",
+        "Quantization reduces the number of output tokens"
+      ],
+      "answer": 1,
+      "explanation": "During decode, the speed ceiling is roughly bandwidth divided by weight bytes. Cutting bytes per weight by about 3.5× raises that ceiling by about the same factor. The model still runs every layer."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A 70B model at 4.5 bits (39.4 GB) runs on a 48 GB GPU with an 8k context. A user wants a 32k context, which needs 10.7 GB of 16-bit KV cache. Which change is most likely to make it fit with the least quality risk?",
+      "options": [
+        "Quantize the KV cache to 8 bits, bringing it to about 5.4 GB",
+        "Drop the weights to 2 bits",
+        "Offload half the layers to the CPU and accept the speed",
+        "Nothing; 39.4 + 10.7 fits in 48 GB"
+      ],
+      "answer": 0,
+      "explanation": "39.4 + 10.7 + about 1 GB overhead is about 51 GB, which does not fit. An 8-bit KV cache gives about 45.8 GB with a small quality cost. 2-bit weights risk large quality loss, and CPU offload makes decode much slower."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You quantized a model from 16 to 4.5 bits and a few casual chats look fine. What should you do before shipping?",
+      "options": [
+        "Ship it; quantization loss is always negligible at 4 bits",
+        "Switch to 3 bits to save more memory",
+        "Run your task eval set on the exact quantized file you will deploy",
+        "Compare file checksums with the 16-bit model"
+      ],
+      "answer": 2,
+      "explanation": "Quantization loss depends on the model, the method and the task, and it often shows up on specific cases rather than in casual use. Your eval set on the exact deployed file is the check."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In which situation is local inference least likely to be worth it?",
+      "options": [
+        "Source code must not leave the developer's machine",
+        "A field app must work without network access",
+        "A workload keeps a GPU busy around the clock",
+        "Bursty public traffic with hundreds of concurrent users and no data restrictions"
+      ],
+      "answer": 3,
+      "explanation": "Local runtimes are built for one or a few users, and idle hardware still costs money. Bursty, high-concurrency traffic with no data limits usually belongs on a hosted API or a batched serving engine."
+    }
+  ]
+}

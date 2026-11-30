@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You insert the keys 10, 20, 30, 40, 50 in that order into an empty plain BST. What is the height, and what does a search for 50 cost?",
+      "options": [
+        "Height 2; about 3 comparisons",
+        "Height 4; 5 comparisons, because the tree is a chain",
+        "Height 3; 4 comparisons",
+        "Height 1; 2 comparisons"
+      ],
+      "answer": 1,
+      "explanation": "Each key is larger than all before it, so each becomes a right child and the tree is a chain of 5 nodes with height 4. A search walks every node. Height 2 would only happen with an order like 30, 20, 40, 10, 50."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In the tree 50 (left 30, right 70), 30 has children 20 and 40, and 40 has a right child 45. You delete 40. What happens?",
+      "options": [
+        "40 is replaced by its successor 50",
+        "45 is deleted too, because it is in 40's subtree",
+        "30's right pointer now points to 45",
+        "The whole tree must be rebuilt"
+      ],
+      "answer": 2,
+      "explanation": "40 has exactly one child, so it is case 2: its parent adopts the child. 45 is larger than 30 and smaller than 50, so it is still on the correct side of every ancestor."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "When deleting a node with two children, why does the in-order successor never have a left child?",
+      "options": [
+        "Because successors are always leaves by definition",
+        "Because it is the minimum of the right subtree; a left child would be smaller still and would be the minimum instead",
+        "Because the delete function removes it first",
+        "Because BSTs never allow left children below the root's right child"
+      ],
+      "answer": 1,
+      "explanation": "The successor is found by going left until you cannot, so it has no left child. It may still have a right child, which is why removing it is case 1 or case 2, never case 3 again."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A validator checks only that each node's left child is smaller and right child is larger. Which tree does it wrongly accept?",
+      "options": [
+        "50 with left 30 and right 70",
+        "A single node 10",
+        "An empty tree",
+        "50 with left 30, where 30 has right child 60"
+      ],
+      "answer": 3,
+      "explanation": "60 is larger than its parent 30, so the local check passes, but 60 sits in the left subtree of 50 and breaks the BST property. Passing a (lo, hi) range down the recursion catches it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A balanced BST holds 1,000,000 keys and a range query returns 30 of them. Roughly how many nodes does a pruned range search visit?",
+      "options": [
+        "About 30",
+        "About 70: two boundary paths of about 20 plus the 30 results",
+        "About 500,000",
+        "About 1,000,000"
+      ],
+      "answer": 1,
+      "explanation": "Range search costs O(h + k). With h about 20, the two boundary paths add about 40 visits on top of the 30 results. It cannot be only 30, because finding the edges of the range takes a root-to-leaf walk."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement about AVL and red-black trees is correct?",
+      "options": [
+        "AVL trees keep height at most about 1.44 log₂ n; red-black trees at most 2 log₂(n + 1)",
+        "Both guarantee a perfect tree of height floor(log₂ n)",
+        "Red-black trees are more strictly balanced than AVL trees",
+        "Neither changes the tree after an insert"
+      ],
+      "answer": 0,
+      "explanation": "AVL trees limit each node's child-height difference to 1, which bounds height near 1.44 log₂ n. Red-black rules allow the longest path to be up to twice the shortest, so they are less strict but need fewer rotations. Neither keeps the tree perfect."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You need membership tests only, no ordering, on 10 million strings. Which is the best fit?",
+      "options": [
+        "A balanced BST, because it is O(log n) worst case",
+        "A sorted array, because binary search is fast",
+        "A hash set, with O(1) average lookups and no order to maintain",
+        "A plain BST, because it is simplest"
+      ],
+      "answer": 2,
+      "explanation": "Without range, min, max or successor queries, ordering is wasted work. A hash set answers membership in O(1) on average. A balanced BST is the right choice only when you also need order."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A recursive insert is written as `if key < root.key: insert(root.left, key)` without assigning the result. What goes wrong?",
+      "options": [
+        "Nothing, Python passes objects by reference",
+        "Insertion becomes O(n)",
+        "Duplicates are inserted twice",
+        "Keys inserted below an empty child are lost, because the new node is never attached to its parent"
+      ],
+      "answer": 3,
+      "explanation": "When root.left is None, the call creates a new node and returns it, but nobody stores it, so it disappears. Assigning `root.left = insert(root.left, key)` attaches it. The by-reference argument does not help, since the parent's pointer itself must change."
+    }
+  ]
+}

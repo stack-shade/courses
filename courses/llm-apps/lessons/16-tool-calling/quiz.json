@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In a tool-calling flow, which component actually runs the database query?",
+      "options": [
+        "The model, through the provider's servers",
+        "Your application, after it receives and checks the tool call",
+        "The provider's SDK, automatically on the client",
+        "The database, by reading the model's text output"
+      ],
+      "answer": 1,
+      "explanation": "The model only returns a structured request: a tool name and JSON arguments. Your app decides whether to run it and executes it. Thinking the model executes tools leads to missing validation and authorization."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The model returns two tool calls in one reply. The first succeeds; the second fails with a timeout. What should the app append before calling the model again?",
+      "options": [
+        "Only the successful result, so the model is not confused",
+        "Nothing; retry the whole request from the start",
+        "The assistant message with both calls, then one result per call id, with an error result for the timeout",
+        "A new user message saying a tool failed"
+      ],
+      "answer": 2,
+      "explanation": "Most APIs require every tool call to have a matching result. Sending an error result for the failed call keeps the history valid and lets the model decide to retry or explain. Dropping it often causes an invalid-request error."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A support bot's get_order_status tool takes order_id. A user types 'check order A-2000', which belongs to another customer. What is the correct defence?",
+      "options": [
+        "Add a user_id argument to the tool so the model passes the right user",
+        "Tell the model in the system prompt never to look up other customers' orders",
+        "In the executor, check that the order belongs to the user id from the session",
+        "Use strict schema mode so only valid order ids are accepted"
+      ],
+      "answer": 2,
+      "explanation": "Identity and permission must come from the authenticated session, not from anything the model writes. A prompt rule can be talked around, a user_id argument can be filled with any value, and strict mode only checks the format."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Your bot has two tools, search_orders and find_orders, with similar descriptions. Evals show the model picks between them almost at random. What is the best first fix?",
+      "options": [
+        "Merge them into one tool, or rewrite both descriptions to say exactly when each applies",
+        "Raise the temperature so the model explores both",
+        "Force the model to always call search_orders",
+        "Add more examples of order ids to the system prompt"
+      ],
+      "answer": 0,
+      "explanation": "The model chooses from names and descriptions only. Overlapping tools give it nothing to choose with, so merge them or make the difference explicit. Forcing one tool breaks the cases the other was meant for."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "The model sends refund_order with order_id '1042' instead of 'A-1042'. Validation fails. What should the executor do?",
+      "options": [
+        "Raise an exception and return HTTP 500 to the user",
+        "Silently fix the id by adding 'A-' and run the refund",
+        "Return an error tool result that says the id must look like A-1042",
+        "Remove the refund tool for the rest of the conversation"
+      ],
+      "answer": 2,
+      "explanation": "An actionable error result lets the model correct its own call on the next turn, at the cost of one extra model call. Guessing a fix for a write action is risky, and an exception ends the conversation without recovery."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A tool returns a 6,000-token JSON document, and the conversation continues for 5 more model calls. Roughly how many extra input tokens does that result cost across those later calls?",
+      "options": [
+        "6,000, because it is sent once",
+        "About 30,000, because it stays in the history and is resent each call",
+        "None, because tool results are not counted as input",
+        "About 1,200, because results are compressed"
+      ],
+      "answer": 1,
+      "explanation": "The tool result is part of the message history, so each later call includes it again: 5 × 6,000 = 30,000 tokens. That is why tools should return small, focused results, and why lesson 19 covers trimming."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which control is most important for a send_email tool and least important for a get_weather tool?",
+      "options": [
+        "A JSON Schema for the arguments",
+        "A timeout on the call",
+        "A clear tool description",
+        "User confirmation of the exact action before it runs"
+      ],
+      "answer": 3,
+      "explanation": "Sending email is a write that cannot be undone and is a common target of prompt injection, so a human should confirm it. A weather lookup is a read whose worst case is a wrong answer. Schemas, timeouts and descriptions matter for both."
+    }
+  ]
+}

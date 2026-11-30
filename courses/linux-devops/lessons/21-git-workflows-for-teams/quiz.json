@@ -1,0 +1,90 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team runs one web service, deploys several times a day, and never supports more than one version in production. Which branching model fits best?",
+      "options": [
+        "GitFlow, because release branches make deploys safer",
+        "Trunk-based development with short branches and feature flags",
+        "One long-lived branch per developer, merged weekly",
+        "GitFlow without the develop branch"
+      ],
+      "answer": 1,
+      "explanation": "With one production version and frequent deploys, trunk-based development keeps conflicts small and main releasable. GitFlow's release and develop branches help when several versions are supported; here they only add double merges and delay."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A library is at 4.2.7. The next release adds an optional parameter and fixes a bug. Nothing is removed or changed incompatibly. What is the next version?",
+      "options": ["4.2.8", "5.0.0", "4.3.0", "4.3.7"],
+      "answer": 2,
+      "explanation": "A backward-compatible feature bumps MINOR and resets PATCH to zero, giving 4.3.0. The bug fix does not need its own number because the higher bump covers it. Keeping PATCH at 7 (4.3.7) breaks the reset rule."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A developer gets approval for a small pull request, then pushes 300 more lines and merges without a new review. Which branch protection setting would have prevented this?",
+      "options": [
+        "Dismiss stale pull request approvals when new commits are pushed",
+        "Block force pushes",
+        "Require linear history",
+        "Require signed tags"
+      ],
+      "answer": 0,
+      "explanation": "Dismissing stale approvals makes an approval apply only to the commits it saw. Blocking force pushes is useful but does not stop new commits from being added on top of an approved branch."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Ten approved pull requests are ready. Main requires branches to be up to date and CI takes 15 minutes. Authors keep rebasing and rerunning CI after each merge. What fixes this without weakening the guarantee that main is tested as merged?",
+      "options": [
+        "Turn off required status checks",
+        "Allow admins to bypass protection",
+        "Switch to GitFlow",
+        "Use a merge queue that tests main plus queued changes in order"
+      ],
+      "answer": 3,
+      "explanation": "A merge queue builds main plus each queued change and merges only when that combination passes, so nobody races to rebase. Turning off checks or bypassing protection removes the guarantee instead of automating it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A command-line tool changes its default output format, and scripts that parse the old output will break. The code change is three lines. How should the version change?",
+      "options": [
+        "PATCH, because the change is tiny",
+        "MAJOR, because the public interface changed incompatibly",
+        "MINOR, because it is a new behaviour",
+        "No change, because no function was removed"
+      ],
+      "answer": 1,
+      "explanation": "SemVer is decided by compatibility of the public API, not by the size of the diff. Output that scripts depend on is part of the interface, so changing it incompatibly needs a MAJOR bump."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You rebased your own feature branch onto the latest main. Why push with --force-with-lease instead of --force?",
+      "options": [
+        "It is faster on large repositories",
+        "It also updates the remote main branch",
+        "It refuses to overwrite the remote branch if it has commits you have not fetched",
+        "It signs the commits automatically"
+      ],
+      "answer": 2,
+      "explanation": "--force-with-lease checks that the remote branch still points where you last saw it, so it will not silently delete a teammate's commits. Plain --force overwrites whatever is there."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Under trunk-based development, how does a team merge a feature that will take three weeks to finish without exposing it to users?",
+      "options": [
+        "Merge small pieces daily behind a feature flag that stays off until the feature is ready",
+        "Keep one feature branch for three weeks and merge it at the end",
+        "Create a develop branch for the feature",
+        "Merge it to main but skip CI until it is finished"
+      ],
+      "answer": 0,
+      "explanation": "Feature flags let unfinished code live on main, tested by CI, while staying invisible to users. A three-week branch brings back the large conflicts trunk-based development exists to avoid."
+    }
+  ]
+}

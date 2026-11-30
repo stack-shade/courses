@@ -81,6 +81,22 @@ The algorithm decides which healthy backend gets the next request.
 
 **Power of two choices.** Pick two backends at random and send to the one with fewer outstanding requests. It sounds too simple to matter, but the result from Mitzenmacher's work is striking. In the classic model of throwing n balls into n bins, picking one bin at random gives a fullest bin of about log n / log log n. Picking the better of two random bins drops that to about log log n / log 2, an exponential improvement. In practice it gets most of the benefit of least-connections while avoiding herding, because two random picks rarely all land on the same new backend. Envoy's least-request balancer uses this approach by default.
 
+```anim
+{
+  "type": "array",
+  "title": "Power of two choices across six backends",
+  "frames": [
+    { "values": [5, 2, 7, 3, 1, 4], "caption": "Outstanding requests on backends 0 to 5 before three new requests arrive." },
+    { "values": [5, 2, 7, 3, 1, 4], "pointers": { "a": 0, "b": 3 }, "highlight": [0, 3], "caption": "Random picks: backends 0 and 3. Backend 3 has fewer, 3 against 5." },
+    { "values": [5, 2, 7, 4, 1, 4], "pointers": { "a": 2, "b": 4 }, "highlight": [2, 4], "done": [3], "caption": "Backend 3 now has 4. Next picks: 2 and 4, and 1 beats 7." },
+    { "values": [5, 2, 7, 4, 2, 4], "pointers": { "a": 1, "b": 5 }, "highlight": [1, 5], "done": [4], "caption": "Backend 4 now has 2. Next picks: 1 and 5, and 2 beats 4." },
+    { "values": [5, 3, 7, 4, 2, 4], "done": [1], "muted": [2], "caption": "Every request went to the lighter of its pair; backend 2 with 7 got none." }
+  ]
+}
+```
+
+Notice that the busiest backend is never chosen while any pair includes a lighter one, and no global view is needed.
+
 **Hashing.** Hash a key (client IP, user ID, cache key) to choose a backend, so the same key reaches the same backend. This is useful when backends hold per-key caches. Plain `hash mod N` remaps almost every key when N changes, so use consistent hashing (ring hash, Maglev hashing) to move only about 1/N of keys. Lesson 10 covered consistent hashing for data; the same idea applies to traffic.
 
 ```mermaid
@@ -155,11 +171,43 @@ estimate = current_count + previous_count × (1 − elapsed_in_current / window)
 
 Example: at 12:06:15 (15 s into the current minute), the previous minute had 84 requests and the current one has 36 so far. The estimate is 36 + 84 × (1 − 15/60) = 36 + 63 = **99**, so the next request is allowed (99 < 100) and the one after is rejected. The burst attack above now fails: at 12:06:00, the estimate is 0 + 100 × 1.0 = 100, so the second batch is rejected. It needs only two counters per client. It assumes requests in the previous window were evenly spread, so it is an approximation; Cloudflare reported in 2017 that this approach had a very small error rate across their traffic, which is good evidence it works at scale.
 
+```anim
+{
+  "type": "bars",
+  "title": "A boundary burst against a 100 per minute limit",
+  "unit": "requests admitted",
+  "max": 200,
+  "frames": [
+    { "bars": [{ "label": "Fixed window", "value": 100 }, { "label": "Sliding counter", "value": 100 }], "caption": "At 12:05:59 the client sends 100 requests; both algorithms admit all of them." },
+    { "bars": [{ "label": "Fixed window", "value": 200 }, { "label": "Sliding counter", "value": 100 }], "highlight": ["Fixed window"], "caption": "At 12:06:00 a new fixed window opens, so 100 more pass: 200 in two seconds." },
+    { "bars": [{ "label": "Fixed window", "value": 200 }, { "label": "Sliding counter", "value": 100 }], "highlight": ["Sliding counter"], "caption": "The sliding estimate is 0 + 100 × 1.0 = 100, so the second batch is rejected." }
+  ]
+}
+```
+
+Notice that the sliding counter stops the burst with only two counters, while the fixed window admits double the limit.
+
 ### Token bucket
 
 Each client has a bucket holding at most **b** tokens. Tokens refill at **r** per second. Each request takes one token; if the bucket is empty, reject. Two parameters give two independent controls: the sustained rate and the allowed burst.
 
 Example: r = 10 tokens/s, b = 50. A client idle for five seconds or more has 50 tokens and can send 50 requests instantly, then 10 per second after that. Over one minute starting from a full bucket, the maximum is 50 + 60 × 10 = **650 requests**. Over a long period, the average can never exceed 10/s. Storage per client: a token count and a last-refill timestamp. Refill is computed lazily on each request: `tokens = min(b, tokens + r × (now − last))`.
+
+```anim
+{
+  "type": "table",
+  "title": "Token bucket with r = 10 tokens/s and b = 50",
+  "columns": ["time", "tokens before", "sent", "admitted", "rejected", "tokens after"],
+  "frames": [
+    { "rows": [["0 s", "50", "60", "50", "10", "0"]], "highlightRows": [0], "caption": "A full bucket absorbs a burst of 50; the other 10 requests are rejected." },
+    { "rows": [["0 s", "50", "60", "50", "10", "0"], ["1 s", "10", "10", "10", "0", "0"]], "highlightRows": [1], "caption": "One second refills 10 tokens, exactly enough for 10 requests." },
+    { "rows": [["0 s", "50", "60", "50", "10", "0"], ["1 s", "10", "10", "10", "0", "0"], ["2 s", "10", "20", "10", "10", "0"]], "highlightRows": [2], "caption": "Sending 20 in a second admits only the 10 sustained tokens." },
+    { "rows": [["0 s", "50", "60", "50", "10", "0"], ["1 s", "10", "10", "10", "0", "0"], ["2 s", "10", "20", "10", "10", "0"], ["7 s", "50", "50", "50", "0", "0"]], "highlightRows": [3], "caption": "After 5 idle seconds the bucket is full again, capped at 50." }
+  ]
+}
+```
+
+Notice the two controls at work: b sets the size of the first burst, and r sets everything after it.
 
 **Leaky bucket** is the mirror image: requests enter a queue that drains at a fixed rate, which smooths output rather than allowing bursts. It suits shaping traffic to a downstream that cannot handle bursts at all.
 

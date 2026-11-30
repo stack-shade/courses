@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In the half-open template (lo = 0, hi = n, while lo < hi), why can mid never equal n?",
+      "options": [
+        "Because mid = (lo + hi) // 2 and lo < hi, so mid < hi <= n",
+        "Because Python lists raise an error at index n",
+        "Because hi is decremented before mid is computed",
+        "It can; the code must check for it"
+      ],
+      "answer": 0,
+      "explanation": "Integer division of lo + hi with lo < hi gives a value at least lo and strictly less than hi. Since hi never exceeds n, mid is always a valid index."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "a = [2, 4, 4, 4, 6]. What do lower_bound(a, 4) and upper_bound(a, 4) return?",
+      "options": [
+        "1 and 3",
+        "1 and 4",
+        "0 and 4",
+        "2 and 4"
+      ],
+      "answer": 1,
+      "explanation": "The first index with a[i] >= 4 is 1. The first index with a[i] > 4 is 4. So the 4s occupy indices 1 to 3, and there are 4 − 1 = 3 of them."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "lower_bound(a, x) returns i. Which check proves x is in the list?",
+      "options": [
+        "i != -1",
+        "i < len(a)",
+        "i < len(a) and a[i] == x",
+        "a[i - 1] == x"
+      ],
+      "answer": 2,
+      "explanation": "lower_bound returns an insertion point, never −1. It can be len(a), or point at a larger value. Only i < len(a) and a[i] == x confirms membership."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A Java method computes int mid = (lo + hi) / 2 on an array of 1.5 billion elements. What can go wrong?",
+      "options": [
+        "Nothing, because ints hold values up to about 2.1 billion",
+        "lo + hi can exceed the int maximum and wrap to a negative number",
+        "The division rounds the wrong way",
+        "Binary search needs 64 comparisons"
+      ],
+      "answer": 1,
+      "explanation": "lo and hi are each below 2³¹ − 1, but their sum can exceed it. The sum wraps to a negative value and mid becomes an invalid index. lo + (hi − lo) / 2 avoids the overflow."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You binary search for the minimum daily capacity that ships packages in D days. Which property must the feasibility check have?",
+      "options": [
+        "It must run in O(1)",
+        "The package weights must be sorted",
+        "It must return the number of days exactly D",
+        "If capacity c works, every capacity above c also works"
+      ],
+      "answer": 3,
+      "explanation": "Binary search needs a false-then-true predicate over the range. Monotonicity provides that. The check may cost O(n), and the weights stay in their given order."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Jobs [6, 6] must finish within 4 hours, with ⌈job / speed⌉ hours per job. What is the minimum speed?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explanation": "Speed 3 gives 2 + 2 = 4 hours, which fits. Speed 2 gives 3 + 3 = 6 hours, which does not. So 3 is the smallest speed that works."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why can a rotated sorted array with duplicates, such as [2, 2, 2, 0, 2], force O(n) time?",
+      "options": [
+        "Because Python's bisect does not support duplicates",
+        "Because rotation makes the array unsorted everywhere",
+        "Because duplicates must be removed first, which costs O(n log n)",
+        "Because a[i] <= a[-1] is no longer false-then-true, so a comparison cannot tell which half holds the minimum"
+      ],
+      "answer": 3,
+      "explanation": "When a[lo], a[mid] and a[hi] are all equal, both halves look the same and the minimum could be in either. The predicate is not monotone, so the worst case falls back to checking elements one by one."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You need the largest integer r with r² <= n. Which call returns it, using first_true(lo, hi, pred)?",
+      "options": [
+        "first_true(0, n + 2, lambda r: r * r > n) - 1",
+        "first_true(0, n + 2, lambda r: r * r <= n)",
+        "first_true(0, n, lambda r: r * r == n)",
+        "first_true(1, n, lambda r: r * r >= n)"
+      ],
+      "answer": 0,
+      "explanation": "r * r > n is false then true. Its first true value is one past the answer, so subtract 1. The second predicate is true then false, which first_true cannot handle, and the third is not monotone."
+    }
+  ]
+}

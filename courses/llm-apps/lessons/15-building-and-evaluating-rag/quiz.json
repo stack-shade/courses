@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "For a question with relevant chunks {a, b}, the retriever returns c, a, d, e, b. What are recall@3 and the reciprocal rank?",
+      "options": [
+        "Recall@3 = 1.0, RR = 1.0",
+        "Recall@3 = 0.5, RR = 0.5",
+        "Recall@3 = 0.5, RR = 0.2",
+        "Recall@3 = 0.33, RR = 0.5"
+      ],
+      "answer": 1,
+      "explanation": "The top 3 contain a but not b, so recall@3 = 1/2. The first relevant chunk, a, is at rank 2, so RR = 1/2. Recall divides by the number of relevant chunks, not by k, which is why 0.33 is wrong."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An answer is fully supported by the retrieved chunk, but the chunk describes last year's policy. How do faithfulness and correctness score it?",
+      "options": [
+        "Faithful but incorrect",
+        "Unfaithful and incorrect",
+        "Unfaithful but correct",
+        "Faithful and correct"
+      ],
+      "answer": 0,
+      "explanation": "Faithfulness asks whether claims are supported by the sources, and they are. Correctness compares with the truth, and the source is outdated. The fix is in ingestion sync, not in the prompt or model."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Based on 'Lost in the Middle' (Liu et al., 2023), which change is most likely to help when relevant evidence is retrieved but ignored?",
+      "options": [
+        "Pass 30 chunks instead of 10",
+        "Shuffle chunks randomly",
+        "Rerank, pass fewer chunks, and put the strongest ones at the start or end",
+        "Move the question to the middle of the prompt"
+      ],
+      "answer": 2,
+      "explanation": "The study found accuracy was highest when relevant information sat at the beginning or end of the context and lowest in the middle. Fewer, better-placed chunks reduce the chance that evidence is buried."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In a chat, the user asks 'Which plans include SSO?' then 'How much is it per seat?'. Retrieval for the second message returns unrelated pricing pages. What is the most direct fix?",
+      "options": [
+        "Increase the chunk size",
+        "Switch to a larger generation model",
+        "Add more documents about pricing",
+        "Condense the follow-up with the chat history into a standalone query before retrieval"
+      ],
+      "answer": 3,
+      "explanation": "'It' refers to an SSO-capable plan from the earlier turn. Searching the raw follow-up loses that reference. A small model can rewrite it into a standalone query before search."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Retrieval recall@5 on your test set is 0.55. Answer correctness is 0.50. A teammate proposes upgrading the generation model. What do you say?",
+      "options": [
+        "Agree: a better model will reason past missing evidence",
+        "Most failures are probably retrieval misses that a better generator cannot fix; check which failures lack the relevant chunk first",
+        "Lower k to 3 to raise precision",
+        "Stop measuring retrieval and focus on answers"
+      ],
+      "answer": 1,
+      "explanation": "With recall@5 at 0.55, about half the questions never get the evidence into the prompt. A grounded generator should then abstain or will guess. Sorting failures by whether the chunk was retrieved shows where to spend."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why do grounded prompts usually number sources [1], [2], ... instead of asking the model to cite URLs?",
+      "options": [
+        "Short ids are easier to copy exactly, and the app can map them back and detect citations to sources that do not exist",
+        "URLs use too many tokens to be allowed",
+        "Models cannot read URLs",
+        "Numbers make the answer more faithful automatically"
+      ],
+      "answer": 0,
+      "explanation": "Models copy short ids reliably, and code can verify that each cited number exists before rendering links. Numbering does not by itself make claims faithful; that still needs a faithfulness check."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Over 4 questions, the first relevant chunk appears at ranks 1, 4, none and 2. What is the MRR?",
+      "options": ["0.4375", "0.583", "0.25", "0.6875"],
+      "answer": 0,
+      "explanation": "Reciprocal ranks are 1, 0.25, 0 and 0.5. Their sum is 1.75, and 1.75 / 4 = 0.4375. A miss counts as 0 and still counts in the average; dropping it gives 0.583, and scoring it as 1 gives 0.6875."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "What did the original RAG paper (Lewis et al., 2020) show by swapping its Wikipedia index for a newer snapshot?",
+      "options": [
+        "The model had to be retrained to use the new index",
+        "Retrieval stopped working because embeddings changed",
+        "The model's answers about the world changed to match the new index without retraining",
+        "The generator ignored the index entirely"
+      ],
+      "answer": 2,
+      "explanation": "Because knowledge lives partly in the index, replacing the documents updated what the model answered, with no change to weights. This is the main practical appeal of RAG."
+    }
+  ]
+}

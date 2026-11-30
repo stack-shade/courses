@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A workflow has jobs lint (2 min), test (10 min) and build (4 min). None of them declares needs. Roughly how long does the run take, ignoring queue time?",
+      "options": ["16 minutes", "4 minutes", "2 minutes", "10 minutes"],
+      "answer": 3,
+      "explanation": "Jobs without needs run in parallel on separate runners, so wall time is the longest job, 10 minutes. Adding them up (16) would only be right for one serial job."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which cache key is the best choice for a Node.js project's npm cache?",
+      "options": [
+        "npm-cache",
+        "${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}",
+        "${{ github.sha }}",
+        "${{ github.run_id }}-npm"
+      ],
+      "answer": 1,
+      "explanation": "The key should change exactly when the dependencies change, which a lockfile hash captures. A constant key never updates; keys based on the commit SHA or run ID never match a previous run, so the cache is never reused."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your pipeline builds a container image in CI, tests it, then rebuilds it from the same commit in the production deploy job. What is the main risk?",
+      "options": [
+        "Production runs bytes that no test ever ran, because a rebuild can pull different dependencies or base images",
+        "The rebuild doubles the size of the image",
+        "The image will have a different commit SHA in its source",
+        "There is no risk, because the source code is identical"
+      ],
+      "answer": 0,
+      "explanation": "Builds are rarely perfectly reproducible: base image tags move and unpinned dependencies change. Build once, tag by commit SHA and promote that artifact so production runs what was tested."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A debug step prints a registered secret after base64-encoding it. What appears in the log?",
+      "options": [
+        "Asterisks, because GitHub masks every form of the secret",
+        "Nothing, because the step fails",
+        "The base64 value, because masking only matches the exact registered value",
+        "The original secret in plain text"
+      ],
+      "answer": 2,
+      "explanation": "Log masking replaces exact matches of registered secret values. A transformed value is not recognised, so the encoded secret is printed and can be decoded. Remove the line and rotate the secret."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does a deploy job that uses OIDC federation not need a long-lived cloud access key stored as a secret?",
+      "options": [
+        "The cloud provider allows anonymous deploys from CI",
+        "The job gets a signed identity token from the CI platform and exchanges it for short-lived credentials that the cloud grants if the claims match a trust policy",
+        "The runner already has administrator credentials built in",
+        "OIDC encrypts the key so it can be committed to the repository"
+      ],
+      "answer": 1,
+      "explanation": "With OIDC the cloud trusts the identity of the workflow run, checked against claims such as repository and branch, and issues credentials that expire quickly. There is no static key to leak or rotate."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A 12-minute unit test job is the critical path. You split it into 4 shards, and each shard needs 1.5 minutes of setup. Roughly how long does each shard take?",
+      "options": ["3 minutes", "1.5 minutes", "12 minutes", "4.5 minutes"],
+      "answer": 3,
+      "explanation": "Each shard runs about a quarter of the tests, 3 minutes, plus its own setup of 1.5 minutes, so about 4.5 minutes. Forgetting the repeated setup gives 3 minutes, which overstates the gain."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Someone opens a pull request from a fork that adds a step printing all environment variables. Why are your repository secrets not exposed by the pull_request event?",
+      "options": [
+        "Workflows triggered by pull_request from a fork do not receive repository secrets, and their token is read-only",
+        "GitHub blocks any step that prints environment variables",
+        "Secrets are only available on the main branch's push event",
+        "The fork's workflow file is ignored entirely"
+      ],
+      "answer": 0,
+      "explanation": "For pull_request events from forks, secrets are withheld and GITHUB_TOKEN is read-only. The danger comes from pull_request_target, which runs with secrets, if it checks out and runs the fork's code."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "One test fails about 1 run in 20 on unchanged code, and developers have started re-running failed pipelines without reading them. What is the best response?",
+      "options": [
+        "Retry every failed job three times automatically",
+        "Delete the test",
+        "Move the test to a non-blocking quarantine job with an owner and a deadline, then fix the cause",
+        "Make the whole test job optional"
+      ],
+      "answer": 2,
+      "explanation": "Quarantine keeps the blocking signal trustworthy while making sure the test is fixed, not forgotten. Blanket retries hide real intermittent bugs, and making the whole job optional throws away the signal from every other test."
+    }
+  ]
+}

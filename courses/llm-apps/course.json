@@ -1,0 +1,911 @@
+{
+  "$schemaVersion": 2,
+  "slug": "llm-apps",
+  "title": "Build LLM Apps: From API Call to Production Agent",
+  "tagline": "Design, build, evaluate and ship applications on top of large language models.",
+  "description": "A structured path from how models behave and how to call them, through prompting, evaluation and retrieval, to tool-using agents, production operations and running your own models.",
+  "level": "Beginner to advanced",
+  "category": "AI Engineering",
+  "status": "review",
+  "estimatedHours": 36,
+  "audience": [
+    "Developers who can write small programs and want to build real features on top of language models",
+    "Backend and full-stack engineers moving into AI engineering",
+    "Students preparing for AI engineering interviews"
+  ],
+  "prerequisites": [
+    "Comfortable writing small programs in Python or another language",
+    "Basic HTTP and JSON"
+  ],
+  "outcomes": [
+    "Call model APIs reliably and predict their cost and latency",
+    "Write prompts and schemas that give consistent, checkable output",
+    "Measure quality with eval sets instead of guessing",
+    "Build retrieval-augmented generation that cites its sources",
+    "Build tool-using agents with budgets, permissions and traces",
+    "Secure, monitor and operate LLM features in production",
+    "Choose, run and serve models, and know when fine-tuning pays off"
+  ],
+  "modules": [
+    {
+      "slug": "foundations",
+      "number": 1,
+      "title": "How LLMs behave",
+      "summary": "What a language model is from an app builder's view: tokens, sampling, the API, and the cost and latency maths.",
+      "lessons": [
+        "01-what-an-llm-app-is",
+        "02-tokens-and-context-windows",
+        "03-how-generation-works",
+        "04-calling-a-model-api",
+        "05-cost-and-latency"
+      ],
+      "checkpoint": "checkpoint-01"
+    },
+    {
+      "slug": "prompting-and-evals",
+      "number": 2,
+      "title": "Prompting, structured output and evaluation",
+      "summary": "Write prompts that hold up, get reliable structured output, and measure quality instead of guessing.",
+      "lessons": [
+        "06-prompt-design-fundamentals",
+        "07-structured-output",
+        "08-reasoning-and-decomposition",
+        "09-evaluating-llm-output",
+        "10-eval-driven-iteration"
+      ],
+      "checkpoint": "checkpoint-02"
+    },
+    {
+      "slug": "retrieval",
+      "number": 3,
+      "title": "Retrieval-augmented generation",
+      "summary": "Give the model the right knowledge at the right time: embeddings, chunking, search, reranking and RAG evaluation.",
+      "lessons": [
+        "11-embeddings-and-similarity",
+        "12-chunking-and-ingestion",
+        "13-vector-search-and-indexes",
+        "14-hybrid-search-and-reranking",
+        "15-building-and-evaluating-rag"
+      ],
+      "checkpoint": "checkpoint-03"
+    },
+    {
+      "slug": "tools-and-agents",
+      "number": 4,
+      "title": "Tools and agents",
+      "summary": "Let models take actions: tool calling, the agent loop, MCP, context management and multi-step workflows.",
+      "lessons": [
+        "16-tool-calling",
+        "17-the-agent-loop",
+        "18-model-context-protocol",
+        "19-context-engineering-and-memory",
+        "20-workflows-and-multi-agent-systems"
+      ],
+      "checkpoint": "checkpoint-04"
+    },
+    {
+      "slug": "production",
+      "number": 5,
+      "title": "Production",
+      "summary": "Run LLM features for real users: streaming UX, reliability, security, guardrails and observability.",
+      "lessons": [
+        "21-streaming-and-ux",
+        "22-caching-rate-limits-and-fallbacks",
+        "23-prompt-injection-and-security",
+        "24-guardrails-safety-and-privacy",
+        "25-observability-and-feedback"
+      ],
+      "checkpoint": "checkpoint-05"
+    },
+    {
+      "slug": "models-and-shipping",
+      "number": 6,
+      "title": "Models, serving and shipping",
+      "summary": "Choose and run models, decide when to fine-tune, and ship a feature end to end.",
+      "lessons": [
+        "26-choosing-a-model",
+        "27-running-models-locally",
+        "28-serving-models-at-scale",
+        "29-fine-tuning-and-adaptation",
+        "30-shipping-an-llm-feature"
+      ],
+      "checkpoint": "checkpoint-06"
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-what-an-llm-app-is",
+      "number": 1,
+      "module": "foundations",
+      "title": "What an LLM app is",
+      "summary": "How an LLM app differs from ordinary software: a probabilistic component wrapped in deterministic code that checks, limits and records it.",
+      "objectives": [
+        "Describe the parts of a typical LLM application",
+        "Explain why model output must be treated as untrusted and variable",
+        "Pick tasks where an LLM helps and tasks where it does not"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-tokens-and-context-windows",
+      "number": 2,
+      "module": "foundations",
+      "title": "Tokens and context windows",
+      "summary": "How text becomes subword tokens, why token counts drive cost and limits, and how to budget a context window across instructions, data and output.",
+      "objectives": [
+        "Explain how subword tokenization works",
+        "Estimate token counts for text, code and other languages",
+        "Budget a context window across instructions, data and output"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-what-an-llm-app-is"
+      ]
+    },
+    {
+      "slug": "03-how-generation-works",
+      "number": 3,
+      "module": "foundations",
+      "title": "How generation works",
+      "summary": "Next-token prediction, logits, temperature, top-k and top-p, stop conditions, and why the same prompt can give different answers.",
+      "objectives": [
+        "Explain next-token prediction and autoregressive decoding",
+        "Choose sampling settings for a task",
+        "Explain why identical prompts can give different answers"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-what-an-llm-app-is",
+        "02-tokens-and-context-windows"
+      ]
+    },
+    {
+      "slug": "04-calling-a-model-api",
+      "number": 4,
+      "module": "foundations",
+      "title": "Calling a model API",
+      "summary": "Messages and roles, system prompts, streaming, errors, rate limits and safe retries, all wrapped behind one small, testable helper.",
+      "objectives": [
+        "Build a request with system, user and assistant messages",
+        "Handle streaming responses, errors and rate limits",
+        "Wrap a provider behind a small, testable interface"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-what-an-llm-app-is",
+        "03-how-generation-works"
+      ]
+    },
+    {
+      "slug": "05-cost-and-latency",
+      "number": 5,
+      "module": "foundations",
+      "title": "Cost and latency",
+      "summary": "Per-token pricing, time to first token, output speed, prompt caching, batching and smaller models, with worked numbers at hypothetical prices.",
+      "objectives": [
+        "Estimate cost per request and per month",
+        "Break latency into queueing, prefill and decode",
+        "Cut cost and latency with caching, batching and smaller models"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-tokens-and-context-windows",
+        "03-how-generation-works",
+        "04-calling-a-model-api"
+      ]
+    },
+    {
+      "slug": "06-prompt-design-fundamentals",
+      "number": 6,
+      "module": "prompting-and-evals",
+      "title": "Prompt design fundamentals",
+      "summary": "Clear instructions, context, examples, delimiters and templates that make a model's behaviour predictable enough to build on.",
+      "objectives": [
+        "Write a prompt with role, task, context, constraints and output format",
+        "Use few-shot examples without the model overfitting to them",
+        "Separate trusted instructions from untrusted input with delimiters",
+        "Turn a prompt into a reusable, versioned template"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-calling-a-model-api"
+      ]
+    },
+    {
+      "slug": "07-structured-output",
+      "number": 7,
+      "module": "prompting-and-evals",
+      "title": "Structured output",
+      "summary": "Get JSON your code can trust: JSON Schema, structured-output modes, tool-based extraction, constrained decoding, validation and bounded repair loops.",
+      "objectives": [
+        "Get JSON that matches a schema, and pick between prompt-only, JSON mode, schema-enforced mode and tool-based extraction",
+        "Validate model output in three layers and repair it safely with a bounded loop",
+        "Design schemas that are easy for a model to fill"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-prompt-design-fundamentals"
+      ]
+    },
+    {
+      "slug": "08-reasoning-and-decomposition",
+      "number": 8,
+      "module": "prompting-and-evals",
+      "title": "Reasoning and task decomposition",
+      "summary": "When step-by-step reasoning pays for itself, how reasoning models change the cost and latency maths, and how to split work into chains and routes.",
+      "objectives": [
+        "Decide when step-by-step reasoning helps, and price it in tokens and seconds",
+        "Split a task into a chain of smaller prompts with checks between steps",
+        "Route requests to the right prompt or model, and estimate what routing saves"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-prompt-design-fundamentals"
+      ]
+    },
+    {
+      "slug": "09-evaluating-llm-output",
+      "number": 9,
+      "module": "prompting-and-evals",
+      "title": "Evaluating LLM output",
+      "summary": "Build a small, representative eval set, grade it with code, model judges and people, and learn how many examples you need before a score means anything.",
+      "objectives": [
+        "Build a small, representative eval set",
+        "Choose between exact checks, model graders and human review",
+        "Measure grader agreement and avoid common judge biases",
+        "Put a confidence interval on an eval score and estimate the sample size you need"
+      ],
+      "estimatedMinutes": 40,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "07-structured-output"
+      ]
+    },
+    {
+      "slug": "10-eval-driven-iteration",
+      "number": 10,
+      "module": "prompting-and-evals",
+      "title": "Eval-driven iteration",
+      "summary": "Regression suites for prompts, paired comparisons that tell signal from noise, prompts versioned together with models, and a safe path to production.",
+      "objectives": [
+        "Run every prompt, model and schema change against a regression suite",
+        "Compare two variants with a paired test and enough examples to trust the result",
+        "Version prompts and models together as one configuration",
+        "Ship changes through shadow, canary and rollback steps"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "09-evaluating-llm-output"
+      ]
+    },
+    {
+      "slug": "11-embeddings-and-similarity",
+      "number": 11,
+      "module": "retrieval",
+      "title": "Embeddings and similarity",
+      "summary": "What embedding vectors capture, how cosine similarity ranks them, and the queries where embedding search quietly fails.",
+      "objectives": [
+        "Explain what an embedding represents and why queries and documents must share one model",
+        "Compute and interpret cosine similarity, dot product and Euclidean distance by hand",
+        "Spot queries where embedding search fails and pick a fallback"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-tokens-and-context-windows"
+      ]
+    },
+    {
+      "slug": "12-chunking-and-ingestion",
+      "number": 12,
+      "module": "retrieval",
+      "title": "Chunking and ingestion",
+      "summary": "Turn raw documents into clean, well-sized, well-labelled chunks, and keep the index in sync as those documents change.",
+      "objectives": [
+        "Build an ingestion pipeline from raw documents to embedded chunks",
+        "Choose chunk size, overlap and boundaries, and compute their cost",
+        "Keep an index in sync as documents are edited, moved and deleted"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-embeddings-and-similarity"
+      ]
+    },
+    {
+      "slug": "13-vector-search-and-indexes",
+      "number": 13,
+      "module": "retrieval",
+      "title": "Vector search and indexes",
+      "summary": "Why exact nearest-neighbour search stops scaling, how HNSW graphs and IVF with product quantization trade recall for speed, and how to size an index's memory.",
+      "objectives": [
+        "Explain why exact search does not scale, with the arithmetic",
+        "Describe how HNSW and IVF-PQ trade recall for speed and memory",
+        "Size the memory of a vector index for a given corpus"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-embeddings-and-similarity",
+        "12-chunking-and-ingestion"
+      ]
+    },
+    {
+      "slug": "14-hybrid-search-and-reranking",
+      "number": 14,
+      "module": "retrieval",
+      "title": "Hybrid search and reranking",
+      "summary": "Keyword search with BM25, merging keyword and vector results with reciprocal rank fusion, and sharpening the final order with a cross-encoder reranker inside a latency budget.",
+      "objectives": [
+        "Explain when keyword search beats vectors, and compute a BM25 score",
+        "Merge result lists with reciprocal rank fusion",
+        "Add a cross-encoder reranker and budget its latency"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-embeddings-and-similarity",
+        "13-vector-search-and-indexes"
+      ]
+    },
+    {
+      "slug": "15-building-and-evaluating-rag",
+      "number": 15,
+      "module": "retrieval",
+      "title": "Building and evaluating RAG",
+      "summary": "Assemble grounded prompts with citations, rewrite queries, and measure retrieval and answer quality separately so you know which half to fix.",
+      "objectives": [
+        "Assemble a grounded prompt with numbered sources and checkable citations",
+        "Measure retrieval with recall@k and MRR, and answers with faithfulness checks",
+        "Diagnose whether a bad answer came from retrieval or generation"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "09-evaluating-llm-output",
+        "14-hybrid-search-and-reranking"
+      ]
+    },
+    {
+      "slug": "16-tool-calling",
+      "number": 16,
+      "module": "tools-and-agents",
+      "title": "Tool calling",
+      "summary": "How a model asks your app to run a function, how to describe tools so it picks the right one, and how to execute calls safely.",
+      "objectives": [
+        "Define a tool with a clear name, description and JSON Schema for its arguments",
+        "Run the tool-call round trip correctly, including parallel calls and call ids",
+        "Validate arguments, authorize actions and return tool errors the model can recover from"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-calling-a-model-api",
+        "07-structured-output"
+      ]
+    },
+    {
+      "slug": "17-the-agent-loop",
+      "number": 17,
+      "module": "tools-and-agents",
+      "title": "The agent loop",
+      "summary": "Observe, decide, act, repeat: how an agent loop works, and the stop conditions, budgets and loop detection that keep it from running away.",
+      "objectives": [
+        "Implement a basic agent loop around tool calls",
+        "Set stop conditions, step, token and time budgets",
+        "Recognise loops, drift, error spirals and false success, and detect them in code"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-tool-calling"
+      ]
+    },
+    {
+      "slug": "18-model-context-protocol",
+      "number": 18,
+      "module": "tools-and-agents",
+      "title": "The Model Context Protocol",
+      "summary": "MCP gives AI apps one standard way to connect to tools and data: hosts, clients and servers, tools, resources and prompts, JSON-RPC over stdio or HTTP, and the trust risks of plugging in someone else's code.",
+      "objectives": [
+        "Explain the roles of host, client and server, and the tools, resources and prompts a server offers",
+        "Expose a tool through an MCP server and trace the JSON-RPC messages it exchanges",
+        "Assess the trust and permission risks of connecting a server, and choose mitigations"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-tool-calling"
+      ]
+    },
+    {
+      "slug": "19-context-engineering-and-memory",
+      "number": 19,
+      "module": "tools-and-agents",
+      "title": "Context engineering and memory",
+      "summary": "Decide what goes into the context window on every call: a token budget per section, trimming and compaction of history, and long-term memory stored outside the window and retrieved when relevant.",
+      "objectives": [
+        "Decide what to keep, summarise or drop on each turn, within a token budget per section",
+        "Add long-term memory with a write path, a retrieval path and user control",
+        "Keep long agent sessions inside the context budget with trimming and compaction"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-tokens-and-context-windows",
+        "17-the-agent-loop"
+      ]
+    },
+    {
+      "slug": "20-workflows-and-multi-agent-systems",
+      "number": 20,
+      "module": "tools-and-agents",
+      "title": "Workflows and multi-agent systems",
+      "summary": "Fixed workflows versus agents, the common workflow patterns, orchestrator-worker designs with parallel fan-out, their cost and failure risk, and when not to use agents at all.",
+      "objectives": [
+        "Choose between a single call, a workflow and an agent for a given task",
+        "Design an orchestrator-worker system with briefs, budgets and partial-failure handling",
+        "Estimate the token cost, latency and failure risk of multi-agent designs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "17-the-agent-loop",
+        "19-context-engineering-and-memory"
+      ]
+    },
+    {
+      "slug": "21-streaming-and-ux",
+      "number": 21,
+      "module": "production",
+      "title": "Streaming and UX",
+      "summary": "Server-sent events, partial rendering, cancellation and designing for slow, fallible output.",
+      "objectives": [
+        "Stream tokens from server to browser with server-sent events",
+        "Handle cancellation and partial failure in the UI and on the server",
+        "Design interfaces that set the right expectations for slow, fallible output"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-calling-a-model-api",
+        "05-cost-and-latency"
+      ]
+    },
+    {
+      "slug": "22-caching-rate-limits-and-fallbacks",
+      "number": 22,
+      "module": "production",
+      "title": "Caching, rate limits and fallbacks",
+      "summary": "Prompt caching, exact and semantic response caches, token-based rate limits, retries and model fallbacks behind a gateway.",
+      "objectives": [
+        "Choose between prompt, exact and semantic caching, and know when not to cache",
+        "Enforce token-based rate limits and budgets with a token bucket",
+        "Fail over between models without breaking behaviour"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-cost-and-latency",
+        "11-embeddings-and-similarity"
+      ]
+    },
+    {
+      "slug": "23-prompt-injection-and-security",
+      "number": 23,
+      "module": "production",
+      "title": "Prompt injection and security",
+      "summary": "Direct and indirect injection, data exfiltration, excessive agency and layered defences.",
+      "objectives": [
+        "Explain direct and indirect prompt injection and why they are hard to prevent",
+        "Find injection paths in an agent design",
+        "Apply least privilege, isolation of untrusted content, human approval and output filtering"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-tool-calling",
+        "17-the-agent-loop"
+      ]
+    },
+    {
+      "slug": "24-guardrails-safety-and-privacy",
+      "number": 24,
+      "module": "production",
+      "title": "Guardrails, safety and privacy",
+      "summary": "Input and output checks, moderation, PII handling, data retention and policy.",
+      "objectives": [
+        "Place input, tool-call and output guardrails in a pipeline, cheapest first",
+        "Handle personal data and retention safely across prompts, logs and providers",
+        "Balance false positives against harm with thresholds you measure"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "09-evaluating-llm-output",
+        "23-prompt-injection-and-security"
+      ]
+    },
+    {
+      "slug": "25-observability-and-feedback",
+      "number": 25,
+      "module": "production",
+      "title": "Observability and feedback",
+      "summary": "Tracing LLM calls, cost and quality dashboards, online evals and user feedback loops.",
+      "objectives": [
+        "Trace a multi-step LLM request end to end with spans and useful attributes",
+        "Track cost, latency and quality per feature, tenant and model",
+        "Turn production failures into new eval cases through a feedback loop"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-eval-driven-iteration",
+        "17-the-agent-loop"
+      ]
+    },
+    {
+      "slug": "26-choosing-a-model",
+      "number": 26,
+      "module": "models-and-shipping",
+      "title": "Choosing a model",
+      "summary": "Pick a model by testing candidates on your own eval set, weighing capability against cost, latency, context and licence, and reading benchmark claims with care.",
+      "objectives": [
+        "Compare models on your own eval set",
+        "Weigh open-weight against hosted models",
+        "Read a benchmark claim critically"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-cost-and-latency",
+        "09-evaluating-llm-output"
+      ]
+    },
+    {
+      "slug": "27-running-models-locally",
+      "number": 27,
+      "module": "models-and-shipping",
+      "title": "Running models locally",
+      "summary": "Run open-weight models on a laptop or a single GPU: local runtimes, quantization, and the memory maths for weights and the KV cache.",
+      "objectives": [
+        "Estimate memory for a model at a given precision",
+        "Run a quantized model with a local runtime",
+        "Decide when local inference is worth it"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "03-how-generation-works",
+        "26-choosing-a-model"
+      ]
+    },
+    {
+      "slug": "28-serving-models-at-scale",
+      "number": 28,
+      "module": "models-and-shipping",
+      "title": "Serving models at scale",
+      "summary": "How serving engines turn one GPU into many concurrent conversations: prefill and decode, the KV cache, continuous batching, paged attention, speculative decoding and fleet sizing.",
+      "objectives": [
+        "Explain prefill, decode and the KV cache",
+        "Explain how continuous batching raises throughput",
+        "Size a GPU fleet for a target load"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-cost-and-latency",
+        "27-running-models-locally"
+      ]
+    },
+    {
+      "slug": "29-fine-tuning-and-adaptation",
+      "number": 29,
+      "module": "models-and-shipping",
+      "title": "Fine-tuning and adaptation",
+      "summary": "When to reach for prompting, retrieval or fine-tuning, how LoRA and QLoRA adapt a model cheaply, and how distillation and preference tuning fit in.",
+      "objectives": [
+        "Choose between prompting, RAG and fine-tuning",
+        "Explain how LoRA adapts a model cheaply",
+        "Plan the data and evals a fine-tune needs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-eval-driven-iteration",
+        "15-building-and-evaluating-rag",
+        "27-running-models-locally"
+      ]
+    },
+    {
+      "slug": "30-shipping-an-llm-feature",
+      "number": 30,
+      "module": "models-and-shipping",
+      "title": "Shipping an LLM feature",
+      "summary": "An end-to-end design review of an LLM feature: requirements and targets, architecture, evals, a launch checklist, staged rollout and the post-launch review loop.",
+      "objectives": [
+        "Write a design for an LLM feature with targets",
+        "Plan a staged launch with evals and monitoring",
+        "Run a post-launch review loop"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-eval-driven-iteration",
+        "22-caching-rate-limits-and-fallbacks",
+        "24-guardrails-safety-and-privacy",
+        "25-observability-and-feedback"
+      ]
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "01-meeting-summarizer",
+      "title": "Design a meeting notes summarizer",
+      "level": "beginner",
+      "afterLesson": 7,
+      "status": "review",
+      "summary": "Turn long meeting transcripts into structured notes and action items with chunked summarization, a strict schema, evidence checks and an eval set that catches regressions.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "02-invoice-extraction-pipeline",
+      "title": "Design an invoice extraction pipeline",
+      "level": "beginner",
+      "afterLesson": 9,
+      "status": "review",
+      "summary": "Extract fields from tens of thousands of invoices a day with a strict schema, deterministic checks, confidence routing to human review and an eval set measured per field.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "03-content-moderation-classifier",
+      "title": "Design an LLM content moderation system",
+      "level": "intermediate",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Classify user posts against a written policy at scale with cheap filters first, a model grader for uncertain cases, humans for severe ones, appeals last, and an eval loop that drives every change.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "04-semantic-product-search",
+      "title": "Design semantic product search",
+      "level": "intermediate",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Let shoppers search a 5-million-item catalogue in plain language with model-parsed filters, hybrid keyword and vector retrieval, a reranker, click feedback and a relevance eval that gates every change.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "05-docs-qa-assistant",
+      "title": "Design a documentation Q&A assistant",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Answer questions over a product's docs with grounded citations, fresh content, version awareness and a clear refusal when the docs do not hold the answer.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "06-code-search-assistant",
+      "title": "Design a code search assistant",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Answer questions about a large codebase with code-aware chunking, exact and symbol search alongside embeddings, permission-filtered retrieval over thousands of repositories, and answers cited to file and line.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "07-text-to-sql-assistant",
+      "title": "Design a text-to-SQL analytics assistant",
+      "level": "advanced",
+      "afterLesson": 17,
+      "status": "review",
+      "summary": "Turn business questions into safe, correct SQL with schema retrieval, a semantic layer, an agent loop with validation and repair, read-only execution under the asker's permissions, and result checks.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "08-customer-support-agent",
+      "title": "Design a customer support agent",
+      "level": "advanced",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Resolve support tickets with a routed workflow of tool-using agents, a policy engine in code, human approval for money, clean escalation, and an evaluation plan built on simulated customers.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "09-research-agent",
+      "title": "Design a deep research agent",
+      "level": "advanced",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Plan, search, read and synthesise many sources into a cited report, using parallel workers, hard budgets and a citation check before anything reaches the reader.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "10-voice-assistant",
+      "title": "Design a real-time voice assistant",
+      "level": "advanced",
+      "afterLesson": 21,
+      "status": "review",
+      "summary": "Hold natural spoken conversations by streaming speech recognition, generation and speech synthesis inside a one-second latency budget, and stop talking the moment the user interrupts.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "11-coding-agent",
+      "title": "Design a coding agent",
+      "level": "advanced",
+      "afterLesson": 24,
+      "status": "review",
+      "summary": "Let an agent read, edit and test code in an isolated sandbox, with permission tiers enforced in code, defences against instructions hidden in repository content, and review gates before anything merges.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "12-llm-gateway",
+      "title": "Design an LLM gateway for a company",
+      "level": "advanced",
+      "afterLesson": 25,
+      "status": "review",
+      "summary": "Give every team one entry point for many models, with routing and fallbacks, token and dollar quotas, caching, redaction of sensitive data, and cost reports down to the feature.",
+      "estimatedMinutes": 45
+    }
+  ],
+  "labs": [
+    {
+      "slug": "01-bpe-tokenizer",
+      "title": "Train a tiny BPE tokenizer",
+      "afterLesson": 2,
+      "status": "review",
+      "summary": "Train byte-pair encoding on a small corpus, tokenize text in several languages and see why token counts differ.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "02-sampling-playground",
+      "title": "Sampling playground",
+      "afterLesson": 3,
+      "status": "review",
+      "summary": "Apply temperature, top-k and top-p to a fixed set of logits and watch diversity and repetition change.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "03-cost-latency-calculator",
+      "title": "Cost and latency calculator",
+      "afterLesson": 5,
+      "status": "review",
+      "summary": "Model cost per request and per month, time to first token and total latency, and see what caching and batching save.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "04-structured-output-repair",
+      "title": "Validate and repair structured output",
+      "afterLesson": 7,
+      "status": "review",
+      "summary": "Validate model output against a JSON schema subset and run a bounded repair loop against a simulated model.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "05-eval-harness",
+      "title": "Build an eval harness",
+      "afterLesson": 9,
+      "status": "review",
+      "summary": "Run a prompt over an eval set, score it with exact, fuzzy and rubric checks, and compare two variants.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "06-vector-search-from-scratch",
+      "title": "Vector search from scratch",
+      "afterLesson": 13,
+      "status": "review",
+      "summary": "Build vectors, run exact cosine search, then an approximate index, and measure recall against speed.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "07-hybrid-search-rrf",
+      "title": "Hybrid search with BM25 and RRF",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Implement BM25, fuse it with vector results using reciprocal rank fusion and measure recall@k.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "08-agent-loop",
+      "title": "Build an agent loop",
+      "afterLesson": 17,
+      "status": "review",
+      "summary": "Run a tool-using agent against a scripted model with step budgets, loop detection and error handling.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "09-prompt-injection-defense",
+      "title": "Defend against prompt injection",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Attack a naive document assistant with planted instructions, then add layered defences and measure what each one stops.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "10-kv-cache-and-serving-math",
+      "title": "KV cache and serving maths",
+      "afterLesson": 28,
+      "status": "review",
+      "summary": "Compute model and KV cache memory, then simulate static versus continuous batching for throughput and latency.",
+      "estimatedMinutes": 30
+    }
+  ],
+  "projects": [
+    {
+      "slug": "cli-assistant-with-evals",
+      "title": "Build a CLI assistant with an eval suite",
+      "level": "foundation",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Build a command-line assistant with streaming chat, schema-checked structured output and an eval suite that blocks any prompt change that makes quality worse.",
+      "estimatedHours": 10
+    },
+    {
+      "slug": "rag-docs-assistant",
+      "title": "Build a RAG documentation assistant",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Index a real documentation set and answer questions with citations, hybrid search and reranking, then prove quality with separate retrieval and answer evals.",
+      "estimatedHours": 14
+    },
+    {
+      "slug": "tool-using-agent",
+      "title": "Build a tool-using agent",
+      "level": "advanced",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Build an agent that uses real tools through MCP, with step and cost budgets, human approval for risky actions, full traces and a task success eval.",
+      "estimatedHours": 16
+    },
+    {
+      "slug": "production-llm-service",
+      "title": "Ship a production LLM service",
+      "level": "capstone",
+      "afterLesson": 30,
+      "status": "review",
+      "summary": "Ship a deployed LLM feature with a gateway, guardrails, tracing, cost limits, an eval suite in CI, online evals and a written launch review.",
+      "estimatedHours": 24
+    }
+  ]
+}

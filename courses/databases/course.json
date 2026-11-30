@@ -1,0 +1,867 @@
+{
+  "$schemaVersion": 2,
+  "slug": "databases",
+  "title": "Databases in Depth: From SQL to Storage Engines",
+  "tagline": "Model data well, write fast queries, keep it correct under concurrency, and know how the engine works underneath.",
+  "description": "A structured path from SQL and schema design through indexes, query plans and transactions to storage engine internals, replication, sharding and choosing the right database.",
+  "level": "Beginner to advanced",
+  "category": "Databases",
+  "status": "review",
+  "estimatedHours": 36,
+  "audience": [
+    "Developers who use databases through an ORM and want to understand them properly",
+    "Students taking or revising a databases course",
+    "Backend engineers preparing for interviews"
+  ],
+  "prerequisites": [
+    "Comfortable writing small programs in any language",
+    "Python 3.10+ for the labs (SQLite ships with it)"
+  ],
+  "outcomes": [
+    "Write correct SQL with joins, aggregates, CTEs and window functions",
+    "Design schemas that stay correct and easy to change",
+    "Read query plans and fix slow queries with the right indexes",
+    "Choose isolation levels and avoid concurrency bugs",
+    "Explain how B-trees, LSM trees, MVCC and the WAL work",
+    "Replicate, partition and operate databases safely",
+    "Choose between relational and other data models"
+  ],
+  "modules": [
+    {
+      "slug": "sql",
+      "number": 1,
+      "title": "SQL foundations",
+      "summary": "What a database gives you and how to ask it questions.",
+      "lessons": [
+        "01-what-a-database-does",
+        "02-relational-model-and-sql-basics",
+        "03-joins-and-aggregation",
+        "04-subqueries-ctes-and-window-functions",
+        "05-writing-data-and-constraints"
+      ],
+      "checkpoint": "checkpoint-01"
+    },
+    {
+      "slug": "schema-design",
+      "number": 2,
+      "title": "Schema design",
+      "summary": "Turn requirements into tables that stay correct, fast and easy to change.",
+      "lessons": [
+        "06-data-modeling",
+        "07-normalization-and-denormalization",
+        "08-data-types-and-keys",
+        "09-common-modeling-patterns",
+        "10-schema-migrations"
+      ],
+      "checkpoint": "checkpoint-02"
+    },
+    {
+      "slug": "performance",
+      "number": 3,
+      "title": "Indexes and query performance",
+      "summary": "Find out why a query is slow and make it fast.",
+      "lessons": [
+        "11-how-indexes-work",
+        "12-index-design",
+        "13-query-planning-and-explain",
+        "14-query-optimization-patterns",
+        "15-connections-pools-and-orms"
+      ],
+      "checkpoint": "checkpoint-03"
+    },
+    {
+      "slug": "transactions",
+      "number": 4,
+      "title": "Transactions and concurrency",
+      "summary": "Keep data correct when many users change it at once.",
+      "lessons": [
+        "16-transactions-and-acid",
+        "17-isolation-levels-and-anomalies",
+        "18-locking-and-deadlocks",
+        "19-mvcc",
+        "20-write-ahead-logging-and-recovery"
+      ],
+      "checkpoint": "checkpoint-04"
+    },
+    {
+      "slug": "internals",
+      "number": 5,
+      "title": "Storage engines and internals",
+      "summary": "How databases lay out, cache and organise data on disk.",
+      "lessons": [
+        "21-pages-buffers-and-storage-layout",
+        "22-b-trees-in-depth",
+        "23-lsm-trees-and-compaction",
+        "24-column-stores-and-analytics",
+        "25-inside-a-relational-database"
+      ],
+      "checkpoint": "checkpoint-05"
+    },
+    {
+      "slug": "scaling",
+      "number": 6,
+      "title": "Scaling and beyond SQL",
+      "summary": "Replicate, partition, operate and choose databases.",
+      "lessons": [
+        "26-replication-and-high-availability",
+        "27-partitioning-and-sharding",
+        "28-nosql-data-models",
+        "29-search-time-series-and-vector-databases",
+        "30-operations-and-choosing-a-database"
+      ],
+      "checkpoint": "checkpoint-06"
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-what-a-database-does",
+      "number": 1,
+      "module": "sql",
+      "title": "What a database does",
+      "summary": "Durability, concurrency, queries and integrity: what you get from a database that files cannot give you.",
+      "objectives": [
+        "Explain what a database adds over plain files",
+        "Describe the parts of a database system and how a query moves through them",
+        "Name the main families of databases and what each is good at"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-relational-model-and-sql-basics",
+      "number": 2,
+      "module": "sql",
+      "title": "The relational model and SQL basics",
+      "summary": "Tables, rows, keys, NULL and the SELECT statement from FROM to ORDER BY.",
+      "objectives": [
+        "Explain relations, primary and foreign keys, and NULL",
+        "Write filtered, sorted and paginated SELECT queries",
+        "Explain the logical order in which a query is evaluated"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-what-a-database-does"
+      ]
+    },
+    {
+      "slug": "03-joins-and-aggregation",
+      "number": 3,
+      "module": "sql",
+      "title": "Joins and aggregation",
+      "summary": "Inner and outer joins, GROUP BY, HAVING and the mistakes that double-count rows.",
+      "objectives": [
+        "Choose the right join type, and put each condition in ON or WHERE on purpose",
+        "Aggregate with GROUP BY and HAVING, and handle NULL and empty groups",
+        "Spot and fix fan-out double counting"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-relational-model-and-sql-basics"
+      ]
+    },
+    {
+      "slug": "04-subqueries-ctes-and-window-functions",
+      "number": 4,
+      "module": "sql",
+      "title": "Subqueries, CTEs and window functions",
+      "summary": "Subqueries, common table expressions, recursive queries and window functions for rankings and running totals.",
+      "objectives": [
+        "Use subqueries and CTEs to structure complex queries, and avoid the NOT IN trap",
+        "Use window functions for ranks, top-N per group, running totals and comparisons with the previous row",
+        "Query hierarchies and generate series with recursive CTEs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "03-joins-and-aggregation"
+      ]
+    },
+    {
+      "slug": "05-writing-data-and-constraints",
+      "number": 5,
+      "module": "sql",
+      "title": "Writing data and constraints",
+      "summary": "INSERT, UPDATE, DELETE, upserts, RETURNING and constraints that protect data.",
+      "objectives": [
+        "Insert, update, delete and upsert data safely, without check-then-act races",
+        "Enforce rules with NOT NULL, CHECK, UNIQUE, primary key and foreign key constraints",
+        "Explain what happens to a statement and a transaction when a constraint fails"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-subqueries-ctes-and-window-functions"
+      ]
+    },
+    {
+      "slug": "06-data-modeling",
+      "number": 6,
+      "module": "schema-design",
+      "title": "Data modeling",
+      "summary": "Find the entities, relationships and cardinalities hidden in a requirements document, draw them as an ER diagram and map the diagram to PostgreSQL tables.",
+      "objectives": [
+        "Identify entities, attributes and relationships from written requirements",
+        "Draw an ER diagram with cardinality and optionality on every relationship",
+        "Map an ER design to tables, keys and foreign keys"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-relational-model-and-sql-basics",
+        "05-writing-data-and-constraints"
+      ]
+    },
+    {
+      "slug": "07-normalization-and-denormalization",
+      "number": 7,
+      "module": "schema-design",
+      "title": "Normalization and denormalization",
+      "summary": "Use functional dependencies to find redundancy, decompose a table step by step from 1NF to 3NF and BCNF, and denormalize on purpose with a plan to keep the copies in sync.",
+      "objectives": [
+        "Spot update, insert and delete anomalies and trace them to functional dependencies",
+        "Normalize a table to third normal form and BCNF with a lossless decomposition",
+        "Denormalize deliberately with a written plan to keep copies in sync"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-data-modeling"
+      ]
+    },
+    {
+      "slug": "08-data-types-and-keys",
+      "number": 8,
+      "module": "schema-design",
+      "title": "Data types and keys",
+      "summary": "Pick column types that prevent bugs: timestamptz for instants, numeric for money, text with checks for strings, and bigint identity, UUIDv4 or UUIDv7 for primary keys.",
+      "objectives": [
+        "Choose column types that make wrong data impossible or obvious",
+        "Choose between natural and surrogate keys, and between bigint identity, UUIDv4 and UUIDv7",
+        "Store points in time and amounts of money correctly"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-data-modeling"
+      ]
+    },
+    {
+      "slug": "09-common-modeling-patterns",
+      "number": 9,
+      "module": "schema-design",
+      "title": "Common modeling patterns",
+      "summary": "Reusable designs for hierarchies, polymorphic links, soft deletes, audit history and multi-tenancy, with the failure modes of each.",
+      "objectives": [
+        "Model hierarchies with adjacency lists, closure tables or materialized paths",
+        "Replace polymorphic associations with designs that keep foreign keys",
+        "Keep history with audit tables and avoid the traps of soft delete",
+        "Choose a multi-tenancy layout and enforce isolation with row-level security"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-data-modeling",
+        "08-data-types-and-keys"
+      ]
+    },
+    {
+      "slug": "10-schema-migrations",
+      "number": 10,
+      "module": "schema-design",
+      "title": "Schema migrations",
+      "summary": "Change a live schema without downtime: versioned migrations, expand and contract, lock timeouts, CREATE INDEX CONCURRENTLY, safe NOT NULL columns and batched backfills.",
+      "objectives": [
+        "Write versioned migrations and decide when they can be reversed",
+        "Change a live schema without downtime using expand and contract",
+        "Add indexes and NOT NULL columns without long locks, and backfill large tables in batches"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "08-data-types-and-keys",
+        "09-common-modeling-patterns"
+      ]
+    },
+    {
+      "slug": "11-how-indexes-work",
+      "number": 11,
+      "module": "performance",
+      "title": "How indexes work",
+      "summary": "What an index is, how a B-tree finds one row in a few page reads, how range scans work, and the write and space cost of every index.",
+      "objectives": [
+        "Explain how a B-tree index finds rows, counted in page reads",
+        "Predict which queries an index helps and which it cannot",
+        "Weigh read gains against write and space costs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-relational-model-and-sql-basics",
+        "08-data-types-and-keys"
+      ]
+    },
+    {
+      "slug": "12-index-design",
+      "number": 12,
+      "module": "performance",
+      "title": "Index design",
+      "summary": "Order the columns of a composite index (equality first, then range), cover queries with INCLUDE, shrink indexes with partial and expression indexes, and remove the ones you do not need.",
+      "objectives": [
+        "Order columns in a composite index: equality first, then range or sort",
+        "Use covering, partial and expression indexes, and explain index-only scans",
+        "Find and remove unused and duplicate indexes"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-how-indexes-work"
+      ]
+    },
+    {
+      "slug": "13-query-planning-and-explain",
+      "number": 13,
+      "module": "performance",
+      "title": "Query planning and EXPLAIN",
+      "summary": "How the planner turns SQL into a plan using statistics and costs, the scan and join methods it can choose, and how to read EXPLAIN and EXPLAIN ANALYZE to find bad estimates.",
+      "objectives": [
+        "Read an EXPLAIN and EXPLAIN ANALYZE plan from the inside out",
+        "Explain nested loop, hash and merge joins and when each wins",
+        "Spot bad row estimates and fix stale or missing statistics"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-how-indexes-work",
+        "12-index-design"
+      ]
+    },
+    {
+      "slug": "14-query-optimization-patterns",
+      "number": 14,
+      "module": "performance",
+      "title": "Query optimization patterns",
+      "summary": "Fix N+1 queries with batching and joins, paginate with keysets instead of offsets, keep predicates sargable, and rewrite the other query shapes that waste work.",
+      "objectives": [
+        "Spot and fix N+1 query patterns with joins or batched lookups",
+        "Paginate with keysets instead of offsets, and handle ties and direction",
+        "Rewrite predicates so indexes apply"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "12-index-design",
+        "13-query-planning-and-explain"
+      ]
+    },
+    {
+      "slug": "15-connections-pools-and-orms",
+      "number": 15,
+      "module": "performance",
+      "title": "Connections, pools and ORMs",
+      "summary": "What a database connection costs, how to size a connection pool with Little's law, how server-side poolers such as PgBouncer change what you can do in a session, and what ORMs hide.",
+      "objectives": [
+        "Size a connection pool from throughput, hold time and database cores",
+        "Use parameters and prepared statements, and know how they interact with transaction pooling",
+        "Know when to drop below the ORM and write SQL directly"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "13-query-planning-and-explain",
+        "14-query-optimization-patterns"
+      ]
+    },
+    {
+      "slug": "16-transactions-and-acid",
+      "number": 16,
+      "module": "transactions",
+      "title": "Transactions and ACID",
+      "summary": "Atomicity, consistency, isolation and durability, with what each one does and does not promise, and how to handle commits that fail.",
+      "objectives": [
+        "Explain each ACID property precisely, including what it does not promise",
+        "Group related writes into transactions and use savepoints",
+        "Handle commit failures, serialization errors and retries safely"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-writing-data-and-constraints"
+      ]
+    },
+    {
+      "slug": "17-isolation-levels-and-anomalies",
+      "number": 17,
+      "module": "transactions",
+      "title": "Isolation levels and anomalies",
+      "summary": "Dirty reads, non-repeatable reads, phantoms, lost updates and write skew, the levels that prevent them, and what PostgreSQL and MySQL actually do at each level.",
+      "objectives": [
+        "Name the anomalies each isolation level allows, in the standard and in PostgreSQL",
+        "Reproduce lost updates and write skew with two sessions",
+        "Choose an isolation level and a fix for a given workload"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-transactions-and-acid"
+      ]
+    },
+    {
+      "slug": "18-locking-and-deadlocks",
+      "number": 18,
+      "module": "transactions",
+      "title": "Locking and deadlocks",
+      "summary": "Row and table locks, SELECT FOR UPDATE, SKIP LOCKED job queues, optimistic concurrency with version columns, and how deadlocks are detected and prevented.",
+      "objectives": [
+        "Use explicit row and table locks correctly, including NOWAIT and SKIP LOCKED",
+        "Use optimistic concurrency with a version column",
+        "Prevent deadlocks with lock ordering and resolve them with retries"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "17-isolation-levels-and-anomalies"
+      ]
+    },
+    {
+      "slug": "19-mvcc",
+      "number": 19,
+      "module": "transactions",
+      "title": "Multi-version concurrency control",
+      "summary": "Row versions, snapshots and visibility rules let readers and writers work without blocking each other, at the price of old versions that vacuum must clean up.",
+      "objectives": [
+        "Explain how MVCC lets readers and writers not block each other",
+        "Apply snapshot visibility rules using xmin, xmax and a snapshot",
+        "Explain why old versions need cleanup and what holds cleanup back"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "17-isolation-levels-and-anomalies"
+      ]
+    },
+    {
+      "slug": "20-write-ahead-logging-and-recovery",
+      "number": 20,
+      "module": "transactions",
+      "title": "Write-ahead logging and recovery",
+      "summary": "The write-ahead log, fsync, group commit, checkpoints, full-page writes and crash recovery, and how durability settings trade safety for speed.",
+      "objectives": [
+        "Explain why the log is written and flushed before the data pages",
+        "Describe checkpoints, full-page writes and redo-based crash recovery",
+        "Weigh durability settings such as synchronous_commit against speed"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-transactions-and-acid",
+        "19-mvcc"
+      ]
+    },
+    {
+      "slug": "21-pages-buffers-and-storage-layout",
+      "number": 21,
+      "module": "internals",
+      "title": "Pages, buffers and storage layout",
+      "summary": "Slotted pages, heap files, row layout, the buffer pool with LRU and clock sweep eviction, and why sequential I/O wins.",
+      "objectives": [
+        "Describe how rows are stored in slotted pages",
+        "Explain the buffer pool and how LRU and clock sweep choose a victim",
+        "Estimate the I/O a query needs on SSD and HDD"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "20-write-ahead-logging-and-recovery"
+      ]
+    },
+    {
+      "slug": "22-b-trees-in-depth",
+      "number": 22,
+      "module": "internals",
+      "title": "B-trees in depth",
+      "summary": "Node layout, fan-out and height arithmetic, splits and merges, B+ trees, concurrent access and B-tree write amplification.",
+      "objectives": [
+        "Compute B-tree height from fan-out",
+        "Walk through inserts with node splits",
+        "Explain B-tree write amplification"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-how-indexes-work",
+        "21-pages-buffers-and-storage-layout"
+      ]
+    },
+    {
+      "slug": "23-lsm-trees-and-compaction",
+      "number": 23,
+      "module": "internals",
+      "title": "LSM trees and compaction",
+      "summary": "Memtables, the WAL, SSTables, Bloom filters, leveled and size-tiered compaction, and the read, write and space amplification trade-off.",
+      "objectives": [
+        "Explain the LSM write and read paths",
+        "Compute Bloom filter false-positive rates and compare compaction strategies",
+        "Choose between B-trees and LSM trees using read, write and space amplification"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "22-b-trees-in-depth"
+      ]
+    },
+    {
+      "slug": "24-column-stores-and-analytics",
+      "number": 24,
+      "module": "internals",
+      "title": "Column stores and analytics",
+      "summary": "Columnar layout, run-length, dictionary and bit-packing compression, vectorised execution, and why OLTP and OLAP want different engines.",
+      "objectives": [
+        "Explain why column stores scan faster",
+        "Describe run-length, dictionary and bit-packing compression",
+        "Separate transactional and analytical workloads"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "21-pages-buffers-and-storage-layout"
+      ]
+    },
+    {
+      "slug": "25-inside-a-relational-database",
+      "number": 25,
+      "module": "internals",
+      "title": "Inside a relational database",
+      "summary": "A tour of PostgreSQL: the process model and shared buffers, the heap and its forks, TOAST, the visibility and free space maps, vacuum and bloat, and the catalogs and statistics views.",
+      "objectives": [
+        "Trace a query through an engine's processes and memory",
+        "Explain vacuum, bloat and what stops vacuum from cleaning",
+        "Read the system catalogs and statistics views to diagnose a table"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "19-mvcc",
+        "21-pages-buffers-and-storage-layout"
+      ]
+    },
+    {
+      "slug": "26-replication-and-high-availability",
+      "number": 26,
+      "module": "scaling",
+      "title": "Replication and high availability",
+      "summary": "Physical and logical replication, synchronous versus asynchronous commit, replication lag, read-your-writes, and failover without split brain.",
+      "objectives": [
+        "Explain physical (streaming) and logical replication and when to use each",
+        "Handle replication lag in an application with read-your-writes strategies",
+        "Plan failover with fencing so that two primaries never accept writes"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "20-write-ahead-logging-and-recovery",
+        "25-inside-a-relational-database"
+      ]
+    },
+    {
+      "slug": "27-partitioning-and-sharding",
+      "number": 27,
+      "module": "scaling",
+      "title": "Partitioning and sharding",
+      "summary": "Split big tables into partitions on one server, or into shards across servers, with a shard key that avoids hot spots and a plan for resharding.",
+      "objectives": [
+        "Partition a large table by range, list or hash, and drop old data instantly",
+        "Choose a shard key that spreads load and keeps common queries on one shard",
+        "Plan a resharding with consistent hashing or a directory of logical shards"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "26-replication-and-high-availability",
+        "12-index-design"
+      ]
+    },
+    {
+      "slug": "28-nosql-data-models",
+      "number": 28,
+      "module": "scaling",
+      "title": "NoSQL data models",
+      "summary": "Document, key-value, wide-column and graph models, shown by modelling one bookshop four ways, starting from its access patterns.",
+      "objectives": [
+        "Model the same data as documents, key-value pairs, wide-column rows and a graph",
+        "Design a schema from a written list of access patterns",
+        "Explain what you give up without joins, and how to pay for it"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "06-data-modeling",
+        "07-normalization-and-denormalization",
+        "27-partitioning-and-sharding"
+      ]
+    },
+    {
+      "slug": "29-search-time-series-and-vector-databases",
+      "number": 29,
+      "module": "scaling",
+      "title": "Search, time-series and vector databases",
+      "summary": "Inverted indexes and BM25 for text search, downsampling and retention for time-series data, and HNSW graphs for vector similarity search.",
+      "objectives": [
+        "Explain how an inverted index answers text queries and how BM25 ranks results",
+        "Store time-series data efficiently with time partitions, downsampling and retention",
+        "Explain approximate vector indexes such as HNSW and their recall, memory and filtering trade-offs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-how-indexes-work",
+        "23-lsm-trees-and-compaction",
+        "28-nosql-data-models"
+      ]
+    },
+    {
+      "slug": "30-operations-and-choosing-a-database",
+      "number": 30,
+      "module": "scaling",
+      "title": "Operations and choosing a database",
+      "summary": "Logical and physical backups, point-in-time recovery, restore drills, major-version upgrades, the signals worth monitoring, and a written framework for choosing a database.",
+      "objectives": [
+        "Plan backups with point-in-time recovery and prove them with restore drills",
+        "Monitor the signals that predict database incidents",
+        "Choose a database with a written rationale based on access patterns, scale and team"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "20-write-ahead-logging-and-recovery",
+        "26-replication-and-high-availability"
+      ]
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "01-e-commerce-schema",
+      "title": "Design an e-commerce database schema",
+      "level": "beginner",
+      "afterLesson": 9,
+      "status": "review",
+      "summary": "Model products, variants, carts, orders, payments and inventory so that prices stay as the customer saw them and stock never goes below zero.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "02-multi-tenant-saas-database",
+      "title": "Design a multi-tenant SaaS database",
+      "level": "intermediate",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Store data for 5,000 customer organisations with strict isolation, per-tenant limits, safe migrations and a path from shared tables to dedicated databases for the largest tenants.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "03-slow-query-investigation",
+      "title": "Investigate a slow query",
+      "level": "intermediate",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Take a merchant dashboard query from twelve seconds to fifty milliseconds by reading plans, fixing estimates, rewriting a predicate, adding a covering index and pre-aggregating what indexes cannot fix.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "04-inventory-without-overselling",
+      "title": "Design inventory that never oversells",
+      "level": "intermediate",
+      "afterLesson": 18,
+      "status": "review",
+      "summary": "Sell 1,000 units to 200,000 shoppers without overselling, by comparing conditional updates, SELECT FOR UPDATE, reservations with expiry and idempotency keys, and knowing what each one costs under contention.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "05-analytics-warehouse",
+      "title": "Design an analytics warehouse",
+      "level": "advanced",
+      "afterLesson": 24,
+      "status": "review",
+      "summary": "Move reporting off the production database into a columnar warehouse, using change data capture from the write-ahead log, an ELT pipeline, a star schema with slowly changing dimensions and a measured freshness target.",
+      "estimatedMinutes": 60
+    },
+    {
+      "slug": "06-large-table-migration",
+      "title": "Migrate a billion-row table without downtime",
+      "level": "advanced",
+      "afterLesson": 25,
+      "status": "review",
+      "summary": "Change a hot 1.2-billion-row table from integer to bigint keys and into partitions while it serves traffic, using expand and contract, trigger-based dual writes, a throttled batched backfill, checksum verification and a cutover you can roll back.",
+      "estimatedMinutes": 60
+    },
+    {
+      "slug": "07-sharding-a-growing-database",
+      "title": "Shard a growing database",
+      "level": "advanced",
+      "afterLesson": 27,
+      "status": "review",
+      "summary": "Split an 18 TB order database that has outgrown its machine: analyse shard keys with hot-spot maths, choose fixed hash buckets with a directory, move buckets online with filtered logical replication and fencing, and handle the queries that cross shards.",
+      "estimatedMinutes": 60
+    },
+    {
+      "slug": "08-global-leaderboard",
+      "title": "Design a global leaderboard",
+      "level": "advanced",
+      "afterLesson": 29,
+      "status": "review",
+      "summary": "Rank tens of millions of players in real time with sorted sets in an in-memory store, keep PostgreSQL as the source of truth, break ties deterministically, run daily and weekly boards, and rebuild the serving layer from the database when it fails.",
+      "estimatedMinutes": 60
+    }
+  ],
+  "labs": [
+    {
+      "slug": "01-sql-joins-with-sqlite",
+      "title": "SQL joins with SQLite",
+      "afterLesson": 3,
+      "status": "review",
+      "summary": "Load a small shop dataset into SQLite and answer questions with joins and aggregates, including a double-counting trap.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "02-window-functions",
+      "title": "Window functions in practice",
+      "afterLesson": 4,
+      "status": "review",
+      "summary": "Compute rankings, running totals, gaps and sessions with window functions in SQLite.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "03-indexes-and-query-plans",
+      "title": "Indexes and query plans",
+      "afterLesson": 13,
+      "status": "review",
+      "summary": "Time queries on a large SQLite table, read EXPLAIN QUERY PLAN and watch each index change the plan.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "04-keyset-pagination",
+      "title": "Keyset versus offset pagination",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Measure how offset pagination slows down with depth and how keyset pagination stays flat.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "05-isolation-anomalies",
+      "title": "Reproduce isolation anomalies",
+      "afterLesson": 17,
+      "status": "review",
+      "summary": "Simulate interleaved transactions to produce lost updates and write skew, then stop them with locks and checks.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "06-deadlock-detection",
+      "title": "Deadlock detection",
+      "afterLesson": 18,
+      "status": "review",
+      "summary": "Build a lock manager with a wait-for graph, create deadlocks and resolve them by choosing a victim.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "07-mvcc-from-scratch",
+      "title": "MVCC from scratch",
+      "afterLesson": 19,
+      "status": "review",
+      "summary": "Implement row versions and snapshot visibility, then see why old versions pile up without cleanup.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "08-wal-and-crash-recovery",
+      "title": "WAL and crash recovery",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Write a key-value store with a write-ahead log, crash it at random points and recover every committed write.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "09-b-tree-from-scratch",
+      "title": "A B-tree from scratch",
+      "afterLesson": 22,
+      "status": "review",
+      "summary": "Implement B-tree search, insert and node splits, and measure height and node reads as data grows.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "10-lsm-tree-from-scratch",
+      "title": "An LSM tree from scratch",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Build a memtable, SSTables, Bloom filters and compaction, then measure read and write amplification.",
+      "estimatedMinutes": 30
+    }
+  ],
+  "projects": [
+    {
+      "slug": "schema-and-migrations",
+      "title": "Design a schema and its migrations",
+      "level": "foundation",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Design the schema for a real app, write versioned migrations, and evolve it three times without breaking the code that is already running.",
+      "estimatedHours": 10
+    },
+    {
+      "slug": "query-performance-audit",
+      "title": "Run a query performance audit",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Load realistic data, find the slowest queries from real statistics, fix them with indexes and rewrites, and report the gains with before-and-after plans and timings.",
+      "estimatedHours": 12
+    },
+    {
+      "slug": "key-value-store",
+      "title": "Build a durable key-value store",
+      "level": "advanced",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Build a key-value store with a write-ahead log, crash recovery, an LSM or B-tree index and benchmarks, and prove it never loses an acknowledged write with a crash test harness.",
+      "estimatedHours": 18
+    },
+    {
+      "slug": "database-for-a-real-app",
+      "title": "Design and operate the database for a real app",
+      "level": "capstone",
+      "afterLesson": 30,
+      "status": "review",
+      "summary": "Design, tune, replicate, back up, monitor and document the database for a production-style app, and prove each claim with a drill: a timed point-in-time restore, a failover and alerts that fire.",
+      "estimatedHours": 20
+    }
+  ]
+}

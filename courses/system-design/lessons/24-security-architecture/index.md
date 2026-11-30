@@ -107,6 +107,27 @@ sequenceDiagram
 
 What to notice: the `code_verifier` is a random string of 43 to 128 characters; the `code_challenge` is its base64url-encoded SHA-256 hash, sent with `code_challenge_method=S256` (never `plain`). The `state` value (or OIDC `nonce`) ties the response to this login, so an attacker cannot inject their own code into your session. A thief who copies the code from the redirect lacks the verifier, so the `/token` call fails.
 
+
+```anim
+{
+  "type": "sequence",
+  "title": "PKCE stops a stolen code",
+  "participants": ["Client app", "Browser", "Auth server", "Thief"],
+  "messages": [
+    { "from": "Client app", "to": "Browser", "label": "redirect with code_challenge", "caption": "The client sends only the SHA-256 hash of its random verifier." },
+    { "from": "Browser", "to": "Auth server", "label": "user logs in and consents", "caption": "The user logs in at the authorisation server." },
+    { "from": "Auth server", "to": "Browser", "label": "redirect with code, state", "caption": "The code comes back through the browser, where it can leak." },
+    { "from": "Browser", "to": "Thief", "label": "code copied from a log", "caption": "A leaky log or malicious app copies the code." },
+    { "from": "Thief", "to": "Auth server", "label": "POST /token with code only", "caption": "The thief tries to redeem the code without the verifier." },
+    { "from": "Auth server", "to": "Thief", "label": "rejected", "caption": "No verifier, so the /token call fails." },
+    { "from": "Client app", "to": "Auth server", "label": "POST /token, code + verifier", "caption": "The real client presents the verifier that never crossed the browser." },
+    { "from": "Auth server", "to": "Client app", "label": "access, ID, refresh tokens", "caption": "The verifier's hash matches the challenge, so tokens are issued." }
+  ]
+}
+```
+
+Notice that the verifier never passes through the browser, so the only thing that can leak is useless on its own.
+
 ### Other grants
 
 - **Client credentials**: a machine calls an API as itself, such as a nightly billing job. Authenticate it with a private key or mTLS ([RFC 8705](https://www.rfc-editor.org/rfc/rfc8705)) rather than a shared secret where possible.
@@ -154,6 +175,34 @@ Where should the check run?
 - **Central policy engine**: one place to write, test and audit rules. It sits on the hot path, so run it as a local library or sidecar with cached policy, not a remote call per request.
 
 A good default: the gateway authenticates and checks scopes; each service enforces object and tenant rules; policies live in version control with tests; anything without a rule is denied.
+
+
+```anim
+{
+  "type": "graph",
+  "title": "A cross-tenant read meets layered checks",
+  "nodes": [
+    { "id": "u", "label": "Tenant 41 user", "col": 0, "row": 1 },
+    { "id": "g", "label": "Gateway", "col": 2, "row": 1 },
+    { "id": "s", "label": "Invoice service", "col": 4, "row": 1 },
+    { "id": "d", "label": "Pooled DB with RLS", "col": 4, "row": 3 }
+  ],
+  "edges": [
+    { "from": "u", "to": "g", "label": "GET /invoices/8812" },
+    { "from": "g", "to": "s" },
+    { "from": "s", "to": "d", "label": "load invoice" }
+  ],
+  "frames": [
+    { "active": ["u", "g"], "edges": [["u", "g"]], "caption": "A tenant 41 user asks for invoice 8812, which belongs to tenant 77." },
+    { "active": ["g"], "status": { "g": "scope ok" }, "caption": "The gateway sees a valid token with invoices:read and cannot know the owner." },
+    { "active": ["s", "d"], "edges": [["g", "s"], ["s", "d"]], "status": { "g": "scope ok" }, "caption": "The service loads the invoice, the only place the owner is known." },
+    { "active": ["s"], "status": { "g": "scope ok", "s": "denied" }, "caption": "Tenant 77 does not match the token's tenant 41, so the read is denied." },
+    { "active": ["d"], "status": { "g": "scope ok", "s": "denied", "d": "backstop" }, "caption": "If that check were missing, row-level security would still filter by tenant." }
+  ]
+}
+```
+
+Notice that the gateway passes the request honestly; only the service and the database know whose invoice it is.
 
 ## Workload identity, encryption and secrets
 

@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A prompt change raises overall accuracy from 84% to 88%, but urgent recall drops from 94% to 84%. Urgent tickets are 1.5% of traffic. Why did the overall score hide this?",
+      "options": [
+        "Overall accuracy averages over all tickets, so a small slice barely moves it",
+        "Urgent tickets are excluded from overall accuracy",
+        "Recall and accuracy cannot both change at once",
+        "The model was non-deterministic"
+      ],
+      "answer": 0,
+      "explanation": "An average weights each slice by its size. A 10-point drop on 1.5% of tickets moves the overall score by about 0.15 points, easily outweighed by gains elsewhere. That is why the suite reports and gates per slice."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Variants A and B are scored on the same 400 tickets. 14 are right only for A and 30 only for B. What is McNemar's statistic, and is B better at the 5% level?",
+      "options": [
+        "0.36; no",
+        "16; yes",
+        "5.82; yes, because it exceeds 3.84",
+        "5.82; no, because it is below 6.63"
+      ],
+      "answer": 2,
+      "explanation": "McNemar = (b − c)² / (b + c) = 16² / 44 = 5.82. The 5% critical value for one degree of freedom is 3.84. 6.63 is the 1% value, a stricter level than the question asks."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does a paired comparison on the same tickets need far fewer examples than comparing two separate samples?",
+      "options": [
+        "Paired tests use a smaller confidence level",
+        "Pairing removes the noise from which tickets were sampled; only tickets where the variants disagree carry information",
+        "Paired tests ignore wrong answers",
+        "The model is more accurate when it sees tickets twice"
+      ],
+      "answer": 1,
+      "explanation": "Tickets that both variants get right, or both get wrong, cancel out. The comparison rests on the disagreements, so ticket-to-ticket difficulty no longer adds noise. In the lesson the same scores give a CI of [0.8, 7.2] paired and [−0.8, 8.8] unpaired."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A teammate tests 20 prompt variants against the current one and ships the only one significant at the 5% level. If none is truly better, roughly how likely was at least one false win?",
+      "options": ["5%", "20%", "36%", "64%"],
+      "answer": 3,
+      "explanation": "1 − 0.95²⁰ ≈ 0.64. Each comparison has a 5% false-win rate, and they add up across many tries. Confirm the winner once on held-out or fresh data."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Production config points at a model alias. Output format shifts one day with no deploy on your side. What is the best prevention?",
+      "options": [
+        "Set temperature to 0",
+        "Add more few-shot examples",
+        "Retry failed parses three times",
+        "Pin a model snapshot in a versioned bundle and treat upgrades as bundle changes that run the suite"
+      ],
+      "answer": 3,
+      "explanation": "Aliases can be moved to a newer model by the provider. Pinning a snapshot means behaviour only changes when you change the bundle, and that change runs the regression suite. Temperature and retries do not stop a model swap."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Two runs of the same variant on the same suite score 86.0% and 87.5%. A new variant scores 87.0% on one run. What should you conclude?",
+      "options": [
+        "The new variant is 1 point better than the average",
+        "The difference is within run-to-run spread; run each variant several times before concluding anything",
+        "The suite is broken and should be discarded",
+        "The new variant is worse"
+      ],
+      "answer": 1,
+      "explanation": "The same variant moved 1.5 points between runs, so a 0.25-point gap over its average is noise. Repeat runs and compare averages, ideally pairwise per example."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "After weeks of iterating on one 400-ticket set, the score rose from 84% to 91%. On a held-out set it is 85%. What happened?",
+      "options": [
+        "The prompt overfitted the development set; most of the gain does not generalise",
+        "The held-out set is mislabelled",
+        "The model got worse in the meantime",
+        "Nothing; development and held-out scores always differ by about 6 points"
+      ],
+      "answer": 0,
+      "explanation": "Rules and examples tuned to one set's quirks raise that set's score without improving real behaviour. A held-out set you only score before shipping reveals this. Investigate labels only if there is separate evidence of a problem."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which rollout order exposes a new bundle to real traffic most safely?",
+      "options": [
+        "Full rollout, then rollback if complaints arrive",
+        "Canary, then offline suite, then shadow",
+        "Offline suite, then shadow, then canary, then staged rollout",
+        "Shadow only, forever"
+      ],
+      "answer": 2,
+      "explanation": "Each step adds exposure only after the previous one passes: offline cases first, then live inputs with no user impact, then a small share of users compared with a control. Shadow alone never measures user-facing signals."
+    }
+  ]
+}

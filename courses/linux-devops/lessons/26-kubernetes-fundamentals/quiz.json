@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "The whole control plane of a cluster is unreachable for 10 minutes. What happens to an app already running as a 5-replica Deployment?",
+      "options": [
+        "All pods stop, because the kubelet needs the API server to keep containers alive",
+        "Pods keep running and serving, but a pod that crashes or a node that dies is not replaced until the control plane returns",
+        "Pods keep running, and the kubelets elect a new leader to take over scheduling",
+        "The Deployment rolls back to its previous ReplicaSet"
+      ],
+      "answer": 1,
+      "explanation": "Running containers do not depend on the control plane, so traffic keeps flowing. But controllers and the scheduler cannot act, so nothing heals. Kubelets do not take over scheduling."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why does Kubernetes describe its controllers as level-triggered rather than edge-triggered?",
+      "options": [
+        "They act on the current gap between desired and actual state, so a missed event only delays a fix",
+        "They only act when an event arrives, so every event must be delivered exactly once",
+        "They run at a fixed priority level set by the scheduler",
+        "They trigger only when CPU usage crosses a level"
+      ],
+      "answer": 0,
+      "explanation": "A level-triggered controller compares the whole current state with the desired state. If it restarts and misses an event, it still sees the difference on its next pass. The edge-triggered option is the design Kubernetes avoids."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A Deployment has 10 replicas and the default rolling update settings (25% and 25%). What are the most pods that can exist and the fewest that must be available during the rollout?",
+      "options": [
+        "12 pods at most, 8 available at least",
+        "13 pods at most, 7 available at least",
+        "13 pods at most, 8 available at least",
+        "12 pods at most, 7 available at least"
+      ],
+      "answer": 2,
+      "explanation": "25% of 10 is 2.5. maxSurge rounds up to 3, giving 13 pods; maxUnavailable rounds down to 2, giving at least 8 available. Kubernetes rounds both in the safe direction."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A Service called api exists and every pod with label app=api is Running and ready, yet requests to http://api time out. What is the most likely cause?",
+      "options": [
+        "The pods need a LoadBalancer Service to be reachable from other pods",
+        "Cluster DNS only resolves Services in the default namespace",
+        "The kubelet has not finished pulling the image",
+        "The Service selector does not match the pod labels, or targetPort is wrong, so it has no usable endpoints"
+      ],
+      "answer": 3,
+      "explanation": "A Service routes only to pods its selector matches, on targetPort. Healthy pods do not prove the Service selects them; check its EndpointSlices. ClusterIP is enough for pod-to-pod traffic."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You set maxSurge: 1 and maxUnavailable: 0, then deploy an image that crashes on start. What happens?",
+      "options": [
+        "The new pod crash-loops, no old pod is removed, and the rollout is eventually reported as failed while the old version keeps serving",
+        "Kubernetes automatically rolls back to the previous version after 3 crashes",
+        "Old pods are replaced one by one, so all replicas end up crash-looping",
+        "The Deployment deletes the new ReplicaSet immediately"
+      ],
+      "answer": 0,
+      "explanation": "An old pod is only removed after a new one becomes ready, and with maxUnavailable 0 none may be missing. The rollout stalls and is marked failed after progressDeadlineSeconds. Kubernetes does not roll back by itself."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "How does kubectl rollout undo restore the previous version so quickly?",
+      "options": [
+        "It pulls the previous image from etcd",
+        "It scales the previous ReplicaSet, kept at 0 replicas, back up and the current one down",
+        "It restarts every pod with the --previous flag",
+        "It reapplies the last YAML file from your Git repository"
+      ],
+      "answer": 1,
+      "explanation": "A Deployment keeps old ReplicaSets (10 by default) at zero replicas. Undo is a rolling update back to one of them. Images are not stored in etcd, and the cluster knows nothing about your Git repository."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A pod shows status CrashLoopBackOff. What does that mean?",
+      "options": [
+        "The scheduler cannot find a node with room for the pod",
+        "The image tag does not exist in the registry",
+        "The container keeps exiting and the kubelet is waiting longer between restarts",
+        "The pod's phase is Failed and it will not be restarted"
+      ],
+      "answer": 2,
+      "explanation": "CrashLoopBackOff is a container waiting reason: the container started and exited repeatedly, and restarts back off from 10 s up to 5 minutes. No room on a node shows as Pending with FailedScheduling; a bad tag shows as ErrImagePull."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Two teams use namespaces shop and blog in the same cluster. Which statement is true by default?",
+      "options": [
+        "Pods in shop cannot open connections to pods in blog",
+        "Each namespace runs its own control plane",
+        "Objects in different namespaces must have globally unique names",
+        "Both teams can have a Service named web, and pods can still reach across namespaces unless a NetworkPolicy blocks it"
+      ],
+      "answer": 3,
+      "explanation": "Namespaces scope names, permissions and quotas, but they do not isolate the network. Cross-namespace traffic is allowed until a NetworkPolicy, enforced by the network plugin, restricts it."
+    }
+  ]
+}

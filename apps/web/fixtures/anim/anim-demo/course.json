@@ -1,0 +1,28 @@
+{
+  "$schemaVersion": 2,
+  "slug": "anim-demo",
+  "title": "Anim Demo: Every Animated Figure Type",
+  "tagline": "One block of each anim type, rendered by the site.",
+  "description": "Fixture content for checking the anim renderer, the presenter and the .pptx export.",
+  "level": "Beginner",
+  "category": "Fixtures",
+  "status": "review",
+  "estimatedHours": 1,
+  "audience": ["Site developers"],
+  "prerequisites": ["None"],
+  "outcomes": ["See every anim type render"],
+  "modules": [
+    { "slug": "basics", "number": 1, "title": "Animated figures", "summary": "All six types.", "lessons": ["01-animated-figures", "02-not-written-yet"], "checkpoint": "checkpoint-01" }
+  ],
+  "lessons": [
+    { "slug": "01-animated-figures", "number": 1, "module": "basics", "title": "Animated figures", "summary": "One block of each anim type.", "objectives": ["Watch each anim type"], "estimatedMinutes": 10, "status": "review" },
+    { "slug": "02-not-written-yet", "number": 2, "module": "basics", "title": "A lesson still being written", "summary": "Shows as coming soon.", "objectives": ["None"], "estimatedMinutes": 10, "status": "planned" }
+  ],
+  "caseStudies": [
+    { "slug": "01-cache-walkthrough", "title": "A cache walkthrough", "level": "Beginner", "afterLesson": "01-animated-figures", "status": "review" }
+  ],
+  "labs": [
+    { "slug": "01-shell-basics", "title": "Shell basics", "afterLesson": "01-animated-figures", "status": "review" }
+  ],
+  "projects": []
+}

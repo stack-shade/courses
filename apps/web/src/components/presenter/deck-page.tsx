@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { courseSlugs, getDeck, getDoc, listDecks } from "@/lib/content/course";
+import { courseSlugs, getDeck, getDoc, getOutline, listDecks } from "@/lib/content/course";
+import { shortTitle } from "@/lib/nav";
 import { loadDiagram } from "@/lib/content/diagrams";
 import { PLACEHOLDER, nonEmpty, paths } from "@/lib/paths";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { Presenter } from "./presenter";
 import type { DiagramMap } from "./slide-view";
 
@@ -22,10 +23,13 @@ export function deckMetadata(kind: Kind, course: string, slug: string): Metadata
   const deck = getDeck(course, kind, slug);
   if (!deck) return { title: "Not found", robots: { index: false } };
   const route = kind === "lessons" ? paths.lessonSlides(course, slug) : paths.caseSlides(course, slug);
+  const short = shortTitle(getOutline(course).json.title);
   return pageMetadata({
-    title: `Slides: ${deck.title}`,
-    description: `${deck.slides.length}-slide deck${deck.subtitle ? ": " + deck.subtitle : ""}. Present in the browser or download the .pptx.`,
+    title: `Slides: ${deck.title} (${short})`,
+    description: `${deck.slides.length}-slide deck${deck.subtitle ? ": " + deck.subtitle : ""}. Present it in the browser or download the .pptx.`,
     path: route,
+    course,
+    imageAlt: short,
   });
 }
 
@@ -41,7 +45,17 @@ export function DeckPage({ kind, course, slug }: { kind: Kind; course: string; s
     }
   }
   const back = kind === "lessons" ? paths.lesson(course, slug) : paths.caseStudy(course, slug);
+  const route = kind === "lessons" ? paths.lessonSlides(course, slug) : paths.caseSlides(course, slug);
   return (
+    <>
+    <JsonLd
+      data={breadcrumbLd([
+        { name: "Courses", path: "/" },
+        { name: shortTitle(getOutline(course).json.title), path: paths.course(course) },
+        ...(doc ? [{ name: doc.title, path: back }] : []),
+        { name: "Slides", path: route },
+      ])}
+    />
     <Presenter
       deck={deck}
       diagrams={diagrams}
@@ -50,5 +64,6 @@ export function DeckPage({ kind, course, slug }: { kind: Kind; course: string; s
       backLabel={doc ? (kind === "lessons" ? "Back to lesson" : "Back to case study") : "Back to course"}
       pptxHref={paths.pptx(course, slug)}
     />
+    </>
   );
 }

@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An application opens 5,000 direct connections to PostgreSQL. Why is this a problem?",
+      "options": [
+        "PostgreSQL limits each database to 100 rows per connection",
+        "Each connection is a separate backend process with its own memory, so thousands of them waste memory and CPU; a connection pooler is the usual fix",
+        "Connections share one thread, so queries run one at a time",
+        "Shared buffers are divided equally between connections"
+      ],
+      "answer": 1,
+      "explanation": "The postmaster forks one process per connection. Thousands of mostly idle processes consume memory and scheduling overhead. Shared buffers are shared, not divided, and queries on different connections run in parallel."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "work_mem is 64 MB. A report query has 3 sort and hash steps, and 50 connections run it at once. What is the rough worst-case memory for those operations?",
+      "options": ["64 MB", "3.2 GB", "9.6 GB", "192 MB"],
+      "answer": 2,
+      "explanation": "work_mem applies per sort or hash operation, per backend: 64 MB × 3 × 50 = 9.6 GB, and more if hash steps use hash_mem_multiplier (2.0 by default since PostgreSQL 15). Treating it as a per-server or per-query limit underestimates use. That is why it is usually raised per session rather than globally."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A table holds a 30 KB text document per row and a small status column that changes often. What happens to the document when status is updated?",
+      "options": [
+        "The new row version keeps a pointer to the same out-of-line TOAST chunks, so the document is not rewritten",
+        "The whole document is copied into the new row version on the same page",
+        "The document is recompressed on every update",
+        "The update fails because rows must fit in 8 KB"
+      ],
+      "answer": 0,
+      "explanation": "Values over the TOAST threshold are compressed and stored out of line in chunks. An update that does not touch them copies only the small pointer into the new version. Rows still fit in a page because of TOAST."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why can an index-only scan sometimes avoid reading the heap at all?",
+      "options": [
+        "Indexes store every column of the row",
+        "The free space map says the page is full",
+        "Index-only scans ignore MVCC",
+        "The visibility map marks the page all-visible, so no row-version check against the heap is needed"
+      ],
+      "answer": 3,
+      "explanation": "Index entries do not carry visibility information. If the visibility map says every tuple on the heap page is visible to all transactions, the scan can trust the index entry. Otherwise it must visit the heap to check xmin and xmax."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "With default settings, when does autovacuum process a table with 20 million rows?",
+      "options": [
+        "After 50 dead tuples",
+        "Every minute regardless of changes",
+        "After about 4 million dead tuples: 50 + 0.2 × 20,000,000",
+        "Only after a manual VACUUM"
+      ],
+      "answer": 2,
+      "explanation": "The trigger is autovacuum_vacuum_threshold (50) plus autovacuum_vacuum_scale_factor (0.2) times reltuples. For big tables that is a large number, which is why per-table scale factors are often lowered."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Autovacuum runs on a busy table every few minutes, yet n_dead_tup keeps rising. Which cause fits best?",
+      "options": [
+        "A session idle in transaction, or another old snapshot, is holding back the xmin horizon",
+        "The visibility map is full",
+        "Autovacuum only works on indexes",
+        "The table has too few rows"
+      ],
+      "answer": 0,
+      "explanation": "Vacuum can only remove versions invisible to every snapshot. An old open transaction, a long query, a stale replication slot or hot_standby_feedback from a replica keeps recent dead tuples alive. pg_stat_activity shows the culprit."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A live 200 GB table is 60% bloat. Which plan best reclaims disk space without long downtime?",
+      "options": [
+        "Run VACUUM FULL during business hours",
+        "Run plain VACUUM, which returns all free space to the OS",
+        "Drop and recreate the table",
+        "Fix the cause of bloat first, then use an online rebuild tool such as pg_repack or a maintenance window for VACUUM FULL"
+      ],
+      "answer": 3,
+      "explanation": "VACUUM FULL holds an ACCESS EXCLUSIVE lock for the whole rewrite, blocking all access. Plain vacuum makes space reusable but rarely shrinks the file. An online rebuild avoids the long lock, and fixing the cause stops the bloat from returning."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which query best shows how big a table is and how many rows the planner thinks it has?",
+      "options": [
+        "SELECT * FROM pg_stat_activity",
+        "SELECT relpages, reltuples, pg_total_relation_size(oid) FROM pg_class WHERE relname = 'orders'",
+        "SELECT count(*) FROM pg_locks",
+        "SHOW shared_buffers"
+      ],
+      "answer": 1,
+      "explanation": "pg_class stores relpages and reltuples, the estimates the planner uses, and pg_total_relation_size includes indexes and TOAST. pg_stat_activity shows sessions, and pg_locks shows locks, not table size."
+    }
+  ]
+}

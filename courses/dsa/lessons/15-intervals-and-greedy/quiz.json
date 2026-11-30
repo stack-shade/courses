@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does merging overlapping intervals need only one pass after sorting by start?",
+      "options": [
+        "Because sorting removes duplicate intervals",
+        "Because once an interval starts after the current block ends, every later interval starts even later and cannot reach back into it",
+        "Because each interval overlaps at most one other interval",
+        "Because Python's sort merges equal keys"
+      ],
+      "answer": 1,
+      "explanation": "Sorted starts are non-decreasing, so a closed block can never be touched again. An interval can overlap many others, which is why the block is extended rather than paired."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A merge function extends blocks with `out[-1][1] = e` instead of `max(out[-1][1], e)`. Which input exposes the bug?",
+      "options": [
+        "`[[1, 3], [2, 6]]`",
+        "`[[1, 2], [3, 4]]`",
+        "`[[1, 10], [2, 3]]`",
+        "`[]`"
+      ],
+      "answer": 2,
+      "explanation": "`[2, 3]` lies inside `[1, 10]`, so assigning its end shrinks the block to `[1, 3]` and loses busy time. In `[[1, 3], [2, 6]]` the new end is larger anyway, so the bug stays hidden."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "For the most non-overlapping talks in one room, which sort key makes the greedy algorithm optimal?",
+      "options": [
+        "End time",
+        "Start time",
+        "Duration",
+        "Number of clashes"
+      ],
+      "answer": 0,
+      "explanation": "Earliest finish leaves the most room for what follows, and the exchange argument proves it. Start time fails on `[0,10] [1,2] [3,4]`, and duration fails on `[1,5] [4,7] [6,10]`."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In the exchange argument for earliest-finish scheduling, which fact makes swapping the optimal's first talk o1 for greedy's first talk g1 safe?",
+      "options": [
+        "g1 is shorter than o1",
+        "g1 starts before o1",
+        "g1 has fewer clashes than o1",
+        "g1 ends no later than o1, so it cannot clash with the optimal's second talk"
+      ],
+      "answer": 3,
+      "explanation": "The second talk starts at or after end(o1), which is at or after end(g1). So g1 fits and the schedule keeps its size. Shorter or earlier-starting talks give no such guarantee."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "With coins 1, 3 and 4, what does the largest-coin-first greedy return for amount 6, and what does that show?",
+      "options": [
+        "2 coins; greedy is optimal for any coin set",
+        "3 coins (4 + 1 + 1) while 3 + 3 uses 2; greedy needs a proof for each problem",
+        "2 coins (3 + 3); greedy picks 3 first",
+        "It cannot make 6"
+      ],
+      "answer": 1,
+      "explanation": "Greedy takes 4 and then two 1s. The optimal uses two 3s. There is no exchange argument here, so this problem needs dynamic programming."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In the meeting-rooms algorithm, why check only `heap[0]` before opening a new room?",
+      "options": [
+        "Because heap[0] is the room that frees up soonest; if it is busy, every room is busy",
+        "Because heapq only allows reading index 0",
+        "Because meetings are sorted by end time",
+        "Because there is never more than one room free"
+      ],
+      "answer": 0,
+      "explanation": "The min-heap root is the earliest end time among rooms in use. If even that room is not free by the new start, no room is. Meetings are sorted by start, not end, in this algorithm."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A sweep-line room counter sorts events `(time, +1)` for starts and `(time, -1)` for ends. Meetings are half-open. Meetings `(1, 5)` and `(5, 9)` should share a room. Which tie order is correct?",
+      "options": [
+        "Starts before ends at the same time",
+        "The order does not matter",
+        "Ends before starts at the same time, which sorting `(5, -1)` before `(5, 1)` gives",
+        "Sort by duration instead"
+      ],
+      "answer": 2,
+      "explanation": "Processing the end at 5 first drops the count to 0 before the next meeting starts, so the peak stays 1. Starts first would briefly count 2 and report an extra room."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Talks now have different values, and you want the maximum total value of non-overlapping talks. What changes?",
+      "options": [
+        "Nothing; earliest finish still works",
+        "Sort by value and take greedily",
+        "Use a min-heap of values",
+        "Greedy no longer works; use dynamic programming over talks sorted by end, with binary search for the last compatible talk"
+      ],
+      "answer": 3,
+      "explanation": "A single high-value talk can beat two short ones, so counting-based greedy fails, and value-first greedy fails on many small talks beating one big one. Weighted interval scheduling is a standard O(n log n) DP."
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+  "$schemaVersion": 2,
+  "slug": "linux-devops",
+  "title": "Linux and DevOps for Developers: From Shell to Production",
+  "tagline": "Run, ship and operate software on Linux with confidence, from the first command to a monitored cluster.",
+  "description": "A structured path from the shell and Linux internals through networking and servers, containers, CI/CD and infrastructure as code, to Kubernetes, monitoring and incident response.",
+  "level": "Beginner to advanced",
+  "category": "DevOps and Infrastructure",
+  "status": "review",
+  "estimatedHours": 36,
+  "audience": [
+    "Developers who deploy code but treat servers as a black box",
+    "Students who want practical Linux and DevOps skills",
+    "Engineers preparing for DevOps, SRE or backend interviews"
+  ],
+  "prerequisites": [
+    "Comfortable writing small programs in any language",
+    "A Linux machine, VM or WSL to practise on"
+  ],
+  "outcomes": [
+    "Work fluently in the shell and write safe scripts",
+    "Explain how Linux runs processes, memory, files and the network",
+    "Deploy and harden a web app on a server with TLS",
+    "Build small, secure container images and multi-service setups",
+    "Automate builds, tests, deploys and infrastructure",
+    "Run workloads on Kubernetes and monitor them",
+    "Debug production incidents methodically"
+  ],
+  "modules": [
+    {
+      "slug": "command-line",
+      "number": 1,
+      "title": "The Linux command line",
+      "summary": "Files, text, users and processes: the everyday tools that everything else builds on.",
+      "lessons": [
+        "01-what-linux-is",
+        "02-the-shell-and-files",
+        "03-text-processing",
+        "04-users-permissions-and-sudo",
+        "05-processes-and-signals"
+      ],
+      "checkpoint": "checkpoint-01"
+    },
+    {
+      "slug": "linux-internals",
+      "number": 2,
+      "title": "How Linux runs your code",
+      "summary": "Scripts, services, storage, memory and networking: what the system is doing underneath.",
+      "lessons": [
+        "06-shell-scripting",
+        "07-packages-and-services",
+        "08-filesystems-disks-and-storage",
+        "09-memory-cpu-and-performance",
+        "10-linux-networking"
+      ],
+      "checkpoint": "checkpoint-02"
+    },
+    {
+      "slug": "servers",
+      "number": 3,
+      "title": "Networking and servers",
+      "summary": "Remote access, the web stack, proxies, hardening and a first real deployment.",
+      "lessons": [
+        "11-ssh-and-remote-access",
+        "12-dns-http-and-tls",
+        "13-reverse-proxies-and-nginx",
+        "14-firewalls-and-hardening",
+        "15-deploying-to-a-server"
+      ],
+      "checkpoint": "checkpoint-03"
+    },
+    {
+      "slug": "containers",
+      "number": 4,
+      "title": "Containers",
+      "summary": "How containers work, building good images, and running multi-service apps.",
+      "lessons": [
+        "16-how-containers-work",
+        "17-writing-dockerfiles",
+        "18-container-networking-and-storage",
+        "19-multi-service-apps-with-compose",
+        "20-registries-and-image-security"
+      ],
+      "checkpoint": "checkpoint-04"
+    },
+    {
+      "slug": "automation",
+      "number": 5,
+      "title": "CI/CD and infrastructure as code",
+      "summary": "Automate testing, delivery and infrastructure so every change ships the same way.",
+      "lessons": [
+        "21-git-workflows-for-teams",
+        "22-continuous-integration",
+        "23-continuous-delivery-and-deployment-strategies",
+        "24-infrastructure-as-code",
+        "25-configuration-and-secrets"
+      ],
+      "checkpoint": "checkpoint-05"
+    },
+    {
+      "slug": "production",
+      "number": 6,
+      "title": "Operating in production",
+      "summary": "Orchestration, monitoring, incident response and running on the cloud.",
+      "lessons": [
+        "26-kubernetes-fundamentals",
+        "27-kubernetes-in-practice",
+        "28-monitoring-logging-and-alerting",
+        "29-incident-response-and-troubleshooting",
+        "30-cloud-fundamentals-and-cost"
+      ],
+      "checkpoint": "checkpoint-06"
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-what-linux-is",
+      "number": 1,
+      "module": "command-line",
+      "title": "What Linux is",
+      "summary": "The kernel, distributions, the shell and the filesystem layout, and why most servers run Linux.",
+      "objectives": [
+        "Explain the roles of the kernel, the distribution and the shell",
+        "Navigate the standard filesystem hierarchy and know where config, logs and data live",
+        "Identify an unknown server's distribution, kernel and init system in under a minute",
+        "Pick a distribution for a server or a laptop"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-the-shell-and-files",
+      "number": 2,
+      "module": "command-line",
+      "title": "The shell, files and pipes",
+      "summary": "Navigation, file operations, globbing and quoting, pipes, redirection and getting help.",
+      "objectives": [
+        "Move around the filesystem and manipulate files safely",
+        "Predict how the shell expands globs, variables and quotes before a command runs",
+        "Combine commands with pipes and redirection, including stderr",
+        "Find help with man pages, --help and type"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-what-linux-is"
+      ]
+    },
+    {
+      "slug": "03-text-processing",
+      "number": 3,
+      "module": "command-line",
+      "title": "Text processing",
+      "summary": "grep, sed, awk, sort, uniq, cut and jq for answering questions about logs and data.",
+      "objectives": [
+        "Search text with grep and regular expressions",
+        "Count, rank and slice text with cut, sort, uniq and wc",
+        "Transform and summarise text with sed and awk",
+        "Query JSON logs and API output on the command line with jq"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-the-shell-and-files"
+      ]
+    },
+    {
+      "slug": "04-users-permissions-and-sudo",
+      "number": 4,
+      "module": "command-line",
+      "title": "Users, permissions and sudo",
+      "summary": "Users and groups, owners and permission bits, special bits, umask, sudo and least privilege.",
+      "objectives": [
+        "Read and change permission bits in symbolic and octal form",
+        "Explain users, groups, service accounts and root",
+        "Predict file modes from the umask",
+        "Grant limited privilege with sudo instead of sharing root"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-the-shell-and-files"
+      ]
+    },
+    {
+      "slug": "05-processes-and-signals",
+      "number": 5,
+      "module": "command-line",
+      "title": "Processes and signals",
+      "summary": "Process trees, states, signals, graceful shutdown, zombies, jobs and priorities, and inspecting what runs.",
+      "objectives": [
+        "Inspect processes with ps, top and /proc",
+        "Stop and control processes with the right signal, and explain graceful shutdown",
+        "Explain zombies, orphans and why PID 1 is special",
+        "Run jobs in the background and adjust CPU priority"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-the-shell-and-files",
+        "04-users-permissions-and-sudo"
+      ]
+    },
+    {
+      "slug": "06-shell-scripting",
+      "number": 6,
+      "module": "linux-internals",
+      "title": "Shell scripting",
+      "summary": "Variables, conditions, loops, functions, exit codes, quoting and strict mode: writing bash scripts that fail loudly instead of quietly doing damage.",
+      "objectives": [
+        "Write bash scripts with functions and arguments",
+        "Handle errors with exit codes and strict mode, and know where strict mode does not help",
+        "Avoid quoting and word-splitting bugs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-the-shell-and-files",
+        "05-processes-and-signals"
+      ]
+    },
+    {
+      "slug": "07-packages-and-services",
+      "number": 7,
+      "module": "linux-internals",
+      "title": "Packages and services",
+      "summary": "Install and pin software with apt and dnf, run your app as a systemd service with real unit directives, and read its logs with journalctl.",
+      "objectives": [
+        "Install, inspect and pin packages on Debian/Ubuntu and Fedora/RHEL",
+        "Write and manage a systemd service unit",
+        "Read service logs with journalctl"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-processes-and-signals",
+        "06-shell-scripting"
+      ]
+    },
+    {
+      "slug": "08-filesystems-disks-and-storage",
+      "number": 8,
+      "module": "linux-internals",
+      "title": "Filesystems, disks and storage",
+      "summary": "Block devices, partitions, filesystems, mounts and inodes, and how to diagnose a full disk, a deleted file that still takes space, and inode exhaustion.",
+      "objectives": [
+        "Explain devices, partitions, filesystems and mounts",
+        "Diagnose a full disk, space held by deleted files, and inode exhaustion",
+        "Choose a filesystem and mount options, and grow a disk safely"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-the-shell-and-files",
+        "07-packages-and-services"
+      ]
+    },
+    {
+      "slug": "09-memory-cpu-and-performance",
+      "number": 9,
+      "module": "linux-internals",
+      "title": "Memory, CPU and performance",
+      "summary": "What load average really counts on Linux, how CPU time splits, how virtual memory, the page cache and swap work, how to read free, and when the OOM killer strikes.",
+      "objectives": [
+        "Read load average and CPU usage correctly, including uninterruptible sleep",
+        "Explain virtual memory, the page cache, swap and the columns of free",
+        "Find what is slowing a machine down, and why the OOM killer chose its victim"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-processes-and-signals",
+        "08-filesystems-disks-and-storage"
+      ]
+    },
+    {
+      "slug": "10-linux-networking",
+      "number": 10,
+      "module": "linux-internals",
+      "title": "Linux networking",
+      "summary": "Interfaces, addresses, routes, sockets and name resolution, inspected with ip, ss, dig, resolvectl and curl -v, and a layer-by-layer method for a connection that will not connect.",
+      "objectives": [
+        "Inspect interfaces, addresses, routes and sockets with iproute2",
+        "Trace how a name resolves and how a connection opens",
+        "Debug a connection that will not connect, one layer at a time"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "07-packages-and-services",
+        "09-memory-cpu-and-performance"
+      ]
+    },
+    {
+      "slug": "11-ssh-and-remote-access",
+      "number": 11,
+      "module": "servers",
+      "title": "SSH and remote access",
+      "summary": "Ed25519 key pairs, host keys, the agent, ssh_config and sshd_config, port forwarding and a hardened SSH daemon.",
+      "objectives": [
+        "Log in with keys instead of passwords",
+        "Use SSH config, agents and tunnels",
+        "Harden an SSH server"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-linux-networking"
+      ]
+    },
+    {
+      "slug": "12-dns-http-and-tls",
+      "number": 12,
+      "module": "servers",
+      "title": "DNS, HTTP and TLS",
+      "summary": "DNS records and resolution, HTTP/1.1 and HTTP/2 requests, the TLS 1.3 handshake, and automated certificates with ACME.",
+      "objectives": [
+        "Query DNS records and explain resolution",
+        "Read HTTP requests and responses with curl",
+        "Get and renew TLS certificates automatically"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-linux-networking"
+      ]
+    },
+    {
+      "slug": "13-reverse-proxies-and-nginx",
+      "number": 13,
+      "module": "servers",
+      "title": "Reverse proxies and Nginx",
+      "summary": "How a reverse proxy works, and how to configure Nginx to serve static files, route to apps, terminate TLS, cache, compress and balance load.",
+      "objectives": [
+        "Configure Nginx as a reverse proxy",
+        "Terminate TLS and redirect HTTP",
+        "Add caching, compression and basic load balancing"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "12-dns-http-and-tls"
+      ]
+    },
+    {
+      "slug": "14-firewalls-and-hardening",
+      "number": 14,
+      "module": "servers",
+      "title": "Firewalls and server hardening",
+      "summary": "Packet filtering with nftables, ufw and firewalld as front-ends, automatic security updates, fail2ban and a practical hardening checklist.",
+      "objectives": [
+        "Allow only the ports a server needs",
+        "Keep a server patched automatically",
+        "Apply a practical hardening checklist"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-linux-networking",
+        "11-ssh-and-remote-access"
+      ]
+    },
+    {
+      "slug": "15-deploying-to-a-server",
+      "number": 15,
+      "module": "servers",
+      "title": "Deploying to a server",
+      "summary": "An end-to-end deployment: a hardened server, an app user, releases with an atomic switch, a systemd unit, Nginx with TLS, logs, updates and rollback.",
+      "objectives": [
+        "Deploy an app to a fresh server",
+        "Roll out an update and roll it back",
+        "Document a repeatable deployment"
+      ],
+      "estimatedMinutes": 40,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "11-ssh-and-remote-access",
+        "12-dns-http-and-tls",
+        "13-reverse-proxies-and-nginx",
+        "14-firewalls-and-hardening"
+      ]
+    },
+    {
+      "slug": "16-how-containers-work",
+      "number": 16,
+      "module": "containers",
+      "title": "How containers work",
+      "summary": "A container is an ordinary Linux process that namespaces, cgroups and a layered filesystem make look like its own machine.",
+      "objectives": [
+        "Explain how the seven common namespaces and cgroups v2 isolate and limit a process",
+        "Explain OCI images, layers and how overlayfs builds a container filesystem",
+        "Compare containers with virtual machines and choose between them"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-processes-and-signals",
+        "08-filesystems-disks-and-storage"
+      ]
+    },
+    {
+      "slug": "17-writing-dockerfiles",
+      "number": 17,
+      "module": "containers",
+      "title": "Writing Dockerfiles",
+      "summary": "Order instructions for the build cache, split build and runtime with multi-stage builds, keep the context small and run as a non-root user.",
+      "objectives": [
+        "Write a cache-friendly Dockerfile and a matching .dockerignore",
+        "Shrink images with multi-stage builds",
+        "Run containers as a non-root user with correct signal handling"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-how-containers-work"
+      ]
+    },
+    {
+      "slug": "18-container-networking-and-storage",
+      "number": 18,
+      "module": "containers",
+      "title": "Container networking and storage",
+      "summary": "Bridge networks and veth pairs, port publishing, DNS by container name, and where data lives: volumes, bind mounts and tmpfs.",
+      "objectives": [
+        "Connect containers over user-defined networks and reach them by name",
+        "Publish only the ports you mean to, on the interfaces you mean to",
+        "Persist and back up data with volumes, and choose between volumes and bind mounts"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-linux-networking",
+        "16-how-containers-work"
+      ]
+    },
+    {
+      "slug": "19-multi-service-apps-with-compose",
+      "number": 19,
+      "module": "containers",
+      "title": "Multi-service apps with Compose",
+      "summary": "Describe services, networks, volumes, secrets, health checks and start order in one Compose file, then use it for development and small deployments.",
+      "objectives": [
+        "Describe a multi-service app as a Compose file that follows the Compose Specification",
+        "Add health checks and start order with depends_on conditions",
+        "Use override files, watch mode and profiles for development, and know when Compose is enough for production"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "17-writing-dockerfiles",
+        "18-container-networking-and-storage"
+      ]
+    },
+    {
+      "slug": "20-registries-and-image-security",
+      "number": 20,
+      "module": "containers",
+      "title": "Registries and image security",
+      "summary": "How registries store images, why digests beat tags, and how to scan, sign, verify and shrink what you ship.",
+      "objectives": [
+        "Pin images by digest and explain how tags and digests differ",
+        "Scan images, triage findings and fix them by rebuilding",
+        "Publish and sign images, verify signatures before deploy, and reduce the runtime attack surface"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-how-containers-work",
+        "17-writing-dockerfiles"
+      ]
+    },
+    {
+      "slug": "21-git-workflows-for-teams",
+      "number": 21,
+      "module": "automation",
+      "title": "Git workflows for teams",
+      "summary": "Branching models, pull requests, reviews, protected branches and release tags with semantic versioning.",
+      "objectives": [
+        "Choose between trunk-based development and GitFlow for a given team",
+        "Run a pull request workflow with required checks and reviews",
+        "Tag and version releases with semantic versioning"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "22-continuous-integration",
+      "number": 22,
+      "module": "automation",
+      "title": "Continuous integration",
+      "summary": "Pipelines, jobs, caching, test stages, artifacts and keeping builds fast and secrets safe, with GitHub Actions as the worked example.",
+      "objectives": [
+        "Build a CI pipeline that lints, tests and builds every change",
+        "Speed builds up with caching, parallel jobs and test splitting",
+        "Keep secrets out of logs and limit what a pipeline can do"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "21-git-workflows-for-teams",
+        "17-writing-dockerfiles"
+      ]
+    },
+    {
+      "slug": "23-continuous-delivery-and-deployment-strategies",
+      "number": 23,
+      "module": "automation",
+      "title": "Continuous delivery and deployment strategies",
+      "summary": "Environments and promotion, rolling, blue-green and canary deploys, feature flags, and rolling back fast and safely.",
+      "objectives": [
+        "Promote one build artifact through environments with gates",
+        "Choose rolling, blue-green or canary for a given service",
+        "Separate deploy from release with feature flags, and roll back fast and safely"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "22-continuous-integration"
+      ]
+    },
+    {
+      "slug": "24-infrastructure-as-code",
+      "number": 24,
+      "module": "automation",
+      "title": "Infrastructure as code",
+      "summary": "Declarative infrastructure with Terraform and OpenTofu: state, plan and apply, modules, remote state with locking, and drift.",
+      "objectives": [
+        "Describe infrastructure as declarative code with providers, resources, variables and outputs",
+        "Explain state, plan and apply, and read a plan before applying it",
+        "Share state safely with a locked remote backend, reuse code with modules, and detect and fix drift"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "22-continuous-integration"
+      ]
+    },
+    {
+      "slug": "25-configuration-and-secrets",
+      "number": 25,
+      "module": "automation",
+      "title": "Configuration and secrets",
+      "summary": "Configuration management with Ansible, config in the environment, secret stores, and rotating credentials without downtime.",
+      "objectives": [
+        "Separate config from code and validate it at startup",
+        "Configure servers idempotently with a configuration management tool",
+        "Store and inject secrets safely, and rotate credentials without downtime"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "24-infrastructure-as-code"
+      ]
+    },
+    {
+      "slug": "26-kubernetes-fundamentals",
+      "number": 26,
+      "module": "production",
+      "title": "Kubernetes fundamentals",
+      "summary": "A cluster stores the state you want, and a set of control loops keeps changing the real world until it matches: pods, Deployments and Services are built on that one idea.",
+      "objectives": [
+        "Explain the control plane components and the reconcile loop",
+        "Deploy an app with a Deployment and a Service",
+        "Read the state of a cluster with kubectl"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-how-containers-work",
+        "23-continuous-delivery-and-deployment-strategies"
+      ]
+    },
+    {
+      "slug": "27-kubernetes-in-practice",
+      "number": 27,
+      "module": "production",
+      "title": "Kubernetes in practice",
+      "summary": "Turn a Deployment that merely runs into one that survives production: config and secrets, three kinds of probe, resource requests and limits, autoscaling and HTTP routing from outside.",
+      "objectives": [
+        "Inject configuration with ConfigMaps and Secrets, and explain why base64 is not encryption",
+        "Configure liveness, readiness and startup probes, and resource requests and limits",
+        "Scale workloads automatically with a HorizontalPodAutoscaler",
+        "Expose services through Ingress, and know the Gateway API that succeeds it"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "26-kubernetes-fundamentals",
+        "25-configuration-and-secrets"
+      ]
+    },
+    {
+      "slug": "28-monitoring-logging-and-alerting",
+      "number": 28,
+      "module": "production",
+      "title": "Monitoring, logging and alerting",
+      "summary": "Metrics tell you that something is wrong, logs tell you what happened, traces tell you where: collect all three, choose what to measure with RED and USE, and page people only for symptoms users feel.",
+      "objectives": [
+        "Instrument a service with metrics, structured logs and traces",
+        "Query metrics with PromQL and build a RED and USE dashboard",
+        "Write alerts on symptoms, not causes, using error rates and burn rates"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "27-kubernetes-in-practice",
+        "09-memory-cpu-and-performance"
+      ]
+    },
+    {
+      "slug": "29-incident-response-and-troubleshooting",
+      "number": 29,
+      "module": "production",
+      "title": "Incident response and troubleshooting",
+      "summary": "When production breaks, stop the bleeding first, debug with a repeatable method instead of guesses, run the response with clear roles, and learn from it with a blameless postmortem.",
+      "objectives": [
+        "Troubleshoot a live system with a repeatable, hypothesis-driven method",
+        "Run an incident with clear roles, led by an incident commander",
+        "Write a blameless postmortem with useful action items"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "28-monitoring-logging-and-alerting",
+        "09-memory-cpu-and-performance"
+      ]
+    },
+    {
+      "slug": "30-cloud-fundamentals-and-cost",
+      "number": 30,
+      "module": "production",
+      "title": "Cloud fundamentals and cost",
+      "summary": "The cloud is rented Linux machines, disks and networks behind an API: map each service to what you already know, lock it down with least-privilege identity, and keep the bill in check by watching egress, idle resources and how you buy capacity.",
+      "objectives": [
+        "Map cloud compute, storage and networking services to the Linux concepts beneath them",
+        "Apply least-privilege identity and access with roles and short-lived credentials",
+        "Estimate a cloud bill and cut cost with commitments, spot capacity, scheduling and cleanup"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-linux-networking",
+        "24-infrastructure-as-code"
+      ]
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "01-single-server-web-app",
+      "title": "Deploy a web app on a single server",
+      "level": "beginner",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Take an app from a laptop to a hardened server with a service unit, a reverse proxy, TLS, logs, backups and updates, and know exactly where one box stops being enough.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "02-containerize-a-legacy-app",
+      "title": "Containerize a legacy app",
+      "level": "intermediate",
+      "afterLesson": 19,
+      "status": "review",
+      "summary": "Move an old app with local files, cron jobs and hard-coded config into containers without breaking it: inventory first, externalize config, keep state outside the image and cut over with a tested rollback.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "03-ci-pipeline-for-a-monorepo",
+      "title": "Design a CI pipeline for a monorepo",
+      "level": "intermediate",
+      "afterLesson": 22,
+      "status": "review",
+      "summary": "Test and build only what changed, keep pull request feedback under ten minutes, keep the main branch green with a merge queue and stop flaky tests from blocking everyone.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "04-zero-downtime-deploys",
+      "title": "Design zero-downtime deploys",
+      "level": "intermediate",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Ship many times a day with health checks, connection draining, canary analysis, database migrations that do not lock and a rollback that takes under two minutes.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "05-multi-environment-infrastructure",
+      "title": "Design multi-environment infrastructure",
+      "level": "advanced",
+      "afterLesson": 25,
+      "status": "review",
+      "summary": "Build development, staging and production from the same infrastructure code, with separate state, secrets, accounts and permissions, and a pipeline that promotes one tested change at a time.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "06-kubernetes-platform-for-a-small-team",
+      "title": "Design a Kubernetes platform for a small team",
+      "level": "advanced",
+      "afterLesson": 27,
+      "status": "review",
+      "summary": "Give ten developers self-service deploys on a managed Kubernetes cluster through a small app contract, GitOps and guard rails, without making everyone a Kubernetes expert.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "07-centralized-logging-and-metrics",
+      "title": "Design centralized logging and metrics",
+      "level": "advanced",
+      "afterLesson": 28,
+      "status": "review",
+      "summary": "Collect logs and metrics from 400 hosts into one system, keep storage cost bounded with budgets and retention tiers, and alert on symptoms with error-budget burn rates.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "08-backups-and-disaster-recovery",
+      "title": "Design backups and disaster recovery",
+      "level": "advanced",
+      "afterLesson": 29,
+      "status": "review",
+      "summary": "Meet recovery point and recovery time targets with the 3-2-1 rule, immutable off-site copies, point-in-time database restores, automated restore drills and a warm standby for region failure.",
+      "estimatedMinutes": 45
+    }
+  ],
+  "labs": [
+    {
+      "slug": "01-text-pipelines",
+      "title": "Text pipelines on real logs",
+      "afterLesson": 3,
+      "status": "review",
+      "summary": "Generate a web server access log and answer real questions about it with grep, awk, sort, uniq, cut and jq, then see three ways a pipeline gives a wrong answer without any error.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "02-permissions-sandbox",
+      "title": "Permissions in a sandbox",
+      "afterLesson": 4,
+      "status": "review",
+      "summary": "Predict what each file mode, directory mode and umask allows, then test every prediction on files in a throwaway directory, without sudo.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "03-signals-and-process-trees",
+      "title": "Signals and process trees",
+      "afterLesson": 5,
+      "status": "review",
+      "summary": "Start small process trees, send TERM, HUP, INT and KILL, trap them, and see how parents, children, process groups, orphans and zombies behave.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "04-robust-bash-scripts",
+      "title": "Write robust bash scripts",
+      "afterLesson": 6,
+      "status": "review",
+      "summary": "Run a fragile backup script against spaces in names, a missing directory and failed commands, watch it report success while deleting the wrong files, then compare it with a strict-mode version and break strict mode three ways.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "05-memory-and-the-page-cache",
+      "title": "Memory and the page cache",
+      "afterLesson": 9,
+      "status": "review",
+      "summary": "Read /proc to tell free memory from available memory, watch virtual and resident memory diverge, and time a cold read against a warm read through the page cache, all without root.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "06-sockets-and-ports",
+      "title": "Sockets and ports",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Run a tiny TCP server and client on 127.0.0.1, inspect both ends with ss, and see what happens when a port is taken, closed, stuck in TIME_WAIT or flooded with more connections than the server accepts.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "07-http-from-scratch",
+      "title": "HTTP from scratch",
+      "afterLesson": 12,
+      "status": "review",
+      "summary": "Speak HTTP/1.1 by hand over a raw TCP socket, then read a small server that parses requests itself, and watch keep-alive, status codes, Content-Length and bad requests at the byte level.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "08-image-layer-cache",
+      "title": "Image layer caching",
+      "afterLesson": 17,
+      "status": "review",
+      "summary": "Simulate how an image builder computes a cache key for each Dockerfile step, watch one edited file invalidate every later layer, then reorder instructions and add a .dockerignore to cut rebuild time.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "09-deployment-strategies-simulator",
+      "title": "Deployment strategies simulator",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Roll out a bad release with recreate, rolling, blue-green and canary strategies in a minute-by-minute simulation, count how many requests each one fails, and see how bug size, traffic and alert speed change the winner.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "10-logs-to-metrics-and-alerts",
+      "title": "Logs to metrics and alerts",
+      "afterLesson": 28,
+      "status": "review",
+      "summary": "Turn two hours of access logs into request rate, error rate and latency percentiles, see the mean hide a slow tail, then tune alert rules until they catch the real incident without paging for every blip.",
+      "estimatedMinutes": 30
+    }
+  ],
+  "projects": [
+    {
+      "slug": "harden-and-deploy-a-server",
+      "title": "Harden and deploy a server",
+      "level": "foundation",
+      "afterLesson": 15,
+      "status": "review",
+      "summary": "Deploy an app to a fresh Linux server with SSH keys, a firewall, a service unit, Nginx, TLS and a runbook, then prove it with a health check, a restore drill and a rollback test.",
+      "estimatedHours": 10
+    },
+    {
+      "slug": "containerized-app-with-compose",
+      "title": "Containerize a multi-service app",
+      "level": "intermediate",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Package a web app, a database and a background worker into small, secure images run with Compose, with health checks, persistent data, a restore drill and a pinned-digest rollback.",
+      "estimatedHours": 12
+    },
+    {
+      "slug": "ci-cd-pipeline",
+      "title": "Build a CI/CD pipeline",
+      "level": "advanced",
+      "afterLesson": 25,
+      "status": "review",
+      "summary": "Test, build, scan and deploy on every merge, promote one artifact from staging to production with an approval, keep secrets out of logs, and prove a one-command rollback with a timed test.",
+      "estimatedHours": 14
+    },
+    {
+      "slug": "production-platform",
+      "title": "Run a production platform",
+      "level": "capstone",
+      "afterLesson": 30,
+      "status": "review",
+      "summary": "Run an app on Kubernetes or a small server fleet built entirely from code, ship it through CI/CD, monitor it with alerts that page for the right reasons, document a runbook, and survive a timed incident drill.",
+      "estimatedHours": 24
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does an agent run of 40 steps cost far more than 5 times an 8-step run?",
+      "options": [
+        "Providers charge a premium for long sessions",
+        "Each step resends the whole growing history, so total tokens grow roughly with the square of the step count",
+        "Output tokens get more expensive after the first few steps",
+        "Tool calls are billed separately from model calls"
+      ],
+      "answer": 1,
+      "explanation": "Step n sends everything from steps 1 to n−1 again, so the sum grows quadratically. There is no special long-session premium in this model; the cost comes from the history itself."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "On your eval set, 95% of successful runs finish within 6 steps and 30,000 input tokens. Which budget setting is most sensible to start with?",
+      "options": [
+        "50 steps and no token cap, to give the agent room",
+        "6 steps and 30,000 tokens exactly",
+        "About 8 steps and 36,000 tokens, plus repeat and time limits",
+        "No step cap, only a 1-hour time limit"
+      ],
+      "answer": 2,
+      "explanation": "Set caps a little above the 95th percentile of successful runs so most good runs finish while failures are cut off early. Caps set exactly at p95 cut 5% of good runs; very loose caps only let failures run longer."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An agent has a 10-step cap and nothing else. Each tool returns about 20,000 tokens. What is the main risk?",
+      "options": [
+        "None, because 10 steps is a small number",
+        "The agent stops too early",
+        "The model forgets the tools",
+        "Input tokens can reach hundreds of thousands per run, because no token or money budget exists"
+      ],
+      "answer": 3,
+      "explanation": "With 20,000 tokens added per step, step 10 alone sends about 180,000 tokens of history, and the run sums to roughly 900,000. A step cap does not bound cost when results are large; a token or money budget does."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What did the ReAct paper (Yao et al., 2022) propose?",
+      "options": [
+        "Having the model interleave reasoning traces with actions and read back observations",
+        "Training a separate model to plan and another to act",
+        "Replacing tools with retrieval over a vector database",
+        "Running many agents in parallel and voting on the answer"
+      ],
+      "answer": 0,
+      "explanation": "ReAct interleaves Thought, Action and Observation steps so reasoning guides actions and observations ground the reasoning. Native tool calling today implements the same loop with structured calls instead of parsed text."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "The agent's final message says 'Fixed the bug, all tests pass', but the trace shows it never ran the tests. What is the best general defence?",
+      "options": [
+        "Tell the model in the prompt to be honest",
+        "Lower the temperature",
+        "Have the harness run the tests itself before reporting success",
+        "Increase the step budget so it has time to run tests"
+      ],
+      "answer": 2,
+      "explanation": "The final message is a claim, not evidence. For checkable outcomes, the harness should verify them in code. Prompting helps a little but cannot guarantee it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The agent searches 'refund policy', then 'refund policies', then 'policy for refunds', each time getting no hits. An 'identical call at most 2 times' rule does not fire. What would?",
+      "options": [
+        "A lower step budget only",
+        "A 'no progress' check: stop or nudge when several recent observations add no new information",
+        "Comparing the raw JSON argument strings more strictly",
+        "Disabling parallel tool calls"
+      ],
+      "answer": 1,
+      "explanation": "These are near repeats, so exact matching misses them. Tracking whether recent observations added new facts catches the lack of progress. A tighter step cap ends the run eventually but does not detect the problem."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A token budget fires midway through a task. What should the harness return to the user?",
+      "options": [
+        "An empty response, since the task failed",
+        "A generic 'something went wrong' error",
+        "Whatever the last tool returned",
+        "A clear stop status plus a short summary of what was found and what is still unknown"
+      ],
+      "answer": 3,
+      "explanation": "A stop is not a silent failure. A final call with tools disabled can summarize progress, and the status tells the user and your logs why the run ended."
+    }
+  ]
+}

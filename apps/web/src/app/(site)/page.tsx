@@ -13,7 +13,8 @@ import { PageColumn } from "@/components/site-shell";
 import { courseSlugs, getCatalog, getOutline } from "@/lib/content/course";
 import { paths } from "@/lib/paths";
 import { SITE, absoluteUrl } from "@/lib/site";
-import { JsonLd, PROVIDER, pageMetadata } from "@/lib/seo";
+import { JsonLd, PROVIDER, ogImagePath, pageMetadata } from "@/lib/seo";
+import { shortTitle } from "@/lib/nav";
 
 export const metadata: Metadata = pageMetadata({
   title: "StackShade Courses — structured engineering courses",
@@ -26,11 +27,11 @@ function courseStats(slug: string) {
   const ready = o.lessons.filter((l) => l.available).length;
   return [
     `${o.lessons.length} lessons${ready < o.lessons.length ? ` (${ready} ready)` : ""}`,
-    `${o.caseStudies.length} case studies`,
-    `${o.labs.length} labs`,
-    `${o.projects.length} projects`,
+    o.caseStudies.length ? `${o.caseStudies.length} case studies` : "",
+    o.labs.length ? `${o.labs.length} labs` : "",
+    o.projects.length ? `${o.projects.length} projects` : "",
     `~${o.json.estimatedHours} h`,
-  ];
+  ].filter(Boolean);
 }
 
 export default function Home() {
@@ -51,7 +52,17 @@ export default function Home() {
               .map((c, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
-                item: { "@type": "Course", name: c.title, description: c.description, url: absoluteUrl(paths.course(c.slug)), provider: PROVIDER },
+                url: absoluteUrl(paths.course(c.slug)),
+                item: {
+                  "@type": "Course",
+                  name: c.title,
+                  description: c.description,
+                  url: absoluteUrl(paths.course(c.slug)),
+                  image: absoluteUrl(ogImagePath(c.slug)),
+                  provider: PROVIDER,
+                  isAccessibleForFree: true,
+                  offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" },
+                },
               })),
           },
         ]}
@@ -65,23 +76,16 @@ export default function Home() {
             Learn engineering one structured course at a time.
           </Heading>
           <Text type="large" color="secondary" display="block" justify="center" textWrap="pretty">
-            Each course is a path of lessons with diagrams, slide decks, quizzes, labs you run yourself, case studies
-            and checkpoints. Read at your own pace; your progress stays in your browser.
-          </Text>
-          <HStack gap={3} wrap="wrap" justify="center">
+            Free courses on{" "}
             {courses
               .filter((c) => available.has(c.slug))
-              .slice(0, 1)
-              .map((c) => (
-                <Button
-                  key={c.slug}
-                  label={"Start " + c.title.split(":")[0]}
-                  variant="primary"
-                  size="lg"
-                  icon={<AppIcon name="BookOpen" size="sm" />}
-                  href={paths.course(c.slug)}
-                />
-              ))}
+              .map((c) => shortTitle(c.title))
+              .join(" · ")}
+            . Each is a path of lessons with animated diagrams, slide decks, quizzes, labs you run yourself and
+            checkpoints. Read at your own pace; your progress stays in your browser.
+          </Text>
+          <HStack gap={3} wrap="wrap" justify="center">
+            <Button label="Browse the courses" variant="primary" size="lg" icon={<AppIcon name="BookOpen" size="sm" />} href="/#courses" />
             <Button
               label="Watch on YouTube"
               variant="secondary"
@@ -96,9 +100,11 @@ export default function Home() {
       </Section>
 
       <PageColumn>
-        <VStack gap={5} as="section" aria-label="Course catalogue">
+        <VStack gap={5} as="section" aria-labelledby="courses">
           <VStack gap={1}>
-            <Heading level={2}>Course catalogue</Heading>
+            <Heading level={2} id="courses">
+              Course catalogue
+            </Heading>
             <Text color="secondary">Beginner-to-advanced paths. New courses are added as they are recorded.</Text>
           </VStack>
           <Grid columns={{ minWidth: 320, max: 2 }} gap={4}>
@@ -140,12 +146,15 @@ export default function Home() {
           </Grid>
         </VStack>
 
-        <VStack as="section" aria-label="How the courses work">
+        <VStack gap={5} as="section" aria-labelledby="how-it-works">
+        <Heading level={2} id="how-it-works">
+          How the courses work
+        </Heading>
         <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
           {[
             { icon: "BookOpen" as const, title: "Read", text: "Long-form lessons with worked numbers, diagrams and the trade-offs that matter." },
             { icon: "Presentation" as const, title: "Watch or present", text: "Every lesson has a slide deck. Present it in the browser or download the .pptx." },
-            { icon: "FlaskConical" as const, title: "Practise", text: "Quizzes, standard-library Python labs, case studies and module checkpoints." },
+            { icon: "FlaskConical" as const, title: "Practise", text: "Quizzes, hands-on labs in Python or the shell, case studies and module checkpoints." },
           ].map((item) => (
             <VStack key={item.title} gap={2}>
               <AppIcon name={item.icon} size="md" color="secondary" />

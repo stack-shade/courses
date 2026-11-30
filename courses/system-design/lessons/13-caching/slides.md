@@ -61,6 +61,27 @@ Backend load is total reads times the miss ratio. Going from ninety to ninety-ni
 
 ---
 
+<!-- layout: anim -->
+# Watch the database load fall
+```anim
+{
+  "type": "bars",
+  "title": "Database reads at 50,000 reads/s",
+  "unit": "reads/s",
+  "max": 5000,
+  "frames": [
+    { "bars": [{ "label": "90% hit", "value": 5000 }], "caption": "90% hits: 5,000 reads/s reach the database." },
+    { "bars": [{ "label": "90% hit", "value": 5000 }, { "label": "99% hit", "value": 500 }], "highlight": ["99% hit"], "caption": "99%: 500 reads/s, ten times less." },
+    { "bars": [{ "label": "90% hit", "value": 5000 }, { "label": "99% hit", "value": 500 }, { "label": "99.9% hit", "value": 50 }], "highlight": ["99.9% hit"], "caption": "99.9%: 50 reads/s, ten times less again." }
+  ]
+}
+```
+
+???
+At ninety percent hits, five thousand reads per second still reach the database. Moving to ninety-nine percent looks like a small gain, but load drops to five hundred. One more nine takes it to fifty. Run it backwards and you see the danger: an empty cache multiplies database load.
+
+---
+
 <!-- layout: code -->
 # Latency: the average hides the tail
 ```text
@@ -150,6 +171,26 @@ A TTL limits the damage. Leases, as described in the Facebook memcache paper, st
 
 ???
 When the cache fills, something must go. LRU is the usual default but a big scan can flush hot keys. LFU resists scans. Admission policies decide whether a new key deserves a slot at all. And know your cache's setting, because some reject writes when full.
+
+---
+
+<!-- layout: anim -->
+# LRU, one read at a time
+```anim
+{
+  "type": "array",
+  "title": "Four slots, least recent on the left",
+  "frames": [
+    { "values": ["A", "B", "C", "D"], "pointers": { "LRU": 0 }, "caption": "The cache is full." },
+    { "values": ["B", "C", "D", "A"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read A: hit, A becomes most recent." },
+    { "values": ["C", "D", "A", "E"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read E: miss, B is evicted." },
+    { "values": ["S1", "S2", "S3", "S4"], "highlight": [0, 1, 2, 3], "caption": "A four-key scan evicts everything hot." }
+  ]
+}
+```
+
+???
+The cache holds four keys, with the least recently used on the left. Reading A is a hit, so A moves to the right end. Reading E is a miss, and B, now the oldest, is evicted. Then a scan of four one-off keys pushes out every hot entry, which is why frequency-aware policies exist.
 
 ---
 

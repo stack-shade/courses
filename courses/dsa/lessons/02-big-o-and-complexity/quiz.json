@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A function runs a loop over n items, then a second, separate loop over the same n items. What is its time complexity?",
+      "options": ["O(n²)", "O(n)", "O(2ⁿ)", "O(n log n)"],
+      "answer": 1,
+      "explanation": "Sequential loops add: n + n = 2n, and the constant 2 is dropped, so O(n). Nested loops would multiply to O(n²)."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "This loop runs once per item: `for x in queries: if x in data_list: hits += 1`. With q queries and a list of n items, what is the cost?",
+      "options": [
+        "O(q), because there is only one loop",
+        "O(q + n)",
+        "O(q · n), because each `in` scans the list",
+        "O(log n) per query"
+      ],
+      "answer": 2,
+      "explanation": "Membership on a list is a linear scan, so each of the q iterations costs up to n steps. Converting data_list to a set first makes it O(n + q) on average."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You time a function at n = 10,000 and n = 20,000 and see 1.0 s and 4.1 s. What growth does this suggest?",
+      "options": [
+        "Quadratic, because doubling n roughly quadrupled the time",
+        "Linear, because both times are a few seconds",
+        "Logarithmic",
+        "Exponential, because 4.1 is more than double"
+      ],
+      "answer": 0,
+      "explanation": "Compare ratios: a factor of about 4 when n doubles is the signature of O(n²). Linear code would show about 2, and exponential growth would explode far faster than 4× per doubling."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement about f(n) = 5n² + 100n is correct?",
+      "options": [
+        "It is O(n) because 100n is the larger term for small n",
+        "It is Θ(n³)",
+        "It is O(n²) but not Ω(n²)",
+        "It is Θ(n²), and also technically O(n³)"
+      ],
+      "answer": 3,
+      "explanation": "For large n the 5n² term dominates, so f is both O(n²) and Ω(n²), hence Θ(n²). Any looser upper bound such as O(n³) is also true but uninformative. Asymptotic notation is about large n, so small-n behaviour does not decide the class."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why is appending to a doubling array O(1) amortised, even though some appends copy every item?",
+      "options": [
+        "Copies happen in a background thread",
+        "Copies happen only at sizes 1, 2, 4, 8, and so on, so the total copied over n appends is less than 2n",
+        "The copy cost is ignored because it is a constant",
+        "Most appends are O(log n), which averages to O(1)"
+      ],
+      "answer": 1,
+      "explanation": "Each doubling buys as much free room as the array already holds, so expensive appends get rarer as the array grows. The geometric sum 1 + 2 + 4 + ... stays under 2n, which is O(1) per append over the sequence."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A hash set lookup is described as 'O(1) average, O(n) worst case'. What does the worst case refer to?",
+      "options": [
+        "The first lookup after the set is created",
+        "Lookups on very large sets",
+        "Many keys colliding into the same place, so a lookup must compare against many of them",
+        "The occasional resize during insertion"
+      ],
+      "answer": 2,
+      "explanation": "With a good hash function and resizing, keys spread out and a lookup touches O(1) of them on average. If many keys collide, a lookup degrades to scanning them. Resizing affects insertion, which is amortised O(1), not lookup."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A recursive function calls itself on n - 1 until n is 0 and stores no lists or dicts. What is its auxiliary space?",
+      "options": [
+        "O(n), for the stack frames of the active calls",
+        "O(1), because it creates no data structures",
+        "O(log n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explanation": "Each active call keeps a stack frame until it returns, and n calls are active at the deepest point. Forgetting the call stack is a common space-analysis mistake."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Two lists have n and m items. A solution sorts both and walks them together once. What is its time complexity?",
+      "options": [
+        "O(n · m)",
+        "O(n + m)",
+        "O(n log n)",
+        "O(n log n + m log m)"
+      ],
+      "answer": 3,
+      "explanation": "Sorting costs O(n log n) and O(m log m); the merge walk adds O(n + m), which those terms dominate. Writing only O(n log n) hides the second input size, and O(n · m) is the brute force."
+    }
+  ]
+}

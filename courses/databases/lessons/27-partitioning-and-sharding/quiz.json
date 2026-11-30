@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A logs table holds 18 months of data and you must delete anything older than 12 months every night. What change makes retention cheapest?",
+      "options": [
+        "Add an index on created_at so the DELETE runs faster",
+        "Range-partition the table by month and drop whole partitions",
+        "Hash-partition the table by log ID",
+        "Shard the table across four servers"
+      ],
+      "answer": 1,
+      "explanation": "Dropping a partition removes its files with no dead rows and almost no WAL. An index speeds up finding rows but still deletes them one by one; hash partitioning does not group rows by age."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In PostgreSQL you partition orders by RANGE (created_at) and try to declare PRIMARY KEY (order_id). What happens, and why?",
+      "options": [
+        "It is rejected: unique constraints on a partitioned table must include the partition key, because each partition enforces uniqueness only for its own rows",
+        "It works, and uniqueness is enforced across all partitions",
+        "It works but the key is silently ignored",
+        "It is rejected because range partitions cannot have primary keys"
+      ],
+      "answer": 0,
+      "explanation": "There is no global index across partitions, so PostgreSQL requires the partition key columns in the constraint, for example PRIMARY KEY (order_id, created_at)."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A multi-tenant app runs 95% of its queries with WHERE tenant_id = ?. Which shard key is best?",
+      "options": [
+        "created_at, so recent data is together",
+        "country, so data is close to users",
+        "tenant_id, because most queries then hit a single shard",
+        "A random UUID per row, for perfectly even spread"
+      ],
+      "answer": 2,
+      "explanation": "Locality for the most common query usually decides the key. A random UUID spreads load but turns every tenant query into scatter-gather; created_at creates an insert hot spot; country has too few values."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Data is hash-sharded with hash(key) mod 3. You move to mod 4. About what share of keys move?",
+      "options": ["25%", "33%", "50%", "75%"],
+      "answer": 3,
+      "explanation": "Over one cycle of 12 hash values, mod 3 and mod 4 agree only for 0, 1 and 2: 3 of 12 = 25% stay, so 75% move. A directory of logical shards would move only the 25% needed to fill the new server."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "One tenant generates 30% of all writes and is overloading its shard. Hashing tenant_id more evenly would not help. Why not, and what does?",
+      "options": [
+        "The hash function is too weak; use a cryptographic hash",
+        "A single key always maps to one shard; give the tenant its own server through the directory or split it with a sub-key such as project_id",
+        "Add read replicas to that shard",
+        "Switch from hash to range sharding"
+      ],
+      "answer": 1,
+      "explanation": "Hashing spreads different keys, not one key's load. Isolating or sub-sharding the hot key spreads its writes. Read replicas do not reduce write load."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A query without the shard key fans out to 30 shards. Each shard is slow 1% of the time, independently. Roughly how often is the whole query slow?",
+      "options": ["About 1%", "About 30%", "About 26%", "About 3%"],
+      "answer": 2,
+      "explanation": "The query waits for the slowest shard: 1 − 0.99^30 ≈ 0.26. Adding the probabilities (30%) overcounts; 1% ignores the fan-out."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why do many systems hash keys into a fixed 1,024 logical shards and keep a directory, instead of hashing directly to servers?",
+      "options": [
+        "Adding a server means moving some logical shards and updating the directory; no key is rehashed",
+        "It makes cross-shard queries unnecessary",
+        "It removes the need for a shard key",
+        "It guarantees no hot spots"
+      ],
+      "answer": 0,
+      "explanation": "The hash never changes, so resharding is moving whole logical shards one at a time, which can be throttled and paused. It does not fix hot keys or cross-shard queries by itself."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "During a logical-shard move, which step prevents lost writes at cut-over?",
+      "options": [
+        "Flip the directory first, then copy the data",
+        "Copy the snapshot and flip the directory immediately",
+        "Delete the old copy before flipping",
+        "Briefly block writes for that logical shard, let the target fully catch up, then flip the directory"
+      ],
+      "answer": 3,
+      "explanation": "Writes that land on the source after the last change was streamed would be lost if the directory flips early. A short freeze for one logical shard drains them first."
+    }
+  ]
+}

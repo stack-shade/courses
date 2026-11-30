@@ -190,6 +190,162 @@ Every node is identical; there is no special leader for the cluster. For each re
 3. It sends the operation to all three and waits for W (writes) or R (reads) responses.
 4. Background processes repair divergence: **hinted handoff** for short outages, **read repair** when a read sees stale replicas, and **anti-entropy** with Merkle trees for everything else.
 
+```anim
+{
+  "type": "graph",
+  "title": "A quorum write with N = 3 and W = 2",
+  "nodes": [
+    {
+      "id": "cl",
+      "label": "Client",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "co",
+      "label": "Coordinator",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "a",
+      "label": "Replica AZ-a",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "label": "Replica AZ-b",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "c",
+      "label": "Replica AZ-c",
+      "col": 4,
+      "row": 4
+    }
+  ],
+  "edges": [
+    {
+      "from": "cl",
+      "to": "co",
+      "label": "PUT"
+    },
+    {
+      "from": "co",
+      "to": "a"
+    },
+    {
+      "from": "co",
+      "to": "b"
+    },
+    {
+      "from": "co",
+      "to": "c"
+    },
+    {
+      "from": "co",
+      "to": "cl",
+      "label": "200 OK"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "cl",
+        "co"
+      ],
+      "edges": [
+        [
+          "cl",
+          "co"
+        ]
+      ],
+      "caption": "The client hashes the key and sends the PUT to a coordinator."
+    },
+    {
+      "active": [
+        "co",
+        "a",
+        "b",
+        "c"
+      ],
+      "edges": [
+        [
+          "co",
+          "a"
+        ],
+        [
+          "co",
+          "b"
+        ],
+        [
+          "co",
+          "c"
+        ]
+      ],
+      "caption": "The coordinator sends the write to the three replicas on the preference list."
+    },
+    {
+      "active": [
+        "co",
+        "a",
+        "b"
+      ],
+      "edges": [
+        [
+          "co",
+          "a"
+        ],
+        [
+          "co",
+          "b"
+        ]
+      ],
+      "status": {
+        "a": "ack",
+        "b": "ack",
+        "c": "slow"
+      },
+      "caption": "Two replicas acknowledge; the replica in AZ-c is slow."
+    },
+    {
+      "active": [
+        "cl",
+        "co"
+      ],
+      "edges": [
+        [
+          "co",
+          "cl"
+        ]
+      ],
+      "status": {
+        "a": "ack",
+        "b": "ack",
+        "c": "slow"
+      },
+      "caption": "W = 2 is met, so the client gets 200 OK without waiting."
+    },
+    {
+      "active": [
+        "c"
+      ],
+      "edges": [],
+      "status": {
+        "a": "v2",
+        "b": "v2",
+        "c": "repaired"
+      },
+      "caption": "Hinted handoff, read repair or anti-entropy later bring AZ-c up to date."
+    }
+  ]
+}
+```
+
+Notice that the client waits for the second-fastest replica, not the slowest, and the lagging replica is fixed in the background.
+
 Membership and failure detection use **gossip**: every second, each node exchanges state with a few random peers, so news of a join or failure reaches all 12 nodes within a few rounds. Cassandra uses a phi accrual failure detector, which turns heartbeat timing into a suspicion level instead of a binary "dead or alive".
 
 ## Deep dives
@@ -212,6 +368,64 @@ Why virtual nodes? With one token per node, a new node takes load from exactly o
 **Rebalancing cost**, worked: going from 12 to 13 nodes, the new node takes about 1/13 ≈ 7.7% of the data. That is 6.3 TB × 0.077 ≈ **485 GB** streamed from existing nodes. Throttled to 200 MB/s so client latency is not hurt, that takes about 485,000 MB / 200 MB/s ≈ **40 minutes** (illustrative). The [consistent hashing lab](../../labs/04-consistent-hashing/README.md) lets you measure the movement yourself.
 
 Compare with naive `hash(key) mod N`: changing N from 12 to 13 moves about 12/13 ≈ 92% of keys. That is why nobody uses modulo placement for a store that grows.
+
+```anim
+{
+  "type": "bars",
+  "title": "Keys moved when growing from 12 to 13 nodes",
+  "unit": "% of keys",
+  "max": 100,
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "hash mod N",
+          "value": 0
+        },
+        {
+          "label": "consistent hash",
+          "value": 0
+        }
+      ],
+      "caption": "Start with 12 nodes holding 6.3 TB of replicated data."
+    },
+    {
+      "bars": [
+        {
+          "label": "hash mod N",
+          "value": 92
+        },
+        {
+          "label": "consistent hash",
+          "value": 0
+        }
+      ],
+      "highlight": [
+        "hash mod N"
+      ],
+      "caption": "With modulo placement, adding node 13 moves about 92% of keys."
+    },
+    {
+      "bars": [
+        {
+          "label": "hash mod N",
+          "value": 92
+        },
+        {
+          "label": "consistent hash",
+          "value": 7.7
+        }
+      ],
+      "highlight": [
+        "consistent hash"
+      ],
+      "caption": "With consistent hashing the new node takes only 7.7%, about 485 GB."
+    }
+  ]
+}
+```
+
+Notice that consistent hashing moves only the share the new node owns, which turns a full reshuffle into about 40 minutes of throttled streaming.
 
 ### Replication and quorums
 

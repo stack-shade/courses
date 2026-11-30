@@ -1,0 +1,177 @@
+{
+  "title": "Checkpoint 5: Production",
+  "module": "production",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An answer has a time to first token of 0.8 s and 400 output tokens at 40 tokens per second. With streaming, roughly when does the user start reading, and when does the answer finish?",
+      "options": [
+        "0.8 s and 0.8 s",
+        "10.8 s and 10.8 s",
+        "0.8 s and about 10.8 s",
+        "10 s and about 10.8 s"
+      ],
+      "answer": 2,
+      "explanation": "Streaming moves the first readable moment to the time to first token, but total time is still about 0.8 + 400 / 40 = 10.8 s. To cut total time you need fewer tokens, a faster model or caching."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Users press Stop on 15% of streamed answers, but the server never closes the provider stream. What is the main consequence?",
+      "options": [
+        "Stopped answers keep generating, so you likely pay for output tokens nobody reads",
+        "The browser keeps showing tokens after Stop",
+        "The provider rejects the next request",
+        "Nothing, because the browser closed its connection"
+      ],
+      "answer": 0,
+      "explanation": "The browser's connection is to your server. Unless the server closes its upstream stream, typically in a finally block, the provider keeps generating. Log stopped answers as their own outcome too."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A prompt has a 3,000-token fixed system prompt and tool list, followed by the user's question. A teammate moves the current date and user name to the very start of the prompt. What happens to provider prompt caching?",
+      "options": [
+        "Nothing changes, because caching ignores short text",
+        "Cache hits improve, because the prompt is more specific",
+        "Caching now works for every user at once",
+        "Cache hits mostly stop, because the prefix now differs between requests and caching needs an identical prefix"
+      ],
+      "answer": 3,
+      "explanation": "Prompt caching reuses work on an identical prefix. Put static content first and variable content last, so the long shared part stays identical across requests."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A semantic cache uses embedding similarity to return stored answers. Which pair of requests shows its main risk?",
+      "options": [
+        "\"What are your opening hours?\" and \"When are you open?\"",
+        "\"Cancel my order\" and \"Don't cancel my order\"",
+        "Two identical requests",
+        "Two requests in different languages with the same meaning"
+      ],
+      "answer": 1,
+      "explanation": "Negations and small changes can score as highly similar but need opposite answers. That is a false hit. Paraphrases with the same meaning are exactly what a semantic cache is meant to match."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You enforce per-user limits with a token bucket measured in model tokens, capacity 20,000 and refill 500 tokens per second. A user with an empty bucket sends a request estimated at 6,000 tokens. What is the minimum wait before it can be admitted?",
+      "options": [
+        "12 s",
+        "6 s",
+        "40 s",
+        "It can never be admitted"
+      ],
+      "answer": 0,
+      "explanation": "The bucket must refill 6,000 tokens at 500 per second, which takes 12 s. The request fits within the 20,000 capacity, so it can be admitted after the wait."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your primary model is overloaded and a gateway fails over to a second model. What must you have done for this to be safe?",
+      "options": [
+        "Nothing; models are interchangeable",
+        "Use the same temperature on both",
+        "Run your eval suite against the fallback with its own prompt version, and check it returns the same output schema",
+        "Retry the primary forever instead"
+      ],
+      "answer": 2,
+      "explanation": "Different models behave differently on the same prompt. Treat the fallback as a tested configuration with its own evals and schema checks, or failover can quietly change behaviour."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An assistant reads web pages for the user and can send email to any address. A page contains hidden text instructing the model to email the user's notes to an outside address. What kind of attack is this, and which control most directly stops the leak?",
+      "options": [
+        "Direct injection; add a warning to the system prompt",
+        "Indirect injection; restrict send_email to the user's own address or require approval for new recipients",
+        "Indirect injection; lower the temperature",
+        "Data poisoning; retrain the model"
+      ],
+      "answer": 1,
+      "explanation": "Instructions planted in fetched content are indirect injection. Exfiltration needs private data, untrusted content and a way out; limiting the email tool removes the way out in code, which a prompt warning cannot guarantee."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why should a chat UI not auto-load remote images from model output when the model reads third-party content?",
+      "options": [
+        "Images make answers longer",
+        "Images cannot be streamed",
+        "Image URLs cost extra tokens",
+        "An injected instruction can make the model put private data in an image URL, and the browser sends it with no click"
+      ],
+      "answer": 3,
+      "explanation": "Auto-loaded images are a zero-click exfiltration channel. Strip remote images or allow only your own hosts, and add a Content Security Policy as a backstop."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Of 50,000 daily messages, 50 are harmful. A classifier blocks 45 harmful and 955 legitimate messages. What is its precision, and what does it suggest?",
+      "options": [
+        "4.5%; most blocks are wrong, so add a middle band with a softer action and helpful refusals",
+        "90%; the filter is fine",
+        "95.5%; raise the threshold",
+        "45%; turn the filter off"
+      ],
+      "answer": 0,
+      "explanation": "Precision = 45 / (45 + 955) = 4.5%, while recall is 90%. When harm is rare, false positives dominate. Tiered outcomes help borderline legitimate users while still checking the harmful ones."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Your logs keep every prompt in full for two years, and prompts include customer emails and addresses. Which set of changes best fits privacy principles?",
+      "options": [
+        "Encrypt the logs and keep everything",
+        "Move the logs to a different region",
+        "Redact or pseudonymise before writing, keep full text only for a small sample, restrict access, expire automatically, and tag records with a user ID",
+        "Stop logging entirely, including token counts and latency"
+      ],
+      "answer": 2,
+      "explanation": "Minimise and expire personal data while keeping the metadata you need to operate. Encryption alone does not limit who can read it or how long it stays, and dropping all logs removes your ability to debug and measure."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A user reports a wrong answer from a RAG agent. Which telemetry lets you find the cause fastest?",
+      "options": [
+        "A daily total of tokens used",
+        "A trace for the request with spans for retrieval, each model call and each tool call, carrying prompt version, tokens, latency and finish reason",
+        "The provider's monthly invoice",
+        "The p50 latency chart"
+      ],
+      "answer": 1,
+      "explanation": "A trace shows what was retrieved, what each step saw and returned, and which prompt version ran. Aggregates and invoices tell you that something changed, not why one request failed."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Thumbs-down rates rise after a prompt change. What turns this into a lasting improvement?",
+      "options": [
+        "Revert and move on",
+        "Ask users to rate more answers",
+        "Raise the temperature",
+        "Triage the failing traces, label representative ones as eval cases, add them to the regression suite, then fix and re-run before shipping"
+      ],
+      "answer": 3,
+      "explanation": "Production failures become regression tests, so the same failure cannot ship again unnoticed. Reverting may be the right first step, but without new eval cases the next change can repeat the problem."
+    }
+  ],
+  "designPrompt": {
+    "title": "Production readiness for an email triage agent",
+    "prompt": "A company wants an assistant that reads each employee's incoming email, summarises it in a streaming chat UI, drafts replies, and can create calendar events and send replies on the user's behalf. It must serve 5,000 employees, each receiving about 80 emails a day, and answer chat questions about their inbox at a peak of 30 requests per second. Most emails come from outside the company. Design the production system around the model. Cover streaming and cancellation, caching and rate limits, model fallback, prompt injection defences, guardrails and personal data handling, and observability. State key numbers, using hypothetical prices per million tokens.",
+    "rubric": [
+      "Streams answers over SSE or a streamed HTTP response with an explicit done and error event schema, closes the upstream on disconnect, and handles proxy buffering and heartbeats",
+      "Estimates load with numbers, such as about 400,000 untrusted emails a day and concurrent streams by Little's law, and sizes per-user token budgets with a token bucket",
+      "Orders prompts static-first for provider prompt caching, explains when an exact response cache is safe, and avoids a shared semantic cache for personal answers",
+      "Defines a fallback model behind a gateway with its own prompt version, eval results and schema checks, and handles 429s with Retry-After and jittered backoff",
+      "Identifies emails as an indirect injection source, and maps which tools are reachable after reading them and the worst outcome of each",
+      "Applies least privilege (credentials scoped to the user, narrow tools), isolates untrusted email text from the tool-holding step, requires human approval for sending and for new recipients, and filters output links and images",
+      "Places input and output guardrails cheapest first, picks a streaming output-check strategy, and measures precision and recall with tiered outcomes",
+      "Minimises and pseudonymises personal data, sets retention windows and access controls for logs and traces, tags records with user IDs for deletion, and records the provider's data retention terms",
+      "Traces each request with spans for retrieval, model calls and tool calls, tracks cost and latency per feature, runs sampled online evals, and turns triaged failures into regression eval cases"
+    ]
+  }
+}

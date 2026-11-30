@@ -66,6 +66,72 @@ Driver fixes go through a gateway into a log partitioned by city. Each city's in
 
 ---
 
+<!-- layout: anim -->
+# Matching one request
+```anim
+{
+  "type": "sequence",
+  "title": "Matching one ride request",
+  "participants": [
+    "Rider",
+    "Trip service",
+    "Dispatch",
+    "Geo index",
+    "Driver"
+  ],
+  "messages": [
+    {
+      "from": "Rider",
+      "to": "Trip service",
+      "label": "POST /rides + Idempotency-Key",
+      "caption": "The rider requests a trip; the key makes a double tap safe."
+    },
+    {
+      "from": "Trip service",
+      "to": "Dispatch",
+      "label": "match trip",
+      "caption": "The trip is stored, then handed to the city's dispatcher."
+    },
+    {
+      "from": "Dispatch",
+      "to": "Geo index",
+      "label": "k-ring search",
+      "caption": "Dispatch searches rings of cells around the pickup point."
+    },
+    {
+      "from": "Geo index",
+      "to": "Dispatch",
+      "label": "18 candidates",
+      "caption": "The index returns nearby available drivers from memory."
+    },
+    {
+      "from": "Dispatch",
+      "to": "Driver",
+      "label": "offer, expires in 15 s",
+      "caption": "After ranking by road ETA, the best driver gets an offer."
+    },
+    {
+      "from": "Driver",
+      "to": "Dispatch",
+      "label": "accept",
+      "caption": "The driver accepts and dispatch writes the assignment conditionally."
+    },
+    {
+      "from": "Dispatch",
+      "to": "Rider",
+      "label": "matched, driver d_42",
+      "caption": "The rider sees the driver, well inside the 5 s target."
+    }
+  ]
+}
+```
+The index is memory; the assignment is a durable write.
+
+???
+Follow one request end to end. The trip is stored first, so nothing is lost if dispatch restarts. Dispatch searches the in-memory geo index, ranks candidates by road ETA and sends a fifteen-second offer. Only the accepted offer becomes a conditional write in the trips database.
+
+---
+
 <!-- layout: compare -->
 # Geohash versus H3
 ## Geohash
@@ -153,6 +219,124 @@ UPDATE trips
 
 ???
 Even with one dispatcher per city, a paused owner and a new owner can both act. Leases with epochs reduce that risk, but the database is the final guard. Both updates run in one transaction, and if either touches zero rows we roll back and re-match.
+
+---
+
+<!-- layout: anim -->
+# Split brain meets a conditional write
+```anim
+{
+  "type": "table",
+  "title": "A paused dispatcher wakes up",
+  "columns": [
+    "writer",
+    "epoch",
+    "trip",
+    "rows updated",
+    "d_42 status"
+  ],
+  "frames": [
+    {
+      "rows": [
+        [
+          "start",
+          "-",
+          "-",
+          "-",
+          "available"
+        ]
+      ],
+      "caption": "Driver d_42 is available. Owner A pauses; owner B takes the lease."
+    },
+    {
+      "rows": [
+        [
+          "start",
+          "-",
+          "-",
+          "-",
+          "available"
+        ],
+        [
+          "owner B",
+          "17",
+          "t_901",
+          "1",
+          "on_trip"
+        ]
+      ],
+      "highlightRows": [
+        1
+      ],
+      "caption": "B assigns d_42 to t_901. The WHERE clause matched, so one row changed."
+    },
+    {
+      "rows": [
+        [
+          "start",
+          "-",
+          "-",
+          "-",
+          "available"
+        ],
+        [
+          "owner B",
+          "17",
+          "t_901",
+          "1",
+          "on_trip"
+        ],
+        [
+          "owner A",
+          "16",
+          "t_877",
+          "0",
+          "on_trip"
+        ]
+      ],
+      "highlight": [
+        [
+          2,
+          3
+        ]
+      ],
+      "caption": "Stale A tries d_42 for another trip. The driver is not available, so zero rows change."
+    },
+    {
+      "rows": [
+        [
+          "start",
+          "-",
+          "-",
+          "-",
+          "available"
+        ],
+        [
+          "owner B",
+          "17",
+          "t_901",
+          "1",
+          "on_trip"
+        ],
+        [
+          "owner A",
+          "16",
+          "t_877",
+          "0",
+          "on_trip"
+        ]
+      ],
+      "highlightRows": [
+        2
+      ],
+      "caption": "A rolls back and re-matches t_877. Driver d_42 has exactly one trip."
+    }
+  ]
+}
+```
+
+???
+Here the lease failed us: two dispatchers both believe they own the city. Owner B assigns driver d_42 first, and its conditional update changes one row. When the paused owner A wakes up and tries the same driver, the WHERE clause matches nothing. Zero rows updated means roll back and re-match, so the database keeps the invariant.
 
 ---
 

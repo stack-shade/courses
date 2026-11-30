@@ -1,0 +1,802 @@
+[
+  {
+    "term": ".dockerignore",
+    "definition": "A file listing paths to exclude from the build context. It keeps builds fast, the cache stable and secrets out of images.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "/proc",
+    "definition": "A virtual filesystem whose contents the kernel generates when you read them. It holds one directory per process and system-wide counters such as /proc/meminfo.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "ACME",
+    "definition": "Automatic Certificate Management Environment (RFC 8555): a protocol for proving control of a domain and obtaining certificates automatically.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "Agent forwarding",
+    "definition": "Exposing your local SSH agent on a remote host. Anyone with root there can use it to authenticate as you while you are connected.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "ALPN",
+    "definition": "Application-Layer Protocol Negotiation: a TLS extension the client and server use to agree on a protocol such as HTTP/2 during the handshake.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "Atomic switch",
+    "definition": "Changing which release is live in a single step, such as renaming a symlink into place, so no request sees a mix of versions.",
+    "lesson": "15-deploying-to-a-server"
+  },
+  {
+    "term": "Authoritative name server",
+    "definition": "A DNS server that holds the actual records for a zone and answers for it, rather than relaying cached answers.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "authorized_keys",
+    "definition": "A file in a user's ~/.ssh directory listing the public keys allowed to log in as that user, optionally with restrictions per key.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Available memory",
+    "definition": "The kernel's estimate, MemAvailable in /proc/meminfo, of how much memory new work can use without swapping. It is the number to watch, not free.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "awk",
+    "definition": "A small language for processing text by columns. It runs pattern-action pairs on each line and can sum and count in an END block.",
+    "lesson": "03-text-processing"
+  },
+  {
+    "term": "Bastion host",
+    "definition": "A single server exposed for SSH that is used as the entry point to reach hosts on a private network. Also called a jump host.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Bind mount",
+    "definition": "A host directory or file mounted into a container at a chosen path. It keeps host ownership and permissions and hides the image's files at that path.",
+    "lesson": "18-container-networking-and-storage"
+  },
+  {
+    "term": "Block device",
+    "definition": "A device file, such as /dev/sda or /dev/nvme0n1, through which the kernel exposes a disk or partition as a sequence of fixed-size blocks.",
+    "lesson": "08-filesystems-disks-and-storage"
+  },
+  {
+    "term": "Blue-green deploy",
+    "definition": "A deployment that runs two full environments and switches all traffic from the old one to the new one, keeping the old one for instant rollback.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "Build artifact",
+    "definition": "A file a pipeline produces and keeps, such as a binary, test report or container image, tied to one run.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "Build cache",
+    "definition": "The builder's store of results for each Dockerfile step. A step is reused only if its inputs and all earlier steps are unchanged; one miss rebuilds every later step.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "Build context",
+    "definition": "The set of files sent to the builder by docker build, usually the current directory. COPY and ADD read from it.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "Canary deploy",
+    "definition": "A deployment that sends a small share of traffic to the new version and increases it in steps only while its health matches the stable version.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "Certificate chain",
+    "definition": "The leaf certificate plus the intermediate certificates that link it to a root certificate the client already trusts.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "cgroups v2",
+    "definition": "The unified control group hierarchy under /sys/fs/cgroup that groups processes and limits and accounts for their memory, CPU, process count and I/O. It controls what a process can use.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "CNAME record",
+    "definition": "A DNS record that makes one name an alias for another. A name with a CNAME cannot have any other records.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "CODEOWNERS",
+    "definition": "A file that maps repository paths to the people or teams who must review changes to them.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Compose Specification",
+    "definition": "The open standard for Compose files that declare services, networks, volumes, configs and secrets. Under it the top-level version key is obsolete.",
+    "lesson": "19-multi-service-apps-with-compose"
+  },
+  {
+    "term": "ConfigMap",
+    "definition": "A Kubernetes object holding non-secret configuration that pods read as environment variables or mounted files.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Configuration management",
+    "definition": "Tools and practice for describing the desired state of hosts, such as packages, files and services, and enforcing it idempotently.",
+    "lesson": "25-configuration-and-secrets"
+  },
+  {
+    "term": "Connection tracking",
+    "definition": "Kernel state that remembers each connection, so rules can accept packets that belong to already-accepted connections.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "Container",
+    "definition": "An ordinary Linux process that namespaces, cgroups and its own root filesystem make look like a separate machine. All containers on a host share its kernel.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Continuous delivery",
+    "definition": "Keeping every change that passes the pipeline releasable at any time, with production releases usually triggered by a person.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "Continuous deployment",
+    "definition": "Releasing every change that passes the pipeline to production automatically, with no manual gate.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "Continuous integration",
+    "definition": "The practice of merging changes into the shared branch often and building and testing every change automatically.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "Control plane",
+    "definition": "The Kubernetes components that store cluster state and make decisions: the API server, etcd, the scheduler and the controller manager.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Copy-up",
+    "definition": "The overlayfs step that copies a whole file from a lower layer into the upper layer before its first modification. A small write to a large file therefore costs a full copy.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "cpu.max",
+    "definition": "The cgroup v2 file holding a CPU quota and period in microseconds, such as 50000 100000 for half a CPU. A group that uses its quota is throttled, not killed.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Critical path",
+    "definition": "The longest chain of dependent jobs in a pipeline. It sets the pipeline's wall time when other jobs run in parallel.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "Default server",
+    "definition": "The Nginx server block that handles a request when no server_name matches the Host header.",
+    "lesson": "13-reverse-proxies-and-nginx"
+  },
+  {
+    "term": "Default-drop policy",
+    "definition": "A firewall chain setting that drops any packet no rule accepted, so only explicitly allowed traffic gets through.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "Deployment",
+    "definition": "A Kubernetes object that keeps a set of identical pods running through ReplicaSets and rolls out new versions gradually.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Distribution",
+    "definition": "The Linux kernel plus a chosen user space, package manager, defaults and release policy, maintained by one project. Ubuntu, Debian, Fedora and RHEL are examples.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "Distroless image",
+    "definition": "A minimal base image that contains an app's runtime dependencies but no shell or package manager. It reduces image size and scanner findings.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "Drift",
+    "definition": "Any difference between what infrastructure code describes and what actually exists, caused by changes made outside the tool.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "Drop-in",
+    "definition": "A file in a unit's .d directory, such as nginx.service.d/override.conf, that changes selected directives without editing the original unit.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "Dynamic secret",
+    "definition": "A credential that a secret store creates on request with a lease, and revokes automatically when the lease ends.",
+    "lesson": "25-configuration-and-secrets"
+  },
+  {
+    "term": "Ed25519",
+    "definition": "A fast public-key signature algorithm with short keys, the usual choice for new SSH keys.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Ephemeral port",
+    "definition": "A temporary local port the kernel assigns to an outgoing connection, taken from net.ipv4.ip_local_port_range, 32768 to 60999 by default.",
+    "lesson": "10-linux-networking"
+  },
+  {
+    "term": "etcd",
+    "definition": "The consistent key-value store that holds every Kubernetes object. Only the API server talks to it directly.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Exec form",
+    "definition": "The JSON array form of CMD or ENTRYPOINT, such as CMD [\"app\"]. It runs the program directly as PID 1 so it receives signals, unlike the shell form.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "Exit status",
+    "definition": "A number from 0 to 255 that a process returns when it ends. Zero means success; the shell stores the last one in $?.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Expand and contract",
+    "definition": "A schema change pattern that adds new structures first, migrates readers and writers, and removes old structures only later, so every step works with the previous code.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "fail2ban",
+    "definition": "A tool that watches logs for repeated failures from an address and bans that address through the firewall for a set time.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "Feature flag",
+    "definition": "A runtime switch that turns code paths on or off for chosen users without a new deploy, separating deploy from release.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "File descriptor",
+    "definition": "A small number a process uses to refer to an open file, pipe or socket. Every process starts with 0 (stdin), 1 (stdout) and 2 (stderr).",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Filesystem Hierarchy Standard (FHS)",
+    "definition": "The convention for which directories hold what on Linux, such as /etc for configuration and /var for changing data.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "Flaky test",
+    "definition": "A test that passes and fails on the same code, usually because of timing, shared state or network calls.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "GitFlow",
+    "definition": "A branching model with long-lived main and develop branches plus feature, release and hotfix branches. It suits products that support several released versions.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Globbing",
+    "definition": "The shell's expansion of patterns such as *.log into matching file names before a command runs.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Graceful shutdown",
+    "definition": "Stopping a service by catching SIGTERM, refusing new work, finishing in-flight requests and exiting before the supervisor's grace period ends.",
+    "lesson": "05-processes-and-signals"
+  },
+  {
+    "term": "Hard link",
+    "definition": "A directory entry that points to an inode. A file can have several; its data is freed only when the link count is zero and no process has it open.",
+    "lesson": "08-filesystems-disks-and-storage"
+  },
+  {
+    "term": "Health check",
+    "definition": "A request to an endpoint that answers only when the app can serve traffic, used to decide whether a deploy succeeded.",
+    "lesson": "15-deploying-to-a-server"
+  },
+  {
+    "term": "Host key",
+    "definition": "The key pair an SSH server uses to prove its identity. Clients store its public half in known_hosts and warn if it changes.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Image digest",
+    "definition": "The SHA-256 hash of an image manifest's bytes, written as @sha256:.... It names exact content and cannot be moved like a tag.",
+    "lesson": "20-registries-and-image-security"
+  },
+  {
+    "term": "Image tag",
+    "definition": "A human-friendly, movable name such as :1.4.2 that a registry maps to a manifest. Anyone with push rights can repoint it.",
+    "lesson": "20-registries-and-image-security"
+  },
+  {
+    "term": "Infrastructure as code",
+    "definition": "Describing infrastructure in version-controlled files and letting a tool create and change real resources to match.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "Init system",
+    "definition": "The first user-space program the kernel starts, as PID 1. It starts and supervises services; on most current distributions it is systemd.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "Inode",
+    "definition": "The filesystem record that holds a file's metadata and the location of its data. Directory entries are names that point to inodes.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Inode exhaustion",
+    "definition": "A filesystem state in which every inode is used, so no new file can be created even though free bytes remain. Common on ext4, which fixes its inode count at creation.",
+    "lesson": "08-filesystems-disks-and-storage"
+  },
+  {
+    "term": "Journal",
+    "definition": "systemd-journald's structured, indexed log store holding service output, kernel messages and syslog messages. It is read with journalctl.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "jq",
+    "definition": "A command-line JSON processor. It parses JSON and lets you select, filter and reshape fields by name.",
+    "lesson": "03-text-processing"
+  },
+  {
+    "term": "Kernel",
+    "definition": "The core program of an operating system that runs with full hardware access and manages processes, memory, files, devices and networking. Linux, strictly, is a kernel.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "Keyless signing",
+    "definition": "Sigstore signing with an ephemeral key and a short-lived certificate from Fulcio bound to an OIDC identity, recorded in the Rekor transparency log. No long-lived private key exists.",
+    "lesson": "20-registries-and-image-security"
+  },
+  {
+    "term": "kubelet",
+    "definition": "The agent on each node that starts the pods assigned to it through the container runtime, runs their probes and reports their status.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Layer",
+    "definition": "An immutable tar archive of file changes that forms part of an image. Layers are content-addressed, so identical layers are stored once and shared.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Least privilege",
+    "definition": "Giving each user, service and automation only the access it needs for its job, and nothing more.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "Liveness probe",
+    "definition": "A health check that decides whether a container is stuck. Failing it makes the kubelet kill and restart the container.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Load average",
+    "definition": "On Linux, the exponentially damped 1-, 5- and 15-minute averages of tasks that are runnable or in uninterruptible sleep, updated every 5 seconds.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "LVM",
+    "definition": "The Logical Volume Manager, which pools disks into volume groups and carves logical volumes that can be resized, moved and snapshotted.",
+    "lesson": "08-filesystems-disks-and-storage"
+  },
+  {
+    "term": "memory.max",
+    "definition": "The cgroup v2 file that sets a hard memory limit in bytes for a group. Exceeding it triggers the OOM killer inside that group only.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Merge queue",
+    "definition": "A queue that tests each approved pull request combined with main and the changes ahead of it, and merges only if that combination passes.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Module (IaC)",
+    "definition": "A reusable folder of infrastructure code with inputs and outputs, called once per use with different values.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "Mount",
+    "definition": "Attaching a filesystem to a directory so its contents appear in the single directory tree. /etc/fstab lists mounts made at boot.",
+    "lesson": "08-filesystems-disks-and-storage"
+  },
+  {
+    "term": "Multi-stage build",
+    "definition": "A Dockerfile with several FROM stages, where earlier stages build artifacts and the final stage copies in only what it needs with COPY --from. Toolchains never reach the final image.",
+    "lesson": "17-writing-dockerfiles"
+  },
+  {
+    "term": "Named volume",
+    "definition": "Docker-managed storage that lives outside the container's writable layer and survives docker rm. It is the usual home for database data.",
+    "lesson": "18-container-networking-and-storage"
+  },
+  {
+    "term": "Namespace",
+    "definition": "A kernel feature that gives a group of processes their own copy of one global resource, such as process IDs, network interfaces or mounts. It controls what a process can see.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Netfilter",
+    "definition": "The Linux kernel framework that runs packet filtering and NAT rules at fixed hooks such as input, forward and output.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "nftables",
+    "definition": "The current Linux tool and rule language for netfilter, organised into tables, chains, rules and sets.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "Nice value",
+    "definition": "A number from -20 to 19 that adjusts a process's share of CPU when CPUs are contended. Higher is lower priority; only root can lower it.",
+    "lesson": "05-processes-and-signals"
+  },
+  {
+    "term": "OCI image",
+    "definition": "An image in the Open Container Initiative format: a manifest that points by digest to a config and an ordered list of tar layers. Docker, containerd and Podman all use it.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "OIDC federation",
+    "definition": "A way for a CI job to exchange a signed identity token for short-lived cloud credentials, so no long-lived key is stored.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "OOM killer",
+    "definition": "The kernel mechanism that, when memory cannot be reclaimed, sends SIGKILL to the process with the highest oom_score. oom_score_adj and OOMScoreAdjust= change its choice.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "Orphan process",
+    "definition": "A process whose parent exited first. The kernel reparents it to PID 1 or the nearest subreaper, which later reaps it.",
+    "lesson": "05-processes-and-signals"
+  },
+  {
+    "term": "Overlayfs",
+    "definition": "A Linux filesystem that merges read-only lower directories with one writable upper directory into a single view. Docker's overlay2 driver uses it to build container filesystems.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Package manager",
+    "definition": "A tool that installs, upgrades and removes signed software packages and tracks their versions and files. apt and dpkg on Debian and Ubuntu, dnf and rpm on Fedora and RHEL.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "Page cache",
+    "definition": "RAM the kernel uses to keep file data after reads and before writes reach disk. Clean cache pages can be dropped instantly when programs need memory.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "Permission bits",
+    "definition": "Three read, write and execute bits each for a file's owner, group and others, often written in octal such as 640.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "PID namespace",
+    "definition": "A namespace with its own process numbering, in which the first process is PID 1. Processes inside cannot see processes outside it.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Pipe",
+    "definition": "A kernel buffer that connects one program's stdout to the next program's stdin, written as |. Both programs run at the same time.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "pipefail",
+    "definition": "A bash option that makes a pipeline's status the last non-zero status of any stage, instead of the status of the last stage only.",
+    "lesson": "06-shell-scripting"
+  },
+  {
+    "term": "Plan",
+    "definition": "A preview of the create, update, replace and destroy actions an IaC tool would take to make real infrastructure match the code.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "Playbook",
+    "definition": "An Ansible YAML file of plays, each mapping a group of hosts to an ordered list of tasks.",
+    "lesson": "25-configuration-and-secrets"
+  },
+  {
+    "term": "Pod",
+    "definition": "The smallest unit Kubernetes runs: one or more containers sharing an IP address and volumes. Pods are disposable and replaced, not repaired.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Port forwarding",
+    "definition": "Carrying other TCP connections through an SSH connection: -L listens locally, -R listens on the server, -D runs a SOCKS proxy.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Port publishing",
+    "definition": "Making a container port reachable from outside its network with -p, implemented as host NAT rules. By default it listens on all host interfaces.",
+    "lesson": "18-container-networking-and-storage"
+  },
+  {
+    "term": "Pressure stall information",
+    "definition": "Kernel metrics in /proc/pressure that report the share of time tasks were stalled waiting for CPU, memory or I/O.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "Process",
+    "definition": "A running program with its own PID, memory, open files, user identity and state. Processes form a tree rooted at PID 1.",
+    "lesson": "05-processes-and-signals"
+  },
+  {
+    "term": "Protected branch",
+    "definition": "A branch whose changes the hosting platform restricts, for example by requiring pull requests, passing status checks and approvals.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Readiness probe",
+    "definition": "A health check that decides whether a pod receives traffic. Failing it removes the pod from Service endpoints without restarting it.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Reconcile loop",
+    "definition": "The cycle every controller runs: compare desired state with actual state and take a step to close the gap. Also called the control loop.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "Recursive resolver",
+    "definition": "The DNS server that clients ask. It walks the DNS hierarchy on their behalf and caches the answers.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "Redirection",
+    "definition": "Pointing a process's stdin, stdout or stderr at a file before it starts, for example with >, >> or 2>&1.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Regular expression",
+    "definition": "A pattern language for matching text, used by grep, sed and awk. Extended regular expressions (grep -E) treat +, ?, | and braces as operators.",
+    "lesson": "03-text-processing"
+  },
+  {
+    "term": "Release directory",
+    "definition": "A self-contained directory holding one version of an app and its dependencies, kept on disk so the version can be switched back to.",
+    "lesson": "15-deploying-to-a-server"
+  },
+  {
+    "term": "Resource limit",
+    "definition": "The most CPU or memory a container may use. Over the CPU limit it is throttled; over the memory limit it is OOM-killed.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Resource request",
+    "definition": "The CPU and memory a container is guaranteed. The scheduler places pods by requests, and HPA CPU utilization is measured against them.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Restart policy",
+    "definition": "A rule such as unless-stopped or on-failure that tells Docker whether to restart a container when its main process exits. It does not react to health status.",
+    "lesson": "19-multi-service-apps-with-compose"
+  },
+  {
+    "term": "Reverse proxy",
+    "definition": "A server that accepts client requests and forwards them to backend servers, often also handling TLS, static files, caching and load balancing.",
+    "lesson": "13-reverse-proxies-and-nginx"
+  },
+  {
+    "term": "Rolling deploy",
+    "definition": "A deployment that replaces old instances with new ones in batches, so both versions serve traffic during the rollout.",
+    "lesson": "23-continuous-delivery-and-deployment-strategies"
+  },
+  {
+    "term": "Routing table",
+    "definition": "The kernel's list of destination prefixes and where to send matching packets. The most specific matching route wins.",
+    "lesson": "10-linux-networking"
+  },
+  {
+    "term": "Runner",
+    "definition": "The machine or container that executes a CI job's steps.",
+    "lesson": "22-continuous-integration"
+  },
+  {
+    "term": "SBOM",
+    "definition": "A software bill of materials: a machine-readable list of the packages and versions in an artifact, in formats such as SPDX or CycloneDX.",
+    "lesson": "20-registries-and-image-security"
+  },
+  {
+    "term": "Secret (Kubernetes)",
+    "definition": "A Kubernetes object for credentials. Its values are only base64-encoded, so protection comes from access control and encryption at rest.",
+    "lesson": "27-kubernetes-in-practice"
+  },
+  {
+    "term": "Secret rotation",
+    "definition": "Replacing a secret with a new one on a schedule or after a suspected leak, ideally with an overlap so clients switch without downtime.",
+    "lesson": "25-configuration-and-secrets"
+  },
+  {
+    "term": "Secret store",
+    "definition": "A service that stores secrets encrypted, grants access by identity, logs every read and supports versions and rotation.",
+    "lesson": "25-configuration-and-secrets"
+  },
+  {
+    "term": "Semantic versioning",
+    "definition": "A version scheme, MAJOR.MINOR.PATCH, where the number that changes says whether a release breaks, extends or only fixes the public API.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Service (Kubernetes)",
+    "definition": "A stable name and virtual IP for a set of pods chosen by label selector, routing only to pods that are ready.",
+    "lesson": "26-kubernetes-fundamentals"
+  },
+  {
+    "term": "setuid bit",
+    "definition": "A mode bit that makes a program run with its owner's user ID instead of the caller's. passwd uses it to update /etc/shadow.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "Shebang",
+    "definition": "The first line of a script, starting with #!, that tells the kernel which interpreter to run it with, such as #!/usr/bin/env bash.",
+    "lesson": "06-shell-scripting"
+  },
+  {
+    "term": "Shell",
+    "definition": "A program that reads command lines, expands them and asks the kernel to run programs. bash is the most common shell on servers.",
+    "lesson": "02-the-shell-and-files"
+  },
+  {
+    "term": "Signal",
+    "definition": "A small asynchronous message the kernel delivers to a process, such as SIGTERM or SIGKILL. Most can be caught by a handler; SIGKILL and SIGSTOP cannot.",
+    "lesson": "05-processes-and-signals"
+  },
+  {
+    "term": "SNI",
+    "definition": "Server Name Indication: a TLS extension in which the client names the site it wants, so one IP address can serve many certificates.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "Socket",
+    "definition": "The kernel object a program uses to send and receive network data. A TCP connection is identified by its local and remote IP addresses and ports.",
+    "lesson": "10-linux-networking"
+  },
+  {
+    "term": "SSH agent",
+    "definition": "A local process that holds decrypted private keys and signs authentication requests, so you type a passphrase once per session.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "Start limit",
+    "definition": "systemd's cap on how many times a unit may start within an interval, set by StartLimitIntervalSec= and StartLimitBurst=. Exceeding it marks the unit failed with start-limit-hit.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "State locking",
+    "definition": "A mechanism that lets only one operation write infrastructure state at a time, preventing lost updates.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "Sticky bit",
+    "definition": "A directory mode bit that lets users delete only their own files inside it, even when the directory is world-writable, as on /tmp.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "Strict mode",
+    "definition": "The bash settings set -euo pipefail, which exit on unchecked failures, treat unset variables as errors and fail a pipeline if any stage fails. It has known exceptions, such as commands inside if conditions.",
+    "lesson": "06-shell-scripting"
+  },
+  {
+    "term": "sudo",
+    "definition": "A setuid program that runs one command as another user, usually root, according to rules in /etc/sudoers, and logs who ran it.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "Swap",
+    "definition": "Disk space the kernel uses to hold anonymous memory pages when RAM is short. Constant swapping in and out is called thrashing.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "System call",
+    "definition": "A request from a user-space program to the kernel, such as openat, read or fork. It is the only way a program can reach files, devices or the network.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "systemd",
+    "definition": "The init system and service manager that runs as PID 1 on most Linux distributions. It starts, stops, restarts and sandboxes units and captures their logs.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "systemd-resolved",
+    "definition": "A systemd service that resolves names with per-interface DNS settings and caching, reached by applications through nsswitch or a stub listener at 127.0.0.53.",
+    "lesson": "10-linux-networking"
+  },
+  {
+    "term": "Terraform state",
+    "definition": "The record that maps each resource address in the code to a real resource and its last known attributes. It can contain secrets.",
+    "lesson": "24-infrastructure-as-code"
+  },
+  {
+    "term": "TLS termination",
+    "definition": "Ending the client's TLS connection at a proxy, which then talks to the backend over plain or separately encrypted connections.",
+    "lesson": "13-reverse-proxies-and-nginx"
+  },
+  {
+    "term": "trap",
+    "definition": "A bash builtin that runs a command when the shell receives a signal or exits. An EXIT trap is the usual place to clean up temporary files.",
+    "lesson": "06-shell-scripting"
+  },
+  {
+    "term": "Trunk-based development",
+    "definition": "A branching model with one long-lived main branch and short branches that merge back within a day or two. Unfinished work is hidden behind feature flags.",
+    "lesson": "21-git-workflows-for-teams"
+  },
+  {
+    "term": "Trust on first use",
+    "definition": "Accepting a server's key the first time you connect and checking it on every later connection. It is only safe if you verify the first key another way.",
+    "lesson": "11-ssh-and-remote-access"
+  },
+  {
+    "term": "TTL (DNS)",
+    "definition": "Time to live: how many seconds a resolver may cache a DNS record before asking again.",
+    "lesson": "12-dns-http-and-tls"
+  },
+  {
+    "term": "UID and GID",
+    "definition": "Numeric user and group IDs. The kernel uses them, not names, to decide which permission bits apply to a process.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "umask",
+    "definition": "A per-process mask of permission bits removed from newly created files and directories. umask 022 turns a requested 666 into 644.",
+    "lesson": "04-users-permissions-and-sudo"
+  },
+  {
+    "term": "Unattended upgrades",
+    "definition": "Automatic installation of package updates, usually security fixes only, on a schedule without an administrator.",
+    "lesson": "14-firewalls-and-hardening"
+  },
+  {
+    "term": "Uninterruptible sleep",
+    "definition": "Task state D, in which a task waits for an operation, usually disk I/O, and cannot be woken by signals. Linux counts these tasks in the load average.",
+    "lesson": "09-memory-cpu-and-performance"
+  },
+  {
+    "term": "Unit file",
+    "definition": "An INI-style file that describes something systemd manages, such as a .service, .socket, .timer or .mount. Local units and overrides live in /etc/systemd/system.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "Upstream (Nginx)",
+    "definition": "A named group of backend servers that Nginx load-balances requests across.",
+    "lesson": "13-reverse-proxies-and-nginx"
+  },
+  {
+    "term": "User namespace",
+    "definition": "A namespace that maps user and group IDs, so UID 0 inside it can be an unprivileged UID on the host. Rootless containers rely on it.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "User space",
+    "definition": "Everything that runs outside the kernel, including the shell, system libraries, services and your apps. User-space programs reach hardware only through system calls.",
+    "lesson": "01-what-linux-is"
+  },
+  {
+    "term": "User-defined bridge network",
+    "definition": "A Docker bridge network you create yourself. It provides DNS by container name through Docker's embedded DNS server and isolates its containers from other networks.",
+    "lesson": "18-container-networking-and-storage"
+  },
+  {
+    "term": "Version pinning",
+    "definition": "Holding a package at a chosen version so routine upgrades do not change it, with apt-mark hold or dnf versionlock. Pinned packages also miss security updates until released.",
+    "lesson": "07-packages-and-services"
+  },
+  {
+    "term": "veth pair",
+    "definition": "A pair of connected virtual network interfaces, like a virtual cable. Docker puts one end in the container as eth0 and attaches the other to a host bridge.",
+    "lesson": "18-container-networking-and-storage"
+  },
+  {
+    "term": "Whiteout",
+    "definition": "A marker in an upper layer that hides a file from lower layers. The hidden file still exists in its original layer and still takes space.",
+    "lesson": "16-how-containers-work"
+  },
+  {
+    "term": "Word splitting",
+    "definition": "The shell step that breaks the result of an unquoted expansion into separate arguments on spaces, tabs and newlines. Double quotes prevent it.",
+    "lesson": "06-shell-scripting"
+  },
+  {
+    "term": "X-Forwarded-For",
+    "definition": "A request header a proxy uses to pass the original client IP address to the backend. Backends should trust it only from known proxies.",
+    "lesson": "13-reverse-proxies-and-nginx"
+  },
+  {
+    "term": "Zombie process",
+    "definition": "A process that has exited but whose parent has not yet collected its exit status with wait(). It shows as Z or <defunct> in ps.",
+    "lesson": "05-processes-and-signals"
+  }
+]

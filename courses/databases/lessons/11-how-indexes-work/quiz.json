@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A B-tree index has a fan-out of about 300. The table grows from 10 million to 2 billion rows. Roughly how does the cost of a single-key lookup change?",
+      "options": [
+        "It grows about 200 times, in line with the row count",
+        "It roughly doubles",
+        "It grows by about one page read, because height goes from 3 to 4 levels",
+        "It does not change at all, because B-tree lookups are O(1)"
+      ],
+      "answer": 2,
+      "explanation": "Height grows with the logarithm of the row count, base fan-out: 300^3 is 27 million and 300^4 is 8.1 billion. So 2 billion rows need 4 levels instead of 3. The cost is not constant either; it is one page per level."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An index on customer_id finds 40 matching entries in one leaf page. Why can the query still read about 40 more pages?",
+      "options": [
+        "Each matching row may live on a different table page, and the full row must be fetched from there",
+        "The index has to be re-sorted for every query",
+        "Each index entry is stored on its own page",
+        "The database re-reads the root page for every row"
+      ],
+      "answer": 0,
+      "explanation": "The index entries are adjacent, but the rows they point to were inserted at different times and sit on different heap pages. Each one costs a page read unless the query can be answered from the index alone."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which WHERE clause can use a plain B-tree index on the column email?",
+      "options": [
+        "lower(email) = 'ana@example.com'",
+        "email LIKE '%@example.com'",
+        "email || '' = 'ana@example.com'",
+        "email >= 'm' AND email < 'n'"
+      ],
+      "answer": 3,
+      "explanation": "A range on the bare column is a contiguous stretch of the sorted keys. The suffix LIKE matches keys scattered across the whole sort order, and the two expressions hide the column from the index, so none of those three is sargable."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A table has 100,000 pages. A query matches 300,000 rows spread across the table, and an index exists on the filter column. With PostgreSQL's default cost settings, what plan is most likely?",
+      "options": [
+        "An index scan, because an index exists",
+        "A sequential scan or bitmap scan, because hundreds of thousands of random heap reads would cost more than reading every page once",
+        "A nested loop join",
+        "An index scan, because random reads cost the same as sequential reads"
+      ],
+      "answer": 1,
+      "explanation": "With random_page_cost at 4.0, up to 300,000 random heap reads cost far more than 100,000 sequential page reads. The planner picks the cheaper sequential scan, or a bitmap scan that visits each heap page once in order."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An event-log table receives 20,000 inserts per second and is queried rarely. A teammate proposes adding indexes on six columns. What is the main cost to weigh?",
+      "options": [
+        "Each insert must also update six more B-trees and write their WAL, which cuts insert throughput",
+        "Queries will become slower because the planner has too many choices",
+        "Indexes stop working once a table passes a million rows",
+        "The table will need to be locked for every read"
+      ],
+      "answer": 0,
+      "explanation": "Every index is a copy that must change in the same transaction as each insert. On a write-heavy table that is rarely read, six extra index updates per row cost a lot and buy little."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In MySQL InnoDB, why does a lookup through a secondary index usually cost more than a lookup by primary key?",
+      "options": [
+        "Secondary indexes are hash indexes",
+        "Secondary indexes are not sorted",
+        "Secondary indexes cannot be cached",
+        "The secondary index stores the primary key, so the engine walks a second tree to reach the row"
+      ],
+      "answer": 3,
+      "explanation": "InnoDB stores rows in the leaves of the clustered primary key B-tree. A secondary index entry holds the primary key value, so fetching the full row means a second descent. A primary key lookup finds the row in one walk."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why does ORDER BY created_at DESC LIMIT 10 run fast with an index on created_at, even on a huge table?",
+      "options": [
+        "The index stores a precomputed top-10 list",
+        "The database sorts the whole table faster when an index exists",
+        "The leaves are already in key order, so the database reads the last 10 entries and stops",
+        "LIMIT queries never touch the table"
+      ],
+      "answer": 2,
+      "explanation": "A B-tree keeps keys sorted and its leaves are linked, so it can be read in either direction. The database reads 10 entries from the end and fetches those rows, with no sort step."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "channel": { "name": "StackShade", "youtube": "https://www.youtube.com/@StackShade" },
+  "courses": [
+    {
+      "slug": "anim-demo",
+      "title": "Anim Demo: Every Animated Figure Type",
+      "description": "A fixture course with one block of each anim type, anim slides, a bash lab and a case study.",
+      "level": "Beginner",
+      "status": "review",
+      "category": "Fixtures",
+      "featured": true,
+      "path": "anim-demo/course.json",
+      "topics": ["fixtures", "animations"]
+    },
+    {
+      "slug": "second-demo",
+      "title": "Second Demo: A Course Without Case Studies",
+      "description": "A fixture course with no case studies, no glossary and lessons still to be written.",
+      "level": "Beginner",
+      "status": "review",
+      "category": "Fixtures",
+      "featured": false,
+      "path": "second-demo/course.json",
+      "topics": ["fixtures"]
+    }
+  ]
+}

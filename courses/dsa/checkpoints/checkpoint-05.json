@@ -1,0 +1,163 @@
+{
+  "title": "Checkpoint 5: Graphs",
+  "module": "graphs",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A social app stores 3 million users and 40 million follow relationships. You need 'fewest hops from user A to user B'. Which combination is right?",
+      "options": [
+        "Adjacency matrix with DFS",
+        "Adjacency list with BFS, O(V + E)",
+        "Edge list with Dijkstra",
+        "Adjacency list with Bellman-Ford"
+      ],
+      "answer": 1,
+      "explanation": "The graph is sparse, so an adjacency list fits in memory where a 3M × 3M matrix would not. Every follow counts as one hop, so BFS gives fewest hops in O(V + E). Dijkstra and Bellman-Ford are correct but unnecessary for equal weights."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A grid has 1 lake cell per 10 cells, and you need each land cell's distance to the nearest lake. What is the efficient approach and its cost on an R × C grid?",
+      "options": [
+        "A BFS from every land cell, O((R × C)²)",
+        "DFS from each lake, O(R × C × lakes)",
+        "One multi-source BFS with every lake at distance 0, O(R × C)",
+        "Dijkstra from each lake, O(R × C log(R × C))"
+      ],
+      "answer": 2,
+      "explanation": "Putting all lakes in the queue at distance 0 lets the layers grow from every lake at once. Each cell is visited once and claimed by its nearest lake."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Kahn's algorithm on 12 build tasks outputs 9 and then the queue is empty. What should a build tool report?",
+      "options": [
+        "That at least one dependency cycle exists among the 3 remaining tasks",
+        "That the 3 remaining tasks have no dependencies",
+        "That the graph is disconnected and the 3 tasks can run last",
+        "Nothing; Kahn's algorithm sometimes skips nodes"
+      ],
+      "answer": 0,
+      "explanation": "Every leftover task still has an incoming edge from another leftover task, so walking backwards along those edges must eventually repeat a node: a cycle. A DFS with three colours can then name the exact cycle for the error message."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A DAG's topological order is W, X, Y, Z. The edges are W→X, X→Y, Y→Z and W→Z. Is this order unique?",
+      "options": [
+        "No, because W→Z skips over X and Y",
+        "No, DAGs always have several orders",
+        "It depends on the starting node",
+        "Yes, because W→X→Y→Z is a Hamiltonian path that pins every position"
+      ],
+      "answer": 3,
+      "explanation": "A topological order is unique if and only if every consecutive pair is joined by an edge, which here forms the Hamiltonian path W→X→Y→Z. Extra edges such as W→Z do not create new freedom."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Dijkstra with heapq and lazy deletion runs on a graph with V = 100,000 and E = 1,000,000 non-negative edges. Roughly how many heap operations happen in the worst case?",
+      "options": [
+        "About 100,000, one per node",
+        "Up to about 2,000,000: up to one push per successful relaxation plus a matching pop",
+        "About 10¹¹, V × E",
+        "About 10¹⁰, V²"
+      ],
+      "answer": 1,
+      "explanation": "Each successful relaxation pushes one entry, and every pushed entry is eventually popped, stale or not. That bounds heap operations by about 2E, each O(log V), giving O((V + E) log V)."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Currency rates are converted to edge weights −log(rate). Bellman-Ford's extra pass still relaxes an edge. What did you find?",
+      "options": [
+        "A rounding error; rerun with more rounds",
+        "The cheapest exchange path",
+        "A cycle of trades whose product of rates exceeds 1, an arbitrage opportunity",
+        "An unreachable currency"
+      ],
+      "answer": 2,
+      "explanation": "A product of rates above 1 means the sum of log rates is positive, so the sum of −log rates is negative: a negative cycle. Bellman-Ford's extra pass detects exactly a reachable negative cycle."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which statement about Dijkstra and negative edge weights is correct?",
+      "options": [
+        "Dijkstra works if you add a large constant to every edge",
+        "Dijkstra works as long as there is no negative cycle",
+        "Dijkstra works if you run it twice",
+        "Dijkstra's 'popped means final' guarantee needs non-negative weights; with a negative edge, use Bellman-Ford or, for a DAG, topological relaxation"
+      ],
+      "answer": 3,
+      "explanation": "The correctness proof needs every edge after the settled region to add a non-negative amount. Adding a constant changes which path is shortest because paths with more edges are penalised more. Bellman-Ford handles negative edges in O(V × E)."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Kruskal processes edges in order 1, 2, 3, 3, 4 on 4 nodes and has accepted 3 edges after the second weight-3 edge. What happens next?",
+      "options": [
+        "It stops: a spanning tree on 4 nodes has V − 1 = 3 edges",
+        "It examines the weight-4 edge and accepts it",
+        "It restarts with the edges in reverse order",
+        "It removes the heaviest accepted edge and continues"
+      ],
+      "answer": 0,
+      "explanation": "Any spanning tree of V nodes has exactly V − 1 edges. Once 3 edges are accepted on 4 nodes, the tree is complete and the remaining edges cannot be added without closing a cycle."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Why does the greedy choice in Prim's algorithm never go wrong?",
+      "options": [
+        "Because the heap is always sorted",
+        "Because the lightest edge crossing the cut between the tree and the rest belongs to some MST (the cut property)",
+        "Because Prim tries every start node",
+        "Because MSTs are always unique"
+      ],
+      "answer": 1,
+      "explanation": "If an MST did not contain that edge, adding it would create a cycle crossing the cut again through another edge. Swapping that other edge out keeps a spanning tree that is no heavier. MSTs are not always unique when weights tie."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A teammate wants the cheapest route between two offices and proposes computing the MST first. What is wrong?",
+      "options": [
+        "Nothing; the MST path is always the cheapest route",
+        "MSTs only work on directed graphs",
+        "The MST minimises total cable, not the distance between a particular pair; use Dijkstra for routes",
+        "The MST must be computed with Prim, not Kruskal"
+      ],
+      "answer": 2,
+      "explanation": "With edges S-A 1, A-B 1, S-B 1.5, the MST uses S-A and A-B, so the MST path from S to B costs 2, while the direct edge costs 1.5. MSTs and shortest-path trees optimise different things."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "You must list every ordering of 10 delivery stops to find the best one. How many orderings, and what does backtracking with a bound ('stop if the partial route already costs more than the best found') change?",
+      "options": [
+        "3,628,800 orderings; pruning can skip whole subtrees but the worst case stays exponential",
+        "1,024 orderings; pruning makes it polynomial",
+        "100 orderings; no pruning is needed",
+        "3,628,800 orderings; pruning guarantees you check at most 1,000"
+      ],
+      "answer": 0,
+      "explanation": "10! = 3,628,800. A bound on the partial cost (branch and bound) removes every completion of a prefix that is already too expensive, often a large share of the tree, but no guarantee makes the worst case polynomial."
+    }
+  ],
+  "designPrompt": {
+    "title": "A course planner for a university",
+    "prompt": "A university has 1,500 courses and about 6,000 prerequisite links. Students must take prerequisites before a course, and some courses list a co-requisite chain that an editor may have entered with a mistake that creates a loop. The planner must: validate the catalogue and report any loop clearly; produce a valid study order; tell a student the minimum number of terms to reach a target course if they can take any number of courses per term; estimate the earliest graduation date when courses have different lengths in weeks; find the cheapest set of shared lab-network cables linking 40 campus buildings, given cable costs between buildings; and suggest all valid 3-course bundles from a student's 12 eligible electives that fit within a 10-credit cap. Design the graph models, choose an algorithm for each task, give its time and space complexity with the numbers above, and explain how you would test it.",
+    "rubric": [
+      "Models courses as nodes with edges from prerequisite to dependent, built from the course list so courses with no links are not lost",
+      "Validates with Kahn's algorithm (output shorter than V means a cycle) and reports the actual loop with a three-colour DFS",
+      "Produces a study order by topological sort in O(V + E), about 7,500 steps here, and explains that the order is not unique unless a Hamiltonian path exists",
+      "Computes minimum terms by running Kahn's algorithm level by level, equal to the number of courses on the longest prerequisite chain to the target",
+      "Computes earliest finish with durations by relaxing in topological order (longest path in a DAG, O(V + E)) and identifies the critical path",
+      "Uses an MST for the cables (Kruskal with union-find or dense Prim in O(V²) for 40 buildings), cites the cut property, and handles a disconnected input",
+      "Generates bundles with backtracking over combinations (C(12, 3) = 220 candidates at most), pruning when credits exceed 10",
+      "Explains testing: brute-force cross-checks on tiny inputs, known cycle cases, ties and disconnected graphs"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { legacyRedirects } from "@/lib/legacy";
-import { getOutline } from "@/lib/content/course";
+import { courseSlugs, getOutline } from "@/lib/content/course";
 import { absoluteUrl, withBase } from "@/lib/site";
 
 /**
@@ -12,6 +12,7 @@ import { absoluteUrl, withBase } from "@/lib/site";
 type Params = { path?: string[] };
 
 function isAvailable(kind: string, slug: string) {
+  if (!courseSlugs().includes("system-design")) return false;
   const o = getOutline("system-design");
   if (kind === "lessons") return o.lessons.some((l) => l.slug === slug && l.available);
   if (kind === "checkpoints") return o.checkpoints.some((c) => String(c.number) === slug && c.available);
@@ -19,12 +20,18 @@ function isAvailable(kind: string, slug: string) {
   return list.some((i) => i.slug === slug && i.available);
 }
 
+/** Legacy URLs are all system-design; without that course only /courses/courses/ redirects. */
+function redirects() {
+  const all = legacyRedirects(isAvailable);
+  return courseSlugs().includes("system-design") ? all : all.filter((r) => r.from.length === 0);
+}
+
 function target(path: string[] = []) {
-  return legacyRedirects(isAvailable).find((r) => r.from.join("/") === path.join("/"))?.to;
+  return redirects().find((r) => r.from.join("/") === path.join("/"))?.to;
 }
 
 export function generateStaticParams(): Params[] {
-  return legacyRedirects(isAvailable).map((r) => ({ path: r.from }));
+  return redirects().map((r) => ({ path: r.from }));
 }
 
 export const dynamicParams = false;

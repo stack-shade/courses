@@ -111,6 +111,113 @@ A trie is the textbook answer, and caching top ten at each node makes it fast. B
 
 ---
 
+<!-- layout: anim -->
+# Every prefix is its own key
+```anim
+{
+  "type": "array",
+  "title": "Typing weather, one request per prefix",
+  "frames": [
+    {
+      "values": [
+        "w",
+        "we",
+        "wea",
+        "weat",
+        "weath",
+        "weathe",
+        "weather"
+      ],
+      "pointers": {
+        "typed": 0
+      },
+      "highlight": [
+        0
+      ],
+      "caption": "The user types w; short prefixes are usually served from client or CDN cache."
+    },
+    {
+      "values": [
+        "w",
+        "we",
+        "wea",
+        "weat",
+        "weath",
+        "weathe",
+        "weather"
+      ],
+      "pointers": {
+        "typed": 2
+      },
+      "highlight": [
+        2
+      ],
+      "muted": [
+        0,
+        1
+      ],
+      "caption": "After the debounce, wea is hashed as a whole key to one of 8 shards."
+    },
+    {
+      "values": [
+        "w",
+        "we",
+        "wea",
+        "weat",
+        "weath",
+        "weathe",
+        "weather"
+      ],
+      "pointers": {
+        "typed": 4
+      },
+      "highlight": [
+        4
+      ],
+      "muted": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "caption": "weath is a different key, so it can land on a different shard."
+    },
+    {
+      "values": [
+        "w",
+        "we",
+        "wea",
+        "weat",
+        "weath",
+        "weathe",
+        "weather"
+      ],
+      "pointers": {
+        "typed": 6
+      },
+      "done": [
+        6
+      ],
+      "muted": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "caption": "Each request reads exactly one prefix entry, so no first letter overloads a shard."
+    }
+  ]
+}
+```
+Hashing the whole prefix spreads load across 8 shards of about 5 GB.
+
+???
+Watch the pointer move as the user types. Debouncing skips some prefixes, and the short ones mostly come from cache. Every request that does arrive names one whole prefix, which hashes to one shard. That is why the prefix table shards evenly while a trie split by first letter does not.
+
+---
+
 <!-- layout: bullets -->
 # Why not update in place?
 - One search touches up to **15** prefix lists

@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You are building an eval set for ticket triage. About 2% of real tickets are urgent, and missing them is the costliest error. What is the best way to include urgent tickets?",
+      "options": [
+        "Sample 300 tickets at random so the set matches reality exactly",
+        "Keep a random real-traffic slice and also oversample urgent tickets into their own slice",
+        "Use only urgent tickets, since they are the ones that matter",
+        "Reuse the urgent examples from the prompt's few-shot section"
+      ],
+      "answer": 1,
+      "explanation": "A random sample of 300 holds only about 6 urgent tickets, too few to measure urgent recall. Oversampling into a separate slice measures it while the random slice still reflects the real mix. Reusing few-shot examples leaks labels into the eval."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which output is the best fit for a code grader rather than a model grader?",
+      "options": [
+        "Whether a one-paragraph summary is faithful to the ticket",
+        "Whether a reply's tone is polite",
+        "Whether the extracted refund amount equals the labelled amount within 1%",
+        "Which of two answers is more helpful"
+      ],
+      "answer": 2,
+      "explanation": "A numeric field with a tolerance can be checked mechanically, so code is free, fast and deterministic. Faithfulness, tone and helpfulness have many acceptable wordings and need a judge or a person."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You run a pairwise judge with answer A first and it picks A. You swap the order and it picks B. How should you count this comparison?",
+      "options": [
+        "As a tie, because the verdict followed the position rather than the content",
+        "As a win for A, because that was the first verdict",
+        "As a win for B, because that was the most recent verdict",
+        "Run it a third time and take the majority"
+      ],
+      "answer": 0,
+      "explanation": "The judge picked whichever answer came first both times, which is position bias. Counting only consistent wins and treating disagreements as ties removes most of that bias. A third run in a fixed order would just repeat the bias."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Prompt B wins 70% of pairwise judgements against prompt A. B's answers are also 60% longer on average. What should you suspect first?",
+      "options": [
+        "Self-preference bias, because the judge wrote B",
+        "Verbosity bias: the judge may be rewarding length rather than quality",
+        "Nothing; a 70% win rate is conclusive",
+        "Position bias, because B was always shown second"
+      ],
+      "answer": 1,
+      "explanation": "Judges tend to prefer longer answers even when the extra length adds nothing. Check with a length instruction, a length-matched sample or human review before trusting the win. Position bias is handled by the order swap, not indicated by length."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "On 200 summaries, a human and a judge both pass 120, both fail 50, the human alone passes 10 and the judge alone passes 20. What is Cohen's kappa, roughly?",
+      "options": ["0.85", "0.56", "0.29", "0.66"],
+      "answer": 3,
+      "explanation": "Observed agreement is 170/200 = 0.85. Pass rates are 0.65 (human) and 0.70 (judge), so chance agreement is 0.65 × 0.70 + 0.35 × 0.30 = 0.56. Kappa = (0.85 − 0.56) / (1 − 0.56) ≈ 0.66. 0.85 is raw agreement, which ignores chance."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Prompt A scores 82% on 200 tickets and prompt B scores 86% on 200 different tickets. What does the 95% confidence interval on the difference tell you?",
+      "options": [
+        "B is better, because 86 is larger than 82",
+        "B is better with 95% confidence, because the gap exceeds the 5.3-point margin on A",
+        "The interval is about 4 ± 7.2 points, which includes zero, so the eval cannot tell them apart",
+        "A is better, because B's interval is wider"
+      ],
+      "answer": 2,
+      "explanation": "For independent samples the variances add: SE = sqrt(0.000738 + 0.000602) ≈ 0.0366, and 1.96 × 0.0366 ≈ 0.072. The interval [−3.2, +11.2] points includes zero. Comparing the gap with one score's margin understates the noise in a difference."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Your eval of 200 cases gives a 95% margin of about ±5.3 points. Roughly how many cases do you need to cut the margin to about ±2.7 points?",
+      "options": ["400", "800", "600", "3,200"],
+      "answer": 1,
+      "explanation": "The margin shrinks with the square root of n. Halving it needs four times the cases: 200 × 4 = 800. Doubling to 400 only cuts the margin by a factor of about 1.41."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which judge design is most likely to give consistent, actionable scores for summary quality?",
+      "options": [
+        "One call per criterion, a yes or no verdict, and a short reason written before the verdict",
+        "One call that rates overall quality from 1 to 10",
+        "One call that gives a verdict first and then explains it",
+        "Ask the judge to compare the summary with a random other summary"
+      ],
+      "answer": 0,
+      "explanation": "Single criteria and small scales are applied more consistently, and writing the reason first lets the model check before committing and tells you why a case failed. A 1-to-10 overall score mixes criteria and clusters, so nobody can act on it."
+    }
+  ]
+}

@@ -94,6 +94,23 @@ Active-active is not free spare capacity. If two regions each run at 70% of thei
 | 3 | 67% | 33% |
 | 4 | 75% | 25% |
 
+```anim
+{
+  "type": "bars",
+  "title": "Losing one of two regions",
+  "unit": "% of capacity",
+  "max": 140,
+  "frames": [
+    { "bars": [{ "label": "Region A", "value": 70 }, { "label": "Region B", "value": 70 }], "caption": "Two regions each run at 70% of capacity at peak." },
+    { "bars": [{ "label": "Region A", "value": 140 }, { "label": "Region B", "value": 0 }], "highlight": ["Region A"], "caption": "Region B fails; the survivor needs 140% and falls over too." },
+    { "bars": [{ "label": "Region A", "value": 50 }, { "label": "Region B", "value": 50 }], "caption": "Cap each region at 50%, the safe maximum for two regions." },
+    { "bars": [{ "label": "Region A", "value": 100 }, { "label": "Region B", "value": 0 }], "highlight": ["Region A"], "caption": "Now the survivor absorbs the full load at exactly 100%." }
+  ]
+}
+```
+
+Notice that the survivor carries the sum of both peaks, so the cap must be set before the failure.
+
 This is why many large systems prefer three or more regions: the insurance premium drops as N grows.
 
 > [!IMPORTANT]
@@ -209,6 +226,39 @@ A store has customers in North America (50%), Europe (30%) and Asia-Pacific (20%
 **Step 4: routing.** Anycast global load balancer to the nearest healthy region. The edge reads a home-region claim from the session token and forwards cart writes to the home region.
 
 **Step 5: failure drill.** NA disappears. The edge marks NA unhealthy after three failed synthetic checkouts at 10 s intervals (30 s). Traffic shifts immediately because anycast does not depend on DNS caches. Carts homed in NA are promoted to their replica region with an epoch bump; up to about 1 s of cart writes may be missing. Orders continue because EU and APAC still form a two-of-three quorum. Total RTO is detection plus promotion, a few minutes, inside the 15 minute target.
+
+```anim
+{
+  "type": "graph",
+  "title": "Failure drill: North America disappears",
+  "nodes": [
+    { "id": "u", "label": "Users", "col": 0, "row": 2 },
+    { "id": "lb", "label": "Anycast edge", "col": 1, "row": 2 },
+    { "id": "na", "label": "NA region", "col": 3, "row": 0 },
+    { "id": "eu", "label": "EU region", "col": 3, "row": 2 },
+    { "id": "ap", "label": "APAC region", "col": 3, "row": 4 },
+    { "id": "q", "label": "Orders quorum", "col": 5, "row": 2 }
+  ],
+  "edges": [
+    { "from": "u", "to": "lb" },
+    { "from": "lb", "to": "na" },
+    { "from": "lb", "to": "eu" },
+    { "from": "lb", "to": "ap" },
+    { "from": "na", "to": "q" },
+    { "from": "eu", "to": "q" },
+    { "from": "ap", "to": "q" }
+  ],
+  "frames": [
+    { "active": ["u", "lb", "na", "eu", "ap"], "edges": [["u", "lb"], ["lb", "na"], ["lb", "eu"], ["lb", "ap"]], "status": { "na": "15,000 req/s", "eu": "9,000 req/s", "ap": "6,000 req/s" }, "caption": "Normal routing sends each continent to its own region." },
+    { "active": ["lb", "na"], "edges": [["lb", "na"]], "status": { "na": "unhealthy" }, "caption": "Three failed synthetic checkouts at 10 s intervals mark NA unhealthy after 30 s." },
+    { "active": ["u", "lb", "eu", "ap"], "edges": [["u", "lb"], ["lb", "eu"], ["lb", "ap"]], "muted": ["na"], "status": { "eu": "19,000 req/s", "ap": "11,000 req/s" }, "caption": "Anycast shifts traffic at once; EU and APAC absorb the NA load." },
+    { "active": ["eu", "ap"], "muted": ["na"], "status": { "eu": "epoch +1", "ap": "epoch +1" }, "caption": "NA carts are promoted on their replicas with an epoch bump; about 1 s may be lost." },
+    { "active": ["eu", "ap", "q"], "edges": [["eu", "q"], ["ap", "q"]], "muted": ["na"], "status": { "q": "2 of 3" }, "caption": "Orders continue because EU and APAC still form a two-of-three quorum." }
+  ]
+}
+```
+
+Notice that traffic, carts and orders each recover through a different mechanism, and only orders paid for synchronous coordination.
 
 Synchronous coordination is spent only on the small fraction of traffic that needs it.
 

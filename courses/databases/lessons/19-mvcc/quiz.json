@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In PostgreSQL, what does an UPDATE that changes one integer column do to the table?",
+      "options": [
+        "Overwrites the integer in place and logs the old value to an undo log",
+        "Writes a full new row version and sets xmax on the old version",
+        "Marks the column as changed in the visibility map",
+        "Deletes the old version immediately and writes a new one"
+      ],
+      "answer": 1,
+      "explanation": "PostgreSQL updates are a delete plus an insert: the old tuple gets xmax and a new tuple is written. The old version stays until vacuum removes it; in-place update with undo is InnoDB and Oracle's design."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A snapshot is 300:306:302,305. Transactions 300, 301, 303 and 304 committed. Which tuple is visible?",
+      "options": [
+        "xmin = 302, xmax = 0",
+        "xmin = 301, xmax = 304",
+        "xmin = 304, xmax = 0",
+        "xmin = 306, xmax = 0"
+      ],
+      "answer": 2,
+      "explanation": "304 is below 306, not in the in-progress list and committed, and there is no ender, so it is visible. 302 was running; the second tuple's ender 304 is visible, so it was already replaced; 306 is at or above xmax."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "At READ COMMITTED, a transaction runs the same SELECT twice and another transaction commits a change in between. What does the second SELECT see?",
+      "options": [
+        "The committed change, because READ COMMITTED takes a new snapshot per statement",
+        "The old data, because the transaction keeps one snapshot",
+        "An error, because the data changed",
+        "Nothing until the other transaction's vacuum finishes"
+      ],
+      "answer": 0,
+      "explanation": "READ COMMITTED takes a fresh snapshot at the start of each statement. REPEATABLE READ and SERIALIZABLE keep one snapshot for the whole transaction."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement about MVCC is false?",
+      "options": [
+        "Readers do not wait for writers",
+        "Writers do not wait for readers",
+        "Aborted transactions' versions are invisible without any cleanup",
+        "Two writers updating the same row never wait for each other"
+      ],
+      "answer": 3,
+      "explanation": "Only one transaction can end the current version of a row, so a second writer waits for the first and then follows the chain or fails. MVCC removes read-write blocking, not write-write conflicts."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Autovacuum runs every few minutes on a busy table, yet n_dead_tup keeps rising for hours. What is the most likely cause?",
+      "options": [
+        "The table has too many indexes",
+        "A long-running or idle-in-transaction session, or a stuck replication slot, is holding back the horizon",
+        "The fillfactor is too high",
+        "Hint bits are not being set"
+      ],
+      "answer": 1,
+      "explanation": "Vacuum can only remove versions dead to every snapshot. An old snapshot or xid anywhere in the cluster pins every version ended after it, no matter how often vacuum runs."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why must PostgreSQL freeze old tuples?",
+      "options": [
+        "To compress them",
+        "To move them to cheaper storage",
+        "Because 32-bit transaction IDs wrap around, and unfrozen old xids would eventually appear to be in the future",
+        "To make them visible to index-only scans"
+      ],
+      "answer": 2,
+      "explanation": "Xids are compared in a circle with about 2 billion in the past. Freezing marks old tuples as visible to all regardless of xid; if it falls too far behind, PostgreSQL refuses new xids. The visibility map, not freezing, drives index-only scans."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A table receives 1,500 updates per second. A forgotten session has been idle in transaction for 2 hours. About how many dead versions can vacuum not remove?",
+      "options": [
+        "10.8 million",
+        "3,000",
+        "180,000",
+        "1.08 million"
+      ],
+      "answer": 0,
+      "explanation": "1,500 × 2 × 3,600 = 10,800,000 versions ended after the session's snapshot, all of which must be kept."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which is a real advantage of undo-log MVCC (InnoDB, Oracle) over PostgreSQL's design?",
+      "options": [
+        "Rollback is instant",
+        "Long-running readers never need extra work",
+        "No cleanup process is ever needed",
+        "Tables stay compact because updates happen in place"
+      ],
+      "answer": 3,
+      "explanation": "In-place updates keep the table compact. But rollback must apply undo, long readers rebuild old versions from undo, and purge threads still clean up; instant rollback is PostgreSQL's advantage."
+    }
+  ]
+}

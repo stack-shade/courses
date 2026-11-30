@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Your team rebuilds the container image from the release tag before deploying to production, after testing a different build in staging. What principle does this break?",
+      "options": [
+        "Continuous deployment requires a human approval",
+        "Build once and promote the same artifact through environments",
+        "Feature flags must be removed before release",
+        "Staging must be the same size as production"
+      ],
+      "answer": 1,
+      "explanation": "Promotion means deploying the exact artifact that passed the earlier stage. A rebuild can pick up different base images or dependencies, so production runs bytes no test saw."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A service gets 30 requests per minute. Which strategy gives the fastest recovery from a bad release?",
+      "options": [
+        "A 5% canary with automated error-rate comparison",
+        "A rolling deploy with 25% batches",
+        "Deploying to all instances at once",
+        "Blue-green, because switching the router back takes seconds"
+      ],
+      "answer": 3,
+      "explanation": "At 30 requests per minute a 5% canary sees about 1 or 2 requests a minute, too few to compare error rates. Blue-green does not need traffic volume to give instant switch-back. Rolling rollback is another slow rollout."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "During a canary, error rates rise from 0.5% to 2% on both the canary and the stable version at the same time. What is the most likely conclusion?",
+      "options": [
+        "Something other than the release, such as a shared dependency, is causing errors",
+        "The canary is bad and should be rolled back immediately",
+        "The canary is healthy and should go to 100% now",
+        "The traffic split is not working"
+      ],
+      "answer": 0,
+      "explanation": "Canary analysis compares the new version with the stable one. When both degrade together, the cause is probably shared, such as a database or downstream service. Pause the rollout and investigate rather than blame or promote the release."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Under Kubernetes Deployment defaults with 20 desired replicas, what limits how fast a rolling update proceeds?",
+      "options": [
+        "Exactly one pod is replaced at a time",
+        "All 20 pods are replaced at once, then health-checked",
+        "maxSurge and maxUnavailable, both 25% by default, allow about 5 extra and 5 missing pods",
+        "The rollout waits for a human to approve each batch"
+      ],
+      "answer": 2,
+      "explanation": "The default rolling update strategy uses 25% for both maxSurge (rounded up) and maxUnavailable (rounded down), so with 20 replicas up to 5 extra pods may be created and up to 5 may be unavailable while new pods pass readiness checks."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does a feature flag let you do that a canary deploy does not?",
+      "options": [
+        "Avoid writing tests for the new code",
+        "Turn a behaviour on or off for chosen users in seconds without deploying",
+        "Skip the CI pipeline for flagged code",
+        "Change the database schema without migrations"
+      ],
+      "answer": 1,
+      "explanation": "Flags separate deploy from release. The code is already running; the flag decides who sees it and can be flipped without a new deploy. A canary controls which version of the whole artifact receives traffic."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You need to rename a column. Which order keeps rollback possible at every step?",
+      "options": [
+        "Rename the column and deploy the code that uses the new name in one release",
+        "Drop the old column, then add the new one, then deploy code",
+        "Deploy code that reads the new name first, then add the column",
+        "Add the new column, write both, backfill, switch reads, and drop the old column later"
+      ],
+      "answer": 3,
+      "explanation": "Expand and contract keeps each step compatible with the previous code version. A single rename release breaks old instances during the rollout and makes code rollback fail."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "At 1,000 requests per second, a 5% canary runs for 10 minutes. About how many requests does it receive?",
+      "options": ["30,000", "3,000", "50,000", "600,000"],
+      "answer": 0,
+      "explanation": "1,000 × 0.05 = 50 requests per second, times 600 seconds is 30,000. That is enough to spot a jump from 0.5% to 4% errors, but small regressions need more traffic or longer steps."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "What is the main difference between continuous delivery and continuous deployment?",
+      "options": [
+        "Continuous delivery skips automated tests",
+        "Continuous deployment only applies to containers",
+        "Continuous delivery keeps every change releasable with a manual production step; continuous deployment releases every passing change automatically",
+        "There is no difference; the terms are interchangeable"
+      ],
+      "answer": 2,
+      "explanation": "Both use the same pipeline. The difference is whether a person approves the production release. Continuous deployment needs strong automated checks and rollback because no human gate remains."
+    }
+  ]
+}

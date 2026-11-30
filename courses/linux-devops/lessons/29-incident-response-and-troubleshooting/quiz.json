@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Errors began at 11:02. A release of your service went out at 10:58. What is the best first action?",
+      "options": [
+        "Roll back the release, watch the error ratio, and investigate the cause afterwards",
+        "Read the release diff until you find the bug, then ship a fix forward",
+        "Restart every pod to clear any bad state",
+        "Wait 15 minutes to see whether the errors clear on their own"
+      ],
+      "answer": 0,
+      "explanation": "The timing makes the release the prime suspect, and a rollback is a cheap, low-risk mitigation that also tests the hypothesis. Fixing forward keeps users hurting while you debug; restarting tests nothing."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "During an incident, what should the incident commander mainly do?",
+      "options": [
+        "Run the debugging commands, because they are usually the most senior engineer",
+        "Write the postmortem while the incident is running",
+        "Set priorities, assign roles, make decisions such as approving a rollback, and track the overall state",
+        "Answer every question from executives directly"
+      ],
+      "answer": 2,
+      "explanation": "The IC coordinates and decides but does not do hands-on debugging, so someone keeps the whole picture. Stakeholder questions go to the communications lead."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two responders each try a different fix at the same moment and the errors stop. What is the problem?",
+      "options": [
+        "None, the incident is over",
+        "Nobody knows which change fixed it, and one change may have hidden side effects; only the operations group should change production, one change at a time",
+        "The fixes must now be rolled back to restore the original state",
+        "The incident commander must declare a higher severity"
+      ],
+      "answer": 1,
+      "explanation": "Changing several things at once destroys the evidence that would confirm a hypothesis. Coordinated changes, one at a time and logged with times, keep cause and effect clear."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A pod shows exit code 137 and reason OOMKilled. Which USE category points at the problem?",
+      "options": [
+        "CPU utilization",
+        "Disk errors",
+        "Network saturation",
+        "Memory saturation: the container hit its memory limit and the kernel killed it"
+      ],
+      "answer": 3,
+      "explanation": "137 is 128 + 9, a SIGKILL, and OOMKilled means the cgroup memory limit was reached. Check memory working set against the limit, then whether usage grew with a release or traffic."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which postmortem action item is most likely to prevent a repeat?",
+      "options": [
+        "Remind engineers to be more careful with memory settings",
+        "Add a CI load test that fails when peak pod memory exceeds 80% of the limit",
+        "Require the engineer who deployed to present the incident to leadership",
+        "Increase every pod's memory limit to 8 GiB"
+      ],
+      "answer": 1,
+      "explanation": "A systemic check catches the whole class of failure without relying on memory or care. Reminders change nothing, blame makes people hide information, and huge limits waste capacity and move the failure to the node."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What does 'blameless' mean in a blameless postmortem?",
+      "options": [
+        "Nobody is accountable for anything",
+        "Names are removed but the conclusion is still who made the mistake",
+        "The review assumes people acted reasonably with what they knew, and asks why the system allowed that action to cause harm",
+        "Only automated systems can be named as causes"
+      ],
+      "answer": 2,
+      "explanation": "Blameless reviews focus on the conditions and missing guardrails, so people share information freely. Accountability remains, but it is for improving the system."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A user-facing outage is detected by a customer email 40 minutes before any alert fires. Beyond the outage itself, what else does the postmortem need to cover?",
+      "options": [
+        "The monitoring gap: why no alert fired, and an action item to detect this symptom",
+        "Nothing extra; detection time is not part of a postmortem",
+        "Which customer sent the email",
+        "How to reply faster to customer emails"
+      ],
+      "answer": 0,
+      "explanation": "Time to detect is part of the impact, and a human finding the problem before the alerts is itself a common postmortem trigger. Fix it with a symptom alert, not by watching email faster."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An incident is clearly minor: one internal report page is slow, with a workaround. Is it worth declaring?",
+      "options": [
+        "No, incidents are only for complete outages",
+        "Yes, as a SEV1, so that everyone is aware",
+        "Only after the root cause is known",
+        "Yes, at a low severity with a lighter response; declaring early is cheap and it can be closed quickly"
+      ],
+      "answer": 3,
+      "explanation": "Severity levels scale the response, so declaring a minor incident costs little and makes ownership clear. Overstating severity pulls in people who are not needed; waiting for the root cause delays coordination."
+    }
+  ]
+}

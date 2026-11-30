@@ -6,6 +6,8 @@ import type { Element, Root } from "hast";
 import { Banner } from "@astryxdesign/core/Banner";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Diagram } from "./diagram";
+import { AnimFigure } from "./anim/anim-figure";
+import type { AnimSpec } from "@/lib/content/anim";
 import { externalLinks } from "@/lib/content/markdown";
 
 type WithNode = { node?: Element; children?: React.ReactNode };
@@ -56,8 +58,14 @@ function Table({ children }: WithNode) {
   );
 }
 
+function Anim({ node }: WithNode) {
+  const spec = JSON.parse(String(node?.properties?.spec ?? "null")) as AnimSpec | null;
+  return spec ? <AnimFigure spec={spec} /> : null;
+}
+
 const components = {
   pre: Pre,
+  "ss-anim": Anim,
   "ss-alert": Alert,
   table: Table,
 } as unknown as Components;

@@ -164,6 +164,35 @@ Set them **per failure scenario**. Losing a disk, a zone, a region, or data by m
 
 A replica copies every change, including `DELETE FROM orders`. It protects against a machine or zone dying, not against bad writes or ransomware. A **backup** is a copy from the past that later mistakes cannot reach.
 
+```anim
+{
+  "type": "graph",
+  "title": "A bad delete meets replicas and a backup",
+  "nodes": [
+    { "id": "s", "label": "Cleanup script", "col": 0, "row": 1 },
+    { "id": "p", "label": "Primary", "col": 2, "row": 1 },
+    { "id": "b", "label": "Replica zone B", "col": 4, "row": 0 },
+    { "id": "c", "label": "Replica zone C", "col": 4, "row": 2 },
+    { "id": "k", "label": "Backup (past copy)", "col": 2, "row": 3 }
+  ],
+  "edges": [
+    { "from": "s", "to": "p", "label": "DELETE" },
+    { "from": "p", "to": "b", "label": "replicate" },
+    { "from": "p", "to": "c", "label": "replicate" },
+    { "from": "k", "to": "p", "label": "restore" }
+  ],
+  "frames": [
+    { "active": ["p", "b", "c", "k"], "caption": "The primary, two replicas and a backup all hold the orders." },
+    { "active": ["s", "p"], "edges": [["s", "p"]], "status": { "p": "deleted" }, "caption": "A script run against the wrong environment deletes 40,000 orders." },
+    { "active": ["p", "b", "c"], "edges": [["p", "b"], ["p", "c"]], "status": { "p": "deleted", "b": "deleted", "c": "deleted" }, "caption": "Within milliseconds both replicas apply the same delete." },
+    { "active": ["k"], "status": { "p": "deleted", "b": "deleted", "c": "deleted", "k": "intact" }, "caption": "The backup is a copy from the past, so the delete never reaches it." },
+    { "active": ["k", "p"], "edges": [["k", "p"]], "status": { "p": "restored", "k": "intact" }, "caption": "Recovery comes from the backup, not from the replicas." }
+  ]
+}
+```
+
+Notice that the replicas copy the mistake faithfully; only the backup is out of its reach.
+
 ### Point-in-time recovery
 
 The most useful database backup combines a periodic full copy with a continuous change log. In PostgreSQL this is a **base backup** plus an archive of the **write-ahead log (WAL)**. MySQL uses the binary log.
@@ -278,6 +307,21 @@ A shop's order database holds 2 TB and produces about 40 GB of WAL per day. The 
 **Step 4: improve.** Take base backups every 6 hours. Worst-case WAL drops to 10 GB, so replay takes 500 s, about 8 minutes. Total is about 91 minutes. Still too slow, because copying 2 TB dominates.
 
 **Step 5: add a delayed replica** that applies changes 1 hour late (PostgreSQL: `recovery_min_apply_delay`). If a bad delete is noticed within that hour, the team stops replay just before the mistake and recovers in minutes.
+
+```anim
+{
+  "type": "bars",
+  "title": "Recovery time for a bad delete",
+  "unit": "min",
+  "frames": [
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }], "highlight": ["Nightly + WAL"], "caption": "Restore 83 minutes plus replay 33 minutes gives about 116, target missed." },
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }, { "label": "6-hourly + WAL", "value": 91 }], "highlight": ["6-hourly + WAL"], "caption": "6-hourly base backups cut replay to 8 minutes: about 91, still missed." },
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }, { "label": "6-hourly + WAL", "value": 91 }, { "label": "Delayed replica", "value": 15 }], "highlight": ["Delayed replica"], "caption": "A 1-hour delayed replica recovers in about 15 minutes." }
+  ]
+}
+```
+
+Notice that copying 2 TB dominates both backup options, so only the delayed replica meets the target.
 
 **Step 6: write down honest targets.**
 

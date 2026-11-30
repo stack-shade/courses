@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A signup handler runs SELECT to check whether the email exists, then INSERT if it does not. Under double-clicks it still creates duplicates. What is the reliable fix?",
+      "options": [
+        "Run the SELECT twice before inserting",
+        "Add a UNIQUE constraint on email and use INSERT ... ON CONFLICT (email)",
+        "Disable the button in the browser after the first click",
+        "Sleep 100 ms between the SELECT and the INSERT"
+      ],
+      "answer": 1,
+      "explanation": "Two requests can both pass the check before either inserts. Only a unique constraint enforced at write time closes the gap, and ON CONFLICT says what to do when it fires. Disabling the button helps the user experience but does not stop retries or other clients."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`UPDATE products SET stock = stock - 1 WHERE product_id = 4 AND stock >= 1` returns 0 rows affected. What should the application conclude?",
+      "options": [
+        "The update failed with an error and should be retried immediately",
+        "The rug is sold out (or does not exist); nothing was changed",
+        "The stock is now -1",
+        "The database is still processing the update"
+      ],
+      "answer": 1,
+      "explanation": "A conditional update that matches no row succeeds with zero rows changed. Here that means stock was below 1. The app must check the count and report sold out rather than assume success."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A multi-row INSERT of 500 order lines contains one line with quantity 0, and the table has CHECK (quantity > 0). How many lines are stored?",
+      "options": [
+        "0",
+        "499",
+        "500, with the bad line set to NULL",
+        "Every line before the bad one"
+      ],
+      "answer": 0,
+      "explanation": "A failed constraint undoes the entire statement. One statement is all or nothing, however many rows it carries."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Inside a PostgreSQL transaction, an INSERT fails with a unique violation. The application then runs another INSERT in the same transaction. What happens?",
+      "options": [
+        "The second INSERT runs normally",
+        "The first INSERT is retried automatically",
+        "The second INSERT is refused: the transaction is aborted until ROLLBACK (or ROLLBACK TO a savepoint taken before the error)",
+        "PostgreSQL commits the transaction up to the error"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL marks the whole transaction as failed after an error, and refuses every later statement until rollback. A savepoint taken before the failing statement lets you roll back to it and continue. SQLite and MySQL undo only the failed statement."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which ON DELETE action fits the foreign key from orders.customer_id to customers?",
+      "options": [
+        "CASCADE, so deleting a customer cleans up their orders",
+        "SET NULL, so orders survive without a customer",
+        "SET DEFAULT, pointing orders at a placeholder customer",
+        "RESTRICT or NO ACTION, so a customer with orders cannot be deleted by accident"
+      ],
+      "answer": 3,
+      "explanation": "Orders are business records that must be kept. Refusing the delete forces a deliberate decision, such as deactivating the account. CASCADE would silently erase sales history, and orders.customer_id is NOT NULL anyway."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A table has `code text UNIQUE`. Two rows are inserted with code NULL. What happens in PostgreSQL by default?",
+      "options": [
+        "Both rows are stored, because NULL is not equal to NULL for uniqueness",
+        "The second insert fails with a unique violation",
+        "Both inserts fail because UNIQUE implies NOT NULL",
+        "The second row's NULL is replaced by an empty string"
+      ],
+      "answer": 0,
+      "explanation": "Unique constraints treat NULLs as distinct by default, so any number of NULL rows are allowed. PostgreSQL 15 added UNIQUE NULLS NOT DISTINCT for at most one NULL. Add NOT NULL if a code is required."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Tests run against SQLite pass, but in production on PostgreSQL inserting an order for a missing customer fails. Which SQLite behaviour most likely hid the bug?",
+      "options": [
+        "SQLite has no foreign key syntax",
+        "SQLite converts invalid ids to NULL",
+        "SQLite enforces foreign keys only when PRAGMA foreign_keys = ON is set on the connection",
+        "SQLite checks foreign keys only at COMMIT"
+      ],
+      "answer": 2,
+      "explanation": "SQLite parses foreign keys but does not enforce them unless each connection turns them on. The test suite should enable the pragma so it catches the same errors as production."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "What does `INSERT ... ON CONFLICT (order_id, product_id) DO UPDATE SET quantity = order_items.quantity + EXCLUDED.quantity` require to work?",
+      "options": [
+        "An index of any kind on order_items",
+        "A unique constraint or unique index on exactly (order_id, product_id)",
+        "A foreign key from order_items to orders",
+        "That the row already exists"
+      ],
+      "answer": 1,
+      "explanation": "The conflict target must match a unique constraint or index, because the database uses it to detect the conflict. If the row does not exist, the statement simply inserts it."
+    }
+  ]
+}

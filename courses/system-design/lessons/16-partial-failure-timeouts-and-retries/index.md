@@ -120,6 +120,23 @@ attempts at the bottom = a1 × a2 × ... × an
 
 Take a five-hop chain: mobile app, API gateway, checkout service, payment service, payment database. The four callers each make 3 attempts. The database sees 3 × 3 × 3 × 3 = **81 attempts per user click**. At a modest 1,000 clicks per second, that is 81,000 attempts per second aimed at a database that was already failing at 1,000. The Google SRE book warns about exactly this product.
 
+```anim
+{
+  "type": "bars",
+  "title": "Attempts reaching each hop for one click",
+  "unit": "attempts",
+  "max": 81,
+  "frames": [
+    { "bars": [{ "label": "Gateway", "value": 3 }], "caption": "The app makes 3 attempts at the gateway." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }], "caption": "The gateway tries 3 times per attempt, so 9 reach checkout." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }, { "label": "Payment service", "value": 27 }], "caption": "Checkout multiplies again: 27 attempts reach the payment service." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }, { "label": "Payment service", "value": 27 }, { "label": "Payment DB", "value": 81 }], "highlight": ["Payment DB"], "caption": "The failing database sees 81 attempts for one user click." }
+  ]
+}
+```
+
+Notice that the bar triples at every hop, so the deepest dependency takes the largest load.
+
 Three fixes, usually combined:
 
 1. **Retry at one layer only.** Pick the layer with the most context, often the one directly above the flaky dependency, and make every other layer pass the failure up.
@@ -135,6 +152,22 @@ backoff(n) = min(cap, base × 2^n)        # n = 0 for the first retry
 ```
 
 With `base` = 100 ms and `cap` = 10 s, the waits are 100, 200, 400, 800, 1,600 ms and so on, reaching the 10 s cap at the eighth retry.
+
+```anim
+{
+  "type": "array",
+  "title": "Backoff waits in ms, base 100 ms",
+  "frames": [
+    { "values": ["100", "-", "-", "-", "-"], "pointers": { "n": 0 }, "highlight": [0], "caption": "The first retry, n = 0, waits the base: 100 ms." },
+    { "values": ["100", "200", "-", "-", "-"], "pointers": { "n": 1 }, "highlight": [1], "caption": "The second retry doubles the wait to 200 ms." },
+    { "values": ["100", "200", "400", "-", "-"], "pointers": { "n": 2 }, "highlight": [2], "caption": "The third retry waits 400 ms." },
+    { "values": ["100", "200", "400", "800", "-"], "pointers": { "n": 3 }, "highlight": [3], "caption": "The fourth retry waits 800 ms." },
+    { "values": ["100", "200", "400", "800", "1600"], "pointers": { "n": 4 }, "done": [0, 1, 2, 3, 4], "caption": "The fifth waits 1,600 ms; doubling continues until the 10 s cap." }
+  ]
+}
+```
+
+Notice that every client computes the same waits, so clients that failed together still retry together.
 
 ### Jitter
 
@@ -283,6 +316,22 @@ A food delivery platform places orders. The path is: mobile app, API gateway, or
 **Step 5: make the create-order call idempotent.** The app generates an idempotency key when the user taps "Place order" and reuses it on every retry. The order service stores the key with the order in one transaction. Now the app *can* safely retry a timed-out create-order call, which is the retry users care about most.
 
 **Result.** During the same 60 s database failure, the database sees roughly 2,000 to 2,200 attempts per second instead of 54,000, the order service uses at most 80 threads per instance for restaurant calls, and the rest of the app works.
+
+```anim
+{
+  "type": "table",
+  "title": "Fixing the order path step by step",
+  "columns": ["Step", "Change", "DB attempts/s", "Threads per instance"],
+  "frames": [
+    { "rows": [["1", "3 tries per layer, 5 s timeout", "54,000", "4,500 needed"]], "highlight": [[0, 2], [0, 3]], "caption": "The broken config floods the database and needs 4,500 threads per instance." },
+    { "rows": [["1", "3 tries per layer, 5 s timeout", "54,000", "4,500 needed"], ["2", "Retry at order service only", "2,200", "-"]], "highlight": [[1, 2]], "caption": "One retrying layer with a 10% budget caps database load near 2,200." },
+    { "rows": [["1", "3 tries per layer, 5 s timeout", "54,000", "4,500 needed"], ["2", "Retry at order service only", "2,200", "-"], ["3", "350 ms timeout, 1,100 ms deadline", "2,200", "35 to 70"]], "highlight": [[2, 3]], "caption": "Short timeouts shrink worst-case concurrency to 35 threads, or 70 with retries." },
+    { "rows": [["1", "3 tries per layer, 5 s timeout", "54,000", "4,500 needed"], ["2", "Retry at order service only", "2,200", "-"], ["3", "350 ms timeout, 1,100 ms deadline", "2,200", "35 to 70"], ["4", "Bulkhead and breaker", "2,200", "80 max"]], "highlightRows": [3], "caption": "A bulkhead of 80 slots caps restaurant calls; the rest of the app works." }
+  ]
+}
+```
+
+Notice that the retry change fixes database load, while the timeout and bulkhead fix thread use.
 
 ## Trade-offs and failure modes
 

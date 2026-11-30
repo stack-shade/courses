@@ -127,6 +127,23 @@ sequenceDiagram
     Note over DB: Two seats sold, count dropped by one
 ```
 
+```anim
+{
+  "type": "table",
+  "title": "Lost update on the last seat at read committed",
+  "columns": ["Step", "Txn A", "Txn B", "remaining", "tickets"],
+  "frames": [
+    { "rows": [["0", "-", "-", "1", "0"]], "caption": "One seat is left and no ticket has been sold for it." },
+    { "rows": [["0", "-", "-", "1", "0"], ["1", "reads 1", "-", "1", "0"]], "highlight": [[1, 1]], "caption": "A reads remaining = 1 and passes the check." },
+    { "rows": [["0", "-", "-", "1", "0"], ["1", "reads 1", "-", "1", "0"], ["2", "-", "reads 1", "1", "0"]], "highlight": [[2, 2]], "caption": "B also reads 1, because A has not written yet." },
+    { "rows": [["0", "-", "-", "1", "0"], ["1", "reads 1", "-", "1", "0"], ["2", "-", "reads 1", "1", "0"], ["3", "writes 0, commits", "-", "0", "1"]], "highlight": [[3, 3]], "caption": "A writes 1 - 1 = 0 and inserts a ticket." },
+    { "rows": [["0", "-", "-", "1", "0"], ["1", "reads 1", "-", "1", "0"], ["2", "-", "reads 1", "1", "0"], ["3", "writes 0, commits", "-", "0", "1"], ["4", "-", "writes 0, commits", "0", "2"]], "highlightRows": [4], "caption": "B also writes 0: two tickets sold, count dropped by one." }
+  ]
+}
+```
+
+Notice the last two rows: the counter says 0 both times, while the tickets column says 2, and no statement failed.
+
 Notice that no read was dirty and no read was repeated. Read committed allows this interleaving. The fix is either an atomic update, a lock on the read, or an isolation level that detects the conflict.
 
 ### Write skew
@@ -268,10 +285,45 @@ COMMIT;
 
 Each `UPDATE` takes the row lock, waits for any earlier holder to commit, re-checks `remaining > 0` on the newest version, and either decrements or matches zero rows. No oversell is possible at read committed.
 
+```anim
+{
+  "type": "sequence",
+  "title": "Two buyers race with an atomic conditional update",
+  "participants": ["Txn A", "Database", "Txn B"],
+  "messages": [
+    { "from": "Txn A", "to": "Database", "label": "UPDATE ... WHERE remaining > 0", "caption": "A takes the row lock and decrements remaining from 1 to 0." },
+    { "from": "Database", "to": "Txn A", "label": "1 row, remaining 0", "caption": "A got the last seat and inserts its ticket." },
+    { "from": "Txn B", "to": "Database", "label": "UPDATE ... WHERE remaining > 0", "caption": "B targets the same row." },
+    { "from": "Database", "to": "Database", "label": "B waits for A's row lock", "caption": "B blocks until A commits or rolls back." },
+    { "from": "Txn A", "to": "Database", "label": "COMMIT", "caption": "A commits and releases the lock." },
+    { "from": "Database", "to": "Txn B", "label": "re-check: 0 rows updated", "caption": "B re-checks its WHERE on the newest version, where remaining is 0." },
+    { "from": "Txn B", "to": "Database", "label": "ROLLBACK: sold out", "caption": "B inserts no ticket, so the sale cannot oversell." }
+  ]
+}
+```
+
+Notice that B does not fail: it waits, re-reads the committed row and matches nothing.
+
 Throughput check: every purchase holds the row lock from `UPDATE` to `COMMIT`. If that takes 2 ms, the row supports at most 1 / 0.002 s = 500 purchases per second, exactly the demand, so the lock queue sits at its limit and p99 climbs. Two improvements:
 
 - Shorten the lock hold: keep only these two statements in the transaction. A 300 ms payment call inside it would drop the ceiling to about 3 purchases per second.
 - Remove the single hot row: split the 100 seats into 10 bucket rows of 10, and have each buyer pick a random non-empty bucket. Ten locks raise the ceiling roughly tenfold, and counts stay exact.
+
+```anim
+{
+  "type": "bars",
+  "title": "Purchase ceiling of the hot row versus demand",
+  "unit": "purchases/s",
+  "frames": [
+    { "bars": [{ "label": "Demand", "value": 500 }], "caption": "2,000 attempts over about 4 seconds is 500 per second." },
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }], "highlight": ["2 ms hold"], "caption": "A 2 ms lock hold caps one row at 500 per second: no headroom." },
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }, { "label": "300 ms hold", "value": 3 }], "highlight": ["300 ms hold"], "caption": "A payment call inside the transaction drops the ceiling to about 3." },
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }, { "label": "300 ms hold", "value": 3 }, { "label": "10 buckets", "value": 5000 }], "highlight": ["10 buckets"], "caption": "Ten bucket rows at 2 ms each raise the ceiling to about 5,000." }
+  ]
+}
+```
+
+Notice that the ceiling is one over the lock-hold time per row, so shortening the hold or adding rows are the only levers.
 
 **Option 3: serializable isolation with the original code.** Correct, but at 500 conflicting attempts per second most transactions abort with `40001` and retry, so the database does several times the useful work. Serializable suits complex invariants with low contention, not one red-hot counter.
 

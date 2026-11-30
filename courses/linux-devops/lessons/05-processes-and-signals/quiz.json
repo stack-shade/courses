@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A deploy script stops the old app with `kill -9`. Users see a few failed requests on every deploy. What is the best change?",
+      "options": [
+        "Use kill -1 instead",
+        "Send SIGTERM, have the app finish in-flight requests, and use SIGKILL only after a grace period",
+        "Restart the server instead of the app",
+        "Use kill -9 twice to make sure it stops"
+      ],
+      "answer": 1,
+      "explanation": "SIGKILL cannot be caught, so the app cannot finish in-flight requests. SIGTERM can be handled for a graceful shutdown. SIGHUP usually means reload, not stop."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A container takes exactly 10 seconds to stop with `docker stop` and then shows exit code 137. What is the most likely explanation?",
+      "options": [
+        "The image is too large to stop quickly",
+        "The container ran out of disk space",
+        "The app runs as PID 1 without a SIGTERM handler, so the signal is ignored until docker sends SIGKILL after 10 s",
+        "Docker always waits 10 seconds before sending any signal"
+      ],
+      "answer": 2,
+      "explanation": "PID 1 in a namespace gets no default action for signals it has not handled, so SIGTERM does nothing. After the 10-second default grace period, docker sends SIGKILL, giving 128 + 9 = 137."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "`ps` shows hundreds of `<defunct>` processes with the same PPID. What should you do?",
+      "options": [
+        "Fix or restart the parent process, which is not calling wait()",
+        "Send SIGKILL to each defunct process",
+        "Reboot the machine immediately",
+        "Increase the system's memory"
+      ],
+      "answer": 0,
+      "explanation": "Defunct processes are zombies: already dead, waiting for their parent to collect the exit status. Signals do nothing to them. When the parent exits, PID 1 adopts and reaps them."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Many processes are in state D and `kill -9` has no effect on them. Where should you look?",
+      "options": [
+        "At the CPU scheduler, since D means waiting for a CPU",
+        "At their parent, since D means zombie",
+        "At their nice values",
+        "At storage or a network filesystem, since D means stuck in uninterruptible I/O"
+      ],
+      "answer": 3,
+      "explanation": "D is uninterruptible sleep inside the kernel, usually waiting on disk or network storage. The signal is only acted on when the I/O completes or fails. Waiting for a CPU is state R."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A wrapper script start.sh sets environment variables and then runs `/srv/app/bin/server` on its last line. systemd's SIGTERM never seems to reach the server. What is the fix?",
+      "options": [
+        "Run the server with nohup",
+        "End the script with `exec /srv/app/bin/server`, so the server replaces the shell and receives signals directly",
+        "Increase TimeoutStopSec to 10 minutes",
+        "Send SIGHUP instead"
+      ],
+      "answer": 1,
+      "explanation": "Without exec, the shell is the main process and the server is its child, so signals and stop handling target the shell. exec replaces the shell with the server under the same PID. nohup only ignores SIGHUP."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You start a backup with `nice -n 19` on a server whose CPUs are mostly idle. top shows the backup using 100% of a core. Is nice broken?",
+      "options": [
+        "Yes, nice -n 19 should cap it at 19% CPU",
+        "Yes, only renice works on running processes",
+        "No, nice only changes priority when CPUs are contended; use cgroup limits such as CPUQuota= for a hard cap",
+        "No, nice only affects disk I/O"
+      ],
+      "answer": 2,
+      "explanation": "The nice value changes a process's share relative to others competing for CPU. On idle CPUs it still gets all it wants. Hard caps come from cgroups. ionice is the I/O counterpart."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You start a long migration with `./migrate.sh &` over SSH, then your Wi-Fi drops. What most likely happens, and what would have been better?",
+      "options": [
+        "It keeps running safely because of the &",
+        "It pauses until you reconnect",
+        "It moves to PID 1 automatically and is logged in the journal",
+        "The session's SIGHUP probably ends it; running it under systemd-run or tmux would have kept it alive"
+      ],
+      "answer": 3,
+      "explanation": "The ampersand only puts the job in the background of your shell. When the session ends, SIGHUP usually terminates it. A transient systemd unit survives and logs to the journal; tmux keeps an interactive session alive."
+    }
+  ]
+}

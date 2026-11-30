@@ -1,0 +1,93 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You embed your documents with model X and, after an upgrade, embed new queries with model Y. Both output 1,024 dimensions. What happens to search?",
+      "options": [
+        "It works, because the vectors have the same length",
+        "Results become close to random, because the two models define unrelated vector spaces",
+        "It works after you normalise both sets of vectors",
+        "Scores shift by a constant, so only thresholds need retuning"
+      ],
+      "answer": 1,
+      "explanation": "Each model learns its own space. Matching dimension counts mean nothing, and normalising does not align two unrelated spaces. You must re-embed all documents with model Y."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What is the cosine similarity of q = [3, 0, 4] and v = [6, 0, 8]?",
+      "options": ["0.5", "2.0", "1.0", "50"],
+      "answer": 2,
+      "explanation": "v is exactly 2 × q, so the two point in the same direction and the cosine is 1.0. The dot product is 50, which is the tempting wrong answer, but cosine divides by both lengths (5 × 10)."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "All stored vectors and the query are normalised to unit length. Why might you choose dot product over cosine as the index metric?",
+      "options": [
+        "It gives the same ranking and skips the division, so it is cheaper",
+        "It gives better recall than cosine",
+        "It rewards longer documents, which are usually more relevant",
+        "Cosine is undefined for unit vectors"
+      ],
+      "answer": 0,
+      "explanation": "For unit vectors, cosine equals the dot product, so the ranking is identical and the dot product does less work. Rewarding longer vectors only happens when vectors are not normalised, and that is usually a bug, not a feature."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Users search for part numbers such as '7741-B' and embedding search often returns the wrong part. What is the best fix?",
+      "options": [
+        "Switch to a larger embedding model",
+        "Lower the cosine threshold",
+        "Embed each part number twice to strengthen its signal",
+        "Add keyword search or an exact-match filter and merge it with vector results"
+      ],
+      "answer": 3,
+      "explanation": "Embeddings blend rare identifiers into nearby meaning, so 7741-B and 7741-C look alike. Exact matching on the token is the right tool. A larger model may help a little but does not fix the underlying blur."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A teammate proposes 'drop any result with cosine below 0.75' because it worked in another project. What is the main risk?",
+      "options": [
+        "Cosine scores above 0.75 are always relevant, so there is no risk",
+        "Score scales differ between models and corpora, so the threshold may drop most good results or keep junk",
+        "Thresholds slow down search",
+        "The threshold must be negative for cosine"
+      ],
+      "answer": 1,
+      "explanation": "Cosine scores are relative to a model. One model may put nearly all pairs above 0.75, another nearly all below. Derive thresholds from labelled queries for this model and corpus."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "For unit vectors a and b with cosine similarity 0.9, what is the squared Euclidean distance between them?",
+      "options": ["0.1", "0.9", "1.8", "0.2"],
+      "answer": 3,
+      "explanation": "For unit vectors, |a − b|² = 2 − 2·cos = 2 − 1.8 = 0.2. Answering 0.1 confuses distance with 1 − cosine."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why does embedding a whole 60-page manual as a single vector usually give poor search results?",
+      "options": [
+        "The vector becomes an average of many topics, so it is not close to any specific question",
+        "Embedding models refuse long inputs",
+        "Long documents always produce longer vectors",
+        "Cosine similarity cannot be computed for long documents"
+      ],
+      "answer": 0,
+      "explanation": "One fixed-length vector has to summarise everything, so a long, varied document becomes a blurry average. Many models also truncate long inputs. Chunking gives each topic its own vector."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You must store 5 million vectors of 1,024 float32 dimensions. Roughly how much memory do the raw vectors need?",
+      "options": ["About 5 GB", "About 20 GB", "About 2 GB", "About 80 GB"],
+      "answer": 1,
+      "explanation": "1,024 × 4 bytes = 4,096 bytes per vector, and 5,000,000 × 4,096 ≈ 20.5 GB. Forgetting the 4 bytes per float gives the 5 GB answer."
+    }
+  ]
+}

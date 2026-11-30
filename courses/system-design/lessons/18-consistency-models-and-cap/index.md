@@ -106,6 +106,25 @@ Terry and colleagues (1994) described four guarantees scoped to one client sessi
 
 Common implementations: route a user's reads to the leader for a few seconds after they write, pin a session to one replica, or have the client carry the log position (a version token) of its last write and only read from replicas that have caught up to it.
 
+```anim
+{
+  "type": "sequence",
+  "title": "Reading from lagging followers",
+  "participants": ["Alice", "Bob", "Leader", "Followers"],
+  "messages": [
+    {"from": "Alice", "to": "Leader", "label": "buy 14C", "caption": "Alice buys seat 14C and the leader commits it."},
+    {"from": "Bob", "to": "Followers", "label": "is 14C free?", "caption": "40 ms later, Bob's page reads a follower about 100 ms behind."},
+    {"from": "Followers", "to": "Bob", "label": "14C free", "caption": "The follower has not applied Alice's write, so 14C looks free."},
+    {"from": "Bob", "to": "Leader", "label": "buy 14C", "caption": "Bob clicks the seat he was shown."},
+    {"from": "Leader", "to": "Bob", "label": "seat unavailable", "caption": "The leader correctly rejects Bob's purchase."},
+    {"from": "Alice", "to": "Followers", "label": "show my orders", "caption": "Alice refreshes, and the read hits another lagging follower."},
+    {"from": "Followers", "to": "Alice", "label": "no ticket", "caption": "Her ticket is missing: a read-your-writes violation."}
+  ]
+}
+```
+
+Notice that every replica behaves as designed; both anomalies come from reads that skip the leader without a version token.
+
 ### Eventual consistency
 
 **Eventual consistency** promises only that if writes stop, all replicas eventually converge to the same value. It says nothing about what you read in the meantime, and nothing about how long "eventually" is. On its own it is very weak; in practice systems pair it with a conflict-resolution rule (last write wins, version vectors with siblings, or CRDTs) and some session guarantees.
@@ -167,6 +186,39 @@ That overlap is necessary but **not sufficient for linearizability**:
 - **Failed writes are not rolled back.** A write that reached 1 replica and then "failed" may still be read later.
 - **Sloppy quorums and hinted handoff** let writes land on nodes outside the usual set, so overlap is not guaranteed.
 - **Last write wins with wall clocks** can drop the truly later write (lesson 17).
+
+```anim
+{
+  "type": "graph",
+  "title": "N = 3, W = 2, R = 2 with a write in progress",
+  "nodes": [
+    {"id": "w", "label": "Writer", "col": 0, "row": 2},
+    {"id": "r1", "label": "Replica 1", "col": 2, "row": 1},
+    {"id": "r2", "label": "Replica 2", "col": 2, "row": 2},
+    {"id": "r3", "label": "Replica 3", "col": 2, "row": 3},
+    {"id": "b", "label": "Reader B", "col": 4, "row": 1},
+    {"id": "c", "label": "Reader C", "col": 4, "row": 3}
+  ],
+  "edges": [
+    {"from": "w", "to": "r1", "label": "write"},
+    {"from": "w", "to": "r2"},
+    {"from": "w", "to": "r3"},
+    {"from": "b", "to": "r1"},
+    {"from": "b", "to": "r2"},
+    {"from": "c", "to": "r2"},
+    {"from": "c", "to": "r3"}
+  ],
+  "frames": [
+    {"status": {"r1": "x=0", "r2": "x=0", "r3": "x=0"}, "caption": "Three replicas hold x = 0; any two-node read overlaps any two-node write."},
+    {"active": ["w", "r1"], "edges": [["w", "r1"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0"}, "caption": "The write has reached 1 of 3 replicas so far."},
+    {"active": ["b", "r1", "r2"], "edges": [["b", "r1"], ["b", "r2"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1"}, "caption": "Reader B's quorum includes Replica 1 and returns the new value."},
+    {"active": ["c", "r2", "r3"], "edges": [["c", "r2"], ["c", "r3"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1", "c": "reads 0"}, "caption": "Reader C starts after B finished, picks Replicas 2 and 3, and reads 0."},
+    {"active": ["b", "c"], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1", "c": "stale"}, "caption": "C sees an older value than B already saw: not linearizable."}
+  ]
+}
+```
+
+Notice that each read quorum overlaps every write quorum, yet C, starting later, reads an older value than B.
 
 The ABD algorithm (Attiya, Bar-Noy and Dolev, 1995) shows how to get a linearizable register from majority quorums: a reader that sees different versions **writes the newest version back to a majority before returning**. That write-back costs an extra round trip. Without it, quorum reads give "usually fresh", not linearizable.
 

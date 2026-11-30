@@ -1,0 +1,178 @@
+{
+  "title": "Checkpoint 4: Transactions and concurrency",
+  "module": "transactions",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service decrements stock with UPDATE products SET qty = qty - 1 WHERE sku = $1 AND qty > 0 and checks the row count. It runs at PostgreSQL's default isolation level under heavy concurrency. What happens?",
+      "options": [
+        "Updates are lost, because READ COMMITTED allows lost updates",
+        "Each transaction fails with 40001 when another commits first",
+        "Stock never goes negative and no decrement is lost; concurrent updates wait and re-check on the newest version",
+        "The query deadlocks whenever two sessions touch the same SKU"
+      ],
+      "answer": 2,
+      "explanation": "A single UPDATE computing from the current value is safe at READ COMMITTED: the second writer waits for the row lock, then re-evaluates the expression and WHERE clause on the committed version. Lost updates need a separate read followed by a write of a constant."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A client loses its connection while COMMIT is in flight for a money transfer. Which design lets it retry without risking a double transfer?",
+      "options": [
+        "A caller-generated request ID inserted under a UNIQUE constraint in the same transaction as the transfer",
+        "Running the transfer at SERIALIZABLE",
+        "Retrying only after 60 seconds",
+        "Setting synchronous_commit = on"
+      ],
+      "answer": 0,
+      "explanation": "The outcome of an interrupted COMMIT is unknown. A unique request ID stored atomically with the effect makes the retry detect a prior commit. Isolation levels and durability settings do not resolve the ambiguity."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two doctors are on call. Two transactions at PostgreSQL REPEATABLE READ each count on-call doctors (2), then each take a different doctor off call. What is the outcome?",
+      "options": [
+        "One fails with 'could not serialize access due to concurrent update'",
+        "Both block until one commits",
+        "Both commit and nobody is on call: write skew",
+        "The second count sees 1 and refuses"
+      ],
+      "answer": 2,
+      "explanation": "Snapshot isolation only detects concurrent writes to the same row. Each transaction writes a different row, so both commit. SERIALIZABLE (SSI) or a lock on a shared row would prevent it."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement about PostgreSQL's isolation levels is correct?",
+      "options": [
+        "READ UNCOMMITTED allows dirty reads",
+        "REPEATABLE READ is snapshot isolation, and SERIALIZABLE adds detection that aborts transactions with 40001",
+        "SERIALIZABLE uses two-phase locking and blocks readers",
+        "REPEATABLE READ allows phantoms, exactly as the SQL standard permits"
+      ],
+      "answer": 1,
+      "explanation": "PostgreSQL treats READ UNCOMMITTED as READ COMMITTED, runs REPEATABLE READ on one snapshot (so no ANSI phantoms), and implements SERIALIZABLE as SSI, which never blocks reads but aborts on dangerous dependency patterns."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Code on MySQL InnoDB at its default REPEATABLE READ reads a balance with a plain SELECT, computes a new value, and writes it with UPDATE. Is a lost update possible?",
+      "options": [
+        "No, InnoDB REPEATABLE READ raises an error on concurrent updates",
+        "No, gap locks prevent it",
+        "Only if autocommit is on",
+        "Yes; the plain SELECT reads a snapshot, and the UPDATE overwrites the latest version without error"
+      ],
+      "answer": 3,
+      "explanation": "InnoDB's consistent reads come from a snapshot, but UPDATE acts on the latest committed version and does not fail. Use SELECT ... FOR UPDATE or an atomic UPDATE. Gap locks only apply to locking reads and writes."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Transfers lock the source account and then the destination. Transfers between the same two accounts in opposite directions sometimes fail with 40P01. What is the best fix?",
+      "options": [
+        "Lock both rows in ascending ID order before updating, and keep a whole-transaction retry",
+        "Raise deadlock_timeout to 10 seconds",
+        "Use SKIP LOCKED on the second lock",
+        "Move transfers to READ UNCOMMITTED"
+      ],
+      "answer": 0,
+      "explanation": "A consistent lock order makes a wait-for cycle impossible. A longer deadlock_timeout only delays detection, and SKIP LOCKED would silently skip the account."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Thirty workers poll a jobs table. Each job takes 100 ms of processing after the claim commits. Approximately what throughput do they reach with FOR UPDATE SKIP LOCKED, compared with plain FOR UPDATE where they serialise on the oldest row?",
+      "options": [
+        "30 jobs/s versus 10 jobs/s",
+        "300 jobs/s versus about 10 jobs/s",
+        "3,000 jobs/s versus 300 jobs/s",
+        "The same, because the database serialises claims"
+      ],
+      "answer": 1,
+      "explanation": "With SKIP LOCKED each worker claims a different row: 30 workers × 10 jobs/s = 300. When they all queue on the same row, the effective rate approaches one worker's 10 jobs/s."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A snapshot is 500:510:503,507. Transactions 501, 502, 504 and 508 committed. Which tuple is visible?",
+      "options": [
+        "xmin = 503, xmax = 0",
+        "xmin = 510, xmax = 0",
+        "xmin = 502, xmax = 507",
+        "xmin = 502, xmax = 504"
+      ],
+      "answer": 2,
+      "explanation": "502 committed before the snapshot, and its ender 507 was still running, so this version is still the visible one. 503 was running, 510 is at or above the snapshot's xmax, and in the last option the ender 504 had committed, so that version was already replaced."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Autovacuum runs regularly, but a busy table keeps growing and n_dead_tup climbs for hours. pg_stat_activity shows a session 'idle in transaction' since this morning. What is going on?",
+      "options": [
+        "Autovacuum is disabled for that table",
+        "The session's old snapshot holds back the horizon, so vacuum cannot remove versions ended after it",
+        "The table's fillfactor is too low",
+        "Hint bits are not being written"
+      ],
+      "answer": 1,
+      "explanation": "Vacuum only removes versions dead to every snapshot. A transaction left open pins every version ended after its snapshot. End the session and set idle_in_transaction_session_timeout."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Which setting can lose the last fraction of a second of commits on a crash, but cannot corrupt the database?",
+      "options": [
+        "fsync = off",
+        "full_page_writes = off on ordinary disks",
+        "synchronous_commit = off",
+        "A disk with a volatile write cache that ignores flushes"
+      ],
+      "answer": 2,
+      "explanation": "Asynchronous commit returns before the commit record is flushed, risking up to about 3 × wal_writer_delay of commits, but the write-ahead rule still protects data pages. The other three can leave pages inconsistent."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A server writes 40 MB/s of WAL with max_wal_size = 1GB. An engineer raises max_wal_size to 8GB. Using the simplified trigger (a checkpoint when about max_wal_size of WAL has been written), what changes?",
+      "options": [
+        "Checkpoints go from about every 26 s to about every 205 s; fewer full-page images, but worst-case crash recovery replays about 8 GB",
+        "Checkpoints become more frequent and recovery gets faster",
+        "Nothing, because checkpoint_timeout always controls checkpoints",
+        "Commits become asynchronous"
+      ],
+      "answer": 0,
+      "explanation": "1,024 ÷ 40 ≈ 26 s and 8,192 ÷ 40 ≈ 205 s, both under the 5-minute timeout. Less frequent checkpoints mean fewer page writes and full-page images, at the cost of more WAL to replay after a crash."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Why can PostgreSQL recover from a crash with redo alone, while an ARIES-style engine needs an undo pass?",
+      "options": [
+        "PostgreSQL forces every changed page to disk at commit",
+        "PostgreSQL's WAL omits uncommitted changes",
+        "ARIES engines do not use a write-ahead log",
+        "Uncommitted changes in PostgreSQL are separate row versions that stay invisible without a commit record; in-place engines must reverse changes that reached disk"
+      ],
+      "answer": 3,
+      "explanation": "Under MVCC, a transaction with no commit record is treated as aborted and its versions fail the visibility rule; vacuum removes them later. ARIES engines use steal and no-force, so disk may hold uncommitted in-place changes that must be undone."
+    }
+  ],
+  "designPrompt": {
+    "title": "Design the ledger for a wallet service",
+    "prompt": "A wallet app holds balances for 2 million users and 5,000 merchants on PostgreSQL. It handles 1,500 transfers per second at peak; some merchants receive 20% of all transfers. Every transfer debits one account and credits another, must never overdraw a user, and must never be applied twice even when clients retry after timeouts. Finance runs a 10-minute reconciliation report every hour that must see a consistent view. A payout worker pool processes merchant withdrawals from a table-backed queue. The service runs on a single primary with one synchronous standby. Design the schema, the transfer transaction, the isolation level and locking strategy, the retry policy, the queue, and the durability and checkpoint settings. Show the key numbers.",
+    "rubric": [
+      "Models transfers as an append-only ledger table plus balance rows, with a CHECK (balance >= 0) on user balances and a UNIQUE request ID per transfer for idempotency",
+      "Writes the transfer as one short transaction with no external calls inside, and explains what is atomic and what the database enforces versus the application",
+      "Chooses an isolation level with a reason, for example READ COMMITTED with atomic updates and ordered row locks, or SERIALIZABLE with retries, and names the anomaly each choice prevents (lost update, write skew)",
+      "Prevents deadlocks by locking the two accounts in a fixed order (for example ascending ID), and retries the whole transaction on 40001 and 40P01 with capped attempts and jittered backoff",
+      "Identifies hot merchant rows as a contention point with arithmetic (for example 300 transfers/s × lock hold time) and proposes a fix such as split sub-account balances or updating the merchant row last",
+      "Handles an ambiguous COMMIT by retrying with the same request ID and treating a unique violation as proof of the first commit",
+      "Runs the reconciliation report at REPEATABLE READ or SERIALIZABLE READ ONLY DEFERRABLE, ideally on the standby, and explains the MVCC cost of a long snapshot on the primary (vacuum horizon, bloat at about 1,500 × 600 = 900,000 dead versions per run)",
+      "Builds the payout queue with FOR UPDATE SKIP LOCKED in a short claim transaction, a partial index on queued jobs, and a sweeper for jobs whose worker died",
+      "Keeps synchronous_commit on for money movement, explains why fsync stays on, and sizes max_wal_size and checkpoint_timeout from a stated WAL rate and recovery-time target",
+      "Sets guards such as idle_in_transaction_session_timeout, statement_timeout and lock_timeout for migrations, and monitors dead tuples, oldest transaction age and deadlock rate"
+    ]
+  }
+}

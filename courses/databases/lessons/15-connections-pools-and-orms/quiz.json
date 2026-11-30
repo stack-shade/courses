@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service runs 2,500 transactions per second, each holding a connection for 6 ms, across 5 instances. On average, how many connections are busy across the fleet?",
+      "options": [
+        "3",
+        "15",
+        "150",
+        "2,500"
+      ],
+      "answer": 1,
+      "explanation": "Little's law: 2,500 × 0.006 = 15 busy connections on average, about 3 per instance. Pools need headroom above that, but nowhere near hundreds."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A PostgreSQL server with 8 cores has 400 active sessions at peak and throughput is lower than it was at 60. What is the best first step?",
+      "options": [
+        "Raise max_connections to 1,000",
+        "Add more application instances",
+        "Reduce concurrent sessions with smaller pools or a server-side pooler, and shorten transaction hold times",
+        "Increase work_mem for every session"
+      ],
+      "answer": 2,
+      "explanation": "With far more active sessions than cores, queries time-slice and contend for locks and memory. Fewer busy sessions with shorter hold times usually raise throughput. More connections, instances or per-session memory make it worse."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Behind PgBouncer in transaction mode, an app runs SET statement_timeout = '2s' once after connecting. What happens?",
+      "options": [
+        "The setting applies to whichever server connection ran it and can leak to other clients, while this client's later transactions may run without it",
+        "The setting applies to all of this client's transactions, as normal",
+        "PgBouncer rejects every SET command",
+        "The setting applies to the whole PostgreSQL server"
+      ],
+      "answer": 0,
+      "explanation": "In transaction mode, server connections are shared between transactions. A session-level SET changes one server session, which other clients may then use. Use SET LOCAL inside each transaction or set the value per role."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "After putting an older PgBouncer in transaction mode in front of the database, the app starts failing with errors that a prepared statement does not exist. What is the most likely cause?",
+      "options": [
+        "The database ran out of disk space",
+        "The driver prepares statements on one server connection and later executes them on another, which that PgBouncer version cannot handle",
+        "Prepared statements are not supported by PostgreSQL",
+        "The queries use too many parameters"
+      ],
+      "answer": 1,
+      "explanation": "A prepared statement lives in one server session. Older PgBouncer versions did not track them in transaction mode. Fixes include disabling automatic preparation in the driver, or upgrading to PgBouncer 1.21 or later and setting max_prepared_statements."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Checkout calls a payment API for 400 ms while holding a database transaction open, at 40 checkouts per second. Which change reduces connection demand the most?",
+      "options": [
+        "Double the pool size",
+        "Retry the payment call faster",
+        "Use a hash join for the order query",
+        "Commit before calling the payment API, then update the order in a second short transaction"
+      ],
+      "answer": 3,
+      "explanation": "Holding the connection during the call costs about 40 × 0.4 = 16 connections that do nothing. Short transactions on each side of the call cut that to well under 1. A bigger pool just allows more idle holders."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why are query parameters safer than building SQL with string formatting?",
+      "options": [
+        "Parameters are sent separately from the SQL text, so a value cannot change the statement's structure",
+        "Parameters are encrypted",
+        "String formatting is slower to type",
+        "The database escapes formatted strings automatically"
+      ],
+      "answer": 0,
+      "explanation": "With parameters, the statement is fixed and values are bound as data. A pasted value such as x' OR '1'='1 can turn a filter into always true. The database does not fix formatted strings for you."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An ORM endpoint loads 2,000 rows as objects, changes one field on each and saves them one by one. What is the better approach?",
+      "options": [
+        "Wrap the loop in a bigger connection pool",
+        "Add an index on the changed field",
+        "Load the objects lazily",
+        "Run one set-based UPDATE ... WHERE ... statement with parameters"
+      ],
+      "answer": 3,
+      "explanation": "Saving objects one by one issues 2,000 UPDATEs and round trips. A single set-based UPDATE does the same work in one statement. Lazy loading adds queries, and a pool or index does not remove round trips."
+    }
+  ]
+}

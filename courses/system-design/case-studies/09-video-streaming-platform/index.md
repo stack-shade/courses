@@ -177,6 +177,66 @@ flowchart LR
 
 Read the diagram as two separate paths that only meet at object storage. On the left, creators talk to the API for small control calls and push bytes straight to object storage. Processing is fully asynchronous behind a queue. On the right, viewers ask the API once for a signed playback URL, and then every byte comes from the CDN. The API is not in the per-segment path at all, which is how a few hundred API servers can support millions of concurrent viewers.
 
+```anim
+{
+  "type": "sequence",
+  "title": "Starting playback",
+  "participants": [
+    "Player",
+    "API",
+    "CDN edge",
+    "Origin shield",
+    "Object storage"
+  ],
+  "messages": [
+    {
+      "from": "Player",
+      "to": "API",
+      "label": "GET playback URL",
+      "caption": "The player asks the API once for a signed playback URL."
+    },
+    {
+      "from": "API",
+      "to": "Player",
+      "label": "signed manifest URL",
+      "caption": "The API answers and then leaves the per-segment path."
+    },
+    {
+      "from": "Player",
+      "to": "CDN edge",
+      "label": "GET manifest",
+      "caption": "The player fetches the manifest from the nearest edge."
+    },
+    {
+      "from": "Player",
+      "to": "CDN edge",
+      "label": "GET 4 s segment",
+      "caption": "It then fetches one 4-second segment about every 4 seconds."
+    },
+    {
+      "from": "CDN edge",
+      "to": "Origin shield",
+      "label": "miss: fetch segment",
+      "caption": "On a miss, the edge asks the origin shield, not object storage."
+    },
+    {
+      "from": "Origin shield",
+      "to": "Object storage",
+      "label": "read segment once",
+      "caption": "The shield reads object storage once for every edge behind it."
+    },
+    {
+      "from": "CDN edge",
+      "to": "Player",
+      "label": "segment, now cached",
+      "caption": "The edge keeps the immutable segment for every later viewer."
+    }
+  ]
+}
+```
+
+Notice that the API sees one request per playback, while the CDN takes every segment request, about 975,000 per second at peak.
+
 The request flow for a single upload:
 
 ```mermaid
@@ -327,6 +387,60 @@ A tiered cache means each segment is fetched from object storage once per shield
 | 90% | 5.06 PB | ≈ 470 Gbit/s |
 | 95% | 2.53 PB | ≈ 234 Gbit/s |
 | 99% | 0.51 PB | ≈ 47 Gbit/s |
+
+```anim
+{
+  "type": "bars",
+  "title": "Origin egress as the edge hit ratio rises",
+  "unit": "Gbit/s",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "90% hit",
+          "value": 470
+        }
+      ],
+      "caption": "At a 90% byte hit ratio, origin serves 5.06 PB per day, about 470 Gbit/s."
+    },
+    {
+      "bars": [
+        {
+          "label": "90% hit",
+          "value": 470
+        },
+        {
+          "label": "95% hit",
+          "value": 234
+        }
+      ],
+      "caption": "At 95%, origin egress halves to about 234 Gbit/s."
+    },
+    {
+      "bars": [
+        {
+          "label": "90% hit",
+          "value": 470
+        },
+        {
+          "label": "95% hit",
+          "value": 234
+        },
+        {
+          "label": "99% hit",
+          "value": 47
+        }
+      ],
+      "highlight": [
+        "99% hit"
+      ],
+      "caption": "At 99%, origin egress falls to about 47 Gbit/s, a 5 times cut from 95%."
+    }
+  ]
+}
+```
+
+Notice that a few points of hit ratio near the top remove most of the origin load, because only the misses reach origin.
 
 Going from 95% to 99% cuts origin traffic 5×. Long-tail videos are the misses; tactics to push the ratio up:
 

@@ -96,6 +96,27 @@ This is the classic balls-into-bins result. Choosing the less loaded of two rand
 
 ---
 
+<!-- layout: anim -->
+# Two random choices in action
+```anim
+{
+  "type": "array",
+  "title": "Outstanding requests on six backends",
+  "frames": [
+    { "values": [5, 2, 7, 3, 1, 4], "caption": "Six backends and their outstanding requests." },
+    { "values": [5, 2, 7, 3, 1, 4], "pointers": { "a": 0, "b": 3 }, "highlight": [0, 3], "caption": "Pick 0 and 3; send to 3, which has fewer." },
+    { "values": [5, 2, 7, 4, 1, 4], "pointers": { "a": 2, "b": 4 }, "highlight": [2, 4], "done": [3], "caption": "Pick 2 and 4; send to 4." },
+    { "values": [5, 2, 7, 4, 2, 4], "done": [4], "muted": [2], "caption": "The busiest backend, with 7, is skipped." }
+  ]
+}
+```
+Two random picks, keep the lighter one.
+
+???
+Each request picks two backends at random and goes to the one with fewer outstanding requests. The first request compares five against three and goes to backend three. The second compares seven against one and goes to backend four. The busiest backend keeps getting skipped, and no balancer needs a global view.
+
+---
+
 <!-- layout: compare -->
 # Health checks: use both
 ## Active
@@ -160,6 +181,27 @@ estimate = 36 + 84 × 0.75 = 99  → allow
 
 ???
 Keep two counters per client. Weight the previous window by how much still overlaps the last sixty seconds. Here the estimate is ninety-nine, so one more request is allowed. It assumes the previous window was evenly spread, so it is an approximation, but a close one.
+
+---
+
+<!-- layout: anim -->
+# The boundary burst, fixed versus sliding
+```anim
+{
+  "type": "bars",
+  "title": "Admitted around 12:06:00 with a 100/min limit",
+  "unit": "requests",
+  "max": 200,
+  "frames": [
+    { "bars": [{ "label": "Fixed window", "value": 100 }, { "label": "Sliding counter", "value": 100 }], "caption": "100 requests at 12:05:59 pass both." },
+    { "bars": [{ "label": "Fixed window", "value": 200 }, { "label": "Sliding counter", "value": 100 }], "highlight": ["Fixed window"], "caption": "100 more at 12:06:00: fixed admits them all." },
+    { "bars": [{ "label": "Fixed window", "value": 200 }, { "label": "Sliding counter", "value": 100 }], "highlight": ["Sliding counter"], "caption": "Sliding estimate is 100, so it rejects the batch." }
+  ]
+}
+```
+
+???
+The client sends one hundred requests at one second before the minute, and both algorithms admit them. At the minute boundary it sends one hundred more. The fixed window has just reset, so it admits all of them, two hundred in two seconds. The sliding counter weights the previous minute fully, estimates one hundred, and rejects the second batch.
 
 ---
 

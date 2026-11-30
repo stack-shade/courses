@@ -150,6 +150,30 @@ Restate the concern before answering. A probe tests whether you understand your 
 
 ---
 
+<!-- layout: anim -->
+# A probe, answered with numbers
+
+```anim
+{
+  "type": "sequence",
+  "title": "Answering a probe",
+  "participants": ["Interviewer", "Candidate"],
+  "messages": [
+    { "from": "Interviewer", "to": "Candidate", "label": "Why not a wide-column store?", "caption": "The interviewer questions the relational choice." },
+    { "from": "Candidate", "to": "Candidate", "label": "classify: a probe", "caption": "Nothing broke and nothing changed: it is a probe." },
+    { "from": "Candidate", "to": "Interviewer", "label": "restate: writes peak ~50/s", "caption": "Restate the criterion with its number." },
+    { "from": "Candidate", "to": "Interviewer", "label": "flips at tens of thousands/s", "caption": "Say when the choice would flip." }
+  ]
+}
+```
+
+Defend with the criterion, then name the limit.
+
+???
+The interviewer asks why not a wide-column store for write scale. The candidate first classifies it as a probe, because nothing is broken and no requirement changed. Then the answer restates the number that drove the choice: about fifty writes per second at peak. Finally it names when the choice would flip, at sustained writes in the tens of thousands per second.
+
+---
+
 <!-- layout: bullets -->
 # Red flags reviewers watch for
 - Boxes before any questions
@@ -173,6 +197,29 @@ These are the patterns that sink sessions. Most come from skipping a phase or lo
 
 ???
 The numbers tell us the story: a read-heavy hot-key problem with tiny storage. So a relational database with replicas is enough, and the deep dive goes to caching the hot article at the edge with a short TTL that still meets the five-second freshness target.
+
+---
+
+<!-- layout: anim -->
+# The board at each phase
+
+```anim
+{
+  "type": "table",
+  "title": "The board fills in",
+  "columns": ["Clock", "Board"],
+  "frames": [
+    { "rows": [["0-9", "targets, 23,000 reads/s"]], "caption": "Clarify and estimate: targets and the read peak." },
+    { "rows": [["0-9", "targets, 23,000 reads/s"], ["9-28", "API, schema, diagram"]], "highlight": [[1, 1]], "caption": "API, data model and high-level design follow." },
+    { "rows": [["0-9", "targets, 23,000 reads/s"], ["9-28", "API, schema, diagram"], ["28-45", "deep dives, risks"]], "highlightRows": [2], "caption": "Deep dives and wrap-up close the session." }
+  ]
+}
+```
+
+Each phase leaves an artefact the next one uses.
+
+???
+By minute nine the board holds the targets and the peak of twenty-three thousand reads per second. The next nineteen minutes add the API, the schema and the high-level diagram. The last seventeen minutes go to deep dives and the wrap-up list of risks.
 
 ---
 

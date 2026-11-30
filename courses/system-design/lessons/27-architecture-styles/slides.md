@@ -158,6 +158,29 @@ With twenty equal cells, one cell failing hits about five percent of customers. 
 
 ---
 
+<!-- layout: anim -->
+# One fault, two blast radii
+
+```anim
+{
+  "type": "bars",
+  "title": "Customers hit by one fault",
+  "unit": "% of customers",
+  "max": 100,
+  "frames": [
+    { "bars": [{ "label": "No cells", "value": 100 }], "highlight": ["No cells"], "caption": "A bad payments deploy hits every customer." },
+    { "bars": [{ "label": "No cells", "value": 100 }, { "label": "20 equal cells", "value": 5 }], "highlight": ["20 equal cells"], "caption": "With 20 cells, one cell fault hits about 5%." }
+  ]
+}
+```
+
+Cells cap the share of customers one failure can reach.
+
+???
+Microservices isolate functions, not customers, so a bad deploy in payments still reaches everyone. Split the same stack into twenty equal cells and a cell-level fault reaches about five percent of customers. Nothing became more reliable; the failure simply has a smaller boundary.
+
+---
+
 <!-- layout: bullets -->
 # Rules for cells
 - Pick a partition key: customer, tenant or account
@@ -183,6 +206,41 @@ Route one capability at a time, then move data ownership.
 
 ???
 Put a facade in front, carve one capability out, feed it change events, shift traffic gradually, then make the new service the source of truth. Finally delete the old code, the step everyone skips.
+
+---
+
+<!-- layout: anim -->
+# The strangler fig, step by step
+
+```anim
+{
+  "type": "graph",
+  "title": "Strangling out search",
+  "nodes": [
+    { "id": "c", "label": "Clients", "col": 0, "row": 1 },
+    { "id": "f", "label": "Facade", "col": 1, "row": 1 },
+    { "id": "m", "label": "Monolith", "col": 3, "row": 2 },
+    { "id": "s", "label": "Search service", "col": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "c", "to": "f" },
+    { "from": "f", "to": "m" },
+    { "from": "f", "to": "s", "label": "/search" },
+    { "from": "m", "to": "s" }
+  ],
+  "frames": [
+    { "active": ["c", "f", "m"], "edges": [["c", "f"], ["f", "m"]], "muted": ["s"], "caption": "All traffic still reaches the monolith via the facade." },
+    { "active": ["m", "s"], "edges": [["m", "s"]], "status": { "s": "building" }, "caption": "Change events feed the new service." },
+    { "active": ["c", "f", "m", "s"], "edges": [["c", "f"], ["f", "m"], ["f", "s"]], "status": { "s": "small share" }, "caption": "A small share of search traffic moves and results are compared." },
+    { "active": ["c", "f", "s"], "edges": [["c", "f"], ["f", "s"]], "status": { "s": "owns data", "m": "code deleted" }, "caption": "Search moves fully, owns its data, and old code is deleted." }
+  ]
+}
+```
+
+Move traffic first, data ownership second, deletion last.
+
+???
+The facade goes in first, while every request still reaches the monolith. Change events then feed the new search service. A small share of search traffic moves over and results are compared before all of it moves. Finally the service owns its data and the old code is deleted.
 
 ---
 

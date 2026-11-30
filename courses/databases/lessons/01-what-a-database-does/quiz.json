@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Two web workers each read a product's stock (5), subtract the quantity they sold (1 each) and write the result back to a file. Afterwards the file says 4. What happened?",
+      "options": [
+        "The file was corrupted by a torn write",
+        "A lost update: the reads and writes interleaved, so one decrement overwrote the other",
+        "One of the workers crashed before writing",
+        "The disk cache returned stale data"
+      ],
+      "answer": 1,
+      "explanation": "Both workers read 5 before either wrote, so both wrote 4. Nothing crashed or tore; the bug is the interleaving. A single UPDATE that subtracts in place, or a transaction with proper isolation, prevents it."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A database reports a transaction as committed, and one second later the server loses power. What makes the change survive?",
+      "options": [
+        "The change was copied to every data file before commit returned",
+        "The buffer pool is battery-backed",
+        "The log record for the change was flushed to stable storage before commit returned, and is replayed on restart",
+        "The client keeps a copy and resends it"
+      ],
+      "answer": 2,
+      "explanation": "With write-ahead logging, commit waits for the log flush, not the data page writes. On restart the database replays the log. Writing every data page at commit would be far slower, which is why databases do not do it."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You add an index on orders(customer_id). What must change in the application's query `SELECT * FROM orders WHERE customer_id = 2`?",
+      "options": [
+        "Nothing; the planner can choose to use the index on its own",
+        "Add a USE INDEX hint naming the new index",
+        "Rewrite it to read the index table first, then the orders table",
+        "Restart the application so it sees the index"
+      ],
+      "answer": 0,
+      "explanation": "SQL is declarative. The query says what rows it wants, and the planner decides how to find them, so a new index can speed it up with no code change. This is the data independence Codd argued for."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which component decides whether to use an index scan or a full table scan for a query?",
+      "options": [
+        "The parser",
+        "The buffer pool",
+        "The write-ahead log",
+        "The planner (optimizer)"
+      ],
+      "answer": 3,
+      "explanation": "The planner estimates the cost of alternative plans using statistics and picks the cheapest. The parser only checks syntax, and the buffer pool caches pages once the executor asks for them."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A desktop note-taking app needs a local store for one user, with crash safety and simple queries. Which choice fits best?",
+      "options": [
+        "A client-server relational database running on the user's laptop",
+        "An embedded database such as SQLite, stored as one file",
+        "A JSON file rewritten on every change",
+        "A distributed wide-column store"
+      ],
+      "answer": 1,
+      "explanation": "An embedded database gives transactions, crash safety and SQL with no server to install or run, and one local writer suits it well. A JSON file rewritten in place risks torn writes; a server or a distributed store adds operations work for no benefit."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The checkout code validates that quantity is positive. A new batch-import script writes rows directly to the table. What is the best way to keep negative quantities out?",
+      "options": [
+        "Add a CHECK (quantity > 0) constraint on the table",
+        "Copy the validation code into the import script",
+        "Run a nightly job that deletes negative rows",
+        "Ask script authors to read the checkout code"
+      ],
+      "answer": 0,
+      "explanation": "A constraint is enforced by the database for every writer, including scripts written later. Copying validation works until someone forgets, and a nightly cleanup lets bad data exist and be read in the meantime."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A team wants to compute monthly revenue across 3 billion sales rows, reading only the date and amount columns. Which family is designed for this access pattern?",
+      "options": [
+        "Key-value store",
+        "Graph database",
+        "Columnar analytical database",
+        "Document database"
+      ],
+      "answer": 2,
+      "explanation": "Column stores read only the columns a query uses and compress them well, so scanning and summing billions of rows is their core pattern. Key-value and document stores optimise for fetching one item by key."
+    }
+  ]
+}

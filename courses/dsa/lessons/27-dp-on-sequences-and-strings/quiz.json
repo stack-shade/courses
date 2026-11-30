@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why is the LIS state 'longest increasing subsequence ending exactly at index i' better than 'longest increasing subsequence within the first i elements'?",
+      "options": [
+        "It uses less memory",
+        "It fixes the last value of the run, which is what you must compare against to extend it",
+        "It makes the answer always equal to dp[n-1]",
+        "It avoids the need for base cases"
+      ],
+      "answer": 1,
+      "explanation": "To extend a run with nums[i] you need to know the run's last value. 'Ending at j' pins that value to nums[j]. The 'within the first i' state does not record it. Because runs can end anywhere, the answer is max(dp), not dp[n-1]."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Processing [2, 6, 3, 4] with patience sorting (bisect_left), what is the tails array at the end?",
+      "options": [
+        "[2, 6, 3, 4]",
+        "[2, 3, 4]",
+        "[2, 6]",
+        "[2, 3, 6]"
+      ],
+      "answer": 1,
+      "explanation": "2 → [2]; 6 → [2, 6]; 3 replaces 6 → [2, 3]; 4 is larger than every tail → [2, 3, 4]. The LIS length is 3."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You need the longest non-decreasing subsequence, so equal values may repeat. What do you change in the O(n log n) method?",
+      "options": [
+        "Use bisect_right instead of bisect_left",
+        "Sort the input first",
+        "Use bisect_left on the negated values",
+        "Nothing; bisect_left already allows equal values"
+      ],
+      "answer": 0,
+      "explanation": "bisect_right places a value after any equal tails, so an equal value extends a run instead of replacing the tail of the same length. Sorting the input destroys the order that defines a subsequence."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In the LCS table, a[i-1] != b[j-1]. Why is dp[i][j] = max(dp[i-1][j], dp[i][j-1]) correct?",
+      "options": [
+        "Because the diagonal is always smaller",
+        "Because both last characters must be in the LCS",
+        "Because at least one of the two last characters is not in the LCS, so dropping one of them loses nothing",
+        "Because LCS is symmetric"
+      ],
+      "answer": 2,
+      "explanation": "If the last characters differ, an LCS cannot end with both of them, so it is an LCS of a[:i-1] with b[:j] or of a[:i] with b[:j-1]. Taking the larger covers both cases."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What are the correct base cases for edit distance from a to b?",
+      "options": [
+        "dp[i][0] = 0 and dp[0][j] = 0",
+        "dp[i][0] = i and dp[0][j] = j",
+        "dp[0][0] = 1",
+        "dp[i][0] = j and dp[0][j] = i"
+      ],
+      "answer": 1,
+      "explanation": "Turning the first i characters of a into the empty string takes i deletions, and building the first j characters of b from nothing takes j insertions. Zeros would make deleting whole prefixes look free."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Only insertions and deletions are allowed (no substitution). Strings have lengths 7 and 5 and an LCS of length 4. What is the distance?",
+      "options": [
+        "3",
+        "8",
+        "2",
+        "4"
+      ],
+      "answer": 3,
+      "explanation": "Delete the 7 − 4 = 3 characters of a that are not in the LCS and insert the 5 − 4 = 1 missing characters of b: m + n − 2·LCS = 12 − 8 = 4."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You keep only two rows of the edit-distance table to save memory. What can you still compute?",
+      "options": [
+        "The distance, but not the list of edits",
+        "The list of edits, but not the distance",
+        "Neither, because the base cases are lost",
+        "Both, because the last row contains the full path"
+      ],
+      "answer": 0,
+      "explanation": "Row i only needs row i − 1, so the final value is correct. The decisions made in earlier rows are discarded, so the traceback is impossible without extra work such as Hirschberg's method."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Two strings have 20,000 characters each. Roughly how many cells does a full LCS table need, and what is the realistic fix if you only need the length?",
+      "options": [
+        "40,000 cells; no fix needed",
+        "400 million cells; switch to the O(n log n) LIS method",
+        "400 million cells; keep two rows for O(n) memory",
+        "4 billion cells; use recursion with @cache"
+      ],
+      "answer": 2,
+      "explanation": "20,000 × 20,000 = 4 × 10⁸ cells, too much memory as Python lists. Two rows keep only about 40,000 values. Top-down recursion would still visit the same states and also hit the recursion limit."
+    }
+  ]
+}

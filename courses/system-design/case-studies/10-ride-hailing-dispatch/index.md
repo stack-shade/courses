@@ -165,6 +165,210 @@ flowchart LR
 
 Follow two flows. **Location**: driver apps stream fixes to a gateway fleet that terminates connections, which appends them to a log partitioned by city. Each city's geo index shard consumes its partition and updates memory. A second consumer writes trail points for drivers on a trip. **Request**: the trip service creates the trip durably, then asks the dispatch service for that city to find and offer a driver. Dispatch reads the index, asks the ETA service for road-network times, and records the offer and assignment through conditional writes to the trips database. The nearby cache answers the 400,000 map reads per second from per-cell snapshots refreshed every 1 to 2 s, so they never touch the index directly.
 
+```anim
+{
+  "type": "graph",
+  "title": "One ride request, from tap to assignment",
+  "nodes": [
+    {
+      "id": "r",
+      "label": "Rider app",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "g",
+      "label": "Gateway",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "t",
+      "label": "Trip service",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "db",
+      "label": "Trips DB",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "d",
+      "label": "Dispatch",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "i",
+      "label": "Geo index",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "e",
+      "label": "ETA service",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "dr",
+      "label": "Driver app",
+      "col": 5,
+      "row": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "r",
+      "to": "g"
+    },
+    {
+      "from": "g",
+      "to": "t"
+    },
+    {
+      "from": "t",
+      "to": "db",
+      "label": "insert"
+    },
+    {
+      "from": "t",
+      "to": "d",
+      "label": "match"
+    },
+    {
+      "from": "d",
+      "to": "i",
+      "label": "k-ring"
+    },
+    {
+      "from": "d",
+      "to": "e",
+      "label": "ETAs"
+    },
+    {
+      "from": "d",
+      "to": "dr",
+      "label": "offer"
+    },
+    {
+      "from": "d",
+      "to": "db",
+      "label": "assign"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "r",
+        "g",
+        "t"
+      ],
+      "edges": [
+        [
+          "r",
+          "g"
+        ],
+        [
+          "g",
+          "t"
+        ]
+      ],
+      "caption": "A request arrives; peak is about 350 per second globally."
+    },
+    {
+      "active": [
+        "t",
+        "db"
+      ],
+      "edges": [
+        [
+          "t",
+          "db"
+        ]
+      ],
+      "status": {
+        "db": "requested"
+      },
+      "caption": "The trip service stores the trip durably before any matching starts."
+    },
+    {
+      "active": [
+        "t",
+        "d",
+        "i"
+      ],
+      "edges": [
+        [
+          "t",
+          "d"
+        ],
+        [
+          "d",
+          "i"
+        ]
+      ],
+      "status": {
+        "i": "18 found"
+      },
+      "caption": "The city's dispatcher searches the in-memory index for nearby available drivers."
+    },
+    {
+      "active": [
+        "d",
+        "e"
+      ],
+      "edges": [
+        [
+          "d",
+          "e"
+        ]
+      ],
+      "status": {
+        "e": "top 10"
+      },
+      "caption": "Road ETAs rank the best 10 to 20 candidates."
+    },
+    {
+      "active": [
+        "d",
+        "dr"
+      ],
+      "edges": [
+        [
+          "d",
+          "dr"
+        ]
+      ],
+      "status": {
+        "dr": "15 s offer"
+      },
+      "caption": "The best driver gets an offer that expires in 15 seconds."
+    },
+    {
+      "active": [
+        "d",
+        "db"
+      ],
+      "edges": [
+        [
+          "d",
+          "db"
+        ]
+      ],
+      "status": {
+        "db": "assigned"
+      },
+      "caption": "On accept, a conditional write assigns driver and trip exactly once."
+    }
+  ]
+}
+```
+
+Notice that only the last step writes the assignment, and it goes through the database, not the in-memory index.
+
 Putting a log between the gateway and the index has two benefits. A restarted or new index replica rebuilds by replaying the last minute of the log, and adding a consumer (for example, supply-and-demand counts for surge pricing) needs no change to the gateway.
 
 ## Deep dives
@@ -229,6 +433,84 @@ The common path is the cheapest one: an in-place overwrite of a few fields. Only
 - **Gateway stickiness.** Long-lived connections are pinned to gateway instances. Deploys must drain connections gradually, or a million drivers reconnect at once (see [load balancing](../../lessons/12-load-balancing-and-traffic-management/index.md)).
 
 **Serving nearby-car reads.** The 400,000 map reads per second do not need exact data. Each index shard publishes, every 1 to 2 s, a compact snapshot per H3 resolution-8 cell: a list of approximate positions of available cars. Gateways cache these snapshots, and a rider's request reads the snapshot for their cell and its ring. The read load lands on a cache that serves precomputed bytes, and the index shard does a fixed amount of work per second regardless of how many riders are looking.
+
+```anim
+{
+  "type": "bars",
+  "title": "Peak load per second, by kind",
+  "unit": "requests/s",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "Ride requests",
+          "value": 350
+        }
+      ],
+      "caption": "Ride requests are the business event, but only about 350 per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Ride requests",
+          "value": 350
+        },
+        {
+          "label": "Rider pushes",
+          "value": 75000
+        }
+      ],
+      "caption": "Pushing driver positions to 300,000 active trips adds 75,000 per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Ride requests",
+          "value": 350
+        },
+        {
+          "label": "Rider pushes",
+          "value": 75000
+        },
+        {
+          "label": "Location writes",
+          "value": 250000
+        }
+      ],
+      "highlight": [
+        "Location writes"
+      ],
+      "caption": "One million drivers every 4 s send 250,000 location writes per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Ride requests",
+          "value": 350
+        },
+        {
+          "label": "Rider pushes",
+          "value": 75000
+        },
+        {
+          "label": "Location writes",
+          "value": 250000
+        },
+        {
+          "label": "Map reads",
+          "value": 400000
+        }
+      ],
+      "highlight": [
+        "Map reads"
+      ],
+      "caption": "Nearby-car map reads are the largest load at 400,000 per second."
+    }
+  ]
+}
+```
+
+Notice that the two biggest loads tolerate seconds of staleness, which is why they go to a log and a snapshot cache rather than the trips database.
 
 ### Deep dive 3: matching
 

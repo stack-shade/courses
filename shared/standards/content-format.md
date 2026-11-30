@@ -31,6 +31,7 @@ courses/system-design/
 - Cite primary sources (papers, RFCs, official docs, first-party engineering posts) in **Further reading**. Summarise; never copy.
 - Do not invent statistics, incidents or quotes. If a figure is illustrative, say so.
 - Diagrams use fenced ```` ```mermaid ```` blocks (`flowchart LR|TD`, `sequenceDiagram`, `stateDiagram-v2`). Keep each to ≤ 12 nodes, short labels, no styling directives, no HTML in labels. Quote labels containing punctuation: `A["API (v2)"]`.
+- Step-by-step visuals use fenced ```` ```anim ```` JSON blocks, specified in [animations.md](animations.md). Lessons need at least 2 in the article and 2 `anim` slides; case studies at least 1 of each.
 - Callouts use GitHub alert syntax only: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`.
 - Code blocks always declare a language. Code must be correct and runnable or clearly marked as pseudocode in its first comment line.
 - No raw HTML in Markdown.
@@ -91,6 +92,7 @@ Layouts:
 | `numbers` | `# Heading` then 2–4 bullets in the form `- **10,000 QPS** peak reads`. |
 | `compare` | `# Heading` then `## Left title` + 2–5 bullets, `## Right title` + 2–5 bullets. |
 | `diagram` | `# Heading` then one ```` ```mermaid ```` block (≤ 8 nodes) and optional one caption line. |
+| `anim` | `# Heading` then one ```` ```anim ```` block (see [animations.md](animations.md)). Presenter steps through its frames. |
 | `code` | `# Heading` then one fenced code block ≤ 14 lines. |
 | `quiz` | `# Question?` then 3–4 bullets; mark the correct one by ending it with ` (correct)`. |
 | `recap` | `# Recap` then 3–6 bullets. Last slide. |

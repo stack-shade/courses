@@ -150,6 +150,21 @@ flowchart TD
 
 The **blast radius** of a failure in one cell is the share of customers in that cell. With 20 equal cells, a cell-level fault hits about 5% of customers. Deployments roll out cell by cell, so a bad change is caught while it affects one cell. A cell also has a known maximum size, so you can load-test it at that size and know it works; growth means adding cells, not scaling one ever-larger system into territory nobody has tested.
 
+```anim
+{
+  "type": "bars",
+  "title": "Share of customers hit by one fault",
+  "unit": "% of customers",
+  "max": 100,
+  "frames": [
+    { "bars": [{ "label": "No cells", "value": 100 }], "highlight": ["No cells"], "caption": "A bad deploy in the shared payments service hits every customer." },
+    { "bars": [{ "label": "No cells", "value": 100 }, { "label": "20 equal cells", "value": 5 }], "highlight": ["20 equal cells"], "caption": "With 20 equal cells, a cell-level fault hits about 5% of customers." }
+  ]
+}
+```
+
+Notice that cells shrink the blast radius without making any single component more reliable.
+
 Design rules for cells:
 
 - **Choose a partition key** that keeps most requests inside one cell: customer, tenant or account. Requests that span cells (admin reports, cross-tenant search) need a separate path.
@@ -189,6 +204,34 @@ flowchart LR
 5. Move data ownership: the service becomes the source of truth, the monolith calls it.
 6. Delete the old code. The last step is the one teams skip, and it is where the payoff is.
 
+```anim
+{
+  "type": "graph",
+  "title": "Strangling out a search service",
+  "nodes": [
+    { "id": "c", "label": "Clients", "col": 0, "row": 1 },
+    { "id": "f", "label": "Routing facade", "col": 1, "row": 1 },
+    { "id": "m", "label": "Monolith", "col": 3, "row": 2 },
+    { "id": "s", "label": "Search service", "col": 3, "row": 0 }
+  ],
+  "edges": [
+    { "from": "c", "to": "f" },
+    { "from": "f", "to": "m", "label": "everything else" },
+    { "from": "f", "to": "s", "label": "/search" },
+    { "from": "m", "to": "s", "label": "events, then calls" }
+  ],
+  "frames": [
+    { "active": ["c", "f", "m"], "edges": [["c", "f"], ["f", "m"]], "muted": ["s"], "caption": "A facade sits in front of the monolith; all traffic still goes there." },
+    { "active": ["m", "s"], "edges": [["m", "s"]], "status": { "s": "building" }, "caption": "The new service is built and fed by change events from the monolith." },
+    { "active": ["c", "f", "m", "s"], "edges": [["c", "f"], ["f", "m"], ["f", "s"]], "status": { "s": "small share" }, "caption": "A small share of search traffic goes to the new service; results are compared." },
+    { "active": ["c", "f", "s"], "edges": [["c", "f"], ["f", "s"]], "status": { "s": "all search" }, "caption": "All search traffic moves once the results match." },
+    { "active": ["m", "s"], "edges": [["m", "s"]], "status": { "s": "owns data", "m": "code deleted" }, "caption": "The service owns the data, the monolith calls it, and the old code is deleted." }
+  ]
+}
+```
+
+Notice that traffic moves before data ownership does, and deleting the old code comes last.
+
 Data is the hard part. Avoid having the new service read the monolith's tables directly, because that turns the schema into a shared contract that neither side can change.
 
 ## Worked example
@@ -204,6 +247,25 @@ An online learning platform runs a monolith. 40 engineers in 6 teams. Peak 3,000
 **Step 4: extract where boundaries hurt most.** Discussion is owned by one team, changes weekly and had the outage. Extract it with a strangler facade. Playback no longer depends on it at runtime: course pages load discussion asynchronously and render without it if it is down.
 
 **Step 5: check the availability maths.** A course page now calls playback and, optionally, discussion. Playback stays on the critical path; discussion does not. If discussion is 99.5% available, the page's core availability is unaffected, because a failed discussion call shows "comments unavailable".
+
+```anim
+{
+  "type": "sequence",
+  "title": "A course page while discussion is down",
+  "participants": ["Browser", "Course page", "Playback", "Discussion"],
+  "messages": [
+    { "from": "Browser", "to": "Course page", "label": "GET course page", "caption": "A learner opens a course page." },
+    { "from": "Course page", "to": "Playback", "label": "load video", "caption": "Playback is on the critical path, so the page calls it first." },
+    { "from": "Playback", "to": "Course page", "label": "video ready", "caption": "Playback answers and the page can render." },
+    { "from": "Course page", "to": "Browser", "label": "page with video", "caption": "The page renders without waiting for discussion." },
+    { "from": "Browser", "to": "Discussion", "label": "load comments (async)", "caption": "Discussion loads asynchronously after the page." },
+    { "from": "Discussion", "to": "Browser", "label": "error: service down", "caption": "Discussion is down, so the call fails." },
+    { "from": "Browser", "to": "Browser", "label": "show comments unavailable", "caption": "The page shows a notice; course playback is unaffected." }
+  ]
+}
+```
+
+Notice that the discussion outage changes one panel of the page, not the page's availability.
 
 **Step 6: decide on cells later.** At 3,000 req/s and one region, cells are not justified yet. Revisit when the platform signs large institutional tenants whose outages carry contractual penalties; per-tenant cells would then cap blast radius.
 

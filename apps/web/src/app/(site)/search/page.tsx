@@ -19,7 +19,7 @@ export default function SearchPage() {
         <Heading level={1} type="display-2">
           Search
         </Heading>
-        <Text color="secondary">Full-text search across lessons, case studies, labs, projects and the glossary. Runs in your browser.</Text>
+        <Text color="secondary">Full-text search across every course: lessons, case studies, labs, projects and glossaries. Filter by course; it runs in your browser.</Text>
       </VStack>
       <Suspense>
         <SearchClient />

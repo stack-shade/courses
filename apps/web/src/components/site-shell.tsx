@@ -21,6 +21,7 @@ import { SITE } from "@/lib/site";
 export interface NavEntry {
   label: string;
   href: string;
+  hasGlossary?: boolean;
 }
 
 function isActive(pathname: string, href: string) {
@@ -36,7 +37,7 @@ function SiteFooter({ courses }: { courses: NavEntry[] }) {
       links: [
         { label: "All courses", href: "/" },
         { label: "Search", href: "/search/" },
-        ...courses.map((c) => ({ label: c.label + " glossary", href: c.href + "glossary/" })),
+        ...courses.filter((c) => c.hasGlossary).map((c) => ({ label: c.label + " glossary", href: c.href + "glossary/" })),
       ],
     },
     {
@@ -81,6 +82,8 @@ function SiteFooter({ courses }: { courses: NavEntry[] }) {
 export function SiteShell({ children, courses }: { children: React.ReactNode; courses: NavEntry[] }) {
   const pathname = usePathname() ?? "/";
   const { mode, toggle } = useColorMode();
+  // Five courses do not fit the bar: one "Courses" entry, plus the course you are in.
+  const current = courses.find((c) => isActive(pathname, c.href));
 
   return (
     <AppShell
@@ -98,9 +101,8 @@ export function SiteShell({ children, courses }: { children: React.ReactNode; co
           }
           centerContent={
             <>
-              {courses.map((c) => (
-                <TopNavItem key={c.href} label={c.label} href={c.href} isSelected={isActive(pathname, c.href)} />
-              ))}
+              <TopNavItem label="Courses" href="/#courses" isSelected={pathname === "/"} />
+              {current && <TopNavItem label={current.label} href={current.href} isSelected />}
               <TopNavItem label="StackShade" href={SITE.mainSite} />
             </>
           }

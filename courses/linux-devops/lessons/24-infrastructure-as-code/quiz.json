@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An engineer deletes the state file by accident but the cloud resources still exist. What does the next plan propose?",
+      "options": [
+        "No changes, because the code still matches the cloud",
+        "Destroying every resource in the account",
+        "Creating every resource again, because the tool no longer knows it manages the existing ones",
+        "Importing the existing resources automatically"
+      ],
+      "answer": 2,
+      "explanation": "State is how the tool maps code to real resources. Without it, every resource block looks new, so the plan proposes creating them, which fails on name clashes or makes duplicates. Recover from a versioned backend or import the resources."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A plan for a one-line change shows 'Plan: 1 to add, 0 to change, 1 to destroy.' What should you look for?",
+      "options": [
+        "An argument marked '# forces replacement', meaning the resource will be destroyed and recreated",
+        "A provider version mismatch",
+        "A stale state lock",
+        "A missing output block"
+      ],
+      "answer": 0,
+      "explanation": "One add plus one destroy for a single changed resource means replacement. Some arguments, such as a bucket's name, cannot change in place. For stateful resources this can lose data, so stop and choose a safer path."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two CI jobs run apply against the same remote state at the same time, and the backend supports locking. What happens?",
+      "options": [
+        "Both apply and the last write wins",
+        "One job holds the lock; the other fails to acquire it and must wait or retry",
+        "The tool merges both plans automatically",
+        "Both jobs fail immediately"
+      ],
+      "answer": 1,
+      "explanation": "Locking lets only one state-writing operation run at a time. The second gets 'Error acquiring the state lock' and, after retrying, plans against the updated state. Without a lock, the second write could discard the first one's record."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A nightly 'terraform plan -detailed-exitcode' on unchanged main returns exit code 2. What does that indicate?",
+      "options": [
+        "The plan command failed",
+        "The configuration has a syntax error",
+        "The state file is missing",
+        "The plan found changes, so managed resources drifted from the code"
+      ],
+      "answer": 3,
+      "explanation": "With -detailed-exitcode, 0 means no changes, 1 means error and 2 means the plan has changes. If the code did not change, the real infrastructure did: drift."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Someone created a firewall rule in the console. Nightly drift checks never reported it. Why?",
+      "options": [
+        "Drift checks only run on weekdays",
+        "The rule is not in state, and the tool only compares resources it manages",
+        "Firewall rules cannot be managed as code",
+        "The rule was created in a different provider version"
+      ],
+      "answer": 1,
+      "explanation": "A plan refreshes and compares resources recorded in state. A resource created entirely outside the tool is invisible to it. Use an import block to bring it under management, and separate scanning for risky unmanaged resources."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You move a bucket's resource block into a module. Without anything else, the plan shows a destroy and a create. What prevents that?",
+      "options": [
+        "Running apply twice",
+        "Deleting the state file first",
+        "A moved block from the old address to the new module address",
+        "Adding ignore_changes to the bucket"
+      ],
+      "answer": 2,
+      "explanation": "A moved block tells the tool that the resource at the old address is now at the new one, so it updates state instead of replacing the real bucket. ignore_changes affects attributes, not addresses."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why should the state file not be committed to Git?",
+      "options": [
+        "It may contain secrets in plain text, and Git gives no locking for concurrent changes",
+        "Git cannot store JSON files",
+        "The file changes too rarely to be worth versioning",
+        "Terraform refuses to read state from a Git checkout"
+      ],
+      "answer": 0,
+      "explanation": "State can hold sensitive values such as generated passwords, so committing it leaks them to everyone with repository access. Git also cannot stop two people applying at once. Use an encrypted, versioned remote backend with locking."
+    }
+  ]
+}

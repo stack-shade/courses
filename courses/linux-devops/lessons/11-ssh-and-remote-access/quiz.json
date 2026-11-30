@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "During SSH login, what does the client check the server's host key against, and why?",
+      "options": [
+        "authorized_keys on the server, to decide which user may log in",
+        "The certificate authority list in the browser, to validate a TLS chain",
+        "known_hosts on the client, to detect a machine in the middle posing as the server",
+        "Nothing; host keys only matter for SFTP"
+      ],
+      "answer": 2,
+      "explanation": "The client compares the presented host key with the one stored in known_hosts. A mismatch means a rebuilt server or an interception. authorized_keys is the server's list of user keys, which is the other direction."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your key works on one server but another server ignores it with no clear error. authorized_keys there is mode 664. What is the most likely cause?",
+      "options": [
+        "The file is group-writable, so StrictModes makes sshd ignore it",
+        "Ed25519 is not supported on that server",
+        "The key needs a passphrase to be accepted",
+        "MaxAuthTries is set too high"
+      ],
+      "answer": 0,
+      "explanation": "With StrictModes yes (the default), sshd refuses key files that other users could modify. Set ~/.ssh to 700 and authorized_keys to 600. The server log states the reason."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "You SSH to a shared jump host with ForwardAgent yes. What can someone with root on that host do while you are connected?",
+      "options": [
+        "Copy your private key file from the agent",
+        "Nothing, because the key never leaves your laptop",
+        "Read your passphrase from the socket",
+        "Use your forwarded agent socket to authenticate as you to other servers"
+      ],
+      "answer": 3,
+      "explanation": "The agent only returns signatures, so the key cannot be copied. But root can point SSH_AUTH_SOCK at your forwarded socket and request signatures, which is enough to log in as you elsewhere while the session lasts."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You run ssh -N -L 9000:10.0.0.20:443 ana@bastion. Which machine opens the TCP connection to 10.0.0.20:443?",
+      "options": [
+        "Your laptop",
+        "The bastion's SSH daemon",
+        "10.0.0.20 connects back to your laptop",
+        "No connection is made until you add -R"
+      ],
+      "answer": 1,
+      "explanation": "With -L, your laptop listens on port 9000 and sends the stream through SSH. The SSH server on the bastion opens the final connection, so the target only needs to be reachable from the bastion."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client keeps failing with 'Too many authentication failures' even though the right key is in the agent. What fixes it?",
+      "options": [
+        "Set IdentitiesOnly yes and the correct IdentityFile for that host",
+        "Raise MaxAuthTries on every server to 50",
+        "Turn on PasswordAuthentication as a fallback",
+        "Delete known_hosts"
+      ],
+      "answer": 0,
+      "explanation": "The client is offering every agent key in turn and hits the server's attempt limit first. IdentitiesOnly makes it offer only the configured key. Raising limits or enabling passwords weakens the server."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your drop-in sets PasswordAuthentication no, but sshd -T still shows yes. Another drop-in, 50-cloud-init.conf, sets it to yes. Your file is named zz-hardening.conf. Why?",
+      "options": [
+        "sshd uses the last value it reads, and zz sorts last",
+        "Drop-ins cannot set authentication options",
+        "sshd uses the first value it reads, and 50-cloud-init.conf sorts before zz-hardening.conf",
+        "sshd -T ignores Include files"
+      ],
+      "answer": 2,
+      "explanation": "For most keywords sshd keeps the first value obtained. Included files are read in sorted order, so the earlier file wins. Rename yours to sort first, such as 00-hardening.conf, or fix the other file."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You are about to disable password login on a server you reach over SSH. Which step order is safest?",
+      "options": [
+        "Edit the config, restart sshd, log out, log back in with your key",
+        "Confirm key login, edit the config, run sshd -t, reload, test a new login while the old session stays open",
+        "Edit the config, reboot the server, test from the provider console",
+        "Disable passwords first, then install your key with ssh-copy-id"
+      ],
+      "answer": 1,
+      "explanation": "Proving the key works first, validating with sshd -t and keeping the existing session open means any mistake can be reverted. ssh-copy-id needs password login, so disabling passwords first locks you out."
+    }
+  ]
+}

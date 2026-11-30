@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why is decode usually limited by memory bandwidth while prefill is limited by compute?",
+      "options": [
+        "Decode uses a different, larger model",
+        "Prefill reads the KV cache while decode does not",
+        "Decode does work for one new token per request per pass, so it does little maths per weight read; prefill processes the whole prompt per pass",
+        "Prefill runs on the CPU"
+      ],
+      "answer": 2,
+      "explanation": "Both read all the weights per pass. Prefill multiplies them against many prompt tokens, keeping the arithmetic units busy. Decode handles one token per request, so time goes to moving weights from memory."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A GPU has 58 GB free for KV cache. The model needs about 0.13 MB of KV per token. Each request uses 4,096 tokens. About how many requests fit at once?",
+      "options": ["About 14", "About 108", "About 440", "About 1,000"],
+      "answer": 1,
+      "explanation": "58 GB / 0.13 MB ≈ 440,000 tokens, and 440,000 / 4,096 ≈ 108 requests. 440 confuses thousands of tokens with requests."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does continuous batching change compared with static batching?",
+      "options": [
+        "It makes the scheduling decision at every step, so a finished request's slot is refilled immediately",
+        "It runs each request on its own GPU",
+        "It waits for a full batch before starting, so slots are never idle",
+        "It removes the need for a KV cache"
+      ],
+      "answer": 0,
+      "explanation": "Static batching holds a batch until its longest request finishes, leaving idle slots. Continuous (iteration-level) batching admits new requests at every step. Waiting for a full batch is the static behaviour."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Before paged KV memory, what was the main source of wasted KV cache memory?",
+      "options": [
+        "Storing weights in 16 bits",
+        "Grouped-query attention",
+        "Speculative draft models",
+        "Reserving a contiguous region per request sized for the maximum output length, plus fragmentation between regions"
+      ],
+      "answer": 3,
+      "explanation": "Systems reserved space for tokens that were never generated and left gaps between regions of different sizes. PagedAttention allocates small blocks on demand through a block table, so waste is at most one partial block per request."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which statement about speculative decoding with the standard acceptance rule is correct?",
+      "options": [
+        "It trades quality for speed by accepting the draft model's tokens unchecked",
+        "Its output follows the target model's distribution; the draft only changes how fast tokens arrive",
+        "It increases total throughput most at very large batch sizes",
+        "It replaces the KV cache"
+      ],
+      "answer": 1,
+      "explanation": "The target model verifies the draft's guesses in one pass and keeps only what its own distribution supports. The gain is lower per-user latency, mostly at small or moderate batch sizes, because at large batches the GPU is already busy."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A load test shows one replica meets your latency targets up to 8 requests per second. Peak load is 60 requests per second and you plan to run at 75% of goodput. How many replicas do you need?",
+      "options": ["8", "10", "12", "15"],
+      "answer": 1,
+      "explanation": "60 / (8 × 0.75) = 10. Using goodput without headroom gives 7.5, so 8, which breaks the target on any spike or GPU failure."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Raising the maximum batch size from 64 to 128 increases a replica's total throughput by about 23% and slows each user's tokens by about 40%. When is that change a good idea?",
+      "options": [
+        "Always, because throughput is what you pay for",
+        "Never, because latency always matters more",
+        "Only when using speculative decoding",
+        "When per-user speed at 128 still meets your time-per-token target, for example in offline batch jobs"
+      ],
+      "answer": 3,
+      "explanation": "Throughput and latency trade against each other. The right batch size is the largest one that still meets your latency target. Offline jobs with no user waiting can run larger batches."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why should a load balancer in front of LLM replicas route by queue depth or KV use rather than round-robin?",
+      "options": [
+        "Requests differ hugely in prompt and output length, so equal request counts do not mean equal work",
+        "Round-robin breaks streaming responses",
+        "Round-robin cannot use HTTPS",
+        "Replicas share one KV cache"
+      ],
+      "answer": 0,
+      "explanation": "One request may need 100 times the memory and time of another. Round-robin can pile long requests onto one replica while another idles. Load-aware routing balances the real work."
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You need to upgrade PostgreSQL from one major version to the next with only seconds of downtime. Which replication type can feed the new-version server while the old one keeps serving traffic?",
+      "options": [
+        "Physical streaming replication",
+        "Logical replication with a publication and subscription",
+        "Synchronous streaming replication with remote_apply",
+        "Neither; major upgrades always need a full dump and restore"
+      ],
+      "answer": 1,
+      "explanation": "Logical replication sends row changes, so the target can run a different major version. Physical streaming replication ships WAL page changes and requires the same major version, however it is configured."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A primary commits 3,000 transactions per second with asynchronous replication. Lag is 400 ms when the primary fails and you promote a replica. About how many committed transactions might be missing on the new primary?",
+      "options": ["About 1,200", "None, because they were committed", "About 7,500", "About 400"],
+      "answer": 0,
+      "explanation": "Roughly write rate times lag: 3,000 × 0.4 s = 1,200. 'Committed' with async replication means flushed on the primary only, so those transactions can be lost in a failover."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "synchronous_standby_names is 'FIRST 1 (s1)' and s1 crashes. What happens to new commits on the primary?",
+      "options": [
+        "They fall back to asynchronous automatically",
+        "They are rejected with an error",
+        "They wait until a synchronous standby confirms again",
+        "They succeed but are marked as unsafe"
+      ],
+      "answer": 2,
+      "explanation": "PostgreSQL does not silently downgrade to asynchronous. Commits wait. That is why you list more candidates than required, such as ANY 1 (s1, s2), or let an HA manager adjust the setting."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "With synchronous_commit = on and a synchronous standby, a user writes and then immediately reads from that standby. Can the read be stale?",
+      "options": [
+        "No, synchronous replication guarantees fresh reads everywhere",
+        "No, because the standby flushed the WAL",
+        "Only if the network is partitioned",
+        "Yes, because 'on' waits for the WAL flush, not the replay; remote_apply waits for replay"
+      ],
+      "answer": 3,
+      "explanation": "With 'on', the standby has stored the change durably but may not have applied it to its data yet. Queries see only replayed changes. remote_apply closes this gap at the cost of slower commits."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which approach gives read-your-writes while keeping most reads on replicas?",
+      "options": [
+        "Store the commit LSN in the session and read from a replica only if it has replayed past that LSN, otherwise use the primary",
+        "Send every read to a random replica",
+        "Make all replication synchronous with 'on'",
+        "Retry the read on the same replica until the value changes"
+      ],
+      "answer": 0,
+      "explanation": "The LSN check only falls back to the primary when the chosen replica is behind this user's last write. Random replicas give no guarantee, 'on' does not wait for replay, and retrying until a value changes cannot know what value to expect."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A network partition cuts the healthy primary off from the HA manager, which promotes a replica. What most directly prevents split brain?",
+      "options": [
+        "Longer health-check intervals",
+        "The old primary demotes itself when it cannot renew its quorum-backed leader lock, and it is fenced from clients",
+        "Running more read replicas",
+        "Using logical instead of physical replication"
+      ],
+      "answer": 1,
+      "explanation": "Only one side of a partition can hold a lock granted by a majority. A primary that cannot renew must stop writing, and fencing removes it even if it misbehaves. Longer intervals only slow failover."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A replica was decommissioned months ago but its replication slot was never dropped. What is the likely symptom?",
+      "options": [
+        "Replication lag on the other replicas grows",
+        "The primary refuses new connections immediately",
+        "The primary keeps all WAL after the slot's position, so its disk slowly fills",
+        "Nothing; unused slots expire after 24 hours"
+      ],
+      "answer": 2,
+      "explanation": "A slot pins WAL until its consumer reads it. With no consumer, retained WAL grows until the disk fills. Monitor retained WAL, drop abandoned slots, and consider max_slot_wal_keep_size."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "An engineer says: 'We have two synchronous replicas, so we don't need backups.' What is the strongest rebuttal?",
+      "options": [
+        "Replicas use too much disk to also hold backups",
+        "Synchronous replicas lag too much to be useful",
+        "Backups are faster to restore than a failover",
+        "A destructive change such as DROP TABLE or a bad UPDATE replicates to every replica; only a backup with point-in-time recovery can go back before it"
+      ],
+      "answer": 3,
+      "explanation": "Replicas protect against losing a machine, not against wrong writes. Restoring is slower than failover, which is why you want both."
+    }
+  ]
+}

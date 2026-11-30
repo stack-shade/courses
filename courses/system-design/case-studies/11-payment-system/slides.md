@@ -116,6 +116,138 @@ Every movement of money is an entry whose lines sum to zero. Here the provider o
 
 ---
 
+<!-- layout: anim -->
+# The $100 sale, entry by entry
+```anim
+{
+  "type": "table",
+  "title": "Posting a $100 sale to the ledger",
+  "columns": [
+    "entry",
+    "account",
+    "cents"
+  ],
+  "frames": [
+    {
+      "rows": [
+        [
+          "1 capture",
+          "provider_receivable",
+          "+10000"
+        ],
+        [
+          "1 capture",
+          "seller_payable",
+          "-9000"
+        ],
+        [
+          "1 capture",
+          "platform_revenue",
+          "-1000"
+        ]
+      ],
+      "caption": "Capture: the provider owes 10,000 cents; the seller and platform are credited. Sum is zero."
+    },
+    {
+      "rows": [
+        [
+          "1 capture",
+          "provider_receivable",
+          "+10000"
+        ],
+        [
+          "1 capture",
+          "seller_payable",
+          "-9000"
+        ],
+        [
+          "1 capture",
+          "platform_revenue",
+          "-1000"
+        ],
+        [
+          "2 settle",
+          "bank_cash",
+          "+9680"
+        ],
+        [
+          "2 settle",
+          "provider_fee_expense",
+          "+320"
+        ],
+        [
+          "2 settle",
+          "provider_receivable",
+          "-10000"
+        ]
+      ],
+      "highlight": [
+        [
+          5,
+          2
+        ]
+      ],
+      "caption": "Settlement: cash arrives net of a 320 cent fee. The receivable returns to zero."
+    },
+    {
+      "rows": [
+        [
+          "1 capture",
+          "provider_receivable",
+          "+10000"
+        ],
+        [
+          "1 capture",
+          "seller_payable",
+          "-9000"
+        ],
+        [
+          "1 capture",
+          "platform_revenue",
+          "-1000"
+        ],
+        [
+          "2 settle",
+          "bank_cash",
+          "+9680"
+        ],
+        [
+          "2 settle",
+          "provider_fee_expense",
+          "+320"
+        ],
+        [
+          "2 settle",
+          "provider_receivable",
+          "-10000"
+        ],
+        [
+          "3 payout",
+          "seller_payable",
+          "+9000"
+        ],
+        [
+          "3 payout",
+          "bank_cash",
+          "-9000"
+        ]
+      ],
+      "highlightRows": [
+        6,
+        7
+      ],
+      "caption": "Payout: the seller is paid 9,000 cents. Every entry sums to zero."
+    }
+  ]
+}
+```
+Three entries, eight lines, each entry sums to zero.
+
+???
+Watch the ledger fill in for one sale. Capture records what the provider owes us and what we owe the seller. Settlement turns the receivable into cash minus the provider fee, so the receivable goes back to zero. Payout clears what we owe the seller.
+
+---
+
 <!-- layout: bullets -->
 # Ledger rules
 - Append-only: fix mistakes with reversing entries

@@ -1,0 +1,161 @@
+{
+  "title": "Checkpoint 1: How LLMs behave",
+  "module": "foundations",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A model routes support tickets correctly 96% of the time on a held-out eval set. Which addition matters most before you let it route all tickets automatically?",
+      "options": [
+        "A longer system prompt",
+        "Validation against the allowed queue names, plus a defined path (retry, then human triage) for output that fails validation",
+        "A higher temperature for variety",
+        "Running the same ticket three times and keeping the longest answer"
+      ],
+      "answer": 1,
+      "explanation": "The model is one probabilistic part inside deterministic code. Validation catches format drift and injected labels, and a fallback means no ticket is lost. Prompt length and sampling tweaks do not remove the need to handle bad output."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In toy BPE training, the current pair counts are (s,t) 120, (t,a) 95 and (a,r) 95. What happens next?",
+      "options": [
+        "(t,a) and (a,r) are merged together because they tie",
+        "All pairs above 90 are merged at once",
+        "(s,t) is merged into one new symbol, then all pair counts are recomputed",
+        "Nothing; BPE stops when counts differ"
+      ],
+      "answer": 2,
+      "explanation": "Each BPE step merges exactly one pair, the most frequent, then recounts. Ties matter only when they are at the top, and are broken by a fixed rule."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A 24,000-token window must hold a 1,500-token system prompt, 2,500 tokens of tool definitions, a 500-token user message and a 3,000-token output reserve. How many tokens are left for history and retrieved passages?",
+      "options": ["16,500", "19,500", "21,000", "24,000"],
+      "answer": 0,
+      "explanation": "24,000 − 1,500 − 2,500 − 500 − 3,000 = 16,500. Forgetting the output reserve gives 19,500, which lets input crowd out the answer."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Your app serves English and Hindi users with the same prompts. Hindi requests cost noticeably more. What is the most likely reason?",
+      "options": [
+        "Providers charge a surcharge for non-English text",
+        "Hindi answers are always longer",
+        "Hindi disables sampling",
+        "The tokenizer splits Hindi text into more tokens for the same meaning, so both input and output counts rise"
+      ],
+      "answer": 3,
+      "explanation": "Tokenizers learn merges from their training data. Scripts and languages that were less common there get fewer merged pieces, so the same content needs more tokens. Measure per language."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Logits for two candidate tokens are 2.0 and 0.0; ignore all others. What happens to the probability of the first token when temperature drops from 1.0 to 0.5?",
+      "options": [
+        "It rises from about 0.88 to about 0.98",
+        "It falls from about 0.88 to about 0.50",
+        "It stays the same, because temperature only affects top-p",
+        "It becomes exactly 1.0"
+      ],
+      "answer": 0,
+      "explanation": "Dividing by 0.5 doubles the gap to 4. p = 1 / (1 + e^−2) ≈ 0.88 at T = 1 and 1 / (1 + e^−4) ≈ 0.98 at T = 0.5. Only T = 0 (greedy) makes it certain."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An extraction job saves records that sometimes end in the middle of a JSON object. What should the code have checked?",
+      "options": [
+        "The temperature setting",
+        "The tokenizer version",
+        "The stop reason, which would show the output hit the maximum token limit",
+        "The top-p setting"
+      ],
+      "answer": 2,
+      "explanation": "Truncated output almost always means generation stopped at max tokens. Check the stop reason on every call, size the limit to the longest good output, and treat a length stop as incomplete."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which feature is the best fit for a relatively high temperature?",
+      "options": [
+        "Pulling invoice numbers out of emails",
+        "Suggesting ten different headline ideas for an editor to choose from",
+        "Classifying reviews as positive or negative",
+        "Answering policy questions from retrieved documents"
+      ],
+      "answer": 1,
+      "explanation": "Variety helps when a person picks from several options. Tasks with one correct answer should run at or near temperature 0 and still be validated."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Your helper gets these errors. Which should it retry with backoff?",
+      "options": [
+        "401 Unauthorized",
+        "400 because the input exceeds the context window",
+        "404 for an unknown model ID",
+        "503 Service Unavailable"
+      ],
+      "answer": 3,
+      "explanation": "Server errors, rate limits (429) and network failures can succeed later. Auth errors, over-long inputs and bad model IDs fail the same way every time; fix the request instead."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Limits are 1,000 requests and 240,000 tokens per minute, counting input plus requested max output. Each request has 2,600 input tokens and max_tokens 400. What is the sustainable request rate?",
+      "options": ["80 per minute", "92 per minute", "600 per minute", "1,000 per minute"],
+      "answer": 0,
+      "explanation": "Each request counts 3,000 tokens, so 240,000 / 3,000 = 80 per minute, well below the request limit. Counting input only gives about 92 and would cause 429s."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "At hypothetical prices of $3 per million input and $15 per million output tokens, a feature sends 2,000 input and 300 output tokens per request, 10,000 times a day. What is the monthly cost over 30 days?",
+      "options": ["$1,800", "$3,150", "$4,500", "$1,350"],
+      "answer": 1,
+      "explanation": "Per request: 2,000 × $3 / 1M = $0.006 plus 300 × $15 / 1M = $0.0045, so $0.0105. Per month: $0.0105 × 10,000 × 30 = $3,150. Input alone gives $1,800; output alone gives $1,350."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A reply takes 9 s: 0.4 s to the first token and 8.6 s of decoding. Which change shortens total time the most?",
+      "options": [
+        "Prompt caching of the system prompt",
+        "Moving servers closer to the provider",
+        "Asking for replies half as long",
+        "Raising top-p"
+      ],
+      "answer": 2,
+      "explanation": "Decode dominates, and decode time scales with output tokens. Halving the output saves about 4.3 s. Caching and network changes only affect the 0.4 s before the first token."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "After a release, prompt-caching savings disappear. The only prompt change was adding the user's name to the first line of the system prompt. What is the fix?",
+      "options": [
+        "Move per-user content after the stable prefix so the prefix is identical on every call",
+        "Shorten the system prompt",
+        "Switch to a batch API",
+        "Raise max tokens"
+      ],
+      "answer": 0,
+      "explanation": "Prefix caching needs an exact match from the start of the prompt. Content that varies per user or per request belongs after the cached part."
+    }
+  ],
+  "designPrompt": {
+    "title": "An email reply assistant for a small online shop",
+    "prompt": "A shop receives 6,000 customer emails a day in English and Spanish. You are asked to add a feature that (1) labels each email with one of 8 intents and extracts the order number, and (2) drafts a reply that a support agent edits and sends. Agents want the draft on screen within 3 seconds of opening an email. The monthly model budget is $1,500. Each email averages 350 words, the shop's policy text is 1,800 tokens, and agents sometimes paste a customer's earlier thread of up to 3,000 tokens. Use hypothetical prices: a small model at $0.25 / $1.25 and a frontier model at $3.00 / $15.00 per million input / output tokens, with cached input at one tenth of the input price. Design the feature: the components, the model calls and their settings, how you validate and fall back, how you budget the context window, how you call the API reliably, and a cost and latency estimate with your assumptions.",
+    "rubric": [
+      "Separates the deterministic parts (prompt building, validation, fallback, logging) from the model calls, and treats model output as untrusted, including emails that contain instructions",
+      "Uses temperature at or near 0 for intent and order-number extraction, validates the label against the 8 allowed intents and checks that the order number appears in the email, with a retry and a human path on failure",
+      "Uses a moderate temperature and a sized max token limit for drafts, checks the stop reason, and never sends a draft without an agent's review",
+      "Estimates tokens with stated assumptions (for example about 1.3 tokens per English word, measured separately for Spanish) and budgets the window: policy, email, optional thread with a cap or trimming rule, and an output reserve",
+      "Orders the prompt with the stable policy text first so it can be cached, and explains what breaks the cache",
+      "Wraps all calls in one helper with timeouts, retries only for 429, 5xx and network errors with jittered backoff and a cap, streaming for drafts, and keys kept on the server",
+      "Computes cost per request and per month for each call type at the hypothetical prices, shows it fits the $1,500 budget (or what changes make it fit), and considers routing intent detection to the small model",
+      "Estimates latency as TTFT plus output tokens divided by an assumed output speed, shows the draft can start within 3 seconds with streaming, and names metrics to monitor (validation failures, cache hit rate, output length, cost per feature)"
+    ]
+  }
+}

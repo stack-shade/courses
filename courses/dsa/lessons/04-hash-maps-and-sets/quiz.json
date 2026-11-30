@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why can a list not be used as a dict key in Python?",
+      "options": [
+        "Lists are too large to hash quickly",
+        "Lists are mutable, so their hash could change after insertion and strand the entry in the wrong slot",
+        "Lists have no __eq__ method",
+        "Dicts only accept strings and integers as keys"
+      ],
+      "answer": 1,
+      "explanation": "A hashable object's hash must never change during its lifetime. Lists can change, so they are unhashable and raise TypeError. Tuples of hashable items work as keys."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A linear-probing table has 8 slots and uses key mod 8. It holds 12 in slot 4 and 20 in slot 5. Where does 28 go?",
+      "options": ["Slot 4, replacing 12", "Slot 3", "Slot 6", "Slot 0"],
+      "answer": 2,
+      "explanation": "28 mod 8 = 4, which is taken; the next slot, 5, is also taken; slot 6 is free. Linear probing moves forward one slot at a time and never overwrites a different key."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why do open-addressing hash tables resize well before they are full?",
+      "options": [
+        "Because hash functions stop working above half full",
+        "Because Python limits dicts to 2/3 of memory",
+        "Because a full table cannot store integers",
+        "Because probe counts rise steeply as the load factor approaches 1, so lookups slow down sharply"
+      ],
+      "answer": 3,
+      "explanation": "In the lesson's simulation, a failed lookup inspected about 2.5 slots at load 0.5 but about 47 at load 0.9. Resizing keeps the load factor low so lookups stay at a few probes."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A dict lookup is O(1) on average. When can it become O(n)?",
+      "options": [
+        "When many keys collide into the same probe sequence, from a poor hash or crafted keys",
+        "Whenever the dict has more than 1,000 keys",
+        "When keys are strings",
+        "During iteration"
+      ],
+      "answer": 0,
+      "explanation": "If many keys share a slot or cluster, a lookup must compare against all of them. Size alone does not cause this because the table resizes; Python salts string hashes to make crafted collisions hard."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In one-pass two-sum, why check for the complement before storing the current value?",
+      "options": [
+        "It makes the dict smaller",
+        "It is required for the O(n) bound",
+        "It stops an element pairing with itself, such as 10 + 10 when 10 appears once and the target is 20",
+        "It makes the answer indices sorted"
+      ],
+      "answer": 2,
+      "explanation": "If you stored first, looking up target − x could find x itself. Checking first means only earlier elements can match. The order does not change the complexity."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You must report all keys between 1,000 and 2,000 many times as data arrives. Which structure fits best?",
+      "options": [
+        "A set, scanned for each query",
+        "A sorted list with bisect, or a balanced search tree",
+        "A dict keyed by value",
+        "A Counter"
+      ],
+      "answer": 1,
+      "explanation": "Hash tables scatter keys, so range queries need a full scan. A sorted structure finds the range boundaries in O(log n) and returns the keys between them."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You group words into anagram families. Which key works?",
+      "options": [
+        "The word itself",
+        "The list of the word's letters, sorted",
+        "len(word)",
+        "A tuple of the word's letters, sorted"
+      ],
+      "answer": 3,
+      "explanation": "Anagrams share the same multiset of letters, so the sorted letters are a shared signature. It must be a tuple, not a list, to be hashable. Length alone would merge non-anagrams."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A chaining table has 500 buckets and 2,000 keys with a good hash. About how many keys does a failed lookup compare against?",
+      "options": ["About 4", "About 1", "About 2,000", "About 500"],
+      "answer": 0,
+      "explanation": "The load factor is 2,000 / 500 = 4, and a failed lookup scans one chain whose average length is the load factor. Chaining allows load factors above 1, unlike open addressing."
+    }
+  ]
+}

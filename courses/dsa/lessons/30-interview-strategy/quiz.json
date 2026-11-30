@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A problem says n ≤ 200,000. Your first idea is O(n²). What should you conclude?",
+      "options": [
+        "O(n²) is fine because Python is fast enough for 4 × 10¹⁰ steps",
+        "The intended solution is probably O(n log n) or O(n), so look for sorting, hashing, a heap or binary search",
+        "The intended solution must be exponential",
+        "Constraints are irrelevant in interviews"
+      ],
+      "answer": 1,
+      "explanation": "n² is 4 × 10¹⁰, thousands of seconds at roughly 10⁷ simple Python steps per second. Large n is a hint that the expected solution is near-linear."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why state a brute force before optimising, even if you already suspect the optimal approach?",
+      "options": [
+        "Interviewers require exactly two solutions",
+        "It is usually faster to code than to explain",
+        "It gives a correct fallback, a test oracle, and shows where the wasted work is",
+        "It makes the final complexity look better by comparison"
+      ],
+      "answer": 2,
+      "explanation": "The brute force is a correct baseline you can code if time runs out, a reference to test the fast version against, and the place where you spot repeated work to remove."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In the mock interview, which clarifying answer ruled out a sliding window?",
+      "options": [
+        "The list can be empty",
+        "A single day counts as a run",
+        "The list has up to 100,000 days",
+        "Daily changes can be negative"
+      ],
+      "answer": 3,
+      "explanation": "A sliding window needs the sum to grow as the window grows and shrink as it narrows. With negative values, extending a window can lower the sum, so the shrink rule fails. The size rules out O(n²), not the window."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In count_runs, why must the lookup of prefix - k happen before inserting the current prefix?",
+      "options": [
+        "Otherwise, when k = 0, the current prefix matches itself and an empty run is counted",
+        "Dictionary insertion invalidates earlier lookups",
+        "It makes the code O(n) instead of O(n²)",
+        "It does not matter; the order is a style choice"
+      ],
+      "answer": 0,
+      "explanation": "With k = 0 the code looks up the current prefix. If it was just inserted, it finds itself, which corresponds to a run of zero days. The [0, 0, 0] test case catches this bug."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which signal most strongly suggests a monotonic stack?",
+      "options": [
+        "Find the k largest values",
+        "For each element, find the next element to its right that is larger",
+        "Count ways to climb stairs",
+        "Find the shortest path in an unweighted grid"
+      ],
+      "answer": 1,
+      "explanation": "'Next greater' and 'previous smaller' are the classic monotonic-stack signals, solved in O(n). Top k suggests a heap, counting ways suggests DP, and unweighted shortest path suggests BFS."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You are 25 minutes into 35 with no better idea than an O(n²) brute force. What is the strongest move?",
+      "options": [
+        "Keep searching silently for the optimal idea until time runs out",
+        "Ask the interviewer for the answer",
+        "Start coding a half-formed optimisation and hope it works",
+        "Say so, code the brute force cleanly, test it, state its cost and outline what you would try next"
+      ],
+      "answer": 3,
+      "explanation": "A correct, tested solution with honest analysis shows understanding, coding and testing. Silence or a broken half-optimisation shows none of them. Asking for a hint is reasonable; asking for the answer is not a plan."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A problem asks whether 18 tasks can be split into two groups with equal total time. Which pattern fits, and why is a bitmask also acceptable?",
+      "options": [
+        "Subset-sum DP over half the total; 2¹⁸ ≈ 262,000 subsets is also small enough to enumerate",
+        "Dijkstra, because times are weights",
+        "Sliding window, because tasks are in a list",
+        "Greedy: always give the next task to the lighter group"
+      ],
+      "answer": 0,
+      "explanation": "Equal split is subset sum with target total / 2, a boolean knapsack in O(n·T). With n = 18, enumerating every mask is also cheap. Greedy balancing can fail, for example on 3, 3, 2, 2, 2."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You finish coding. What is the best next sentence?",
+      "options": [
+        "'I think this works.'",
+        "'Let me trace the given example, then try empty input, a single element and duplicates.'",
+        "'Could you check it for me?'",
+        "'This is optimal, so we are done.'"
+      ],
+      "answer": 1,
+      "explanation": "Testing your own code out loud, starting with the example and then edge cases from your clarification notes, is what a reviewer would do. Claiming it works without a trace invites the interviewer to find the bug."
+    }
+  ]
+}

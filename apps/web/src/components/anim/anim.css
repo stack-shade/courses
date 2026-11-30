@@ -1,0 +1,604 @@
+/*
+ * Animated figures (```anim blocks, shared/standards/animations.md).
+ * Plain CSS on Astryx tokens, so it follows the theme and colour mode. It is
+ * imported by globals.css and also read raw by scripts/anim.ts, which
+ * renders final frames to PNG for the .pptx export.
+ *
+ * Sizes are in em so the same markup scales inside a slide (cqw font size).
+ * Transitions only run under [data-motion] (hydrated, no reduced motion).
+ */
+@layer components {
+  .ss-anim {
+    --ss-a-fg: var(--color-text-primary);
+    --ss-a-muted: var(--color-text-secondary);
+    --ss-a-line: color-mix(in oklab, var(--color-text-secondary) 45%, var(--color-background-card));
+    --ss-a-bg: var(--color-background-card);
+    --ss-a-tint: color-mix(in oklab, var(--color-text-primary) 5%, var(--color-background-card));
+    --ss-a-hi: var(--color-info);
+    --ss-a-hi-bg: color-mix(in oklab, var(--color-info) 15%, var(--color-background-card));
+    --ss-a-ok: var(--color-success);
+    --ss-a-ok-bg: color-mix(in oklab, var(--color-success) 16%, var(--color-background-card));
+    --ss-a-dur: 380ms;
+    --ss-a-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    margin-inline: 0;
+    display: grid;
+    gap: var(--spacing-3);
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--ss-a-bg);
+    padding: var(--spacing-4);
+    color: var(--ss-a-fg);
+    font-family: var(--font-family-body);
+    line-height: 1.5;
+  }
+  .ss-anim :where(svg text) {
+    font-family: var(--font-family-body);
+    fill: var(--ss-a-fg);
+    font-size: 13px;
+  }
+
+  .ss-anim-head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+  .ss-anim-title {
+    font-weight: 600;
+    color: var(--ss-a-fg);
+  }
+  .ss-anim-count {
+    flex: none;
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--ss-a-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ss-anim-stage {
+    display: flex;
+    justify-content: safe center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-block: var(--spacing-2);
+    border-radius: var(--radius-inner);
+  }
+  .ss-anim-stage:focus-visible {
+    outline: 2px solid var(--color-border-emphasized);
+    outline-offset: 2px;
+  }
+  .ss-anim-caption {
+    margin: 0;
+    min-height: 3em;
+    color: var(--ss-a-fg);
+    text-wrap: pretty;
+  }
+  .ss-anim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+  .ss-anim:not([data-ready]) .ss-anim-controls {
+    visibility: hidden;
+  }
+  .ss-anim-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .ss-prose .ss-anim-dots > li + li {
+    margin: 0;
+  }
+  .ss-anim-dot {
+    display: grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.75em;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .ss-anim-dot::before {
+    content: "";
+    display: block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 999px;
+    background: var(--color-border-emphasized);
+    transition: width var(--ss-a-dur) var(--ss-a-ease), background-color var(--ss-a-dur);
+  }
+  .ss-anim-dot[data-done="true"]::before {
+    background: var(--ss-a-muted);
+  }
+  .ss-anim-dot[aria-current="step"]::before {
+    width: 1.2em;
+    background: var(--ss-a-hi);
+  }
+  .ss-anim-dot:focus-visible {
+    outline: 2px solid var(--color-border-emphasized);
+    border-radius: var(--radius-inner);
+  }
+  .ss-anim-figcaption {
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--ss-a-muted);
+  }
+  .ss-anim-steps {
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--ss-a-muted);
+  }
+  .ss-anim-steps > summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  .ss-anim-steps > ol {
+    margin: var(--spacing-2) 0 0;
+    padding-inline-start: var(--spacing-6);
+    list-style: decimal;
+  }
+  .ss-anim-steps li + li {
+    margin-block-start: var(--spacing-1);
+  }
+  .ss-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------------------ array */
+  .ss-anim-array {
+    --gap: 0.4em;
+    position: relative;
+    flex: none;
+    padding-block: 0.5em calc(var(--levels) * 1.45em + 0.4em);
+  }
+  .ss-anim-cells {
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ss-prose .ss-anim-cells > li + li {
+    margin: 0;
+  }
+  .ss-anim-cell {
+    display: grid;
+    justify-items: center;
+    gap: 0.25em;
+    width: var(--cell);
+  }
+  .ss-anim-cell-value {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 2.9em;
+    border: 1.5px solid var(--ss-a-line);
+    border-radius: var(--radius-inner);
+    background: var(--ss-a-bg);
+    color: var(--ss-a-fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .ss-anim-cell-index {
+    font-size: 0.72em;
+    color: var(--ss-a-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ss-anim-cell[data-state="highlight"] .ss-anim-cell-value {
+    border-color: var(--ss-a-hi);
+    background: var(--ss-a-hi-bg);
+    transform: translateY(-0.2em);
+  }
+  .ss-anim-cell[data-state="done"] .ss-anim-cell-value {
+    border-color: var(--ss-a-ok);
+    background: var(--ss-a-ok-bg);
+  }
+  .ss-anim-cell[data-state="muted"] {
+    opacity: 0.35;
+  }
+  .ss-anim-cell[data-absent="true"] {
+    opacity: 0;
+  }
+  .ss-anim-pointer {
+    position: absolute;
+    left: 0;
+    top: calc(0.5em + 2.9em + 0.25em + 1.15em);
+    width: var(--cell);
+    text-align: center;
+    white-space: nowrap;
+    font-size: 1em;
+    font-weight: 600;
+    line-height: 1.45em;
+    color: var(--ss-a-hi);
+    transform: translate(calc(var(--at) * (var(--cell) + var(--gap))), calc(var(--level) * 1.45em));
+  }
+  .ss-anim-pointer-name {
+    font-size: 0.8em;
+  }
+  .ss-anim-pointer[data-visible="false"] {
+    opacity: 0;
+  }
+  .ss-anim-pointer-arrow {
+    margin-inline-end: 0.2em;
+    font-size: 0.6em;
+  }
+
+  /* ------------------------------------------------------------ graph / sequence (SVG) */
+  .ss-anim-graph,
+  .ss-anim-seq {
+    flex: none;
+    width: 100%;
+    max-width: var(--w);
+    min-width: calc(var(--w) * 0.72);
+    height: auto;
+    overflow: visible;
+  }
+  .ss-anim-node .ss-anim-box {
+    fill: var(--ss-a-bg);
+    stroke: var(--ss-a-line);
+    stroke-width: 1.5;
+  }
+  .ss-anim-node text {
+    font-weight: 500;
+  }
+  .ss-anim-node[data-state="active"] .ss-anim-box {
+    fill: var(--ss-a-hi-bg);
+    stroke: var(--ss-a-hi);
+    stroke-width: 2.5;
+  }
+  .ss-anim-node[data-state="active"] > text {
+    font-weight: 600;
+  }
+  .ss-anim-node[data-state="muted"] {
+    opacity: 0.35;
+  }
+  .ss-anim-edge path {
+    fill: none;
+    stroke: var(--ss-a-line);
+    stroke-width: 1.75;
+  }
+  .ss-anim-head {
+    fill: var(--ss-a-line);
+  }
+  .ss-anim-head[data-active="true"] {
+    fill: var(--ss-a-hi);
+  }
+  .ss-anim-edge[data-active="true"] path {
+    stroke: var(--ss-a-hi);
+    stroke-width: 2.5;
+  }
+  .ss-anim .ss-anim-edge-label {
+    font-size: 12px;
+    fill: var(--ss-a-muted);
+    paint-order: stroke;
+    stroke: var(--ss-a-bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .ss-anim .ss-anim-edge[data-active="true"] .ss-anim-edge-label {
+    fill: var(--ss-a-fg);
+    font-weight: 600;
+  }
+  .ss-anim-travel {
+    fill: var(--ss-a-hi);
+    stroke: var(--ss-a-bg);
+    stroke-width: 2;
+  }
+  .ss-anim-badge rect {
+    fill: var(--ss-a-fg);
+    stroke: var(--ss-a-bg);
+    stroke-width: 2;
+  }
+  .ss-anim .ss-anim-badge text {
+    fill: var(--ss-a-bg);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .ss-anim-badge[data-visible="false"] {
+    opacity: 0;
+  }
+
+  .ss-anim-actor rect {
+    fill: var(--ss-a-tint);
+    stroke: var(--ss-a-line);
+    stroke-width: 1.5;
+  }
+  .ss-anim-actor text {
+    font-weight: 600;
+  }
+  .ss-anim-life {
+    stroke: var(--ss-a-line);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 5;
+  }
+  .ss-anim-msg-line {
+    fill: none;
+    stroke: var(--ss-a-muted);
+    stroke-width: 1.75;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .ss-anim-msg-head {
+    fill: var(--ss-a-muted);
+  }
+  .ss-anim .ss-anim-msg-label {
+    fill: var(--ss-a-muted);
+  }
+  .ss-anim-msg[data-state="current"] .ss-anim-msg-line {
+    stroke: var(--ss-a-hi);
+    stroke-width: 2.5;
+  }
+  .ss-anim-msg[data-state="current"] .ss-anim-msg-head {
+    fill: var(--ss-a-hi);
+  }
+  .ss-anim .ss-anim-msg[data-state="current"] .ss-anim-msg-label {
+    fill: var(--ss-a-fg);
+    font-weight: 600;
+  }
+  .ss-anim-msg[data-state="future"] .ss-anim-msg-line {
+    stroke-dashoffset: 1;
+  }
+  .ss-anim-msg[data-state="future"] :is(.ss-anim-msg-head, .ss-anim-msg-label) {
+    opacity: 0;
+  }
+
+  /* ------------------------------------------------------------ bars */
+  .ss-anim-bars {
+    display: grid;
+    gap: 0.55em;
+    width: 100%;
+    min-width: 17em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ss-prose .ss-anim-bars > li + li {
+    margin: 0;
+  }
+  .ss-anim-bar {
+    display: grid;
+    grid-template-columns: minmax(4.5em, 9em) 1fr minmax(4.5em, auto);
+    align-items: center;
+    gap: 0.75em;
+  }
+  .ss-anim-bar-label {
+    overflow: hidden;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875em;
+    color: var(--ss-a-muted);
+  }
+  .ss-anim-bar-track {
+    display: block;
+    height: 1.6em;
+    overflow: hidden;
+    border-radius: var(--radius-inner);
+    background: var(--ss-a-tint);
+  }
+  .ss-anim-bar-fill {
+    display: block;
+    width: var(--v);
+    height: 100%;
+    border-radius: var(--radius-inner);
+    background: var(--ss-a-muted);
+  }
+  .ss-anim-bar-value {
+    font-size: 0.875em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ss-anim-bar[data-state="highlight"] .ss-anim-bar-fill {
+    background: var(--ss-a-hi);
+  }
+  .ss-anim-bar[data-state="highlight"] .ss-anim-bar-label {
+    color: var(--ss-a-fg);
+    font-weight: 600;
+  }
+  .ss-anim-bar[data-state="absent"] .ss-anim-bar-label {
+    opacity: 0.35;
+  }
+
+  /* ------------------------------------------------------------ table */
+  .ss-anim-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .ss-anim-table table {
+    width: auto;
+    margin-inline: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ss-anim-table :is(th, td) {
+    min-width: 2.6em;
+    padding: 0.45em 0.8em;
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .ss-anim-table :is(th, td):first-child {
+    text-align: start;
+  }
+  .ss-anim-table th {
+    background: var(--ss-a-tint);
+    color: var(--ss-a-fg);
+    font-weight: 600;
+  }
+  .ss-anim-table td {
+    color: var(--ss-a-fg);
+  }
+  .ss-anim-table tr[data-highlight="true"] td {
+    background: color-mix(in oklab, var(--color-info) 7%, var(--color-background-card));
+  }
+  .ss-anim-table td[data-highlight="true"] {
+    background: var(--ss-a-hi-bg);
+    box-shadow: inset 0 0 0 2px var(--ss-a-hi);
+    font-weight: 700;
+  }
+  .ss-anim-table tr[data-absent="true"] {
+    opacity: 0;
+  }
+  .ss-anim-cellval {
+    display: inline-block;
+  }
+
+  /* ------------------------------------------------------------ terminal */
+  .ss-anim .ss-anim-term {
+    --term-bg: color-mix(in oklab, var(--color-text-primary) 92%, var(--color-background-card));
+    --term-fg: var(--color-background-card);
+    --term-prompt: var(--color-success-muted);
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 9em;
+    margin: 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--term-bg);
+    padding: 0.9em 1.1em;
+    color: var(--term-fg);
+    font-family: var(--font-family-code);
+    font-size: 0.84em;
+    line-height: 1.6;
+    white-space: pre;
+    text-align: start;
+  }
+  [data-theme="dark"] .ss-anim .ss-anim-term {
+    --term-bg: var(--color-background-body);
+    --term-fg: var(--color-text-primary);
+    --term-prompt: var(--color-text-success);
+  }
+  .ss-anim-line {
+    display: block;
+    width: max-content;
+    min-height: 1.6em;
+    color: color-mix(in oklab, var(--term-fg) 78%, var(--term-bg));
+  }
+  .ss-anim-line[data-cmd="true"] {
+    color: var(--term-fg);
+    font-weight: 600;
+  }
+  .ss-anim-prompt {
+    color: var(--term-prompt);
+  }
+
+  /* ------------------------------------------------------------ motion */
+  .ss-anim[data-motion] :is(.ss-anim-cell, .ss-anim-cell-value, .ss-anim-pointer, .ss-anim-node, .ss-anim-box, .ss-anim-edge path, .ss-anim-head, .ss-anim-edge-label, .ss-anim-badge, .ss-anim-bar-label, .ss-anim-bar-fill, .ss-anim-table td, .ss-anim-table tr) {
+    transition-property: transform, opacity, fill, stroke, stroke-width, background-color, border-color, color, width, box-shadow;
+    transition-duration: var(--ss-a-dur);
+    transition-timing-function: var(--ss-a-ease);
+  }
+  .ss-anim[data-motion] .ss-anim-bar-fill {
+    transition-duration: 650ms;
+  }
+  .ss-anim[data-motion] .ss-anim-msg-line {
+    transition: stroke-dashoffset 520ms ease-out, stroke 300ms, stroke-width 300ms;
+  }
+  .ss-anim[data-motion] :is(.ss-anim-msg-head, .ss-anim-msg-label) {
+    transition: opacity 220ms ease 380ms, fill 300ms;
+  }
+  .ss-anim[data-motion] .ss-anim-msg[data-state="future"] :is(.ss-anim-msg-head, .ss-anim-msg-label) {
+    transition-delay: 0ms;
+  }
+  .ss-anim[data-motion] .ss-anim-cellval {
+    animation: ss-anim-pop 360ms var(--ss-a-ease);
+  }
+  .ss-anim[data-motion] .ss-anim-line[data-new="type"] {
+    animation: ss-anim-type var(--dur) steps(var(--len), end) var(--delay) both;
+  }
+  .ss-anim[data-motion] .ss-anim-line[data-new="show"] {
+    animation: ss-anim-show var(--dur) ease-out var(--delay) both;
+  }
+
+  /* Slide variant: fills the slide body, scales with the slide (cqw). */
+  .ss-anim-slide {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: 1fr auto;
+    gap: 1.4cqw;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 2cqw;
+  }
+  .ss-anim-slide .ss-anim-stage {
+    min-height: 0;
+    overflow: hidden;
+    align-items: center;
+    padding: 0;
+  }
+  .ss-anim-slide :is(.ss-anim-graph, .ss-anim-seq) {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ss-anim-slide .ss-anim-caption {
+    min-height: 0;
+    font-size: 1.9cqw;
+    text-align: center;
+  }
+  .ss-anim-slide .ss-anim-bars {
+    max-width: 80%;
+  }
+  .ss-anim-slide .ss-anim-term {
+    font-size: 1.55cqw;
+  }
+  .ss-anim-slide .ss-anim-table table {
+    font-size: 1.7cqw;
+  }
+  .ss-anim-step-tag {
+    display: inline-block;
+    margin-inline-end: 0.4em;
+    border-radius: 999px;
+    background: var(--ss-a-tint);
+    padding: 0.05em 0.6em;
+    color: var(--ss-a-muted);
+    font-size: 0.8em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes ss-anim-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ss-anim-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ss-anim-show {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-anim *,
+  .ss-anim *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

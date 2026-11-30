@@ -120,6 +120,29 @@ These are session guarantees, cheaper than making every read globally fresh. The
 
 ---
 
+<!-- layout: anim -->
+# A position token in action
+
+```anim
+{
+  "type": "sequence",
+  "title": "Read-your-writes with a token",
+  "participants": ["User", "Leader", "Follower"],
+  "messages": [
+    { "from": "User", "to": "Leader", "label": "update address", "caption": "The user writes to the leader." },
+    { "from": "Leader", "to": "User", "label": "ok, LSN 9120", "caption": "The reply carries the commit position." },
+    { "from": "User", "to": "Follower", "label": "read, token 9120", "caption": "The read sends the token to a follower." },
+    { "from": "Follower", "to": "Follower", "label": "wait until replayed 9120", "caption": "The follower waits until it has replayed that far." },
+    { "from": "Follower", "to": "User", "label": "new address", "caption": "The user sees their own change." }
+  ]
+}
+```
+
+???
+The leader returns the commit position, LSN 9120, with the write. The client sends that token with its next read. A follower that has only replayed up to 9100 waits a moment until it passes 9120, then answers. The user always sees their own change, and the read still stays off the leader.
+
+---
+
 <!-- layout: bullets -->
 # Multi-leader replication
 - One leader per region: local, fast writes
@@ -160,6 +183,29 @@ The write succeeded on two of three replicas. The read asks two replicas, and be
 
 ???
 Choose W and R so their sum exceeds N, and so each survives the failures you plan for. But sloppy quorums, partially failed writes and last-write-wins conflicts mean quorum reads are usually latest, not guaranteed latest.
+
+---
+
+<!-- layout: anim -->
+# Quorums overlap
+
+```anim
+{
+  "type": "array",
+  "title": "N = 3, W = 2, R = 2",
+  "frames": [
+    { "values": ["v1", "v1", "v1"], "caption": "Three replicas hold v1." },
+    { "values": ["v2", "v2", "v1"], "highlight": [0, 1], "caption": "The write of v2 lands on two replicas: W = 2 is met." },
+    { "values": ["v2", "v2", "v1"], "pointers": { "read": 1, "read 2": 2 }, "highlight": [1, 2], "caption": "A read asks two replicas and gets v2 and v1." },
+    { "values": ["v2", "v2", "v2"], "done": [0, 1, 2], "caption": "It returns the newer v2 and repairs replica 3." }
+  ]
+}
+```
+
+W + R = 4 > N = 3, so every read meets the latest write.
+
+???
+Start with three replicas holding v1. A write of v2 is acknowledged once two replicas have it, even though the third missed it. A read asks two replicas, and because two plus two is more than three, at least one of them has v2. The coordinator returns v2 and writes it back to the stale replica, which is read repair.
 
 ---
 

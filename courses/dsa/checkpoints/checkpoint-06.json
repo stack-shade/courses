@@ -1,0 +1,174 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A recursive solution takes (index, remaining_budget) as arguments, with index up to 1,000 and budget up to 5,000, and does O(1) work per call apart from its recursive calls. Adding @cache makes it fast. Why, and what is the new time bound?",
+      "options": [
+        "The cache removes recursion entirely; O(1)",
+        "Many call paths reach the same (index, budget) pair, so each of about 5 million states is solved once; O(1,000 × 5,000)",
+        "The cache sorts the calls; O(n log n)",
+        "The cache limits recursion depth to 1,000; O(1,000)"
+      ],
+      "answer": 1,
+      "explanation": "Overlapping subproblems mean each distinct argument pair is computed once and then looked up. The bound is states × work per state = 1,000 × 5,000 × O(1). The cache does not remove recursion, so the depth limit still applies."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "For coins {1, 4, 5} and amount 8, what do greedy (largest coin first) and DP return for the fewest coins?",
+      "options": [
+        "Greedy 2, DP 2",
+        "Greedy 4, DP 3",
+        "Greedy 4, DP 2",
+        "Greedy 3, DP 2"
+      ],
+      "answer": 2,
+      "explanation": "Greedy takes 5, then 1, 1, 1: 4 coins. DP finds 4 + 4: 2 coins. This is why coin change with arbitrary denominations needs DP."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "For nums = [5, 2, 8, 6, 3, 6, 9, 7], what is the length of the longest strictly increasing subsequence?",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "4"
+      ],
+      "answer": 3,
+      "explanation": "Patience sorting gives tails [5] → [2] → [2, 8] → [2, 6] → [2, 3] → [2, 3, 6] → [2, 3, 6, 9] → [2, 3, 6, 7], so the length is 4, for example 2, 3, 6, 9."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What is the edit distance from 'cart' to 'chart', and what is the LCS length of the two words?",
+      "options": [
+        "Edit distance 1, LCS 4",
+        "Edit distance 2, LCS 3",
+        "Edit distance 1, LCS 5",
+        "Edit distance 2, LCS 4"
+      ],
+      "answer": 0,
+      "explanation": "Inserting 'h' after 'c' turns cart into chart: distance 1. All four letters of cart appear in order in chart, so the LCS is 'cart', length 4."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An LCS table for strings of lengths m and n is needed only for its final value. Which space bound is achievable?",
+      "options": [
+        "O(m·n), there is no way around it",
+        "O(1)",
+        "O(min(m, n)), by keeping two rows indexed by the shorter string",
+        "O(log(m·n))"
+      ],
+      "answer": 2,
+      "explanation": "Each row reads only the previous row and the cell to its left, so two rows suffice. Indexing rows by the shorter string makes them O(min(m, n)). The traceback is lost."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A one-row 0/1 knapsack loops capacity from small to large by mistake. Items are [(weight 2, value 3)] and capacity 6. What does it return, and what should it return?",
+      "options": [
+        "Returns 3; should return 9",
+        "Returns 9; should return 3",
+        "Returns 6; should return 3",
+        "Returns 3; should return 3"
+      ],
+      "answer": 1,
+      "explanation": "Looping upward, dp[2] = 3, then dp[4] reads the updated dp[2] and becomes 6, then dp[6] becomes 9: the item is used three times. With at most one copy the answer is 3."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A 3 × 3 grid has a rock in the centre. Moving only right or down, how many paths go from the top-left to the bottom-right?",
+      "options": [
+        "6",
+        "4",
+        "2",
+        "0"
+      ],
+      "answer": 2,
+      "explanation": "Without the rock there are C(4, 2) = 6 paths. Every path except the two that run along the edges (right, right, down, down and down, down, right, right) passes through the centre. The table gives row 1 as 1, 0, 1 and row 2 as 1, 1, 2."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which fill order is valid for interval DP where dp[i][j] reads dp[i][k] and dp[k+1][j] for i ≤ k < j?",
+      "options": [
+        "By increasing interval length j − i",
+        "Row by row with i increasing, j increasing",
+        "Diagonal by diagonal from the top-right corner",
+        "Any order, because the base cases are zero"
+      ],
+      "answer": 0,
+      "explanation": "Both halves are shorter than [i, j], so filling all shorter intervals first is safe. Row order with i increasing reads dp[k+1][j] from rows not yet filled."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "In Python, what is the value of -12 & 0xFF, and why?",
+      "options": [
+        "-12, because masks do not change negative numbers",
+        "12, because & takes the absolute value",
+        "It raises an error for negative operands",
+        "244, because Python treats -12 as infinite two's complement and the mask keeps the low 8 bits, 11110100"
+      ],
+      "answer": 3,
+      "explanation": "In 8-bit two's complement −12 is 256 − 12 = 244 = 0b11110100. Python's unbounded ints behave as if negative numbers had infinitely many leading 1s, so masking with 0xFF yields 244."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "You must return C(n, k) mod 1,000,000,007 for many queries with n up to 10⁶. Which plan is best?",
+      "options": [
+        "Compute math.comb(n, k) % MOD for each query",
+        "Precompute factorials and inverse factorials mod p once, using one pow(fact[N], p - 2, p), then answer each query with three multiplications",
+        "Use Pascal's triangle up to 10⁶ rows",
+        "Divide factorials with // after reducing them mod p"
+      ],
+      "answer": 1,
+      "explanation": "Precomputation is O(N + log p) and each query O(1). math.comb is exact but slow for huge n and many queries; Pascal's triangle would need about 5 × 10¹¹ cells; integer division does not survive reduction mod p."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Interview: values may be negative, n ≤ 10⁵, and you must count contiguous runs summing to k. Which approach and complexity?",
+      "options": [
+        "Sliding window, O(n) time, O(1) space",
+        "Sort then two pointers, O(n log n)",
+        "Prefix sums with a hash map of prefix counts, O(n) time, O(n) space",
+        "All pairs, O(n²) time"
+      ],
+      "answer": 2,
+      "explanation": "Negatives break the window's grow and shrink rule, sorting destroys contiguity, and n² is 10¹⁰. Counting earlier prefixes equal to prefix − k handles negatives in one pass."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "How many iterations does `while b: a, b = b, a % b` take for gcd(55, 34)?",
+      "options": [
+        "2",
+        "4",
+        "8",
+        "34"
+      ],
+      "answer": 2,
+      "explanation": "55 and 34 are consecutive Fibonacci numbers, the worst case for Euclid: (55, 34) → (34, 21) → (21, 13) → (13, 8) → (8, 5) → (5, 3) → (3, 2) → (2, 1) → (1, 0). That is 8 iterations, still O(log min(a, b))."
+    }
+  ],
+  "designPrompt": {
+    "title": "Load a courier van for the highest fees",
+    "prompt": "A courier van makes one trip. It has a weight limit of W kg (W up to 10,000) and S parcel slots (S up to 12). There are n parcels waiting (n up to 200), each with an integer weight in kg and a delivery fee. Each parcel is either loaded whole or left behind. Design an algorithm that chooses the parcels with the highest total fee without exceeding the weight limit or the slot count, and returns the list of parcels. Explain your state, transition, base cases, answer location and fill order; give time and space complexity with numbers; show how you reconstruct the chosen parcels; explain how you would shrink memory if only the total fee were needed and what that costs; describe how you would test it against a brute force; and discuss what changes if weights become arbitrary real numbers or W grows to 10⁹.",
+    "rubric": [
+      "Recognises a 0/1 knapsack with a second constraint and explains, with a counter-example or reasoning, why greedy by fee per kg is not correct for whole parcels",
+      "Defines a complete state such as best[i][c][s] = highest fee using the first i parcels with c kg and s slots left, and argues that nothing else about earlier choices affects the future",
+      "Gives the transition (skip parcel i, or take it if its weight fits and a slot is free, reading row i − 1), the base cases (no parcels gives 0) and the answer location best[n][W][S]",
+      "States a valid fill order, and if rows are rolled, loops capacity and slots downward so each parcel is used at most once",
+      "Computes cost with numbers, for example n × W × S = 200 × 10,001 × 13 ≈ 2.6 × 10⁷ cell updates and O(W × S) memory for the rolled version, and judges feasibility in Python",
+      "Explains reconstruction by walking back from the answer cell through the full table, or through a stored take/skip bit table, and why the rolled table alone cannot do it",
+      "Describes testing: a brute force over all subsets for n ≤ 15 compared on random inputs, plus edge cases such as no parcel fitting, S = 0, and ties",
+      "Notes that O(n·W·S) is pseudo-polynomial: with W = 10⁹ or real-valued weights the table is infeasible, and proposes alternatives such as DP over total fee (lightest weight per fee), meet-in-the-middle for small n, or an approximation scheme"
+    ]
+  }
+}

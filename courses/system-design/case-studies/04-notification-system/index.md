@@ -251,6 +251,241 @@ The flow, step by step:
 
 The **in-app** channel is special: the "provider" is our own inbox store. The worker writes the inbox row and, if the user is online, pushes a signal over an existing real-time connection.
 
+```anim
+{
+  "type": "graph",
+  "title": "One push notification, end to end",
+  "nodes": [
+    {
+      "id": "s",
+      "label": "Calling service",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "api",
+      "label": "Notification API",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "db",
+      "label": "Notifications DB",
+      "col": 1,
+      "row": 3
+    },
+    {
+      "id": "relay",
+      "label": "Outbox relay",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "log",
+      "label": "Intake log",
+      "col": 3,
+      "row": 3
+    },
+    {
+      "id": "orch",
+      "label": "Orchestrator",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "q",
+      "label": "push.normal queue",
+      "col": 4,
+      "row": 1
+    },
+    {
+      "id": "w",
+      "label": "Push worker",
+      "col": 5,
+      "row": 1
+    },
+    {
+      "id": "p",
+      "label": "Push provider",
+      "col": 5,
+      "row": 3
+    },
+    {
+      "id": "wh",
+      "label": "Webhook receiver",
+      "col": 4,
+      "row": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "s",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "1 transaction"
+    },
+    {
+      "from": "db",
+      "to": "relay"
+    },
+    {
+      "from": "relay",
+      "to": "log"
+    },
+    {
+      "from": "log",
+      "to": "orch"
+    },
+    {
+      "from": "orch",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "w"
+    },
+    {
+      "from": "w",
+      "to": "p"
+    },
+    {
+      "from": "p",
+      "to": "wh",
+      "label": "receipt"
+    },
+    {
+      "from": "wh",
+      "to": "db"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "s",
+        "api"
+      ],
+      "edges": [
+        [
+          "s",
+          "api"
+        ]
+      ],
+      "caption": "A service calls the API with an idempotency key."
+    },
+    {
+      "active": [
+        "api",
+        "db"
+      ],
+      "edges": [
+        [
+          "api",
+          "db"
+        ]
+      ],
+      "status": {
+        "api": "202"
+      },
+      "caption": "Notification and outbox rows commit together, and the API returns 202."
+    },
+    {
+      "active": [
+        "db",
+        "relay",
+        "log"
+      ],
+      "edges": [
+        [
+          "db",
+          "relay"
+        ],
+        [
+          "relay",
+          "log"
+        ]
+      ],
+      "caption": "The relay publishes the outbox row to the intake log, keyed by user_id."
+    },
+    {
+      "active": [
+        "log",
+        "orch"
+      ],
+      "edges": [
+        [
+          "log",
+          "orch"
+        ]
+      ],
+      "status": {
+        "orch": "prefs ok"
+      },
+      "caption": "The orchestrator applies preferences, caps and dedup, then renders the template."
+    },
+    {
+      "active": [
+        "orch",
+        "q"
+      ],
+      "edges": [
+        [
+          "orch",
+          "q"
+        ]
+      ],
+      "caption": "The push delivery joins its per channel, per priority queue."
+    },
+    {
+      "active": [
+        "q",
+        "w",
+        "p"
+      ],
+      "edges": [
+        [
+          "q",
+          "w"
+        ],
+        [
+          "w",
+          "p"
+        ]
+      ],
+      "status": {
+        "p": "sent"
+      },
+      "caption": "A push worker calls the provider with a timeout and retries."
+    },
+    {
+      "active": [
+        "p",
+        "wh",
+        "db"
+      ],
+      "edges": [
+        [
+          "p",
+          "wh"
+        ],
+        [
+          "wh",
+          "db"
+        ]
+      ],
+      "status": {
+        "db": "delivered"
+      },
+      "caption": "The provider receipt arrives by webhook and updates the delivery status."
+    }
+  ]
+}
+```
+
+Notice that the caller is done at step 2: everything after the commit is asynchronous, so a slow provider never slows the calling service.
+
 ## Deep dives
 
 ### Never drop, rarely duplicate
@@ -326,6 +561,87 @@ flowchart TD
 - Each recipient gets a deterministic idempotency key, `campaign_id + user_id`, so a replayed chunk does not double-send.
 - Campaign throughput is **throttled** to the target window (20 M in 30 minutes is about 11,100/s), not "as fast as possible", which protects providers and our own downstream services such as the web servers that receive the click-through traffic.
 - Campaign sends go through the **same orchestrator**, so preferences, caps and quiet hours apply. Campaigns are where a missed opt-out check causes legal trouble.
+
+```anim
+{
+  "type": "bars",
+  "title": "Peak push load against worker capacity",
+  "unit": "pushes/s",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "Normal peak",
+          "value": 20300
+        }
+      ],
+      "caption": "Normal peak push is about 20,300 per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Normal peak",
+          "value": 20300
+        },
+        {
+          "label": "Plus campaign",
+          "value": 31400
+        }
+      ],
+      "highlight": [
+        "Plus campaign"
+      ],
+      "caption": "A throttled campaign adds about 11,100 per second, for 31,400 in total."
+    },
+    {
+      "bars": [
+        {
+          "label": "Normal peak",
+          "value": 20300
+        },
+        {
+          "label": "Plus campaign",
+          "value": 31400
+        },
+        {
+          "label": "8 workers",
+          "value": 32000
+        }
+      ],
+      "highlight": [
+        "8 workers"
+      ],
+      "caption": "At 4,000 pushes per second each, 8 workers only just cover it."
+    },
+    {
+      "bars": [
+        {
+          "label": "Normal peak",
+          "value": 20300
+        },
+        {
+          "label": "Plus campaign",
+          "value": 31400
+        },
+        {
+          "label": "8 workers",
+          "value": 32000
+        },
+        {
+          "label": "12 workers",
+          "value": 48000
+        }
+      ],
+      "highlight": [
+        "12 workers"
+      ],
+      "caption": "Running 12 workers leaves headroom for retries and a lost zone."
+    }
+  ]
+}
+```
+
+Notice that throttling the campaign to its 30-minute window is what keeps the combined load inside a 12-worker fleet.
 
 ### Preferences, quiet hours, caps and dedup
 

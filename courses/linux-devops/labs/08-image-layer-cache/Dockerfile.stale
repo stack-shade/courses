@@ -1,0 +1,6 @@
+# The OS package step has no input files, so its cache key never changes.
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
+WORKDIR /app
+COPY app.py .
+CMD ["./app.py"]

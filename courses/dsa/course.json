@@ -1,0 +1,854 @@
+{
+  "$schemaVersion": 2,
+  "slug": "dsa",
+  "title": "Data Structures and Algorithms: Patterns for Interviews and Real Code",
+  "tagline": "Learn the patterns behind coding problems, see every algorithm move, and write solutions you can explain.",
+  "description": "A structured path from complexity and core structures through the common problem-solving patterns, trees, graphs and dynamic programming, with animated walkthroughs and runnable Python.",
+  "level": "Beginner to advanced",
+  "category": "Computer Science",
+  "status": "review",
+  "estimatedHours": 38,
+  "audience": [
+    "Students preparing for coding interviews",
+    "Self-taught developers filling in computer science fundamentals",
+    "Engineers who want to recognise the right structure for a real problem"
+  ],
+  "prerequisites": [
+    "Comfortable writing small programs in Python or another language",
+    "High-school algebra"
+  ],
+  "outcomes": [
+    "Analyse time and space complexity",
+    "Recognise the pattern behind a new problem",
+    "Implement core data structures from scratch",
+    "Solve tree, graph and dynamic programming problems",
+    "Explain and test a solution under interview conditions",
+    "Pick the right structure for real code"
+  ],
+  "modules": [
+    {
+      "slug": "foundations",
+      "number": 1,
+      "title": "Foundations",
+      "summary": "How to think about algorithms and the structures every solution uses.",
+      "lessons": [
+        "01-how-to-solve-problems",
+        "02-big-o-and-complexity",
+        "03-arrays-and-strings",
+        "04-hash-maps-and-sets",
+        "05-recursion"
+      ],
+      "checkpoint": "checkpoint-01"
+    },
+    {
+      "slug": "patterns",
+      "number": 2,
+      "title": "Core patterns",
+      "summary": "Patterns that turn quadratic brute force into linear or logarithmic solutions.",
+      "lessons": [
+        "06-two-pointers",
+        "07-sliding-window",
+        "08-prefix-sums",
+        "09-binary-search",
+        "10-sorting"
+      ],
+      "checkpoint": "checkpoint-02"
+    },
+    {
+      "slug": "linear-structures",
+      "number": 3,
+      "title": "Linear structures",
+      "summary": "Lists, stacks, queues, heaps and greedy choices.",
+      "lessons": [
+        "11-linked-lists",
+        "12-stacks-and-monotonic-stacks",
+        "13-queues-and-deques",
+        "14-heaps-and-priority-queues",
+        "15-intervals-and-greedy"
+      ],
+      "checkpoint": "checkpoint-03"
+    },
+    {
+      "slug": "trees",
+      "number": 4,
+      "title": "Trees",
+      "summary": "Binary trees, search trees, tries and range-query structures.",
+      "lessons": [
+        "16-binary-trees-and-traversals",
+        "17-binary-search-trees",
+        "18-tries",
+        "19-segment-trees-and-fenwick-trees",
+        "20-union-find"
+      ],
+      "checkpoint": "checkpoint-04"
+    },
+    {
+      "slug": "graphs",
+      "number": 5,
+      "title": "Graphs",
+      "summary": "Representations, traversals, ordering, shortest paths and search.",
+      "lessons": [
+        "21-graphs-bfs-and-dfs",
+        "22-topological-sort",
+        "23-shortest-paths",
+        "24-minimum-spanning-trees",
+        "25-backtracking"
+      ],
+      "checkpoint": "checkpoint-05"
+    },
+    {
+      "slug": "dynamic-programming",
+      "number": 6,
+      "title": "Dynamic programming and beyond",
+      "summary": "Turn exponential recursion into polynomial tables, plus bits, maths and interview strategy.",
+      "lessons": [
+        "26-dynamic-programming-fundamentals",
+        "27-dp-on-sequences-and-strings",
+        "28-dp-on-grids-knapsack-and-intervals",
+        "29-bit-manipulation-and-math",
+        "30-interview-strategy"
+      ],
+      "checkpoint": "checkpoint-06"
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-how-to-solve-problems",
+      "number": 1,
+      "module": "foundations",
+      "title": "How to solve algorithm problems",
+      "summary": "A repeatable method for any coding problem: understand it, work examples, write a brute force, optimise, code and test.",
+      "objectives": [
+        "Apply a repeatable problem-solving method",
+        "Start from a correct brute force",
+        "Test with edge cases before submitting"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-big-o-and-complexity",
+      "number": 2,
+      "module": "foundations",
+      "title": "Big-O and complexity",
+      "summary": "Count the work code does, describe its growth with Big-O, compare growth rates with real numbers, and reason about amortised cost and space.",
+      "objectives": [
+        "Derive the time and space complexity of code",
+        "Compare growth rates with real numbers",
+        "Explain amortised analysis"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-how-to-solve-problems"
+      ]
+    },
+    {
+      "slug": "03-arrays-and-strings",
+      "number": 3,
+      "module": "foundations",
+      "title": "Arrays and strings",
+      "summary": "How arrays sit in memory, how Python lists grow, why strings are immutable, and how to change arrays in place with pointers.",
+      "objectives": [
+        "Explain how dynamic arrays grow",
+        "Manipulate arrays and strings in place",
+        "Avoid hidden quadratic string building"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity"
+      ]
+    },
+    {
+      "slug": "04-hash-maps-and-sets",
+      "number": 4,
+      "module": "foundations",
+      "title": "Hash maps and sets",
+      "summary": "How hash tables turn keys into array slots, how chaining and open addressing handle collisions, why load factor drives resizing, and the counting, grouping and lookup patterns they enable.",
+      "objectives": [
+        "Explain how a hash table works",
+        "Use maps for counting, grouping and lookup",
+        "Know when hashing is the wrong tool"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "03-arrays-and-strings"
+      ]
+    },
+    {
+      "slug": "05-recursion",
+      "number": 5,
+      "module": "foundations",
+      "title": "Recursion",
+      "summary": "Write recursive functions with sound base cases, follow them on the call stack, read their cost from a recursion tree, and convert them to iteration when depth becomes a problem.",
+      "objectives": [
+        "Write correct recursive functions",
+        "Draw a recursion tree to find complexity",
+        "Convert recursion to iteration"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity"
+      ]
+    },
+    {
+      "slug": "06-two-pointers",
+      "number": 6,
+      "module": "patterns",
+      "title": "Two pointers",
+      "summary": "Opposite-end and same-direction pointers on sorted arrays, strings and linked structures, with a proof of why each move is safe.",
+      "objectives": [
+        "Recognise two-pointer problems",
+        "Prove why the pointers can move safely",
+        "Apply the pattern to pairs, partitions and dedupe"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity",
+        "03-arrays-and-strings"
+      ]
+    },
+    {
+      "slug": "07-sliding-window",
+      "number": 7,
+      "module": "patterns",
+      "title": "Sliding window",
+      "summary": "Fixed and variable windows over arrays and strings, kept valid by counts and an invariant, in linear time.",
+      "objectives": [
+        "Recognise sliding window problems",
+        "Maintain a window invariant",
+        "Solve longest and shortest subarray problems"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-hash-maps-and-sets",
+        "06-two-pointers"
+      ]
+    },
+    {
+      "slug": "08-prefix-sums",
+      "number": 8,
+      "module": "patterns",
+      "title": "Prefix sums and difference arrays",
+      "summary": "Answer range sums in O(1) after O(n) setup, count subarrays with a target sum using a hash map, and apply range updates with difference arrays.",
+      "objectives": [
+        "Build and query prefix sums",
+        "Count subarrays with a target sum",
+        "Apply range updates with difference arrays"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-hash-maps-and-sets",
+        "07-sliding-window"
+      ]
+    },
+    {
+      "slug": "09-binary-search",
+      "number": 9,
+      "module": "patterns",
+      "title": "Binary search",
+      "summary": "Invariant-based lower and upper bounds, first and last positions, rotated arrays and binary search on the answer.",
+      "objectives": [
+        "Write bug-free binary search with clear invariants",
+        "Find first and last positions",
+        "Binary search over an answer space"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity",
+        "06-two-pointers"
+      ]
+    },
+    {
+      "slug": "10-sorting",
+      "number": 10,
+      "module": "patterns",
+      "title": "Sorting",
+      "summary": "Merge sort, quicksort, heap sort and counting sort, stability, the Ω(n log n) lower bound, and sorting as the first step of a solution.",
+      "objectives": [
+        "Implement merge sort and quicksort",
+        "Compare sorts on time, space and stability",
+        "Use sorting to simplify problems"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-recursion",
+        "09-binary-search"
+      ]
+    },
+    {
+      "slug": "11-linked-lists",
+      "number": 11,
+      "module": "linear-structures",
+      "title": "Linked lists",
+      "summary": "Pointers, dummy heads, reversal, fast and slow pointers and cycle detection.",
+      "objectives": [
+        "Manipulate linked lists without losing nodes",
+        "Reverse and merge lists",
+        "Detect cycles with fast and slow pointers"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity",
+        "03-arrays-and-strings"
+      ]
+    },
+    {
+      "slug": "12-stacks-and-monotonic-stacks",
+      "number": 12,
+      "module": "linear-structures",
+      "title": "Stacks and monotonic stacks",
+      "summary": "Stack basics, matching brackets, expression evaluation and next-greater-element problems in linear time.",
+      "objectives": [
+        "Use stacks for nested structure",
+        "Apply a monotonic stack",
+        "Solve next greater element problems in linear time"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity",
+        "05-recursion"
+      ]
+    },
+    {
+      "slug": "13-queues-and-deques",
+      "number": 13,
+      "module": "linear-structures",
+      "title": "Queues, deques and monotonic queues",
+      "summary": "FIFO queues, circular buffers, deques and the monotonic deque behind sliding-window maximum.",
+      "objectives": [
+        "Implement a circular queue",
+        "Use deques for both-end operations",
+        "Solve sliding window maximum"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "07-sliding-window",
+        "12-stacks-and-monotonic-stacks"
+      ]
+    },
+    {
+      "slug": "14-heaps-and-priority-queues",
+      "number": 14,
+      "module": "linear-structures",
+      "title": "Heaps and priority queues",
+      "summary": "Binary heaps stored in arrays, sift up and sift down, O(n) heapify, top-k problems and merging sorted streams.",
+      "objectives": [
+        "Implement push and pop on a binary heap",
+        "Solve top-k problems",
+        "Merge k sorted lists"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-sorting",
+        "13-queues-and-deques"
+      ]
+    },
+    {
+      "slug": "15-intervals-and-greedy",
+      "number": 15,
+      "module": "linear-structures",
+      "title": "Intervals and greedy algorithms",
+      "summary": "Sorting intervals, merging and inserting, scheduling by earliest finish, counting rooms with a heap, and proving a greedy choice with an exchange argument.",
+      "objectives": [
+        "Merge and insert intervals",
+        "Solve scheduling problems greedily",
+        "Argue when greedy is correct"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "10-sorting",
+        "14-heaps-and-priority-queues"
+      ]
+    },
+    {
+      "slug": "16-binary-trees-and-traversals",
+      "number": 16,
+      "module": "trees",
+      "title": "Binary trees and traversals",
+      "summary": "Depth-first orders, level order, recursion on trees and the properties you compute with them.",
+      "objectives": [
+        "Traverse a binary tree in pre-order, in-order, post-order and level order",
+        "Solve tree problems with a recursive function that combines answers from both children",
+        "Use level-order traversal for per-level questions"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-recursion",
+        "13-queues-and-deques"
+      ]
+    },
+    {
+      "slug": "17-binary-search-trees",
+      "number": 17,
+      "module": "trees",
+      "title": "Binary search trees",
+      "summary": "Search, insert, delete and validation on binary search trees, and why balance decides their cost.",
+      "objectives": [
+        "Implement BST search, insert and all three delete cases",
+        "Validate a BST with range bounds",
+        "Explain how AVL and red-black trees bound the height, and what that does to cost"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "09-binary-search",
+        "16-binary-trees-and-traversals"
+      ]
+    },
+    {
+      "slug": "18-tries",
+      "number": 18,
+      "module": "trees",
+      "title": "Tries",
+      "summary": "Prefix trees for autocomplete, word search and prefix counting, and when a hash set is the better tool.",
+      "objectives": [
+        "Implement a trie with insert, search and prefix queries",
+        "Solve prefix, autocomplete and wildcard word search problems",
+        "Weigh tries against hash sets and sorted lists on time and memory"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "04-hash-maps-and-sets",
+        "16-binary-trees-and-traversals"
+      ]
+    },
+    {
+      "slug": "19-segment-trees-and-fenwick-trees",
+      "number": 19,
+      "module": "trees",
+      "title": "Segment trees and Fenwick trees",
+      "summary": "Range queries with point updates in logarithmic time, and how to choose between segment trees, Fenwick trees and prefix sums.",
+      "objectives": [
+        "Build a segment tree and answer range queries with point updates",
+        "Build a Fenwick tree and explain its index jumps",
+        "Choose between prefix sums, a Fenwick tree and a segment tree"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "08-prefix-sums",
+        "16-binary-trees-and-traversals"
+      ]
+    },
+    {
+      "slug": "20-union-find",
+      "number": 20,
+      "module": "trees",
+      "title": "Union-find",
+      "summary": "Disjoint sets with path compression and union by rank for connectivity and cycle problems in near-constant amortised time.",
+      "objectives": [
+        "Implement union-find with union by rank and path compression",
+        "Solve connectivity and component-counting problems",
+        "Detect cycles in undirected graphs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "16-binary-trees-and-traversals"
+      ]
+    },
+    {
+      "slug": "21-graphs-bfs-and-dfs",
+      "number": 21,
+      "module": "graphs",
+      "title": "Graphs, BFS and DFS",
+      "summary": "Store a graph as an adjacency list, explore it layer by layer with BFS or branch by branch with DFS, and treat grids as graphs.",
+      "objectives": [
+        "Represent graphs in code with adjacency lists, matrices and edge lists",
+        "Traverse with BFS and DFS and state their O(V + E) cost",
+        "Solve grid, shortest-hop and connected component problems"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-recursion",
+        "13-queues-and-deques"
+      ]
+    },
+    {
+      "slug": "22-topological-sort",
+      "number": 22,
+      "module": "graphs",
+      "title": "Topological sort",
+      "summary": "Order tasks so every dependency comes first, with Kahn's algorithm or DFS finish times, and detect the cycles that make ordering impossible.",
+      "objectives": [
+        "Order tasks with topological sort using Kahn's algorithm and DFS",
+        "Detect cycles in directed graphs and report one",
+        "Model dependencies as graphs and compute critical paths over a DAG"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "21-graphs-bfs-and-dfs"
+      ]
+    },
+    {
+      "slug": "23-shortest-paths",
+      "number": 23,
+      "module": "graphs",
+      "title": "Shortest paths",
+      "summary": "Pick the right shortest path algorithm for the edge weights you have: BFS, 0-1 BFS, Dijkstra with a heap, or Bellman-Ford with negative-cycle detection.",
+      "objectives": [
+        "Choose the right shortest path algorithm from the edge weights",
+        "Implement Dijkstra with heapq and lazy deletion in O((V + E) log V)",
+        "Handle negative weights and detect negative cycles with Bellman-Ford"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "21-graphs-bfs-and-dfs",
+        "14-heaps-and-priority-queues"
+      ]
+    },
+    {
+      "slug": "24-minimum-spanning-trees",
+      "number": 24,
+      "module": "graphs",
+      "title": "Minimum spanning trees",
+      "summary": "Connect every node at the lowest total cost with Kruskal's or Prim's algorithm, and see why the cut property makes greedy choices safe.",
+      "objectives": [
+        "Implement Kruskal with union-find and Prim with a heap",
+        "Explain the cut property and use it to argue correctness",
+        "Apply spanning trees to network design and clustering problems"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "20-union-find",
+        "14-heaps-and-priority-queues",
+        "23-shortest-paths"
+      ]
+    },
+    {
+      "slug": "25-backtracking",
+      "number": 25,
+      "module": "graphs",
+      "title": "Backtracking",
+      "summary": "Choose, explore, undo: generate subsets, permutations and combinations, and prune whole branches of the search tree, as in N-Queens.",
+      "objectives": [
+        "Write backtracking with a clean choose, explore, undo structure",
+        "Generate subsets (2^n), permutations (n!) and combinations (n choose k)",
+        "Prune the search space with constraints and bounds"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-recursion",
+        "21-graphs-bfs-and-dfs"
+      ]
+    },
+    {
+      "slug": "26-dynamic-programming-fundamentals",
+      "number": 26,
+      "module": "dynamic-programming",
+      "title": "Dynamic programming fundamentals",
+      "summary": "Spot overlapping subproblems, define a state and a transition, then solve it top-down with a cache or bottom-up with a table.",
+      "objectives": [
+        "Recognise dynamic programming problems",
+        "Define states, transitions, base cases and where the answer lives",
+        "Convert memoization to tabulation and shrink the table"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "05-recursion",
+        "25-backtracking"
+      ]
+    },
+    {
+      "slug": "27-dp-on-sequences-and-strings",
+      "number": 27,
+      "module": "dynamic-programming",
+      "title": "DP on sequences and strings",
+      "summary": "Longest increasing subsequence in O(n²) and O(n log n), longest common subsequence and edit distance, with the tables that rebuild each answer.",
+      "objectives": [
+        "Solve subsequence problems with prefix states",
+        "Compute edit distance with the Wagner–Fischer table",
+        "Reconstruct the answer from the table"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "26-dynamic-programming-fundamentals",
+        "09-binary-search"
+      ]
+    },
+    {
+      "slug": "28-dp-on-grids-knapsack-and-intervals",
+      "number": 28,
+      "module": "dynamic-programming",
+      "title": "DP on grids, knapsack and intervals",
+      "summary": "Count and price paths on grids, pack a 0/1 or unbounded knapsack, split ranges with interval DP, and shrink each table to one row.",
+      "objectives": [
+        "Solve grid and knapsack problems",
+        "Optimise DP space with rolling rows and the right loop direction",
+        "Recognise interval DP and fill it by length"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "26-dynamic-programming-fundamentals",
+        "27-dp-on-sequences-and-strings"
+      ]
+    },
+    {
+      "slug": "29-bit-manipulation-and-math",
+      "number": 29,
+      "module": "dynamic-programming",
+      "title": "Bit manipulation and maths",
+      "summary": "Two's complement and Python's unbounded ints, x & (x - 1), bitmask subsets, modular arithmetic with pow(a, b, m), the sieve of Eratosthenes and Euclid's gcd.",
+      "objectives": [
+        "Use bitwise operations and masks, including two's complement in Python",
+        "Apply modular arithmetic and fast exponentiation",
+        "Compute primes with a sieve and gcd with Euclid's algorithm"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "02-big-o-and-complexity",
+        "26-dynamic-programming-fundamentals"
+      ]
+    },
+    {
+      "slug": "30-interview-strategy",
+      "number": 30,
+      "module": "dynamic-programming",
+      "title": "Interview strategy",
+      "summary": "Run a coding interview from clarification to testing, map a problem to a pattern from its constraints, and recover when stuck, with a full mock interview and a course-wide cheat sheet.",
+      "objectives": [
+        "Run a coding interview from clarification to testing",
+        "Map a problem to a pattern quickly using constraints and signal words",
+        "Recover when stuck without going silent"
+      ],
+      "estimatedMinutes": 35,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": [
+        "01-how-to-solve-problems",
+        "26-dynamic-programming-fundamentals"
+      ]
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "01-lru-cache",
+      "title": "Design an LRU cache",
+      "level": "beginner",
+      "afterLesson": 11,
+      "status": "review",
+      "summary": "Build a bounded cache with constant-time get and put from a hash map and a doubly linked list with sentinels, compare it with OrderedDict, then make it safe for many threads.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "02-autocomplete-engine",
+      "title": "Design an autocomplete engine",
+      "level": "intermediate",
+      "afterLesson": 18,
+      "status": "review",
+      "summary": "Suggest the most popular completions on every keystroke with a trie that caches the top-k terms per node, work out what that cache costs in memory, and keep rankings fresh as popularity changes.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "03-real-time-leaderboard",
+      "title": "Design a real-time leaderboard",
+      "level": "intermediate",
+      "afterLesson": 19,
+      "status": "review",
+      "summary": "Answer 'what is my rank?' and 'who is in the top 10?' over millions of changing scores, with a Fenwick tree over score buckets for ranks, a heap for the top k, and a clear comparison with balanced trees and skip lists.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "04-build-dependency-resolver",
+      "title": "Design a build dependency resolver",
+      "level": "intermediate",
+      "afterLesson": 22,
+      "status": "review",
+      "summary": "Order and parallelise build tasks with topological sort, report cycles with the exact path, and rebuild only what changed using content hashes.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "05-route-planner",
+      "title": "Design a route planner",
+      "level": "advanced",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Find fast routes on a road graph with Dijkstra, A* with an admissible heuristic, bidirectional search and landmark precomputation, and explain why each stays correct.",
+      "estimatedMinutes": 45
+    },
+    {
+      "slug": "06-text-diff-tool",
+      "title": "Design a text diff tool",
+      "level": "advanced",
+      "afterLesson": 27,
+      "status": "review",
+      "summary": "Show the changes between two files with the longest common subsequence table, Myers' O(ND) algorithm and the unified diff format, and compare the result with Python's difflib.",
+      "estimatedMinutes": 45
+    }
+  ],
+  "labs": [
+    {
+      "slug": "01-measuring-complexity",
+      "title": "Measuring complexity",
+      "afterLesson": 2,
+      "status": "review",
+      "summary": "Time functions of different complexity on growing inputs and match the curves to their Big-O.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "02-two-pointers-and-windows",
+      "title": "Two pointers and sliding windows",
+      "afterLesson": 7,
+      "status": "review",
+      "summary": "Solve pair, partition and window problems, and compare each with its brute force on large inputs.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "03-binary-search-variants",
+      "title": "Binary search variants",
+      "afterLesson": 9,
+      "status": "review",
+      "summary": "Implement lower bound, upper bound and search on the answer, and fuzz them against a linear scan.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "04-sorting-race",
+      "title": "Sorting race",
+      "afterLesson": 10,
+      "status": "review",
+      "summary": "Implement five sorts, count comparisons and swaps, and race them on random, sorted and reversed data.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "05-heap-from-scratch",
+      "title": "A heap from scratch",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Build a binary heap, verify it against heapq and use it for top-k and k-way merge.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "06-bst-and-balance",
+      "title": "Binary search trees and balance",
+      "afterLesson": 17,
+      "status": "review",
+      "summary": "Insert sorted and random keys into a BST, measure height, then compare with a balanced tree.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "07-union-find",
+      "title": "Union-find",
+      "afterLesson": 20,
+      "status": "review",
+      "summary": "Implement union-find with and without optimisations and measure the difference on large graphs.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "08-graph-search",
+      "title": "Graph search on a grid",
+      "afterLesson": 21,
+      "status": "review",
+      "summary": "Run BFS and DFS on a text maze, print the explored cells and compare paths and visit counts.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "09-dijkstra-and-a-star",
+      "title": "Dijkstra and A*",
+      "afterLesson": 23,
+      "status": "review",
+      "summary": "Find shortest paths on a weighted grid with Dijkstra and A*, and count how many nodes each one explores.",
+      "estimatedMinutes": 30
+    },
+    {
+      "slug": "10-dp-table-builder",
+      "title": "Dynamic programming tables",
+      "afterLesson": 27,
+      "status": "review",
+      "summary": "Fill and print the tables for LCS, edit distance and knapsack, and reconstruct each answer.",
+      "estimatedMinutes": 30
+    }
+  ],
+  "projects": [
+    {
+      "slug": "collections-library",
+      "title": "Build a collections library",
+      "level": "foundation",
+      "afterLesson": 14,
+      "status": "review",
+      "summary": "Implement a dynamic array, hash map, linked list, stack, queue and heap from scratch, prove each one matches a reference implementation with randomised tests, and check every complexity claim with measurements.",
+      "estimatedHours": 12
+    },
+    {
+      "slug": "text-search-engine",
+      "title": "Build a text search engine",
+      "level": "intermediate",
+      "afterLesson": 19,
+      "status": "review",
+      "summary": "Index a document collection with an inverted index and a trie, answer boolean, ranked and prefix queries, prove every answer matches a brute-force scan, and show how query cost grows with corpus size.",
+      "estimatedHours": 14
+    },
+    {
+      "slug": "route-planning-service",
+      "title": "Build a route planning service",
+      "level": "advanced",
+      "afterLesson": 24,
+      "status": "review",
+      "summary": "Load a real road graph, answer shortest-path queries with Dijkstra, A* and bidirectional search behind a small API, prove every route is optimal against a reference, and measure how much work each algorithm does.",
+      "estimatedHours": 16
+    },
+    {
+      "slug": "algorithm-visualizer",
+      "title": "Build an algorithm visualizer",
+      "level": "capstone",
+      "afterLesson": 30,
+      "status": "review",
+      "summary": "Build a tool that animates sorting, searching, graph and dynamic programming algorithms from their real execution, with tests that prove every frame sequence matches what the algorithm actually did.",
+      "estimatedHours": 20
+    }
+  ]
+}

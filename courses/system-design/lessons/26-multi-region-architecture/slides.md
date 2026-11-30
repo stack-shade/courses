@@ -95,6 +95,31 @@ If a region fails, the survivors absorb its load. With N regions, each can run a
 
 ---
 
+<!-- layout: anim -->
+# Why 70% each is not safe with two regions
+
+```anim
+{
+  "type": "bars",
+  "title": "Losing one of two regions",
+  "unit": "% of capacity",
+  "max": 140,
+  "frames": [
+    { "bars": [{ "label": "Region A", "value": 70 }, { "label": "Region B", "value": 70 }], "caption": "Two regions each run at 70% at peak." },
+    { "bars": [{ "label": "Region A", "value": 140 }, { "label": "Region B", "value": 0 }], "highlight": ["Region A"], "caption": "Region B fails; the survivor needs 140%." },
+    { "bars": [{ "label": "Region A", "value": 50 }, { "label": "Region B", "value": 50 }], "caption": "Cap each region at 50%." },
+    { "bars": [{ "label": "Region A", "value": 100 }, { "label": "Region B", "value": 0 }], "highlight": ["Region A"], "caption": "The survivor now lands at exactly 100%." }
+  ]
+}
+```
+
+The survivor carries the sum of both peaks.
+
+???
+Start with two regions at seventy percent each, which looks comfortable. When region B fails, all of its load lands on region A, which now needs one hundred and forty percent and falls over too. Capping each region at fifty percent means the survivor lands at exactly one hundred percent. The cap has to exist before the failure, not during it.
+
+---
+
 <!-- layout: section -->
 # Where data lives
 Classify first, then choose replication per class
@@ -172,6 +197,40 @@ DNS routing works but clients cache answers, sometimes beyond the TTL, so failov
 
 ???
 A region that answers health checks but cannot write is not healthy, so probe real flows. Split brain is the big danger: two primaries writing. Fencing gives the new primary a higher epoch and storage rejects the old one. And failing back needs explicit reconciliation of unreplicated writes.
+
+---
+
+<!-- layout: anim -->
+# Failure drill: losing North America
+
+```anim
+{
+  "type": "graph",
+  "title": "NA region fails",
+  "nodes": [
+    { "id": "lb", "label": "Anycast edge", "col": 0, "row": 2 },
+    { "id": "na", "label": "NA region", "col": 2, "row": 0 },
+    { "id": "eu", "label": "EU region", "col": 2, "row": 2 },
+    { "id": "ap", "label": "APAC region", "col": 2, "row": 4 }
+  ],
+  "edges": [
+    { "from": "lb", "to": "na" },
+    { "from": "lb", "to": "eu" },
+    { "from": "lb", "to": "ap" }
+  ],
+  "frames": [
+    { "active": ["lb", "na", "eu", "ap"], "edges": [["lb", "na"], ["lb", "eu"], ["lb", "ap"]], "status": { "na": "15,000 req/s", "eu": "9,000 req/s", "ap": "6,000 req/s" }, "caption": "Normal routing: each continent uses its own region." },
+    { "active": ["lb", "na"], "edges": [["lb", "na"]], "status": { "na": "unhealthy" }, "caption": "Three failed probes mark NA unhealthy after 30 s." },
+    { "active": ["lb", "eu", "ap"], "edges": [["lb", "eu"], ["lb", "ap"]], "muted": ["na"], "status": { "eu": "19,000 req/s", "ap": "11,000 req/s" }, "caption": "Anycast moves NA traffic to EU and APAC at once." },
+    { "active": ["eu", "ap"], "muted": ["na"], "status": { "eu": "2 of 3", "ap": "2 of 3" }, "caption": "Orders continue on a two-of-three quorum." }
+  ]
+}
+```
+
+Detection takes 30 s; anycast moves traffic without waiting for DNS caches.
+
+???
+Normally each region serves its own continent. The edge marks North America unhealthy after three failed synthetic checkouts ten seconds apart. Anycast shifts its traffic straight away, so Europe rises to nineteen thousand and Asia-Pacific to eleven thousand requests per second. Orders keep committing because the two surviving regions still form a majority.
 
 ---
 

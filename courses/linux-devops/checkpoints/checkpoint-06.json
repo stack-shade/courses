@@ -1,0 +1,162 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A node in a 5-node cluster loses power. Its 4 pods belonged to a Deployment with 12 replicas. Which component notices the shortfall and creates replacement pods?",
+      "options": [
+        "The kubelet on the dead node, when it restarts",
+        "The scheduler, which watches for missing replicas",
+        "etcd, which replays the pods onto other nodes",
+        "The ReplicaSet controller in the controller manager, after the pods are marked lost and removed"
+      ],
+      "answer": 3,
+      "explanation": "Controllers reconcile desired and actual counts. Once the node's pods are evicted, the ReplicaSet controller sees fewer than 12 and creates Pod objects; the scheduler then only picks nodes for them. etcd just stores state."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A Deployment uses maxSurge: 1 and maxUnavailable: 0. A new image passes its startup and readiness probes but then returns 500 on 30% of requests. What happens during the rollout?",
+      "options": [
+        "The rollout stops at the first pod because of the errors",
+        "The rollout completes, because probes passed; you need monitoring, a canary step or a rollback to catch it",
+        "Kubernetes rolls back automatically when the error rate rises",
+        "The HPA removes the bad pods"
+      ],
+      "answer": 1,
+      "explanation": "Rollouts are gated on readiness, not on business errors. If readiness passes, every pod is replaced. Error-ratio alerts, canary analysis and a quick rollout undo are the defences."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A pod's readiness probe checks the shared cache cluster. The cache restarts for 60 seconds. What do users see?",
+      "options": [
+        "All pods leave the Service at once, so requests fail with connection errors for about a minute",
+        "Pods are restarted by the kubelet and recover after the cache returns",
+        "Nothing, because readiness failures only affect new pods",
+        "Only half the pods go unready, by design"
+      ],
+      "answer": 0,
+      "explanation": "Readiness failure removes a pod from endpoints. If every pod depends on the same cache, all go unready together and the Service has no endpoints. Restarts would be a liveness failure."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Containers request 200m CPU. An HPA targets 70% utilization. 5 pods average 280m each. How many replicas does the HPA want?",
+      "options": [
+        "7",
+        "10",
+        "8",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "Utilization is 280 / 200 = 140% of the request. desired = ceil(5 × 140 / 70) = 10 replicas. Using raw millicores against the 70% target, or forgetting that utilization is relative to the request, gives the wrong options."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which statement about Kubernetes Secrets is correct by default?",
+      "options": [
+        "Values are encrypted with the cluster's key before they reach the API server",
+        "Values are base64-encoded, and are stored unencrypted in etcd unless encryption at rest is configured",
+        "Values cannot be read by any pod in the namespace",
+        "Secrets are automatically rotated every 90 days"
+      ],
+      "answer": 1,
+      "explanation": "base64 is an encoding, not encryption. An admin must configure encryption at rest, and anyone able to create pods in the namespace can mount and read its Secrets."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which alert best follows the 'alert on symptoms' principle for a public API?",
+      "options": [
+        "Page when any node's CPU exceeds 85% for 10 minutes",
+        "Page when a pod restarts",
+        "Page when the API's error budget burn rate exceeds 14.4 over both 1 hour and 5 minutes",
+        "Page when disk usage on a node passes 60%"
+      ],
+      "answer": 2,
+      "explanation": "Burn rate measures the errors users experience against the SLO. CPU, restarts and moderate disk use are causes that may not hurt anyone; they belong on dashboards or in tickets."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You need the 99th percentile latency of a service running 30 pods. What should each pod expose, and how do you query it?",
+      "options": [
+        "A summary with p99 per pod, then average the 30 values",
+        "A gauge of the last request's latency, then take max()",
+        "A counter of total latency, then divide by 30",
+        "A histogram; sum the bucket rates by le across pods, then apply histogram_quantile(0.99, ...)"
+      ],
+      "answer": 3,
+      "explanation": "Histogram buckets can be added across pods, then a quantile estimated. Per-pod percentiles cannot be averaged correctly, and a gauge of one request ignores the distribution."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Ten minutes into a SEV1, the most senior engineer, acting as incident commander, is deep in a debugger and has not spoken in the channel. What should happen?",
+      "options": [
+        "Hand off incident command to someone else so one person coordinates, decides and keeps communication flowing",
+        "Nothing; the most senior engineer should both debug and command",
+        "Everyone else should start their own investigations in parallel",
+        "Pause communication to stakeholders until the cause is known"
+      ],
+      "answer": 0,
+      "explanation": "The IC role is coordination and decisions, not debugging. A clean handoff keeps the overall picture and the update rhythm, while the expert works as or with the operations lead."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "A postmortem concludes: 'Root cause: engineer deployed without checking memory. Action: engineers will be more careful.' What is wrong with it?",
+      "options": [
+        "It is too short; postmortems must be at least 5 pages",
+        "It names the cause too precisely",
+        "It blames a person and has no systemic action item, so nothing will prevent a repeat",
+        "It should have been written before the incident was resolved"
+      ],
+      "answer": 2,
+      "explanation": "Blameless reviews ask why the system allowed a reasonable action to cause harm and produce guardrails with owners, such as a CI memory test, a canary step and an alert near the limit."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A cluster's pods need to read from one object storage bucket. Which approach follows least privilege with no stored secret?",
+      "options": [
+        "Put an access key with full storage rights in a Kubernetes Secret",
+        "Make the bucket public-read and restrict it by obscurity of its name",
+        "Give the nodes' machine identity administrator rights",
+        "Map the pods' Kubernetes service account to a cloud role that can only read that bucket, using workload identity"
+      ],
+      "answer": 3,
+      "explanation": "Workload identity issues short-lived credentials to exactly those pods, and the role grants only the reads needed. Node-wide admin rights give every pod far too much; stored keys can leak."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "After rightsizing compute, the largest line on a cloud bill is data transfer out to the internet. Which change is most likely to reduce it?",
+      "options": [
+        "Compress responses, set cache headers and serve large static files through a CDN",
+        "Move the servers to spot capacity",
+        "Buy a 3-year compute commitment",
+        "Add more availability zones"
+      ],
+      "answer": 0,
+      "explanation": "Egress is billed per GB leaving the network, so sending fewer bytes, and letting caches absorb repeat downloads, cuts it. Compute purchase models do not affect egress, and more zones can add cross-zone charges."
+    }
+  ],
+  "designPrompt": {
+    "title": "Production platform for a growing shop",
+    "prompt": "An online shop serves about 300 requests per second at peak and 40 at night, from a web frontend, an orders API and a background worker that processes a payment queue. It is moving from three hand-managed VMs to a managed Kubernetes cluster on a cloud provider. Leadership wants 99.9% monthly success for checkout, a monthly cloud bill they can predict, and no long-lived credentials anywhere. Design the platform: the Kubernetes objects for each component (with probes, requests and limits, autoscaling and how traffic enters), how configuration and secrets reach the pods, the network layout and identity model in the cloud, what you monitor and what pages a human, how an incident is run when checkout fails, and a cost estimate using hypothetical prices with the levers you would pull to reduce it.",
+    "rubric": [
+      "Defines Deployments and Services for each component with readiness, liveness and, where needed, startup probes; liveness checks only the process; rollout settings are chosen with a reason",
+      "Sets CPU and memory requests from measured or estimated usage, memory limits near peak, and explains the CPU limit choice and resulting QoS class",
+      "Autoscales the frontend and API with an autoscaling/v2 HPA (with the arithmetic for peak replicas) and the worker on queue length, plus node autoscaling or headroom for the extra pods",
+      "Routes HTTP through Ingress (networking.k8s.io/v1) or the Gateway API with TLS, keeps backend Services as ClusterIP, and justifies the choice",
+      "Keeps secrets out of Git, states that base64 is not encryption, enables encryption at rest, restricts Secret reads with RBAC and syncs from a secret store",
+      "Places nodes in private subnets across at least two zones with public load balancers only, and uses workload identity and CI federation so no long-lived keys exist, with least-privilege roles",
+      "Instruments RED metrics with histograms and bounded labels, USE metrics for nodes, structured logs with trace IDs and sampled traces; pages on multiwindow burn-rate alerts for the 99.9% checkout SLO and sends cause alerts to tickets",
+      "Describes incident roles (incident commander, operations, communications), a mitigate-first runbook including rollback, and a blameless postmortem process with owned action items",
+      "Produces a monthly cost estimate with hypothetical prices covering compute, egress, NAT, storage and load balancers, and applies commitments for the base, spot for restartable work, scheduling of non-production and cleanup of idle resources"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import { courseSlugs, getDoc, getGlossary, getOutline } from "./course";
 import { paths } from "../paths";
+import { shortTitle } from "../nav";
 import type { DocKind } from "./types";
 
 export interface SearchDoc {
@@ -9,6 +10,9 @@ export interface SearchDoc {
   section: string;
   text: string;
   url: string;
+  /** Course slug and short name, for the course filter and result labels. */
+  course: string;
+  courseLabel: string;
 }
 
 const KIND_LABEL: Record<DocKind, SearchDoc["kind"]> = {
@@ -23,6 +27,7 @@ export function buildSearchDocs(): SearchDoc[] {
   const docs: SearchDoc[] = [];
   for (const course of courseSlugs()) {
     const o = getOutline(course);
+    const courseLabel = shortTitle(o.json.title);
     const sets: [DocKind, { slug: string; available: boolean }[], (c: string, s: string) => string][] = [
       ["lessons", o.lessons, paths.lesson],
       ["case-studies", o.caseStudies, paths.caseStudy],
@@ -35,7 +40,9 @@ export function buildSearchDocs(): SearchDoc[] {
         if (!doc) continue;
         const base = route(course, item.slug);
         docs.push({
-          id: `${kind}:${item.slug}`,
+          id: `${course}:${kind}:${item.slug}`,
+          course,
+          courseLabel,
           kind: KIND_LABEL[kind],
           title: doc.title,
           section: "",
@@ -45,7 +52,9 @@ export function buildSearchDocs(): SearchDoc[] {
         for (const s of doc.rendered.sections) {
           if (!s.heading) continue;
           docs.push({
-            id: `${kind}:${item.slug}#${s.id}`,
+            id: `${course}:${kind}:${item.slug}#${s.id}`,
+            course,
+            courseLabel,
             kind: KIND_LABEL[kind],
             title: doc.title,
             section: s.heading,
@@ -57,7 +66,9 @@ export function buildSearchDocs(): SearchDoc[] {
     }
     for (const t of getGlossary(course)) {
       docs.push({
-        id: `glossary:${t.term}`,
+        id: `${course}:glossary:${t.term}`,
+        course,
+        courseLabel,
         kind: "Glossary",
         title: t.term,
         section: "",

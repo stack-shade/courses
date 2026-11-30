@@ -7,3 +7,5 @@ next-env.d.ts
 # Generated at build time by scripts/prebuild.ts
 public/downloads/
 src/generated/
+# Generated at build time by scripts/prebuild.ts (per-course social cards)
+public/og/

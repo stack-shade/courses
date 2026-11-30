@@ -95,7 +95,7 @@ const PALETTES = {
   },
 };
 
-function fontFaces(): string {
+export function fontFaces(): string {
   return [400, 500, 600]
     .flatMap((w) =>
       ["latin", "latin-ext"].map((sub) => {

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An input file lists pairs (course, prerequisite), for example (\"Algorithms\", \"Data structures\"). You feed the pairs straight into Kahn's algorithm as (u, v) edges. What happens?",
+      "options": [
+        "Kahn's algorithm raises an error because the pairs are reversed",
+        "It reports a cycle",
+        "It returns a valid order with prerequisites first",
+        "It returns an order with every course before its prerequisites, the exact reverse of what you need"
+      ],
+      "answer": 3,
+      "explanation": "Kahn's algorithm cannot tell which direction you meant; it orders u before v for every edge. Feeding (course, prerequisite) puts courses before their prerequisites. Flip the pairs so arrows go prerequisite → dependent."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A teammate detects cycles in a directed graph with DFS and a single visited set: reaching any visited node means a cycle. On the edges a→b, a→c, b→d, c→d, what does their code report?",
+      "options": [
+        "A false cycle, because d is reached twice through two different paths",
+        "No cycle, correctly",
+        "A cycle a→b→d→a",
+        "It loops forever"
+      ],
+      "answer": 0,
+      "explanation": "After visiting a→b→d, the search returns and follows a→c→d. d is already visited, so the two-state check reports a cycle, but d is finished (black), not on the current path. Only an edge to a gray node is a cycle."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In a DAG, DFS finishes nodes in the order deploy, package, test, compile, fetch. Which list is a valid topological order of these five?",
+      "options": [
+        "deploy, package, test, compile, fetch",
+        "fetch, compile, test, package, deploy",
+        "compile, fetch, test, deploy, package",
+        "It cannot be determined from finish times"
+      ],
+      "answer": 1,
+      "explanation": "For every edge u → v in a DAG, v finishes before u. So listing nodes by decreasing finish time, the reverse of the finish order, puts every prerequisite first."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Kahn's algorithm on a DAG produces the order P, Q, R, S. The edges include P→Q and R→S but not Q→R. How many valid orders exist?",
+      "options": [
+        "Exactly one",
+        "Zero, there must be a cycle",
+        "More than one: Q and R can be swapped",
+        "Exactly 24"
+      ],
+      "answer": 2,
+      "explanation": "Uniqueness requires every consecutive pair to be an edge (a Hamiltonian path). Q and R are adjacent with no edge Q→R, and R→Q cannot exist because Q comes before R in a valid order. Swapping them gives another valid order."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You want the lexicographically smallest valid order of 100,000 tasks. What do you change, and what does it cost?",
+      "options": [
+        "Sort the final Kahn order; O(V log V)",
+        "Use DFS and visit neighbours in sorted order; O(V + E)",
+        "Nothing; Kahn's algorithm always returns the smallest order",
+        "Replace Kahn's queue with a min-heap; O(V log V + E)"
+      ],
+      "answer": 3,
+      "explanation": "A min-heap always releases the smallest ready task, which gives the smallest order. Sorting the final list breaks dependencies, and DFS with sorted neighbours does not guarantee the smallest order either."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Tasks with durations: A 3 min, B 5 min (needs A), C 2 min (needs A), D 4 min (needs B and C). With unlimited workers, when does D finish, and how much slack does C have?",
+      "options": [
+        "12 minutes; C has 3 minutes of slack",
+        "14 minutes; C has 0 slack",
+        "12 minutes; C has 0 slack",
+        "9 minutes; C has 3 minutes of slack"
+      ],
+      "answer": 0,
+      "explanation": "A finishes at 3. B finishes at 8 and C at 5. D starts at max(8, 5) = 8 and finishes at 12. C could finish as late as 8 without delaying D, so it has 3 minutes of slack. The critical path is A → B → D."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why is longest path easy in a DAG when it is NP-hard in general graphs?",
+      "options": [
+        "DAGs always have fewer edges",
+        "Processing nodes in topological order means every predecessor's answer is final before you use it",
+        "BFS finds longest paths in DAGs",
+        "Negating weights and running Dijkstra works on DAGs"
+      ],
+      "answer": 1,
+      "explanation": "In topological order, all predecessors of a node are processed first, so one O(V + E) pass computes each node's best value from its predecessors. With cycles there is no such order. Dijkstra does not accept the negative weights that negation would create."
+    }
+  ]
+}

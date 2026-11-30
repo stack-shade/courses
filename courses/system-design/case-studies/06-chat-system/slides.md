@@ -134,6 +134,95 @@ Naive receipts generate more writes than messages. Watermarks work because readi
 
 ---
 
+<!-- layout: anim -->
+# Metadata outweighs messages
+
+```anim
+{
+  "type": "bars",
+  "title": "Peak writes per second, by kind",
+  "unit": "per second",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "Messages",
+          "value": 140000
+        }
+      ],
+      "caption": "Peak traffic is about 140,000 messages per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "Messages",
+          "value": 140000
+        },
+        {
+          "label": "Device pushes",
+          "value": 340000
+        }
+      ],
+      "highlight": [
+        "Device pushes"
+      ],
+      "caption": "At 1.6 recipients and 1.5 devices each, that is 340,000 device pushes."
+    },
+    {
+      "bars": [
+        {
+          "label": "Messages",
+          "value": 140000
+        },
+        {
+          "label": "Device pushes",
+          "value": 340000
+        },
+        {
+          "label": "Naive receipts",
+          "value": 680000
+        }
+      ],
+      "highlight": [
+        "Naive receipts"
+      ],
+      "caption": "A delivered and a read receipt per device doubles that to 680,000."
+    },
+    {
+      "bars": [
+        {
+          "label": "Messages",
+          "value": 140000
+        },
+        {
+          "label": "Device pushes",
+          "value": 340000
+        },
+        {
+          "label": "Naive receipts",
+          "value": 680000
+        },
+        {
+          "label": "Central pings",
+          "value": 1500000
+        }
+      ],
+      "highlight": [
+        "Central pings"
+      ],
+      "caption": "Sending every 30-second ping to a presence store adds 1.5 million writes."
+    }
+  ]
+}
+```
+
+Receipts and presence must be designed, not bolted on.
+
+???
+Start with a hundred and forty thousand messages per second at peak. Fan-out to recipients and devices turns that into three hundred and forty thousand pushes. Naive receipts double it again, and central presence pings would add one and a half million writes per second. That is why we use watermarks, debounced receipts and gateway-local heartbeats.
+
+---
+
 <!-- layout: diagram -->
 # Presence states
 ```mermaid

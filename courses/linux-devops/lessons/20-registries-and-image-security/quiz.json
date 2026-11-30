@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Two servers both run `postgres:16` but behave differently. What is the most likely explanation?",
+      "options": [
+        "The registry corrupted one download",
+        "They pulled at different times and the tag had moved to a new manifest in between",
+        "Digests are random per pull",
+        "Docker caches tags for exactly 30 days"
+      ],
+      "answer": 1,
+      "explanation": "Tags are movable pointers. A patch release moves the tag, so pulls at different times can get different bytes. Pinning a digest makes every pull identical, and corruption would fail digest verification."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A reference is `nginx:1.27@sha256:abc...`. What does Docker pull?",
+      "options": [
+        "Whatever 1.27 currently points to",
+        "The latest tag",
+        "The manifest with digest sha256:abc..., regardless of where the tag points",
+        "Both images, side by side"
+      ],
+      "answer": 2,
+      "explanation": "When a digest is present, it is used for resolution and the tag is only informative. That is what makes digest pins safe even if the tag moves."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the main cost of pinning every image by digest, and how do you manage it?",
+      "options": [
+        "You stop receiving security fixes until you bump pins, so automate update pull requests",
+        "Pulls become slower, so use a CDN",
+        "Digests expire after a year, so re-pin annually",
+        "You cannot use multi-platform images, so build per platform"
+      ],
+      "answer": 0,
+      "explanation": "A pin never changes on its own. Automated dependency updates propose new digests when the tag moves, and you review and merge them. Pinning the index digest still supports multiple platforms."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A scan reports a critical, fixable CVE in OpenSSL from the base image of a running service. What is the right fix?",
+      "options": [
+        "docker exec into the container and run apt-get upgrade",
+        "Add the CVE to the ignore file permanently",
+        "Wait for the next feature release",
+        "Rebuild on a patched base (pull or bump the base digest), re-scan, and redeploy the new digest"
+      ],
+      "answer": 3,
+      "explanation": "Images are immutable; patching a running container is lost on restart and the image still fails scans. Rebuild, re-scan and roll out the new digest."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why is it not enough to verify that an image 'has a valid Sigstore signature'?",
+      "options": [
+        "Sigstore signatures expire after 10 minutes and cannot be checked",
+        "Anyone can get a valid signature for their own identity, so you must check the expected identity and OIDC issuer",
+        "Sigstore only signs tags",
+        "Signatures are stored in a different registry"
+      ],
+      "answer": 1,
+      "explanation": "Keyless signing proves that some OIDC identity signed the digest. Security comes from checking that it is your CI workflow's identity and issuer. The Rekor log entry lets the signature be verified after the short-lived certificate expires."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In keyless signing, what does Fulcio do?",
+      "options": [
+        "Stores the image layers",
+        "Scans the image for vulnerabilities",
+        "Issues a short-lived certificate binding an ephemeral key to an OIDC identity",
+        "Keeps the long-lived private key safe"
+      ],
+      "answer": 2,
+      "explanation": "Fulcio is Sigstore's certificate authority. Rekor is the transparency log, the registry stores images and signatures, and keyless signing has no long-lived private key at all."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A CI gate fails on every finding of any severity, including ones with no fix. What usually happens next, and what is better?",
+      "options": [
+        "The team disables the gate; gate on fixable high and critical findings and review the rest on a schedule",
+        "Nothing; this is the recommended setting",
+        "The registry blocks the push automatically",
+        "Scanners stop reporting unfixed findings after a week"
+      ],
+      "answer": 0,
+      "explanation": "A gate that blocks on unfixable or low-impact findings creates noise and gets bypassed. A focused gate plus tracked exceptions with review dates keeps it meaningful."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which runtime setting removes the most isolation and should never be used for an application container?",
+      "options": [
+        "--read-only",
+        "--cap-drop ALL",
+        "--security-opt no-new-privileges:true",
+        "Mounting /var/run/docker.sock into the container"
+      ],
+      "answer": 3,
+      "explanation": "Access to the Docker API socket lets a process start a privileged container that mounts the host filesystem, which is equivalent to root on the host. The other three options reduce privileges."
+    }
+  ]
+}

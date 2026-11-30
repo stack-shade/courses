@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A teammate says a Secret is safe to commit to Git because its values are base64-encoded. What is the best reply?",
+      "options": [
+        "It is safe as long as the repository is private",
+        "Base64 is an encoding anyone can reverse without a key, so the value is effectively in plain text",
+        "It is safe because the API server decrypts it with the cluster's private key",
+        "It is safe if you also mark the Secret as immutable"
+      ],
+      "answer": 1,
+      "explanation": "base64 -d reverses it instantly. Secrets get their protection from RBAC, tmpfs on nodes and encryption at rest when configured, none of which applies to a file in Git. Private repositories are still read by many people and systems."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A service's liveness probe calls the shared database. The database is unavailable for 90 seconds. What is the most likely result?",
+      "options": [
+        "Pods are removed from the Service but keep running",
+        "Nothing, because liveness probes ignore network errors",
+        "The kubelet restarts every pod's container, possibly repeatedly, causing a reconnect storm when the database returns",
+        "The HPA adds replicas to compensate"
+      ],
+      "answer": 2,
+      "explanation": "Liveness failure means restart. If all pods depend on the same database, all fail at once and restart together, which cannot fix the database. Removal from the Service is what a readiness failure does."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An app needs up to 90 seconds to start, but once running you want a hung process restarted within about 30 seconds. Which setup fits best?",
+      "options": [
+        "A startup probe allowing about 90 s or more, plus a liveness probe with period 10 s and failureThreshold 3",
+        "A liveness probe with initialDelaySeconds 90 and failureThreshold 30",
+        "A readiness probe only, with failureThreshold 9",
+        "A liveness probe with a 90 s timeoutSeconds"
+      ],
+      "answer": 0,
+      "explanation": "The startup probe holds off liveness until the app has started, so liveness can stay strict afterwards. A long initial delay works for the first start but is a fixed guess; a large failureThreshold would make liveness slow forever."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A container has a CPU limit of 500m and a memory limit of 512Mi. It tries to use 800m CPU and 700Mi memory. What happens?",
+      "options": [
+        "It is killed for both",
+        "It is throttled for both",
+        "It is killed for CPU and throttled for memory",
+        "It is throttled on CPU and OOM-killed for memory"
+      ],
+      "answer": 3,
+      "explanation": "CPU time can be delayed, so the cgroup throttles it. Memory cannot be taken back, so exceeding the limit triggers the OOM killer and the container restarts with reason OOMKilled, exit code 137."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An HPA targets 60% CPU utilization. The Deployment's containers have no CPU requests. What happens?",
+      "options": [
+        "The HPA uses node capacity as the denominator instead",
+        "The HPA cannot compute utilization for those pods and will not scale on CPU",
+        "The HPA scales to maxReplicas as a safe default",
+        "The HPA scales on memory instead"
+      ],
+      "answer": 1,
+      "explanation": "Utilization is defined as usage divided by request. With no request there is no denominator, so the HPA reports it cannot compute the metric. Set requests on every container."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which pod is evicted first when a node runs short of memory?",
+      "options": [
+        "A pod with no requests or limits on any container",
+        "A pod whose containers have CPU and memory requests equal to limits",
+        "A pod with a memory request but no limit, using less than its request",
+        "The pod that started most recently"
+      ],
+      "answer": 0,
+      "explanation": "A pod with no requests or limits is BestEffort and goes first. Guaranteed pods go last, and a Burstable pod staying under its request is a low eviction priority."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You create an Ingress object with correct rules, but requests to the host time out. kubectl get ingress shows no address. What is the most likely cause?",
+      "options": [
+        "Ingress objects need apiVersion autoscaling/v2",
+        "The backend Services must be of type LoadBalancer",
+        "No ingress controller is installed, or ingressClassName does not match one",
+        "Ingress only works with the Gateway API enabled"
+      ],
+      "answer": 2,
+      "explanation": "An Ingress is only a set of rules. A controller must watch it and configure a proxy, and the class name must match the controller's IngressClass. Backends are normally ClusterIP Services."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why does the Kubernetes project point new work at the Gateway API rather than Ingress?",
+      "options": [
+        "Ingress cannot terminate TLS",
+        "Ingress has been removed from current Kubernetes releases",
+        "The Gateway API is the only way to route to ClusterIP Services",
+        "Ingress is frozen and pushes features like header matching into controller-specific annotations; the Gateway API puts them in the spec and splits roles"
+      ],
+      "answer": 3,
+      "explanation": "Ingress still works and supports TLS, but its API is frozen and non-portable for anything beyond host and path routing. The Gateway API standardises richer routing and separates GatewayClass, Gateway and Route ownership."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schemaVersion": 2,
+  "slug": "second-demo",
+  "title": "Second Demo: A Course Without Case Studies",
+  "tagline": "A course with no case studies and unwritten lessons.",
+  "description": "Fixture content for multi-course pages.",
+  "level": "Beginner",
+  "category": "Fixtures",
+  "status": "review",
+  "estimatedHours": 2,
+  "audience": ["Site developers"],
+  "prerequisites": ["None"],
+  "outcomes": ["Check multi-course pages"],
+  "modules": [
+    { "slug": "only", "number": 1, "title": "The only module", "summary": "One written lesson, one planned.", "lessons": ["01-hello", "02-later"] }
+  ],
+  "lessons": [
+    { "slug": "01-hello", "number": 1, "module": "only", "title": "Hello", "summary": "A short written lesson.", "objectives": ["Say hello"], "estimatedMinutes": 5, "status": "review" },
+    { "slug": "02-later", "number": 2, "module": "only", "title": "Later", "summary": "Not written yet.", "objectives": ["Wait"], "estimatedMinutes": 5, "status": "planned" }
+  ],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

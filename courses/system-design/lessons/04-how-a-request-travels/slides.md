@@ -158,6 +158,28 @@ A CDN stores responses under a cache key. Cache-Control headers decide how long 
 
 ---
 
+<!-- layout: anim -->
+# Revalidation: a round trip without a body
+```anim
+{
+  "type": "sequence",
+  "title": "The edge revalidates a stale copy",
+  "participants": ["Browser", "CDN edge", "Origin"],
+  "messages": [
+    { "from": "Browser", "to": "CDN edge", "label": "GET /products/42", "caption": "The browser asks the edge." },
+    { "from": "CDN edge", "to": "Origin", "label": "If-None-Match: \"v7\"", "caption": "The edge's copy is stale, so it asks if v7 is current." },
+    { "from": "Origin", "to": "CDN edge", "label": "304 Not Modified", "caption": "Nothing changed: no body is sent." },
+    { "from": "CDN edge", "to": "Browser", "label": "200 OK from cache", "caption": "The edge serves its refreshed copy." }
+  ]
+}
+```
+Stale does not mean refetch the whole response.
+
+???
+When a cached copy passes its max-age, the edge does not throw it away. It sends a conditional request carrying the ETag, here version seven. If the origin still has version seven it answers three hundred four Not Modified with no body. The edge marks its copy fresh and serves it, paying one long round trip but almost no bytes.
+
+---
+
 <!-- layout: bullets -->
 # What an edge does beyond caching
 - Fast handshakes close to the user
@@ -180,6 +202,27 @@ Even when nothing can be cached, the edge earns its place. It makes handshakes c
 
 ???
 With no CDN, a first visit costs DNS plus three long round trips plus server time: seven hundred milliseconds. A cache hit at a Sydney edge costs forty. Even a miss is only two hundred and seventy, because the handshakes happen over ten milliseconds and the edge reuses its connection to the origin.
+
+---
+
+<!-- layout: anim -->
+# Worked example: where the time goes
+```anim
+{
+  "type": "bars",
+  "title": "Time to first byte from Sydney",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }], "caption": "Direct to the origin, first visit: 700 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "CDN miss", "value": 270 }], "highlight": ["CDN miss"], "caption": "Through the edge, even a miss takes 270 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "CDN miss", "value": 270 }, { "label": "CDN hit", "value": 40 }], "highlight": ["CDN hit"], "caption": "A hit takes 40 ms." }
+  ]
+}
+```
+The miss is fast because the handshakes moved to a 10 ms hop.
+
+???
+Going straight to the US east coast, a first visit pays DNS plus three round trips of two hundred milliseconds: seven hundred in total. Through the Sydney edge, the handshakes cost ten milliseconds each, and the edge reuses a warm connection to the origin, so even a miss is two hundred seventy. A cache hit is forty. With a ninety percent hit ratio, the expected first visit is about sixty-three milliseconds.
 
 ---
 

@@ -109,6 +109,32 @@ Compensatable steps come first, then the pivot, the point of no return, then ste
 
 ---
 
+<!-- layout: anim -->
+# A decline, step by step
+
+```anim
+{
+  "type": "sequence",
+  "title": "Decline after reservation",
+  "participants": ["Orchestrator", "Orders", "Inventory", "Payments"],
+  "messages": [
+    {"from": "Orchestrator", "to": "Orders", "label": "T1 create order, PENDING", "caption": "Create the order as PENDING."},
+    {"from": "Orchestrator", "to": "Inventory", "label": "T2 reserve 1 unit", "caption": "Reserve one unit of stock."},
+    {"from": "Orchestrator", "to": "Payments", "label": "T3 capture, key = order ID", "caption": "Try to capture payment: the pivot."},
+    {"from": "Payments", "to": "Orchestrator", "label": "declined", "caption": "The payment is declined."},
+    {"from": "Orchestrator", "to": "Inventory", "label": "C2 release reservation", "caption": "Compensate: release the stock."},
+    {"from": "Orchestrator", "to": "Orders", "label": "C1 mark CANCELLED", "caption": "Compensate: cancel the order."}
+  ]
+}
+```
+
+Compensations undo completed steps in reverse order.
+
+???
+The orchestrator creates a pending order and reserves one unit of stock. Then it tries the pivot, capturing payment with the order ID as the idempotency key. When the payment is declined, it releases the stock first and cancels the order last, the reverse of how they were done.
+
+---
+
 <!-- layout: bullets -->
 # Sagas: what to remember
 - Compensation is a new business action, not a rollback
@@ -151,6 +177,43 @@ COMMIT;
 
 ???
 Both rows commit or neither does. A relay, either polling or change data capture reading the write-ahead log, publishes the outbox rows keyed by aggregate ID so each order's events stay in order. Duplicates are possible, so consumers dedupe by event ID.
+
+---
+
+<!-- layout: anim -->
+# Why consumers must dedupe
+
+```anim
+{
+  "type": "graph",
+  "title": "Outbox relay delivers at least once",
+  "nodes": [
+    {"id": "api", "label": "Order API", "col": 0, "row": 1},
+    {"id": "db", "label": "Order DB", "col": 1, "row": 1},
+    {"id": "relay", "label": "Relay", "col": 2, "row": 1},
+    {"id": "broker", "label": "Broker", "col": 3, "row": 1},
+    {"id": "cons", "label": "Consumer", "col": 4, "row": 1}
+  ],
+  "edges": [
+    {"from": "api", "to": "db", "label": "one transaction"},
+    {"from": "db", "to": "relay", "label": "read outbox"},
+    {"from": "relay", "to": "broker", "label": "publish"},
+    {"from": "broker", "to": "cons", "label": "deliver"}
+  ],
+  "frames": [
+    {"active": ["api", "db"], "edges": [["api", "db"]], "status": {"db": "order+outbox"}, "caption": "Order and outbox rows commit together."},
+    {"active": ["relay", "broker"], "edges": [["relay", "broker"]], "status": {"db": "order+outbox", "broker": "e-5531"}, "caption": "The relay publishes e-5531."},
+    {"muted": ["relay"], "status": {"db": "order+outbox", "relay": "crashed", "broker": "e-5531"}, "caption": "The relay crashes before saving progress."},
+    {"active": ["relay", "broker"], "edges": [["relay", "broker"]], "status": {"db": "order+outbox", "broker": "e-5531 twice"}, "caption": "On restart it publishes e-5531 again."},
+    {"active": ["broker", "cons"], "edges": [["broker", "cons"]], "status": {"db": "order+outbox", "broker": "e-5531 twice", "cons": "applied once"}, "caption": "The consumer dedupes by event ID."}
+  ]
+}
+```
+
+The outbox gives at-least-once delivery, not exactly-once.
+
+???
+The order and its outbox row commit together, and the relay publishes the event. If the relay crashes before it records that progress, it publishes the same event again after restart. The consumer has already stored that event ID with its effect, so it skips the repeat.
 
 ---
 

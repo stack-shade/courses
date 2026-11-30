@@ -152,6 +152,36 @@ COMMIT;
 
 Either both rows commit or neither does. A separate **relay** then reads new outbox rows and publishes them to the broker. If the relay crashes after publishing but before recording progress, it publishes the same event again. So the outbox gives **at-least-once** delivery, and consumers must deduplicate by event ID.
 
+```anim
+{
+  "type": "graph",
+  "title": "Outbox relay delivers at least once",
+  "nodes": [
+    {"id": "api", "label": "Order API", "col": 0, "row": 1},
+    {"id": "db", "label": "Order DB", "col": 1, "row": 1},
+    {"id": "relay", "label": "Relay", "col": 2, "row": 1},
+    {"id": "broker", "label": "Broker", "col": 3, "row": 1},
+    {"id": "cons", "label": "Consumer", "col": 4, "row": 1}
+  ],
+  "edges": [
+    {"from": "api", "to": "db", "label": "one transaction"},
+    {"from": "db", "to": "relay", "label": "read outbox"},
+    {"from": "relay", "to": "broker", "label": "publish"},
+    {"from": "broker", "to": "cons", "label": "deliver"}
+  ],
+  "frames": [
+    {"active": ["api", "db"], "edges": [["api", "db"]], "status": {"db": "order+outbox"}, "caption": "The order row and the outbox row commit in one transaction."},
+    {"active": ["db", "relay"], "edges": [["db", "relay"]], "status": {"db": "order+outbox", "relay": "e-5531"}, "caption": "The relay reads the new outbox row, event e-5531."},
+    {"active": ["relay", "broker"], "edges": [["relay", "broker"]], "status": {"db": "order+outbox", "broker": "e-5531"}, "caption": "It publishes the event to the broker."},
+    {"muted": ["relay"], "status": {"db": "order+outbox", "relay": "crashed", "broker": "e-5531"}, "caption": "The relay crashes before recording its progress."},
+    {"active": ["relay", "broker"], "edges": [["relay", "broker"]], "status": {"db": "order+outbox", "broker": "e-5531 twice"}, "caption": "After restart it publishes the same event again."},
+    {"active": ["broker", "cons"], "edges": [["broker", "cons"]], "status": {"db": "order+outbox", "broker": "e-5531 twice", "cons": "applied once"}, "caption": "The consumer skips the repeat because e-5531 is already recorded."}
+  ]
+}
+```
+
+Notice that the duplicate is harmless only because the consumer, not the relay, deduplicates by event ID.
+
 ### Two ways to relay
 
 | Relay | How | Pros | Cons |
@@ -234,6 +264,24 @@ A marketplace's checkout spans 3 services: Orders, Inventory and Payments, each 
 | T4 (retriable) | Orders | Mark order CONFIRMED, emit `OrderConfirmed` | Retried until done |
 
 **Step 3: decline path.** At 4%, 500 × 0.04 = 20 sagas per second run C2 (release stock) and C1 (cancel order). Reserved stock is held for the duration of the payment call, about 2 s, so at any moment roughly 500 × 2 = 1,000 units are reserved but not sold (Little's law). For a flash sale with 1,000 units of one item, that is the entire stock; show those units as "reserved" rather than "sold out", and set a reservation expiry (for example 10 minutes) as a safety net if the orchestrator itself fails.
+
+```anim
+{
+  "type": "sequence",
+  "title": "A declined payment unwinds the saga",
+  "participants": ["Orchestrator", "Orders", "Inventory", "Payments"],
+  "messages": [
+    {"from": "Orchestrator", "to": "Orders", "label": "T1 create order, PENDING", "caption": "T1: Orders creates the order with status PENDING."},
+    {"from": "Orchestrator", "to": "Inventory", "label": "T2 reserve 1 unit", "caption": "T2: Inventory reserves one unit for the order."},
+    {"from": "Orchestrator", "to": "Payments", "label": "T3 capture, key = order ID", "caption": "T3, the pivot: capture payment with the order ID as idempotency key."},
+    {"from": "Payments", "to": "Orchestrator", "label": "declined", "caption": "The payment is definitely declined, as for 4% of checkouts."},
+    {"from": "Orchestrator", "to": "Inventory", "label": "C2 release reservation", "caption": "Compensations run in reverse: C2 releases the reserved unit."},
+    {"from": "Orchestrator", "to": "Orders", "label": "C1 mark CANCELLED", "caption": "C1 marks the order CANCELLED, and the saga ends cleanly."}
+  ]
+}
+```
+
+Notice that the compensations run in reverse order: C2 releases the stock before C1 cancels the order.
 
 **Step 4: reliable messaging.** Every step's state change writes an outbox row in the same transaction. Each checkout generates about 4 events (OrderPlaced, StockReserved, PaymentCaptured, OrderConfirmed), so 2,000 outbox rows per second across the 3 databases. Use CDC so no service polls its database 10 times a second. Key events by order ID so each order's events stay in order. Each consumer stores processed event IDs with its effect, so redeliveries are skipped.
 

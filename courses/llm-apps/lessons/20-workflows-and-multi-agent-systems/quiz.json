@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "According to Anthropic's 'Building effective agents', what distinguishes a workflow from an agent?",
+      "options": [
+        "Workflows use one model; agents use several",
+        "In a workflow, models and tools follow predefined code paths; an agent's model dynamically directs its own process and tool use",
+        "Workflows cannot call tools",
+        "Agents always run in parallel"
+      ],
+      "answer": 1,
+      "explanation": "The distinction is who decides the path: code or the model. A single agent can use one model, and workflows can call tools and run steps in parallel."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A pipeline has 5 sequential model steps, each correct 95% of the time with independent errors. Roughly how often is the whole output correct?",
+      "options": ["95%", "90%", "77%", "50%"],
+      "answer": 2,
+      "explanation": "0.95⁵ ≈ 0.77. Errors compound across steps, which is why gates between steps and fewer steps both help. 95% would mean the steps never fail independently."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Support emails must go to one of three teams, each with its own prompt and tools. Which pattern fits best?",
+      "options": [
+        "Routing: a classifier sends each email to a specialized prompt",
+        "Orchestrator-workers with a planner agent",
+        "Evaluator-optimizer loop",
+        "Voting across five parallel runs"
+      ],
+      "answer": 0,
+      "explanation": "The categories are known and fixed, so a router is the simplest fit. An orchestrator adds cost and variability without benefit, and voting multiplies cost for a classification you can evaluate directly."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What is the main reason an orchestrator-worker design can use fewer tokens than one agent doing the same research?",
+      "options": [
+        "Workers use smaller tool definitions",
+        "Parallel calls are billed at a discount",
+        "The orchestrator caches every worker's output",
+        "Each worker has a small, fresh context, avoiding one long history that grows quadratically"
+      ],
+      "answer": 3,
+      "explanation": "Context isolation is the saving: four 6-step contexts are far cheaper than one 24-step context. Parallelism cuts latency, not tokens, and the saving disappears if workers are allowed to explore much further."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An orchestrator fans out to 4 workers that each succeed 90% of the time. What is the best way to raise the chance of a useful report?",
+      "options": [
+        "Add a fifth worker that double-checks the others",
+        "Retry each failed worker once and ship partial results with the gaps listed",
+        "Raise every worker's step budget to 50",
+        "Have workers message each other when they get stuck"
+      ],
+      "answer": 1,
+      "explanation": "One retry lifts each worker to about 99% and all four to about 96%; partial results mean a report always ships. Larger budgets mostly raise cost, and free worker-to-worker chat makes runs hard to bound and debug."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Two workers both edit the same configuration file and overwrite each other's changes. What is the best design fix?",
+      "options": [
+        "Give the workers a shared chat channel",
+        "Use a larger model for both workers",
+        "Make workers read-only or give each its own area, and let a single component apply writes",
+        "Run the workers at a lower temperature"
+      ],
+      "answer": 2,
+      "explanation": "Conflicting writes are a coordination failure. Partitioning what each worker may change, or funnelling all writes through one component, removes the conflict. Chat between workers adds complexity without guaranteeing order."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which situation is the strongest case for using a multi-agent system?",
+      "options": [
+        "Extracting fields from 2 million invoices a day at a low margin",
+        "A broad research question across many sources, where subtopics are independent and the answer is valuable",
+        "A chat reply that must start within 1 second",
+        "Generating release notes from a fixed list of merged pull requests"
+      ],
+      "answer": 1,
+      "explanation": "Multi-agent systems pay off for open-ended, breadth-first, valuable tasks with independent parts. High-volume low-value work, tight latency targets and fixed-step tasks are better served by workflows."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Workers each run 6 steps with a 3,000-token base prompt and 2,000 tokens added per step (48,000 tokens each). Someone raises the cap to 18 steps. Roughly how many tokens does each worker now use?",
+      "options": [
+        "144,000, three times as many",
+        "96,000, twice as many",
+        "48,000, unchanged",
+        "360,000, about 7.5 times as many"
+      ],
+      "answer": 3,
+      "explanation": "3,000 × 18 + 2,000 × (18 × 17 / 2) = 54,000 + 306,000 = 360,000. History grows inside each worker, so tokens grow faster than steps. Assuming linear growth gives the tempting 144,000."
+    }
+  ]
+}

@@ -172,6 +172,28 @@ This single statement is safe at read committed in PostgreSQL. The update locks 
 
 ---
 
+<!-- layout: anim -->
+# Why the atomic update cannot oversell
+
+```anim
+{
+  "type": "sequence",
+  "title": "Two buyers, one seat, atomic update",
+  "participants": ["Txn A", "Database", "Txn B"],
+  "messages": [
+    { "from": "Txn A", "to": "Database", "label": "UPDATE ... remaining > 0", "caption": "A locks the row and sets remaining to 0." },
+    { "from": "Txn B", "to": "Database", "label": "UPDATE ... remaining > 0", "caption": "B waits for A's row lock." },
+    { "from": "Txn A", "to": "Database", "label": "COMMIT", "caption": "A commits and releases the lock." },
+    { "from": "Database", "to": "Txn B", "label": "re-check: 0 rows", "caption": "B re-checks the newest version and matches nothing: sold out." }
+  ]
+}
+```
+
+???
+Here is the fix running. A's update takes the row lock and decrements the last seat. B's update on the same row has to wait. When A commits, PostgreSQL re-checks B's WHERE clause against the newest version, where remaining is zero, so B updates no rows and reports sold out.
+
+---
+
 <!-- layout: bullets -->
 # Other tools
 - `SELECT ... FOR UPDATE` locks rows you read
@@ -192,6 +214,29 @@ Pessimistic locks are exact but serialise everyone on that row and can deadlock.
 
 ???
 Every purchase holds the same row lock until commit. If that takes two milliseconds, one row tops out at five hundred purchases per second. Put a slow external call inside the transaction and the ceiling collapses. Keep transactions short, or split the hot row into buckets.
+
+---
+
+<!-- layout: anim -->
+# Lock-hold time sets the ceiling
+
+```anim
+{
+  "type": "bars",
+  "title": "Hot-row ceiling versus demand",
+  "unit": "purchases/s",
+  "frames": [
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }], "caption": "At 2 ms per purchase the row tops out at exactly the demand." },
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }, { "label": "300 ms hold", "value": 3 }], "highlight": ["300 ms hold"], "caption": "A payment call in the transaction cuts it to about 3." },
+    { "bars": [{ "label": "Demand", "value": 500 }, { "label": "2 ms hold", "value": 500 }, { "label": "300 ms hold", "value": 3 }, { "label": "10 buckets", "value": 5000 }], "highlight": ["10 buckets"], "caption": "Ten bucket rows raise it to about 5,000." }
+  ]
+}
+```
+
+Ceiling per row = 1 / lock-hold time.
+
+???
+Demand is five hundred purchases per second. With a two millisecond lock hold, one row can serve exactly five hundred, so the queue sits at its limit. Put a three hundred millisecond payment call inside the transaction and the ceiling falls to about three. Split the seats into ten bucket rows and the ceiling rises roughly tenfold.
 
 ---
 

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In a min-heap stored as `[1, 5, 2, 9, 6, 8, 3]`, which statement is guaranteed?",
+      "options": [
+        "The list is sorted",
+        "`h[1]` is the second smallest value",
+        "`h[0]` is the smallest value, and each parent is no larger than its children",
+        "The last item is the largest value"
+      ],
+      "answer": 2,
+      "explanation": "A heap is only partially ordered. Here the second smallest value, 2, is at index 2, not 1, and the largest, 9, is at index 3. Only the root and the parent-child rule are guaranteed."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In the array layout, what are the parent and children of index 4?",
+      "options": [
+        "Parent 1; children 9 and 10",
+        "Parent 2; children 8 and 9",
+        "Parent 1; children 8 and 9",
+        "Parent 3; children 9 and 10"
+      ],
+      "answer": 0,
+      "explanation": "Parent is (4 - 1) // 2 = 1. Children are 2*4 + 1 = 9 and 2*4 + 2 = 10. Formulas with 2i and 2i + 1 are for 1-based arrays, a common mix-up."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "During sift down, the current node holds 7 and its children hold 4 and 2. What must happen?",
+      "options": [
+        "Swap 7 with 4, the left child",
+        "Stop, because 7 is a leaf",
+        "Swap 4 and 2 first, then compare",
+        "Swap 7 with 2, the smaller child"
+      ],
+      "answer": 3,
+      "explanation": "Only the smaller child can become the parent of the other. Swapping with 4 would put 4 above 2, breaking the heap rule."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why is bottom-up heapify O(n) rather than O(n log n)?",
+      "options": [
+        "Because heapq is written in C",
+        "Because most nodes are near the bottom and can only sink a level or two; the total work sums to O(n)",
+        "Because it skips the root",
+        "Because it only compares siblings"
+      ],
+      "answer": 1,
+      "explanation": "Half the nodes are leaves and do nothing, a quarter sink at most once, an eighth at most twice, and so on. The series n(1/4 + 2/8 + 3/16 + ...) is at most n. Implementation language does not change asymptotic cost."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You push `(2, {\"name\": \"a\"})` and `(2, {\"name\": \"b\"})` onto a `heapq` heap. What happens and how do you fix it?",
+      "options": [
+        "It works; dicts compare by key order",
+        "The second push silently replaces the first",
+        "A `TypeError` may be raised when the tied priorities make Python compare the dicts; add a counter as the second field",
+        "heapq sorts by the dict's name automatically"
+      ],
+      "answer": 2,
+      "explanation": "Tuples compare element by element. With equal priorities, Python compares the dicts, which do not support `<`. `(priority, next(counter), item)` breaks ties before the payload is reached and keeps insertion order."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What is the cost of finding the k largest of n streamed values with a min-heap capped at size k?",
+      "options": [
+        "O(n log k) time and O(k) space",
+        "O(n log n) time and O(n) space",
+        "O(k log n) time and O(1) space",
+        "O(n) time and O(n) space"
+      ],
+      "answer": 0,
+      "explanation": "Each value costs at most one O(log k) heap operation, and the heap never exceeds k items. A heap of all n values would need O(n) memory and cannot handle an unbounded stream."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You merge k sorted lists with N items in total using a heap of the current fronts. What is the time complexity?",
+      "options": [
+        "O(N log N)",
+        "O(Nk)",
+        "O(k log N)",
+        "O(N log k)"
+      ],
+      "answer": 3,
+      "explanation": "Each of the N items is pushed and popped once on a heap that never holds more than k entries. Concatenating and sorting is O(N log N); merging lists one pair at a time can cost O(Nk)."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Python's `heapq` has no decrease-key. In Dijkstra's algorithm, how do you handle a node whose distance improves?",
+      "options": [
+        "Edit the tuple inside the heap and call nothing else",
+        "Push a new entry with the better distance, and skip popped entries whose distance is out of date",
+        "Rebuild the heap with heapify after every improvement",
+        "Use a max-heap instead"
+      ],
+      "answer": 1,
+      "explanation": "Lazy deletion keeps each operation O(log n). Editing an entry in place silently breaks the heap order, and re-heapifying costs O(n) per update."
+    }
+  ]
+}

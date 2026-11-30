@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 6: Models, serving and shipping",
+  "module": "models-and-shipping",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A vendor's new model scores 95% on a widely published, several-year-old benchmark. Your task is classifying insurance claims. What is the best use of this number?",
+      "options": [
+        "Adopt the model, since a high benchmark score transfers to every task",
+        "Add the model to your shortlist and test it on your own claims eval set, keeping in mind the benchmark may be contaminated",
+        "Discard the model, because old benchmarks are always contaminated",
+        "Use the score to set your production accuracy target"
+      ],
+      "answer": 1,
+      "explanation": "Benchmarks help choose what to test. An old public test set may have leaked into training data, and it measures a different task. Your own eval set decides; rejecting the model outright throws away a possible candidate."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Requests use 1,200 input and 150 output tokens, 3 million times a month. Model X costs a hypothetical $2 and $10 per million input and output tokens and fails 5% of requests. Model Y costs $0.50 and $2 and fails 9%. Each failure costs $0.05 of human time. Which is cheaper in total?",
+      "options": [
+        "X, because it fails less often",
+        "Y, at $16,200 a month versus $19,200 for X",
+        "Y, at $2,700 a month versus $11,700 for X",
+        "X, at $19,200 a month versus $24,000 for Y"
+      ],
+      "answer": 1,
+      "explanation": "X: tokens 3M × (1,200 × $2 + 150 × $10) / 1M = $11,700, plus 3M × 5% × $0.05 = $7,500 of failures, so $19,200. Y: tokens 3M × (1,200 × $0.50 + 150 × $2) / 1M = $2,700, plus 3M × 9% × $0.05 = $13,500, so $16,200. Y is cheaper, but by far less than the token-only comparison ($2,700 versus $11,700) suggests."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A 13B model is quantized to about 4.5 bits per weight. Roughly how large are its weights?",
+      "options": [
+        "About 26 GB",
+        "About 13 GB",
+        "About 3.3 GB",
+        "About 7.3 GB"
+      ],
+      "answer": 3,
+      "explanation": "13 × 10⁹ × 4.5 / 8 ≈ 7.3 × 10⁹ bytes. 26 GB is the 16-bit size and 13 GB the 8-bit size."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A model has 80 layers, 64 query heads, 8 KV heads and head size 128, with 16-bit keys and values. How much KV cache does one 8,192-token conversation need?",
+      "options": [
+        "About 2.7 GB",
+        "About 21.5 GB",
+        "About 0.33 GB",
+        "About 10.7 GB"
+      ],
+      "answer": 0,
+      "explanation": "Per token: 2 × 80 × 8 × 128 × 2 = 327,680 bytes. Times 8,192 is about 2.7 GB. Using 64 heads instead of the 8 KV heads gives 21.5 GB, the mistake grouped-query attention avoids."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does a local runtime generate tokens faster from a 4-bit file than from a 16-bit file of the same model on the same laptop?",
+      "options": [
+        "The 4-bit file has fewer layers",
+        "The 4-bit file uses a shorter context by default",
+        "Each output token reads every weight, so fewer bytes per weight means less memory traffic per token",
+        "4-bit arithmetic skips attention"
+      ],
+      "answer": 2,
+      "explanation": "Decode is limited by memory bandwidth, and its ceiling is roughly bandwidth divided by weight bytes. The model structure is unchanged."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A serving engine uses continuous batching. A short request finishes at step 3 while a long one in the same batch runs to step 200. What happens to the short request's slot?",
+      "options": [
+        "A queued request takes the slot at the next step",
+        "It stays idle until step 200",
+        "The long request is split across two slots",
+        "The batch restarts from step 1"
+      ],
+      "answer": 0,
+      "explanation": "Continuous (iteration-level) batching re-schedules every step, so free slots are refilled immediately. Leaving it idle until the longest request finishes is static batching."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "What problem does PagedAttention mainly solve?",
+      "options": [
+        "Slow prefill on long prompts",
+        "Wasted KV cache memory from reserving maximum-length contiguous regions and from fragmentation",
+        "Benchmark contamination",
+        "Training memory for full fine-tuning"
+      ],
+      "answer": 1,
+      "explanation": "It stores the KV cache in small fixed-size blocks allocated on demand and mapped by a block table, so waste is at most one partial block per request, and prompt blocks can be shared."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A replica meets your latency targets up to 12 requests per second. Peak load is 90 requests per second and you plan to run at 70% of goodput. How many replicas do you need?",
+      "options": [
+        "8",
+        "9",
+        "11",
+        "13"
+      ],
+      "answer": 2,
+      "explanation": "90 / (12 × 0.7) = 10.7, so 11 replicas. Ignoring headroom gives 7.5, so 8, which breaks targets on any spike or failure."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "A team wants their assistant to answer from a product catalogue that changes daily and to cite the product page. Someone proposes fine-tuning. What do you recommend?",
+      "options": [
+        "Full fine-tuning nightly",
+        "A LoRA adapter retrained weekly",
+        "Preference tuning on catalogue answers",
+        "Retrieval over the current catalogue, keeping fine-tuning for behaviour such as format or tone if evals show a need"
+      ],
+      "answer": 3,
+      "explanation": "Facts that change and must be cited belong in retrieval. Fine-tuning bakes in a snapshot that goes stale and cannot cite sources; it is for stable behaviour."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Which statement about LoRA and QLoRA is correct?",
+      "options": [
+        "LoRA trains all weights at lower precision; QLoRA trains only the last layer",
+        "LoRA freezes the base and trains small low-rank matrices; QLoRA does the same with the frozen base stored in 4 bits",
+        "Both always add latency at inference",
+        "QLoRA needs more memory than full fine-tuning"
+      ],
+      "answer": 1,
+      "explanation": "LoRA learns ΔW = B × A beside frozen weights, so optimiser state exists only for the adapters. QLoRA stores the frozen base in 4-bit NF4. A merged LoRA adapter adds no inference latency."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "During a staged rollout, the 25% stage records two critical failures against a gate of zero. What is the right response?",
+      "options": [
+        "Roll exposure back with the feature flag, fix the cause, add the cases to the eval set and re-run the gates",
+        "Continue, since two failures at 25% is a low rate",
+        "Raise the gate threshold to three",
+        "Change the prompt and the model at the same time and keep ramping"
+      ],
+      "answer": 0,
+      "explanation": "A pre-agreed gate breach triggers rollback without debate. The fix then passes through the same gates. Changing two things at once makes it impossible to know which fixed or broke what."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Why keep a randomly assigned holdout group during the launch of an LLM feature?",
+      "options": [
+        "To reduce token cost",
+        "To give the red team users to attack",
+        "To measure the feature's impact separately from changes in traffic volume, mix or season",
+        "Because feature flags require it"
+      ],
+      "answer": 2,
+      "explanation": "Before-and-after comparisons confuse the feature's effect with everything else that changed. A concurrent random holdout is the fair comparison."
+    }
+  ],
+  "designPrompt": {
+    "title": "Self-hosted contract review assistant",
+    "prompt": "A law firm wants an assistant that reviews incoming contracts against the firm's clause playbook and drafts comments for a lawyer to approve. Contracts must never leave the firm's network. Expect 1,500 contracts a day, each about 20,000 tokens, with peaks of 10 new contracts per minute during office hours, and about 1,000 output tokens of comments per contract. The playbook has 400 clauses and changes monthly. Lawyers want the first comment within 5 seconds and the full review within 2 minutes. Design the system: how you choose and evaluate a model, where and how it runs (precision, memory per replica, KV cache, batching, number of GPUs), whether you use retrieval, fine-tuning or both, and how you launch and operate it. Show your arithmetic and state your assumptions.",
+    "rubric": [
+      "States hard constraints first (on-premises only, so open-weight self-hosted) and chooses the model with a task-specific eval set drawn from real contracts with lawyer-graded references, noting why public benchmark scores are not enough",
+      "Computes weight memory at a chosen precision (for example a 70B model at about 4.5 bits is about 39 GB) and KV cache per token with the formula 2 × layers × KV heads × head size × bytes, then per 21,000-token review, and explains grouped-query attention",
+      "Uses Little's law for concurrency (for example reviews in flight = arrival rate × duration) and checks that KV cache for that concurrency fits the memory left after weights, adjusting precision, KV quantization or replica count",
+      "Uses a serving engine with continuous batching and paged KV memory, explains prefill versus decode for 20,000-token inputs and how that affects time to first comment, and sizes replicas from measured goodput with headroom",
+      "Puts the changing playbook in retrieval with clause IDs for citation, and considers LoRA or QLoRA only for stable comment format or style, with a held-out eval and a regression check",
+      "Writes numeric targets for quality, critical failures, latency and GPU cost, and keeps a lawyer approving every comment",
+      "Plans a staged launch with shadow mode on real contracts, a canary group of lawyers, gates as code, a tested kill switch and a holdout to measure time saved",
+      "Describes the post-launch loop: traced reviews, sampled grading, production failures turned into eval cases, and re-running evals when the model, quantization or playbook changes"
+    ]
+  }
+}

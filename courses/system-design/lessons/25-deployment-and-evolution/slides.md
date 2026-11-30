@@ -113,16 +113,37 @@ Fresh instances have cold caches and unwarmed runtimes, so comparing them to a w
 
 ---
 
-<!-- layout: bullets -->
-# What the judge looks at
-- **Error rate**: 5xx and failed business checks
-- **Latency** at p50 and p99, not the average
-- **Saturation**: CPU, memory, GC pauses, connections
-- **Business signals**: checkouts or logins per minute
-- Statistical test per metric, then an automatic decision
+<!-- layout: anim -->
+# The judge catches a tail regression
+
+```anim
+{
+  "type": "graph",
+  "title": "Canary for release 2.14",
+  "nodes": [
+    { "id": "lb", "label": "Load balancer", "col": 0, "row": 1 },
+    { "id": "b", "label": "Baseline, old", "col": 2, "row": 0 },
+    { "id": "c", "label": "Canary, new", "col": 2, "row": 2 },
+    { "id": "j", "label": "Judge", "col": 4, "row": 1 }
+  ],
+  "edges": [
+    { "from": "lb", "to": "b" },
+    { "from": "lb", "to": "c" },
+    { "from": "b", "to": "j" },
+    { "from": "c", "to": "j" }
+  ],
+  "frames": [
+    { "active": ["lb", "b", "c"], "edges": [["lb", "b"], ["lb", "c"]], "status": { "b": "5%", "c": "5%" }, "caption": "Each group takes 5% of traffic for 30 minutes." },
+    { "active": ["b", "c", "j"], "edges": [["b", "j"], ["c", "j"]], "status": { "b": "p99 250 ms", "c": "p99 340 ms" }, "caption": "Errors and p50 pass, but canary p99 is 340 ms." },
+    { "active": ["j", "c"], "status": { "j": "fail", "c": "rolled back" }, "caption": "The score falls below threshold and the canary rolls back." }
+  ]
+}
+```
+
+Judge errors, p50, p99, saturation and business signals.
 
 ???
-Choose metrics a user would feel, plus some that predict trouble. Tail latency matters because many regressions only show there. Kayenta's default judge runs a Mann-Whitney U test per metric and scores the share that pass. A simple threshold rule works too, as long as the decision is automatic.
+The judge compares the canary only with the same-age baseline, metric by metric: error rate, latency at p50 and p99, saturation and a business signal. Here errors and median latency pass, but p99 sits at three hundred forty milliseconds against two hundred fifty for the whole bake. The score falls below the threshold, so the canary rolls back with no human in the loop.
 
 ---
 
@@ -198,6 +219,29 @@ Each arrow is a separate, reversible deploy.
 
 ???
 A direct rename breaks whichever version is running. Instead we expand by adding the new column, write to both, backfill old rows, switch reads with a fallback, stop writing the old column, and finally drop it. Every step can be rolled back on its own except the final drop, which comes last.
+
+---
+
+<!-- layout: anim -->
+# Which column each release uses
+
+```anim
+{
+  "type": "table",
+  "title": "Renaming fullname to display_name",
+  "columns": ["Release", "Writes", "Reads"],
+  "frames": [
+    { "rows": [["R1", "both", "fullname"]], "caption": "R1 writes both columns and still reads the old one." },
+    { "rows": [["R1", "both", "fullname"], ["R2", "both", "new, fallback"]], "highlightRows": [1], "caption": "After the backfill, R2 reads the new column with a fallback." },
+    { "rows": [["R1", "both", "fullname"], ["R2", "both", "new, fallback"], ["R3", "new only", "new"]], "highlightRows": [2], "caption": "R3 stops writing fullname; then the column can be dropped." }
+  ]
+}
+```
+
+Each release can roll back to the one before it.
+
+???
+Release one writes both columns but keeps reading the old one, so rolling back to the original code is safe. After the backfill, release two switches reads to the new column with a fallback, while still writing both. Release three stops writing the old column, and only ships once release one is no longer a rollback target.
 
 ---
 

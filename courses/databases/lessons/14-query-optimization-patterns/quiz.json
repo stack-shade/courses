@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A request loads 100 products, then runs one query per product to load its category. Each query takes 0.1 ms in the database and the network round trip is 1 ms. Roughly how much time do the 101 queries spend, and what is the fix?",
+      "options": [
+        "About 10 ms; add an index on category",
+        "About 111 ms; load the categories with a join or a single WHERE id = ANY / IN query",
+        "About 1 ms; nothing needs fixing",
+        "About 111 ms; cache each category for a minute"
+      ],
+      "answer": 1,
+      "explanation": "Each query pays about 1.1 ms, so 101 queries cost about 111 ms, almost all of it round trips. Indexes do not reduce round trips. Caching hides some of them but leaves the shape; a join or batched lookup needs one or two queries."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why does SELECT ... ORDER BY id LIMIT 20 OFFSET 500000 stay slow even with an index on id?",
+      "options": [
+        "The index cannot be read in order",
+        "OFFSET disables all indexes",
+        "The database must produce and discard the first 500,000 rows before returning 20",
+        "LIMIT forces a sort of the whole table"
+      ],
+      "answer": 2,
+      "explanation": "The index gives rows in order, but there is no way to jump to the 500,001st entry without walking past the others. The cost grows with the offset, which is why keyset pagination seeks to a key instead."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which WHERE clause gives correct keyset pagination for ORDER BY created_at DESC, id DESC, given the last row's values $1 and $2?",
+      "options": [
+        "WHERE created_at < $1",
+        "WHERE id < $2",
+        "WHERE created_at <= $1 AND id < $2",
+        "WHERE (created_at, id) < ($1, $2)"
+      ],
+      "answer": 3,
+      "explanation": "The row-value comparison means an earlier created_at, or the same created_at with a smaller id, which matches the sort exactly. created_at alone skips ties; id alone ignores the sort; the AND version wrongly drops rows with an earlier created_at but a larger id."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which predicate can use a plain B-tree index on created_at?",
+      "options": [
+        "created_at >= '2026-03-01' AND created_at < '2026-04-01'",
+        "date_trunc('month', created_at) = '2026-03-01'",
+        "extract(month FROM created_at) = 3",
+        "created_at + interval '30 days' > now()"
+      ],
+      "answer": 0,
+      "explanation": "Only the half-open range compares the bare column with constants. The other three apply a function or arithmetic to the column, so the index's stored values cannot be searched directly."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A page shows 20 orders and each order's line items. Which approach usually sends the least repeated data?",
+      "options": [
+        "One query per order for its items",
+        "One query for the 20 orders, then one query for all items WHERE order_id = ANY($1)",
+        "A join of orders to items, returning every order column on every item row",
+        "SELECT * from both tables and filter in the application"
+      ],
+      "answer": 1,
+      "explanation": "Two queries send each order once and each item once. The join is one round trip but repeats every order's columns on every item row. One query per order is N+1, and selecting everything wastes far more."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A product manager insists on numbered pages for a list of 30 million items. What is a reasonable compromise?",
+      "options": [
+        "Use OFFSET with no limit on depth",
+        "Load all 30 million ids into the browser",
+        "Cap the reachable depth for OFFSET pages and offer filters, or use keyset next and previous links",
+        "Add more indexes until deep OFFSET is fast"
+      ],
+      "answer": 2,
+      "explanation": "Deep OFFSET pages read and discard every skipped row, and no index changes that. Capping depth keeps OFFSET cheap, filters narrow the result, and keyset handles unlimited scrolling."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Code checks whether a user has any unpaid invoices with SELECT count(*) FROM invoices WHERE user_id = $1 AND paid = false, then compares the result with 0. What is a better query?",
+      "options": [
+        "SELECT * FROM invoices WHERE user_id = $1",
+        "SELECT EXISTS (SELECT 1 FROM invoices WHERE user_id = $1 AND paid = false)",
+        "SELECT count(id) FROM invoices WHERE user_id = $1 AND paid = false",
+        "SELECT sum(1) FROM invoices WHERE user_id = $1"
+      ],
+      "answer": 1,
+      "explanation": "EXISTS can stop at the first matching row, while count reads every match. count(id) does the same work as count(*), and the other two return more data or answer a different question."
+    }
+  ]
+}

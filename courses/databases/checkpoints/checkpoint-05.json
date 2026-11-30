@@ -1,0 +1,163 @@
+{
+  "title": "Checkpoint 5: Storage engines and internals",
+  "module": "internals",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A PostgreSQL row has 76 bytes of column data. With 8,168 usable bytes per 8 KB page, a 24-byte tuple header and a 4-byte slot, about how many pages does a 20-million-row table need?",
+      "options": [
+        "About 187,000 pages (1.5 GB)",
+        "About 256,000 pages (2.1 GB)",
+        "About 20,000 pages (160 MB)",
+        "About 2 million pages (16 GB)"
+      ],
+      "answer": 1,
+      "explanation": "Each row costs 24 + 76 + 4 = 104 bytes, so 8,168 / 104 ≈ 78 rows fit per page. 20,000,000 / 78 ≈ 256,000 pages, about 2.1 GB. Ignoring the tuple header and slot gives 107 rows per page and about 187,000 pages, which underestimates the size."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A buffer pool uses clock sweep. Frames hold A:0, B:2, C:1 with the hand on B. A new page is needed. Which frame is evicted?",
+      "options": [
+        "B, because the hand points at it",
+        "A, because the hand decrements B to 1 and C to 0, then reaches A with count 0",
+        "C, because it has the smallest non-zero count",
+        "None; the request waits for a checkpoint"
+      ],
+      "answer": 1,
+      "explanation": "The hand decrements non-zero counts and moves on, and evicts the first frame it finds at zero that is not pinned. B goes to 1, C goes to 0, then A, already at 0, is evicted. B was used often, so it survives."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "On an HDD with 10 ms random reads and 150 MB/s sequential reads, a 6 GB uncached table is queried for 5,000 rows scattered on different pages. Which plan is cheaper?",
+      "options": [
+        "The full scan, about 40 s, against about 50 s of random reads",
+        "The index scan, about 5 s, against 40 s for the scan",
+        "They cost the same",
+        "The index scan, because it reads fewer rows"
+      ],
+      "answer": 0,
+      "explanation": "Full scan: 6,000 MB / 150 MB/s = 40 s. Index: 5,000 × 10 ms = 50 s. Counting rows instead of page reads and access pattern picks the wrong plan. On an SSD the answer would flip."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A B-tree has fan-out 500 and 450 entries per leaf. What is its height for 2 billion keys?",
+      "options": [
+        "3",
+        "5",
+        "4",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Leaves: 2,000,000,000 / 450 ≈ 4.44 million. A height-3 tree has at most 500² = 250,000 leaves; height 4 allows 500³ = 125 million. So the height is 4: root, two internal levels, leaves."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is the only event that makes a B-tree one level taller?",
+      "options": [
+        "A leaf split",
+        "A delete that empties a leaf",
+        "A VACUUM",
+        "A root split, which creates a new root above the two halves"
+      ],
+      "answer": 3,
+      "explanation": "Leaf and internal splits add siblings at the same level. Only when the root splits does a new root appear, adding one level to every path at once. That is why all leaves stay at the same depth."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An LSM engine uses Bloom filters at 10 bits per key with the best number of hash functions. A point lookup for a missing key checks 9 sorted runs. About how many disk reads does it waste?",
+      "options": [
+        "About 0.07",
+        "About 0.9",
+        "9",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "p ≈ 0.6185^10 ≈ 0.82%, so 9 × 0.0082 ≈ 0.07 expected wasted reads. Without filters it could be 9 reads. Filters have no false negatives but they are not perfect, so the answer is not 0."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A write-heavy service has plenty of disk space but limited SSD write bandwidth. Which LSM compaction strategy fits, and what does it cost?",
+      "options": [
+        "Leveled, at the cost of higher space amplification",
+        "Size-tiered, at the cost of more sorted runs to read and up to about twice the disk space during big merges",
+        "No compaction, at no cost",
+        "Leveled, because it has the lowest write amplification"
+      ],
+      "answer": 1,
+      "explanation": "Size-tiered compaction rewrites each byte fewer times, so it saves write bandwidth. It leaves more runs alive, so reads and range scans do more work, and big merges need room for inputs and outputs. Leveled has lower space amplification but higher write amplification."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why can't an LSM engine drop a tombstone during a compaction into a middle level?",
+      "options": [
+        "Tombstones are needed to rebuild the WAL",
+        "Bloom filters cannot be built without them",
+        "An older value for the key may exist in a deeper level, and it would reappear",
+        "Middle levels are read-only"
+      ],
+      "answer": 2,
+      "explanation": "A tombstone hides every older version below it. It can be dropped only when compaction reaches a level with nothing older beneath, usually the last level."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "A country column in a 4-billion-row fact table has 120 distinct values. With dictionary encoding and bit-packing, how large is it?",
+      "options": [
+        "About 4 GB",
+        "About 16 GB",
+        "About 2 GB",
+        "About 3.5 GB"
+      ],
+      "answer": 3,
+      "explanation": "120 values need 7 bits (2⁷ = 128). 4,000,000,000 × 7 bits = 28 billion bits = 3.5 GB. One byte per value would be 4 GB, and 32-bit codes would be 16 GB. Sorting by country could shrink it far further with run-length encoding."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A team wants to serve the shop's order writes and its daily analytics from one PostgreSQL primary. Which design best separates the workloads?",
+      "options": [
+        "Copy order data to a column store in batches or with change data capture, and run analytics there",
+        "Add an index on every column so analytics use index scans",
+        "Raise shared_buffers to 90% of RAM",
+        "Run analytics with VACUUM FULL first"
+      ],
+      "answer": 0,
+      "explanation": "Analytical scans over many rows and few columns suit a column store with compression and vectorised execution, and running them on the primary floods its cache and holds back vacuum. Indexes do not help aggregates over large fractions of a table."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A PostgreSQL table's n_dead_tup climbs for hours while last_autovacuum keeps updating, and pg_stat_activity shows a session idle in transaction since 07:00. What is happening?",
+      "options": [
+        "Autovacuum is disabled for the table",
+        "The idle transaction's snapshot holds back the xmin horizon, so vacuum runs but cannot remove newer dead tuples",
+        "The visibility map is corrupt",
+        "TOAST chunks are being rewritten on every update"
+      ],
+      "answer": 1,
+      "explanation": "Vacuum only removes versions that no snapshot can see. The oldest open snapshot sets that limit for the whole server. Ending the session and setting idle_in_transaction_session_timeout fixes it."
+    }
+  ],
+  "designPrompt": {
+    "title": "Storage design for an IoT telemetry platform",
+    "prompt": "A platform receives readings from 2 million devices. Each device sends one 120-byte reading every 10 seconds, and readings are kept for 90 days. Three workloads use the data: (1) a device page shows the last 24 hours for one device with p99 under 200 ms; (2) device metadata (owner, firmware, location) is updated a few hundred times per second and read by the device page; (3) analysts run daily aggregates such as average temperature by region and firmware over the last 30 days. Choose the storage engines and layouts for each workload and justify them with numbers. Cover the write rate and data size, B-tree versus LSM for ingest, Bloom filters and compaction strategy, the key design for per-device range reads, a columnar layout and compression for analytics, buffer pool and cache sizing, and how you keep vacuum or compaction healthy.",
+    "rubric": [
+      "Computes the ingest correctly: 2,000,000 / 10 s = 200,000 readings/s, about 24 MB/s of raw data, about 2 TB per day and about 187 TB over 90 days before compression",
+      "Chooses an LSM-based or append-optimised store for readings, explaining why random inserts into a large B-tree cause write amplification and random I/O",
+      "Designs a key such as (device_id, timestamp) so one device's last 24 hours is a single range read, and explains how sorted runs and compaction affect that scan",
+      "Picks a compaction strategy with reasons (for example leveled for range reads and bounded space, or size-tiered for lower write amplification) and sizes Bloom filters with the formula p ≈ 0.6185^(bits per key)",
+      "Keeps device metadata in a row store with B-tree indexes, and plans for MVCC dead tuples with per-table autovacuum settings, HOT-friendly fillfactor and an idle-in-transaction timeout",
+      "Copies readings into a column store partitioned and sorted by time, with dictionary encoding for region and firmware, bit-packing or delta encoding for values and timestamps, and zone maps for date filters, and estimates the bytes a 30-day aggregate reads",
+      "Sizes memory: what must stay cached (index upper levels, filters, recent data) and what can be read from disk, using hit-ratio arithmetic",
+      "Handles retention by dropping whole time partitions or files rather than deleting rows, avoiding tombstone buildup and bloat"
+    ]
+  }
+}

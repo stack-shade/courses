@@ -112,6 +112,67 @@ Defaults apply even when robots.txt is silent. Waiting about ten times the last 
 
 ---
 
+<!-- layout: anim -->
+# Politeness caps throughput
+```anim
+{
+  "type": "bars",
+  "title": "Pages per second from ready hosts at one fetch per 5 s",
+  "unit": "pages/s",
+  "max": 2000,
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "1,000 hosts",
+          "value": 200
+        }
+      ],
+      "caption": "With 1,000 ready hosts, one fetch each per 5 seconds gives 200 pages per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "1,000 hosts",
+          "value": 200
+        },
+        {
+          "label": "5,000 hosts",
+          "value": 1000
+        }
+      ],
+      "caption": "5,000 ready hosts give 1,000 pages per second, still short of the target."
+    },
+    {
+      "bars": [
+        {
+          "label": "1,000 hosts",
+          "value": 200
+        },
+        {
+          "label": "5,000 hosts",
+          "value": 1000
+        },
+        {
+          "label": "10,000 hosts",
+          "value": 2000
+        }
+      ],
+      "highlight": [
+        "10,000 hosts"
+      ],
+      "caption": "10,000 ready hosts reach the 2,000 pages per second plan."
+    }
+  ]
+}
+```
+Throughput equals ready hosts divided by the per-host delay.
+
+???
+Each host gets at most one request every 5 seconds. So pages per second is simply the number of ready hosts divided by five. To sustain our planned 2,000 pages per second, the frontier must keep at least 10,000 hosts ready at every moment. That is why the bottleneck is scheduling, not bandwidth.
+
+---
+
 <!-- layout: diagram -->
 # The frontier: two layers
 ```mermaid

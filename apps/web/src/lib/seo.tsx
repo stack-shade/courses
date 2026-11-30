@@ -1,35 +1,57 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import { SITE, absoluteUrl } from "./site";
+
+/** Social card for a course (public/og/<course>.png, made by prebuild), else the site card. */
+export function ogImagePath(course?: string): string {
+  if (course && fs.existsSync(path.join(process.cwd(), "public/og", `${course}.png`))) return `/og/${course}.png`;
+  return "/og-image.png";
+}
+
+/** Meta descriptions: one line, at most ~160 characters, cut on a word. */
+export function metaDescription(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 30)).replace(/[,;:.\s]+$/, "") + "…";
+}
 
 export function pageMetadata({
   title,
   description,
-  path,
+  path: route,
   type = "website",
   noindex = false,
+  course,
+  imageAlt,
+  modifiedTime,
+  section,
 }: {
   title: string;
   description: string;
   path: string;
   type?: "website" | "article";
   noindex?: boolean;
+  /** Use this course's social card. */
+  course?: string;
+  imageAlt?: string;
+  modifiedTime?: string;
+  section?: string;
 }): Metadata {
-  const url = absoluteUrl(path);
+  const url = absoluteUrl(route);
+  const desc = metaDescription(description);
+  const image = { url: absoluteUrl(ogImagePath(course)), width: 1200, height: 630, alt: imageAlt ?? SITE.name };
   return {
     title,
-    description,
+    description: desc,
     alternates: { canonical: url },
     robots: noindex ? { index: false, follow: true } : undefined,
-    openGraph: {
-      type,
-      siteName: SITE.name,
-      title,
-      description,
-      url,
-      locale: "en_US",
-      images: [{ url: absoluteUrl("/og-image.png"), width: 1200, height: 630, alt: SITE.name }],
-    },
-    twitter: { card: "summary_large_image", title, description, images: [absoluteUrl("/og-image.png")] },
+    openGraph:
+      type === "article"
+        ? { type, siteName: SITE.name, title, description: desc, url, locale: "en_US", images: [image], modifiedTime, section }
+        : { type, siteName: SITE.name, title, description: desc, url, locale: "en_US", images: [image] },
+    twitter: { card: "summary_large_image", title, description: desc, images: [image.url] },
   };
 }
 

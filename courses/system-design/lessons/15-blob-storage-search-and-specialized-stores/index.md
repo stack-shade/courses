@@ -89,6 +89,28 @@ A single PUT of a 2 GB file over a flaky connection fails often, and a failure a
 
 With 16 MiB parts, a 2 GB file is about 120 parts. Each part can have its own presigned URL. Incomplete multipart uploads keep their parts (and their cost) until aborted, so add a lifecycle rule that aborts incomplete uploads after a few days.
 
+```anim
+{
+  "type": "sequence",
+  "title": "A 2 GB multipart upload with one failed part",
+  "participants": ["Client", "API", "Object storage"],
+  "messages": [
+    { "from": "Client", "to": "API", "label": "start upload, 2 GB", "caption": "The client asks the API to start an upload." },
+    { "from": "API", "to": "Object storage", "label": "create multipart upload", "caption": "The API opens a multipart upload under a key it chooses." },
+    { "from": "Object storage", "to": "API", "label": "upload ID", "caption": "Object storage returns an upload ID." },
+    { "from": "API", "to": "Client", "label": "upload ID + signed part URLs", "caption": "The API signs one URL per 16 MiB part, about 120 in all." },
+    { "from": "Client", "to": "Object storage", "label": "PUT parts 1 to 4 in parallel", "caption": "The client uploads four parts at a time, straight to storage." },
+    { "from": "Object storage", "to": "Client", "label": "part 3: connection reset", "caption": "Part 3 fails mid-transfer." },
+    { "from": "Client", "to": "Object storage", "label": "retry part 3 only", "caption": "Only those 16 MiB are sent again, not the whole file." },
+    { "from": "Client", "to": "API", "label": "complete, 120 part ETags", "caption": "When every part is in, the client asks the API to finish." },
+    { "from": "API", "to": "Object storage", "label": "complete multipart upload", "caption": "The API sends the complete call with the part list." },
+    { "from": "Object storage", "to": "API", "label": "one 2 GB object", "caption": "Storage stitches the parts into one object." }
+  ]
+}
+```
+
+Notice that the 2 GB of bytes never pass through the API; it only handles the small start, sign and complete calls.
+
 ### Media processing pipelines
 
 A raw upload is rarely what you serve. A video needs several resolutions and bitrates (an **adaptive bitrate ladder**, such as 1080p, 720p, 480p and 360p), cut into segments of a few seconds and described by a manifest (HLS or DASH), so the player can switch quality as bandwidth changes. Images need thumbnails and modern formats. Uploads may need malware scanning and content moderation.
@@ -140,6 +162,22 @@ For three tiny documents:
 | practice | 2 (1, [5]) |
 | regression | 3 (1, [3]) |
 | stochastic | 2 (1, [1]) |
+
+```anim
+{
+  "type": "table",
+  "title": "Building the inverted index one document at a time",
+  "columns": ["term", "doc IDs"],
+  "frames": [
+    { "rows": [["descent", "1"], ["explain", "1"], ["gradient", "1"]], "caption": "Doc 1 is analysed into three terms, each pointing to doc 1." },
+    { "rows": [["descent", "1, 2"], ["explain", "1"], ["gradient", "1, 2"], ["practice", "2"], ["stochastic", "2"]], "highlight": [[0, 1], [2, 1]], "caption": "Doc 2 extends two lists and adds two terms; the stop word in is skipped." },
+    { "rows": [["descent", "1, 2"], ["explain", "1, 3"], ["gradient", "1, 2"], ["linear", "3"], ["practice", "2"], ["regression", "3"], ["stochastic", "2"]], "highlight": [[1, 1]], "caption": "Doc 3 adds linear and regression; Explained stems to explain." },
+    { "rows": [["descent", "1, 2"], ["explain", "1, 3"], ["gradient", "1, 2"], ["linear", "3"], ["practice", "2"], ["regression", "3"], ["stochastic", "2"]], "highlightRows": [0, 2], "caption": "The query gradient descent intersects [1, 2] with [1, 2]: docs 1 and 2." }
+  ]
+}
+```
+
+Notice that each list stays sorted by doc ID as documents arrive, which is what makes intersection a single walk.
 
 The structure has two parts. The **term dictionary** is a sorted structure (or a compact automaton) for finding a term fast, including by prefix. The **postings lists** hold sorted doc IDs, plus term frequencies for scoring and positions for phrase queries. Sorted doc IDs compress very well: store gaps between IDs (delta encoding) and pack small numbers into few bits, so a postings list for a common term with millions of entries takes a few bytes per entry or less.
 

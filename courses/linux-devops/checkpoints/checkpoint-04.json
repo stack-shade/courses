@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 4: Containers",
+  "module": "containers",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A worker container started with `--memory 1g` restarts every few hours with exit code 137, while other containers on the host are unaffected. What is happening?",
+      "options": [
+        "The host OOM killer is picking random processes across the machine",
+        "The worker's cgroup hits memory.max and the kernel OOM-kills a process inside that cgroup only",
+        "The CPU quota in cpu.max is killing the worker",
+        "Docker kills containers that run longer than a few hours"
+      ],
+      "answer": 1,
+      "explanation": "137 is SIGKILL. With a memory limit, the OOM kill is scoped to the cgroup that hit memory.max, which is why neighbours survive. CPU limits throttle and never kill."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which pair of namespaces makes `ps` inside a container show only the container's processes?",
+      "options": [
+        "UTS and IPC",
+        "User and cgroup",
+        "PID and mount (with a fresh /proc)",
+        "Network and UTS"
+      ],
+      "answer": 2,
+      "explanation": "The PID namespace renumbers processes, and ps reads /proc, so the container also needs its own /proc mount in its mount namespace."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An app appends to a 1 GB file that ships in its image. The first write is slow and the host disk use jumps by 1 GB. Why, and what is the fix?",
+      "options": [
+        "Overlayfs copies the whole file up into the container's writable layer; keep mutable data on a volume",
+        "The registry re-downloads the layer; pin by digest",
+        "The cgroup io.max limit is too low; raise it",
+        "Whiteouts are being created; use a bind mount"
+      ],
+      "answer": 0,
+      "explanation": "Overlayfs copy-up is per file. A volume bypasses overlayfs, so writes go straight to the host filesystem without a copy-up."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A Dockerfile does `COPY . .`, then `RUN npm ci`, then `CMD npm start`. Which change gives the biggest improvement in rebuild time after a code edit?",
+      "options": [
+        "Switch CMD to the exec form",
+        "Add USER node",
+        "Pin the base image by digest",
+        "Copy package.json and package-lock.json first, run npm ci, then COPY . ."
+      ],
+      "answer": 3,
+      "explanation": "A cache miss rebuilds every later step. Copying only the lockfiles before the install keeps the install cached when only source code changes. The other changes are good practice but do not affect rebuild time."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A Go service image built in one stage from golang:1.22 is several hundred megabytes. What is the standard way to shrink it?",
+      "options": [
+        "Delete the Go toolchain in a final RUN step",
+        "Build in a golang stage, then COPY --from that stage only the static binary into a distroless or scratch stage",
+        "Compress the image with gzip before pushing",
+        "Use --squash on every build"
+      ],
+      "answer": 1,
+      "explanation": "A later delete only adds a whiteout; the toolchain still ships in the earlier layer. A multi-stage build never ships the build stage at all."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Containers `api` and `db` run on Docker's default `bridge` network, and `api` cannot resolve `db`. What fixes it?",
+      "options": [
+        "Put both on a user-defined network, which provides DNS by container name",
+        "Publish db's port with -p 5432:5432",
+        "Add EXPOSE 5432 to the db image",
+        "Run both with --network none"
+      ],
+      "answer": 0,
+      "explanation": "Name resolution between containers is a feature of user-defined networks through Docker's embedded DNS. Publishing and EXPOSE do not add DNS, and publishing would expose the database."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A cloud host's firewall front end allows only 22 and 443, but a Redis container started with `-p 6379:6379` is reachable from the internet. What is the safest fix?",
+      "options": [
+        "Add another firewall rule for 6379 in the same front end",
+        "Change Redis to port 16379",
+        "Remove the publish and let the app reach Redis over a user-defined network, or bind it to 127.0.0.1",
+        "Restart the Docker daemon"
+      ],
+      "answer": 2,
+      "explanation": "Docker's NAT and filter rules for published ports can take effect before rules added through some firewall front ends. Not publishing, or publishing only on loopback, removes the exposure at its source."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In a Compose file, the api uses `depends_on: [db]` and crashes on boot about half the time. What change addresses the root cause?",
+      "options": [
+        "Add `version: \"3.9\"` to the file",
+        "Add a pg_isready health check to db and use `depends_on: db: condition: service_healthy`",
+        "Add `restart: always` to db",
+        "Rename the db service to database"
+      ],
+      "answer": 1,
+      "explanation": "The short form only waits for the container to start. A health check plus the service_healthy condition waits until PostgreSQL accepts connections. The version key is obsolete."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "An api container is marked unhealthy but keeps running, even with `restart: unless-stopped`. Why?",
+      "options": [
+        "unless-stopped ignores health checks only on Linux",
+        "The health check timeout is too long",
+        "The container needs --init",
+        "Restart policies react to the process exiting, not to health status"
+      ],
+      "answer": 3,
+      "explanation": "Docker and Compose report health but do not restart on it. Make the app exit on fatal errors and alert on unhealthy status; orchestrators like Kubernetes act on failed probes separately."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Why should a deploy reference `shop-api:1.4.3@sha256:4b7e...` instead of `shop-api:1.4.3`?",
+      "options": [
+        "The digest names exact bytes, so a moved or overwritten tag cannot change what is deployed",
+        "Digests download faster than tags",
+        "Tags are not allowed in Compose files",
+        "Digests make the image smaller"
+      ],
+      "answer": 0,
+      "explanation": "A tag can be repointed by anyone with push rights. A digest is the hash of the manifest, which lists every layer by digest, so it pins every byte."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A deploy script runs `cosign verify` on an image digest without `--certificate-identity` or `--certificate-oidc-issuer` constraints (for example with an old cosign version). What is the weakness?",
+      "options": [
+        "Verification will always fail",
+        "It only checks the tag, not the digest",
+        "Any image signed by any Sigstore identity would pass, including one an attacker signed",
+        "The Rekor log is skipped"
+      ],
+      "answer": 2,
+      "explanation": "Keyless signing proves some OIDC identity signed the digest. The check must pin the expected CI workflow identity and issuer to mean anything."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Which combination best limits what an attacker can do after exploiting an app inside a container?",
+      "options": [
+        "--privileged and a read-only root filesystem",
+        "Non-root USER, --cap-drop ALL, no-new-privileges, --read-only with a tmpfs for /tmp, and a small base image",
+        "Running as root with a strong password",
+        "Mounting the Docker socket so the app can restart itself"
+      ],
+      "answer": 1,
+      "explanation": "Each control removes something an attacker could use: root, kernel capabilities, setuid escalation, a writable filesystem and extra tools. --privileged and the Docker socket both remove nearly all isolation."
+    }
+  ],
+  "designPrompt": {
+    "title": "Containerise and ship a three-tier app on one host",
+    "prompt": "A small company runs an internal order-tracking app on one 4 vCPU, 8 GiB Linux server: a Python web API, a background worker that sends emails and sometimes leaks memory, PostgreSQL, and Redis. Today everything runs as plain processes, deploys are manual, and the database port is open to the office network. Design the containerised version. Write the key parts of the Dockerfile for the API, the Compose file for the whole app, and the build, scan, sign and deploy steps in CI. Explain resource limits, networking and port exposure, data persistence and backups, start order, how you pin and verify images, how you respond when a scan finds a critical CVE in a running image, and when you would outgrow Compose.",
+    "rubric": [
+      "Writes a multi-stage Dockerfile ordered for the build cache (lockfile before source), with a .dockerignore, exec-form CMD and a numeric non-root USER",
+      "Sets memory, CPU and pids limits per service with numbers that fit in 8 GiB and 4 vCPU, and explains that the leaking worker is OOM-killed inside its own cgroup",
+      "Uses user-defined networks with the database and cache on an internal network, reaches services by name, and publishes only the proxy or API entry point, binding any admin ports to 127.0.0.1",
+      "Puts PostgreSQL data on a named volume, takes logical backups with pg_dump, stores them off the host and describes a restore test",
+      "Writes a Compose file without the obsolete version key, with health checks, depends_on conditions (service_healthy, service_completed_successfully for migrations), restart policies and secrets mounted as files",
+      "Builds in CI, generates an SBOM, gates on fixable high and critical findings with a scanner such as Trivy or Grype, signs the image digest with cosign, and verifies identity and issuer before deploy",
+      "Deploys by digest, explains how pins are updated, and describes the CVE response as rebuild, re-scan, re-sign and redeploy rather than patching containers",
+      "Hardens the runtime (small base, dropped capabilities, no-new-privileges, read-only root filesystem, no Docker socket) and names the limits of Compose on one host and when to move to an orchestrator"
+    ]
+  }
+}

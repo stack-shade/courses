@@ -1,0 +1,98 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why can't a B-tree index on description speed up WHERE description ILIKE '%trail%'?",
+      "options": [
+        "B-trees only index numbers",
+        "The pattern starts with a wildcard, so there is no sorted prefix to seek to; every row must be checked",
+        "ILIKE disables all indexes in every database",
+        "The description column is too long to index"
+      ],
+      "answer": 1,
+      "explanation": "A B-tree is sorted by the whole value, so it can find values that start with a prefix, not values that contain a word somewhere. An inverted index maps each word to the documents containing it."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Posting lists are cat: 3, 8, 12, 40 and dog: 8, 9, 40, 55. What does cat AND dog return?",
+      "options": ["3, 9", "8, 12", "3, 8, 9, 12, 40, 55", "8, 40"],
+      "answer": 3,
+      "explanation": "Walk both sorted lists together and keep IDs that appear in both: 8 and 40. The union (all six IDs) would be cat OR dog."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two documents each contain the query term once. Document A has 20 words; document B has 400. All else equal, how does BM25 with b = 0.75 rank them?",
+      "options": [
+        "A ranks higher, because length normalisation discounts the longer document",
+        "B ranks higher, because longer documents are more thorough",
+        "They tie, because tf is the same",
+        "BM25 ignores document length"
+      ],
+      "answer": 0,
+      "explanation": "With b > 0, a document longer than average gets a larger denominator, lowering its score. A single mention in a short document is stronger evidence that it is about the term."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An engineer adds a request_id label to an HTTP latency metric. Memory use on the time-series store climbs steadily. Why?",
+      "options": [
+        "Latency values are larger numbers",
+        "The store's compression stops working for floats",
+        "Every distinct request_id creates a new series, so series count grows without bound",
+        "Labels are stored uncompressed only for latency metrics"
+      ],
+      "answer": 2,
+      "explanation": "Each unique combination of labels is a separate series with its own index entry and state. Unbounded labels like request or user IDs cause cardinality explosion; put them in logs or traces."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A 1-minute rollup stores only the average of six 10-second CPU readings. What is lost?",
+      "options": [
+        "Nothing important; averages preserve all information",
+        "The timestamp of the minute",
+        "The number of hosts",
+        "Short spikes, such as one 10-second reading at 100%, which the average hides"
+      ],
+      "answer": 3,
+      "explanation": "Averages smooth away extremes. Storing min, max and count alongside the average keeps spikes visible and lets you combine rollups correctly later."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "How much memory do 20 million 512-dimension vectors of 4-byte floats need, before any index structure?",
+      "options": ["About 4 GB", "About 41 GB", "About 410 GB", "About 10 GB"],
+      "answer": 1,
+      "explanation": "20,000,000 × 512 × 4 bytes = 40.96 GB. HNSW adds its graph links on top, which is why vector indexes are often memory-bound."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Raising ef_search on an HNSW index from 40 to 200 most likely does what?",
+      "options": [
+        "Raises recall and makes each query slower",
+        "Lowers recall and makes queries faster",
+        "Rebuilds the index with more links per node",
+        "Has no effect after the index is built"
+      ],
+      "answer": 0,
+      "explanation": "ef_search is the size of the candidate list kept during the bottom-layer search. A larger list explores more of the graph, finding more true neighbours at the cost of time. M and ef_construction affect the build instead."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A product search asks for the 10 nearest vectors, then filters to in-stock items, and often returns only 3 results. What is the best fix?",
+      "options": [
+        "Lower ef_search",
+        "Switch to cosine distance",
+        "Over-fetch (for example 50 neighbours) before filtering, or use a store that applies the filter during the search",
+        "Delete out-of-stock vectors once a year"
+      ],
+      "answer": 2,
+      "explanation": "Post-filtering a top-10 list keeps only the matches that happen to be in it. Fetching more candidates or filtering during the walk returns a full page. The distance metric does not affect this."
+    }
+  ]
+}

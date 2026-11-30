@@ -154,6 +154,28 @@ Record the event ID and apply the effect in one transaction. A duplicate fails t
 
 ---
 
+<!-- layout: anim -->
+# A duplicate that does no harm
+```anim
+{
+  "type": "sequence",
+  "title": "Redelivery with a dedupe table",
+  "participants": ["Broker", "Consumer", "Database"],
+  "messages": [
+    { "from": "Broker", "to": "Consumer", "label": "message 42", "caption": "Message 42 arrives." },
+    { "from": "Consumer", "to": "Database", "label": "effect + insert id 42", "caption": "Effect and ID commit in one transaction." },
+    { "from": "Consumer", "to": "Consumer", "label": "crash before offset commit", "caption": "The consumer crashes before committing the offset." },
+    { "from": "Broker", "to": "Consumer", "label": "message 42 again", "caption": "The broker redelivers message 42." },
+    { "from": "Database", "to": "Consumer", "label": "unique violation, rollback", "caption": "The repeat insert fails, so the effect is not applied twice." }
+  ]
+}
+```
+
+???
+Message forty-two arrives and the consumer writes its effect and its ID in one transaction. Then the consumer crashes before it commits the offset, so the broker delivers forty-two again. This time the insert hits the unique constraint and the transaction rolls back. Delivery happened twice, but the effect happened once.
+
+---
+
 <!-- layout: bullets -->
 # Ordering is per partition only
 - Key by the entity that needs order
@@ -206,6 +228,27 @@ A queue only helps if consumers eventually catch up. Age of the oldest message m
 
 ???
 Each partition processes forty events a second, so peak needs fifty. With exactly fifty, a backlog never shrinks at peak. With ninety-six, the group drains about eighteen hundred extra events a second, clearing a thirty-minute outage in about thirty-three minutes. Storage is about three point six terabytes for a week.
+
+---
+
+<!-- layout: anim -->
+# Headroom is what drains a backlog
+```anim
+{
+  "type": "bars",
+  "title": "Backlog after a 30-minute outage at peak",
+  "unit": "million events",
+  "max": 3.6,
+  "frames": [
+    { "bars": [{ "label": "96 partitions", "value": 3.6 }, { "label": "50 partitions", "value": 3.6 }], "caption": "3.6 million events are waiting." },
+    { "bars": [{ "label": "96 partitions", "value": 1.39 }, { "label": "50 partitions", "value": 3.6 }], "caption": "After 20 minutes: 1.39 million left with 96." },
+    { "bars": [{ "label": "96 partitions", "value": 0 }, { "label": "50 partitions", "value": 3.6 }], "highlight": ["50 partitions"], "caption": "About 33 minutes: 96 are done, 50 have not moved." }
+  ]
+}
+```
+
+???
+A thirty-minute database outage at two thousand events per second leaves three point six million events waiting. Ninety-six partitions drain three thousand eight hundred and forty per second while two thousand arrive, a net eighteen hundred and forty. That clears the backlog in about thirty-three minutes. Fifty partitions drain exactly the arrival rate, so the backlog never shrinks at peak.
 
 ---
 

@@ -182,6 +182,23 @@ flowchart TD
     S --> V["Validate with estimates: size, QPS per node"]
 ```
 
+```anim
+{
+  "type": "table",
+  "title": "Test the access patterns against three models",
+  "columns": ["Pattern", "Relational", "Document per project", "Key-value by task"],
+  "frames": [
+    { "rows": [["A1 board", "-", "-", "-"], ["A2 status", "-", "-", "-"], ["A5 rename", "-", "-", "-"], ["A6 report", "-", "-", "-"]], "caption": "Score the dominant and the awkward patterns against each model." },
+    { "rows": [["A1 board", "range scan + join", "1 read", "200 lookups"], ["A2 status", "-", "-", "-"], ["A5 rename", "-", "-", "-"], ["A6 report", "-", "-", "-"]], "highlight": [[0, 2]], "caption": "The board: documents win with one read; key-value needs 200 lookups." },
+    { "rows": [["A1 board", "range scan + join", "1 read", "200 lookups"], ["A2 status", "1 row", "rewrite document", "1 put"], ["A5 rename", "-", "-", "-"], ["A6 report", "-", "-", "-"]], "highlight": [[1, 2]], "caption": "A status tick rewrites a whole project document, up to 60 MB." },
+    { "rows": [["A1 board", "range scan + join", "1 read", "200 lookups"], ["A2 status", "1 row", "rewrite document", "1 put"], ["A5 rename", "1 row", "every copy", "every copy"], ["A6 report", "-", "-", "-"]], "highlight": [[2, 1]], "caption": "A rename is one row only where names are not copied." },
+    { "rows": [["A1 board", "range scan + join", "1 read", "200 lookups"], ["A2 status", "1 row", "rewrite document", "1 put"], ["A5 rename", "1 row", "every copy", "every copy"], ["A6 report", "SQL aggregate", "scan documents", "export all"]], "highlightRows": [3], "caption": "Only the relational model answers the report with a query." }
+  ]
+}
+```
+
+Notice that no column wins every row: the model that makes A1 cheapest makes A2 and A5 expensive.
+
 When a rare pattern does not fit, you have three honest options: an index in the same store, a derived view (a precomputed or materialised table), or a second store fed by change data capture (lesson 20). Each adds cost; say which you chose and why.
 
 ### Normalise, then denormalise on purpose
@@ -219,6 +236,22 @@ A mature relational database on a modern server goes a long way: one primary wit
 - Comments: 3 billion rows at about 600 bytes is 1.8 TB.
 - Users, workspaces, projects, labels: under 50 GB together.
 - Total about 2.3 TB of rows, before indexes. Indexes typically add 30% to 100%, so plan for 3 to 4.5 TB.
+
+```anim
+{
+  "type": "table",
+  "title": "Size the project app step by step",
+  "columns": ["Data", "Rows", "Bytes each", "Size"],
+  "frames": [
+    { "rows": [["Tasks", "900 M", "500", "450 GB"]], "highlight": [[0, 3]], "caption": "900 million tasks at 500 bytes is 450 GB." },
+    { "rows": [["Tasks", "900 M", "500", "450 GB"], ["Comments", "3 B", "600", "1.8 TB"]], "highlight": [[1, 3]], "caption": "3 billion comments at 600 bytes is 1.8 TB, the biggest part." },
+    { "rows": [["Tasks", "900 M", "500", "450 GB"], ["Comments", "3 B", "600", "1.8 TB"], ["Other", "-", "-", "under 50 GB"], ["Total rows", "-", "-", "about 2.3 TB"]], "highlightRows": [3], "caption": "Users, workspaces and projects add little; rows total about 2.3 TB." },
+    { "rows": [["Tasks", "900 M", "500", "450 GB"], ["Comments", "3 B", "600", "1.8 TB"], ["Other", "-", "-", "under 50 GB"], ["Total rows", "-", "-", "about 2.3 TB"], ["With indexes", "-", "+30% to 100%", "3 to 4.5 TB"]], "highlightRows": [4], "caption": "Indexes add 30% to 100%, so plan for 3 to 4.5 TB." }
+  ]
+}
+```
+
+Notice that comments are almost 80% of the rows, which is why they drive the later decisions.
 
 **Step 2: size the load.**
 

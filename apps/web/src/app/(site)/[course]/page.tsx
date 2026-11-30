@@ -19,7 +19,7 @@ import { DoneMark, ProgressSummary } from "@/components/learning";
 import { courseSlugs, getOutline, statusLabel } from "@/lib/content/course";
 import { paths } from "@/lib/paths";
 import { SITE, absoluteUrl } from "@/lib/site";
-import { JsonLd, PROVIDER, breadcrumbLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, PROVIDER, breadcrumbLd, ogImagePath, pageMetadata } from "@/lib/seo";
 import { shortTitle } from "@/lib/nav";
 
 type Params = { course: string };
@@ -33,7 +33,13 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { course } = await params;
   const o = getOutline(course);
-  return pageMetadata({ title: o.json.title, description: o.json.tagline + " " + o.json.description, path: paths.course(course) });
+  return pageMetadata({
+    title: o.json.title,
+    description: `Free course: ${o.json.tagline} ${o.lessons.length} lessons with slides, quizzes and labs.`,
+    path: paths.course(course),
+    course,
+    imageAlt: shortTitle(o.json.title),
+  });
 }
 
 function SectionHeader({ title, description, id }: { title: string; description?: string; id?: string }) {
@@ -71,14 +77,24 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
             name: j.title,
             description: j.description,
             url: absoluteUrl(paths.course(course)),
+            image: absoluteUrl(ogImagePath(course)),
             provider: PROVIDER,
+            publisher: PROVIDER,
             educationalLevel: j.level,
+            about: j.category,
+            availableLanguage: ["en"],
             inLanguage: "en",
             isAccessibleForFree: true,
             teaches: j.outcomes,
             coursePrerequisites: j.prerequisites,
             timeRequired: `PT${j.estimatedHours}H`,
-            hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: `PT${j.estimatedHours}H` },
+            hasCourseInstance: {
+              "@type": "CourseInstance",
+              courseMode: "Online",
+              courseWorkload: `PT${j.estimatedHours}H`,
+              inLanguage: "en",
+              instructor: PROVIDER,
+            },
             offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" },
             syllabusSections: o.modules.map((m) => ({ "@type": "Syllabus", name: m.title, description: m.summary })),
           },
@@ -109,8 +125,16 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
               {j.tagline} {j.description}
             </Text>
             <Text type="supporting" color="secondary">
-              {o.modules.length} modules · {o.lessons.length} lessons ({ready} ready) · {o.caseStudies.length} case studies ·{" "}
-              {o.labs.length} labs · {o.projects.length} projects · {o.checkpoints.length} checkpoints
+              {[
+                `${o.modules.length} modules`,
+                `${o.lessons.length} lessons (${ready} ready)`,
+                o.caseStudies.length ? `${o.caseStudies.length} case studies` : "",
+                o.labs.length ? `${o.labs.length} labs` : "",
+                o.projects.length ? `${o.projects.length} projects` : "",
+                o.checkpoints.length ? `${o.checkpoints.length} checkpoints` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </Text>
             <HStack gap={3} wrap="wrap">
               <Button label="Curriculum" variant="secondary" icon={<AppIcon name="ListChecks" size="sm" />} href="#curriculum" />
@@ -200,11 +224,12 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
           ))}
         </VStack>
 
+        {o.caseStudies.length > 0 && (
         <VStack gap={5} as="section" aria-labelledby="case-studies">
           <SectionHeader
             id="case-studies"
             title="Case studies"
-            description="Full design walkthroughs: requirements, estimates, API, data model, deep dives and a 45-minute interview plan."
+            description="Full worked walkthroughs that apply the lessons to one realistic problem from start to finish."
           />
           <Grid columns={{ minWidth: 260, max: 3 }} gap={4}>
             {o.caseStudies.map((c) => (
@@ -221,10 +246,13 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
             ))}
           </Grid>
         </VStack>
+        )}
 
+        {(o.labs.length > 0 || o.projects.length > 0) && (
         <Grid columns={{ minWidth: 340, max: 2 }} gap={8}>
+          {o.labs.length > 0 && (
           <VStack gap={4} as="section" aria-labelledby="labs">
-            <SectionHeader id="labs" title="Labs" description="Small Python programs (standard library only) you run, break and explain." />
+            <SectionHeader id="labs" title="Labs" description="Small programs and scripts you run, break and explain." />
             <List hasDividers>
               {o.labs.map((l) => (
                 <ListItem
@@ -240,6 +268,8 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
               ))}
             </List>
           </VStack>
+          )}
+          {o.projects.length > 0 && (
           <VStack gap={4} as="section" aria-labelledby="projects">
             <SectionHeader id="projects" title="Projects" description="Larger builds and design documents with a rubric." />
             <List hasDividers>
@@ -258,7 +288,9 @@ export default async function CoursePage({ params }: { params: Promise<Params> }
               ))}
             </List>
           </VStack>
+          )}
         </Grid>
+        )}
       </PageColumn>
     </VStack>
   );

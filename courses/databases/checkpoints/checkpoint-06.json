@@ -1,0 +1,177 @@
+{
+  "title": "Checkpoint 6: Scaling and beyond SQL",
+  "module": "scaling",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A primary commits 2,500 transactions per second with asynchronous streaming replication. Typical lag is 200 ms. The primary dies and a replica is promoted. Roughly how many committed transactions may be lost, and what removes that risk?",
+      "options": [
+        "About 500; synchronous commit to at least one of several standbys",
+        "None; committed transactions are always on the replicas",
+        "About 500; adding more asynchronous replicas",
+        "About 12,500; switching to logical replication"
+      ],
+      "answer": 0,
+      "explanation": "Write rate times lag: 2,500 × 0.2 s = 500. More asynchronous replicas lag the same way. Synchronous commit makes each commit wait until a standby has the WAL, at the cost of one round trip."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A user changes their email and the next page shows the old one. Reads go to replicas. Which fix gives read-your-writes while keeping most reads on replicas?",
+      "options": [
+        "Increase max_connections on the replicas",
+        "Store the commit LSN in the session; read from a replica only once its replay LSN has passed it, otherwise from the primary",
+        "Use synchronous_commit = local",
+        "Retry the read three times on random replicas"
+      ],
+      "answer": 1,
+      "explanation": "The LSN check falls back to the primary only when the replica is behind this user's write. synchronous_commit = local waits for nothing remote, and random retries give no guarantee."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "During a network partition, an HA manager promotes a replica while the old primary keeps running. What design prevents both from accepting writes?",
+      "options": [
+        "A longer health-check interval",
+        "Asynchronous replication",
+        "Leadership held as a lock with a TTL in a quorum-backed store; a primary that cannot renew demotes itself, and the old node is fenced",
+        "Pointing clients at both nodes and letting them pick"
+      ],
+      "answer": 2,
+      "explanation": "Only one side of a partition can reach a majority and hold the lock. Self-demotion plus fencing ensures the isolated old primary cannot keep accepting writes."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An events table is range-partitioned by month on created_at. Which query benefits from partition pruning?",
+      "options": [
+        "SELECT count(*) FROM events WHERE user_id = 42",
+        "SELECT * FROM events ORDER BY event_id LIMIT 10",
+        "SELECT * FROM events WHERE payload ->> 'type' = 'click'",
+        "SELECT count(*) FROM events WHERE created_at >= '2026-11-01' AND created_at < '2026-11-08'"
+      ],
+      "answer": 3,
+      "explanation": "Pruning needs a filter on the partition key. Only the created_at range lets the planner skip other months; the rest must look in every partition."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A chat service shards messages with range sharding on message_id, an auto-incrementing number. One shard is overloaded with writes. What is the best change?",
+      "options": [
+        "Shard by conversation_id, hashed, and sort messages by time within each conversation",
+        "Add read replicas to the hot shard",
+        "Shard by message length",
+        "Increase the shard's disk size"
+      ],
+      "answer": 0,
+      "explanation": "Monotonic keys send every insert to the last range. Hashing conversation_id spreads writes and keeps the main read, messages in one conversation, on one shard. Replicas do not absorb writes."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Keys are mapped with hash(key) mod 4. You add a fifth server. About what share of data moves, and what mapping would move about 20%?",
+      "options": [
+        "About 20%; nothing better exists",
+        "About 80%; consistent hashing or a directory of many logical shards",
+        "About 50%; range sharding",
+        "About 25%; adding replicas"
+      ],
+      "answer": 1,
+      "explanation": "mod 4 and mod 5 agree for only 4 of every 20 hash values, so 80% move. Consistent hashing or moving whole logical shards via a directory moves only about 1/5."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In a wide-column store, the hottest query is 'the 20 newest orders for a customer'. Which primary key fits?",
+      "options": [
+        "PRIMARY KEY ((order_id))",
+        "PRIMARY KEY ((placed_at), customer_id)",
+        "PRIMARY KEY ((customer_id), placed_at, order_id) with placed_at clustered descending",
+        "PRIMARY KEY ((status), customer_id)"
+      ],
+      "answer": 2,
+      "explanation": "Partition by what the query filters on and cluster by how it sorts, so the answer is one sorted slice of one partition. Partitioning by time or status puts many customers together and makes hot partitions."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Which access pattern most clearly calls for a graph model rather than document, key-value or wide-column?",
+      "options": [
+        "Fetch a user profile by ID",
+        "Append sensor readings every second",
+        "List a customer's recent orders",
+        "Find people within three 'knows' hops of a user who work at the same company"
+      ],
+      "answer": 3,
+      "explanation": "Multi-hop relationship traversal is the graph model's strength. The other patterns are single-key or single-partition lookups that the other models serve directly."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Two product descriptions each contain 'waterproof' once. One has 15 words, the other 300. The corpus average is 60. How does BM25 (b = 0.75) rank them for the query 'waterproof'?",
+      "options": [
+        "The 15-word description ranks higher because length normalisation discounts the long one",
+        "The 300-word description ranks higher because it has more content",
+        "They tie because term frequency is equal",
+        "Neither is returned because the term is too common"
+      ],
+      "answer": 0,
+      "explanation": "With b > 0, a document longer than average gets a larger denominator, lowering its score for the same term frequency. Short, focused matches rank higher."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A metrics system keeps 10-second data forever and its storage grows without bound. Which plan addresses this while keeping spikes visible?",
+      "options": [
+        "Keep raw data forever but compress it harder",
+        "Keep only hourly averages from day one",
+        "Tiers: raw for 14 days, 1-minute rollups with min, max, avg and count for 90 days, hourly rollups for 2 years, dropping old time chunks",
+        "Add a user_id label so queries are more selective"
+      ],
+      "answer": 2,
+      "explanation": "Downsampling plus retention bounds storage, and min and max preserve spikes that averages hide. Hourly-only loses recent detail; a user_id label explodes cardinality."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "An HNSW vector index returns results in 5 ms, but users report that obviously similar items are missing. What should you do first?",
+      "options": [
+        "Switch to a B-tree index on the vector column",
+        "Measure recall@k against exact search on a sample of real queries, then raise ef_search until recall meets the target within the latency budget",
+        "Lower ef_search to speed up queries",
+        "Delete and reinsert all vectors daily"
+      ],
+      "answer": 1,
+      "explanation": "Approximate indexes trade recall for speed, and the loss is silent. Measuring recall against exact search tells you how much you miss; ef_search raises recall at query time. B-trees cannot order vectors by similarity."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A 600 GB database restores files at 200 MB/s and replays WAL at 100 MB/s. It writes 50 GB of WAL a day. The RTO is 90 minutes. Which base backup schedule is the least frequent that meets it in the worst case?",
+      "options": [
+        "Weekly",
+        "Every 2 days",
+        "Monthly",
+        "Every 4 days"
+      ],
+      "answer": 3,
+      "explanation": "Copy: 600 GB / 0.2 GB/s = 3,000 s = 50 minutes, leaving 40 minutes (2,400 s, so 240 GB of WAL) for replay. Every 4 days replays at most 200 GB, about 33 minutes, 83 minutes in total, which fits. Weekly replays 350 GB, about 58 minutes, 108 in total, which misses. Every 2 days also fits but is more frequent than needed."
+    }
+  ],
+  "designPrompt": {
+    "title": "Data platform for a growing fitness app",
+    "prompt": "A fitness app has 8 million users and is growing 3× per year. Each workout produces a summary row plus heart-rate samples every second for its duration (average 45 minutes); users record about 1.2 million workouts a day. The app must show a user's workout history and charts instantly, let users search a catalogue of 200,000 guided workouts by text, recommend similar workouts, and never lose a recorded workout or payment. It runs in two regions today. Design the data layer: which stores you use and why, how you replicate and fail over each one, how you partition or shard the largest data, how heart-rate data is retained and downsampled, how search and similarity are served, and how you back up, test restores, monitor and upgrade. Write a short decision record for the main database choice.",
+    "rubric": [
+      "Starts from written access patterns with rates, and sizes the data: for example 1.2 M workouts × 2,700 samples ≈ 3.2 billion heart-rate points per day, with bytes per point and growth at 3× per year",
+      "Keeps a relational source of truth for users, workouts and payments, with synchronous commit to one of several standbys for RPO zero on payments, and states RTO and the failover mechanism with a quorum-backed leader lock and fencing",
+      "Handles replica lag with read-your-writes for a user's own workout history (LSN check or primary reads) and explains why",
+      "Partitions or shards by a key from the main access path (for example user_id, hashed, via logical shards and a directory), avoids monotonic shard keys, and explains resharding with limited data movement",
+      "Stores heart-rate samples in a time-series store or time-partitioned tables with downsampling tiers that keep min, max, avg and count, bounded label cardinality, and retention by dropping time chunks",
+      "Serves catalogue search with an inverted index and BM25-style ranking, and similar workouts with an approximate vector index (such as HNSW) tuned by measured recall, both fed from the source of truth and with stated lag",
+      "Uses physical backups with continuous WAL archiving for PITR, a base backup schedule computed from restore speed and RTO, off-site copies, and automated restore drills that measure RTO and RPO",
+      "Lists monitoring signals split into paging symptoms and ticketed causes (lag, slot retention, disk, archive failures, transaction ID age) and a rehearsed major-version upgrade path",
+      "Includes a decision record that states options considered, reasons, operational ownership and what would trigger revisiting the choice"
+    ]
+  }
+}

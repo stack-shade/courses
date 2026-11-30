@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A script ends with `tar -czf \"$out\" -C \"$src\" .` followed by `echo done`. tar fails. There is no `set -e`. What exit status does cron see?",
+      "options": [
+        "2, the status of tar",
+        "0, the status of echo",
+        "1, because any failure makes the script fail",
+        "It depends on whether stderr was redirected"
+      ],
+      "answer": 1,
+      "explanation": "A script's exit status is the status of its last command. echo succeeds, so the failure in tar is lost. Bash does not combine statuses; you must check tar or use errexit."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "`f=\"q3 report.csv\"; wc -l $f` prints two errors. Why?",
+      "options": [
+        "wc cannot read files with digits in their names",
+        "The variable was never exported",
+        "The unquoted expansion was split on the space into two arguments",
+        "The .csv extension is treated as a glob"
+      ],
+      "answer": 2,
+      "explanation": "Word splitting runs after parameter expansion, so an unquoted value with a space becomes two arguments. Writing \"$f\" stops splitting and globbing. Exporting only affects child processes' environment."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Under `set -euo pipefail`, which line does NOT stop the script when `fetch` fails?",
+      "options": [
+        "`local data=$(fetch)`",
+        "`data=$(fetch)`",
+        "`fetch | sort`",
+        "`fetch`"
+      ],
+      "answer": 0,
+      "explanation": "local is itself a command and returns 0, which masks the status of the command substitution. Split it: `local data` then `data=$(fetch)`. With pipefail, a failing first stage of a pipeline does fail it."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A script running with `set -eo pipefail` exits with status 141 at `journalctl -u app | head -5`. What happened?",
+      "options": [
+        "journalctl was not found",
+        "head failed to parse its arguments",
+        "The unit does not exist",
+        "head exited after 5 lines, journalctl got SIGPIPE, and pipefail reported it"
+      ],
+      "answer": 3,
+      "explanation": "141 is 128 + 13, and signal 13 is SIGPIPE. The writer was killed because the reader closed the pipe early; pipefail turns that into a pipeline failure. Command not found would be 127."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why is `rm -rf \"${build_dir:?}\"/*` safer than `rm -rf \"$build_dir\"/*`?",
+      "options": [
+        "It deletes hidden files too",
+        "If build_dir is unset or empty, the shell prints an error and does not run rm",
+        "It asks for confirmation before deleting",
+        "It quotes the glob so only one file is deleted"
+      ],
+      "answer": 1,
+      "explanation": "The :? form aborts the expansion when the value is empty or unset, so the command never becomes `rm -rf /*`. Quoting alone does not help, because an empty quoted string followed by /* still expands to every top-level directory."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You need to pass a variable number of options to rsync, some of which contain spaces. What is the right way?",
+      "options": [
+        "Build a string `opts=\"--exclude 'a b'\"` and run `rsync $opts`",
+        "Build a string and run `eval rsync $opts` without quoting",
+        "Build an array `opts=(--exclude 'a b')` and run `rsync \"${opts[@]}\"`",
+        "Write the options to a file and `cat` it into rsync"
+      ],
+      "answer": 2,
+      "explanation": "An array keeps each element as one argument, and \"${opts[@]}\" expands them without re-splitting. In a string the inner quotes stay literal characters after expansion, and eval re-parses everything, which is fragile and unsafe with untrusted input."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A backup script writes `tar -czf \"$dest/backup.tar.gz\"` directly. Why is writing to `mktemp` and then `mv` better?",
+      "options": [
+        "mv inside one filesystem is a single rename, so readers never see a half-written archive under the real name",
+        "mktemp files compress better",
+        "mv is faster than writing the file directly",
+        "tar cannot write to a path containing a variable"
+      ],
+      "answer": 0,
+      "explanation": "If the script dies mid-write, the partial file keeps its temporary name and an EXIT trap can delete it. A rename within one filesystem is atomic, so the real name appears only for a complete archive."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Under `set -e`, why does `((count++))` stop a loop on its first iteration when count starts at 0?",
+      "options": [
+        "count is unset",
+        "Arithmetic is not allowed under set -e",
+        "++ is not valid bash syntax",
+        "The expression's value is the old value, 0, and an arithmetic command that evaluates to 0 returns status 1"
+      ],
+      "answer": 3,
+      "explanation": "(( )) returns 1 when its result is zero, and post-increment yields the old value. errexit sees status 1 and exits. Use `count=$((count + 1))`, which is an assignment and always returns 0."
+    }
+  ]
+}

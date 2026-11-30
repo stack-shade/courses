@@ -1,0 +1,171 @@
+{
+  "title": "Checkpoint 1: SQL foundations",
+  "module": "sql",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A database reports COMMIT as successful, then the server loses power. On restart the change is present. Which mechanism is mainly responsible?",
+      "options": [
+        "The query planner cached the result",
+        "The write-ahead log was flushed to stable storage before COMMIT returned and is replayed on restart",
+        "Every data page was rewritten before COMMIT returned",
+        "The client resent the transaction after reconnecting"
+      ],
+      "answer": 1,
+      "explanation": "Durability comes from flushing a small, sequential log record at commit and replaying it after a crash. Writing all data pages at commit would be much slower, which is why databases do not do it."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The customers table has 5 rows, one with a NULL city. How many rows does `SELECT * FROM customers WHERE city <> 'Pune' OR city = 'Pune'` return?",
+      "options": ["5", "0", "4", "1"],
+      "answer": 2,
+      "explanation": "For the NULL row, both comparisons are unknown, and unknown OR unknown is unknown, so WHERE drops it. The other 4 rows are true for one branch or the other."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which is the logical order in which these clauses are evaluated?",
+      "options": [
+        "SELECT, FROM, WHERE, GROUP BY, ORDER BY",
+        "FROM, WHERE, SELECT, GROUP BY, HAVING, ORDER BY",
+        "FROM, GROUP BY, WHERE, SELECT, ORDER BY",
+        "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT"
+      ],
+      "answer": 3,
+      "explanation": "Rows come from FROM, are filtered by WHERE, grouped, filtered as groups by HAVING, projected by SELECT, then sorted and limited. That is why WHERE cannot use a SELECT alias but ORDER BY can."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "orders has 6 rows with a shipping_fee each; order_items has 9 rows. A report computes SUM(o.shipping_fee) over orders JOIN order_items. What is wrong, and what is the fix?",
+      "options": [
+        "Fees of orders with several items are counted once per item; aggregate order_items to one row per order before joining",
+        "Nothing; SUM ignores duplicate rows",
+        "The join should be a LEFT JOIN; that removes the duplicates",
+        "Use SUM(DISTINCT o.shipping_fee) to remove the repeated fees"
+      ],
+      "answer": 0,
+      "explanation": "Joining to the many side repeats order-level columns once per item, so the sum fans out. Pre-aggregating makes the join one-to-one. SUM(DISTINCT) is wrong because different orders can share the same fee."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You want every customer and their shipped orders, keeping customers who have none. Where does the condition o.status = 'shipped' belong?",
+      "options": [
+        "In WHERE, after a LEFT JOIN",
+        "In the ON clause of the LEFT JOIN",
+        "In HAVING",
+        "In a CROSS JOIN"
+      ],
+      "answer": 1,
+      "explanation": "In ON, the condition only decides what counts as a match, so unmatched customers survive with NULLs. In WHERE, those NULL rows fail the test and the outer join behaves like an inner join."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Customers LEFT JOIN orders, grouped by customer. Which expression gives 0 for a customer with no orders?",
+      "options": [
+        "COUNT(*)",
+        "SUM(1)",
+        "COUNT(o.order_id)",
+        "MAX(o.order_id)"
+      ],
+      "answer": 2,
+      "explanation": "The unmatched customer still has one joined row with NULL order columns. COUNT(*) and SUM(1) count that row as 1, and MAX returns NULL. COUNT(o.order_id) skips NULLs and returns 0."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Why can `WHERE id NOT IN (SELECT parent_id FROM categories)` return no rows even when some categories have no children?",
+      "options": [
+        "If any parent_id is NULL, every `id <> NULL` test is unknown, so the NOT IN condition is never true",
+        "NOT IN cannot reference the same table",
+        "NOT IN only works with literal lists",
+        "The subquery returns duplicates"
+      ],
+      "answer": 0,
+      "explanation": "Top-level categories usually have a NULL parent_id, which poisons NOT IN. Use NOT EXISTS (SELECT 1 FROM categories c2 WHERE c2.parent_id = c.id) instead."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "You need the top 3 products by revenue in each category, returning all products tied at third place. Which function do you use in the window?",
+      "options": [
+        "ROW_NUMBER()",
+        "COUNT(*)",
+        "LAG(revenue)",
+        "RANK()"
+      ],
+      "answer": 3,
+      "explanation": "RANK gives tied rows the same rank, so filtering rank <= 3 keeps everyone tied at third. ROW_NUMBER breaks ties arbitrarily and returns exactly 3. Either way, filter in an outer query, because window functions run after WHERE."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Two checkouts run `UPDATE products SET stock = stock - 1 WHERE product_id = 4 AND stock >= 1` at the same moment, with stock 1. What happens under PostgreSQL's default isolation level?",
+      "options": [
+        "Both succeed and stock becomes -1",
+        "One updates 1 row; the other waits for its row lock, re-checks stock against 0 and updates 0 rows",
+        "Both fail with a deadlock",
+        "Both update 0 rows"
+      ],
+      "answer": 1,
+      "explanation": "The second UPDATE waits for the first's row lock, then re-evaluates its WHERE against the committed value. Because the condition is inside the statement, there is no gap between check and write. The app must check the row count."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A table has `rating integer CHECK (rating BETWEEN 1 AND 5)` with no NOT NULL. Which insert is accepted?",
+      "options": [
+        "rating = 0",
+        "rating = 6",
+        "rating = NULL",
+        "rating = -1"
+      ],
+      "answer": 2,
+      "explanation": "NULL BETWEEN 1 AND 5 is unknown, and a CHECK constraint only rejects rows where the condition is false. Add NOT NULL if a rating is required."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Inside a PostgreSQL transaction, a statement fails with a foreign key violation. What must the application do before it can run more statements in that transaction?",
+      "options": [
+        "Nothing; continue with the next statement",
+        "Run COMMIT to save the work done so far",
+        "Reconnect to the database",
+        "ROLLBACK the transaction, or ROLLBACK TO a savepoint taken before the failing statement"
+      ],
+      "answer": 3,
+      "explanation": "PostgreSQL aborts the whole transaction after an error, and refuses further statements until rollback. A savepoint lets you undo only the failed part. COMMIT on an aborted transaction rolls it back."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A sync job must create a product row or update its price if the product_id already exists, safely under concurrency, in PostgreSQL. Which statement fits?",
+      "options": [
+        "INSERT ... ON CONFLICT (product_id) DO UPDATE SET price = EXCLUDED.price",
+        "SELECT the row; if found UPDATE, else INSERT",
+        "DELETE the row, then INSERT it",
+        "UPDATE the row; if 0 rows, INSERT without any unique constraint"
+      ],
+      "answer": 0,
+      "explanation": "An upsert is one atomic statement that relies on the primary key to detect the conflict. Select-then-write and update-then-insert both have a gap where another session can act, and delete-then-insert would break foreign keys pointing at the product."
+    }
+  ],
+  "designPrompt": {
+    "title": "Reports and checkout for a small bookshop",
+    "prompt": "A small online bookshop stores customers, books (with a category and a price), orders (with a date, a status and a delivery fee) and order lines (book, quantity, price paid). Each book has a stock count. Write the SQL (PostgreSQL dialect) for: (1) the four tables with keys and constraints that stop invalid data, (2) a report listing every customer with their number of non-cancelled orders, books bought and delivery fees paid, including customers with no orders, (3) the best-selling book in each category with ties kept, (4) daily revenue for a given month with zero for days without sales and a running total, and (5) a place-order procedure as a sequence of statements in one transaction that never oversells and never creates duplicate customers by email. State the grain of each intermediate result and note one place where SQLite or MySQL would need different syntax.",
+    "rubric": [
+      "Declares primary keys, foreign keys with deliberate ON DELETE actions (RESTRICT for orders), UNIQUE on email, NOT NULL on required columns and CHECK constraints for quantity, price and stock",
+      "Copies the price paid into the order line rather than reading it from the books table later",
+      "Builds the customer report with a LEFT JOIN, keeps right-table conditions in ON, uses COUNT of a key rather than COUNT(*), and wraps sums in COALESCE",
+      "Avoids fan-out by aggregating order lines to order grain before joining, and states the grain of each CTE",
+      "Uses RANK (or DENSE_RANK) partitioned by category in a CTE and filters in the outer query, explaining the choice over ROW_NUMBER",
+      "Generates every day with a recursive CTE or generate_series, LEFT JOINs daily totals and uses SUM() OVER (ORDER BY day) for the running total",
+      "Places the order in a transaction with conditional UPDATE ... WHERE stock >= n, checks the affected row count and rolls back on failure",
+      "Uses INSERT ... ON CONFLICT (email) for customers, and notes a dialect difference such as MySQL's ON DUPLICATE KEY UPDATE, missing RETURNING in MySQL or PRAGMA foreign_keys in SQLite"
+    ]
+  }
+}

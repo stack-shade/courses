@@ -256,6 +256,21 @@ Illustrative setup: checkout averages 1,000 req/s, with a 99.9% availability SLO
 - 6-hour/30-minute page (threshold 0.6%): fires after 0.6 ÷ 2 × 360 = 108 minutes. The first rule wins.
 - Budget lost at page time: 20 × 43.2 min ÷ 43,200 min = 2%, about 51,840 failed requests.
 
+```anim
+{
+  "type": "table",
+  "title": "Which page fires at a 2% error ratio",
+  "columns": ["Rule", "Threshold", "Fires after", "Outcome"],
+  "frames": [
+    { "rows": [["1 h and 5 m", "1.44%", "-", "waiting"], ["6 h and 30 m", "0.6%", "-", "waiting"]], "caption": "At 02:10 the error ratio jumps to 2%, a burn rate of 20." },
+    { "rows": [["1 h and 5 m", "1.44%", "43.2 min", "page at 02:53"], ["6 h and 30 m", "0.6%", "-", "waiting"]], "highlightRows": [0], "caption": "The 1-hour average crosses 1.44% after 43.2 minutes and pages." },
+    { "rows": [["1 h and 5 m", "1.44%", "43.2 min", "page at 02:53"], ["6 h and 30 m", "0.6%", "108 min", "too late"]], "highlight": [[1, 2]], "caption": "The 6-hour rule would need 108 minutes, so the first rule wins." }
+  ]
+}
+```
+
+Notice that the page arrives after about 2% of the budget is gone, as the alert table promised.
+
 **Step 4: a slower leak.** At 0.5% errors (burn rate 5), neither page fires (thresholds 1.44% and 0.6%). The ticket fires after (0.001 ÷ 0.005) × 4,320 min = 864 minutes (14.4 hours), having spent 5 × 864 ÷ 43,200 = 10% of budget. Nobody wakes for a leak that needs 6 days to empty the budget.
 
 **Step 5: diagnose with a trace.** The engineer clicks an exemplar on the error graph and opens this trace (durations illustrative):
@@ -270,6 +285,22 @@ Illustrative setup: checkout averages 1,000 req/s, with a 99.9% availability SLO
 | (gap inside build_order) | checkout | 90 ms | local work |
 
 The errors come from the payments span: `retry.count=2` and a 503 from the provider. Separately, 40 sequential price lookups threaten the latency SLO; one batched query (about 35 ms, illustrative) would cut build_order to about 555 ms.
+
+```anim
+{
+  "type": "bars",
+  "title": "Span durations in the checkout trace",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }], "caption": "The root span shows the whole request took 1,820 ms." },
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 1760 }, { "label": "charge", "value": 430 }], "highlight": ["build_order"], "caption": "Of the children, build_order dominates at 1,760 ms." },
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 1760 }, { "label": "charge", "value": 430 }, { "label": "SELECT price x40", "value": 1240 }, { "label": "gap", "value": 90 }], "highlight": ["SELECT price x40"], "caption": "Inside it, 40 sequential 31 ms lookups take 1,240 ms." },
+    { "bars": [{ "label": "POST /checkout", "value": 1820 }, { "label": "authenticate", "value": 22 }, { "label": "build_order", "value": 555 }, { "label": "charge", "value": 430 }, { "label": "batched SELECT", "value": 35 }, { "label": "gap", "value": 90 }], "highlight": ["build_order", "batched SELECT"], "caption": "One batched query of about 35 ms would cut build_order to about 555 ms." }
+  ]
+}
+```
+
+Notice that the long leaf sits on the critical path, so shrinking it shrinks the request, while authenticate barely matters.
 
 **Step 6: confirm with logs.** Filtering logs by `trace_id` shows the provider's error body: a rate limit. That one-off detail belongs in logs, never in a metric.
 

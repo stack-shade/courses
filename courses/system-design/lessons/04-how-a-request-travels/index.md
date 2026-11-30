@@ -184,6 +184,23 @@ Freshness comes from `Cache-Control` ([RFC 9111](https://www.rfc-editor.org/rfc/
 
 When a copy goes stale, the edge sends a **conditional request** with `If-None-Match` (carrying the `ETag`). If nothing changed, the origin replies `304 Not Modified` with no body, and the copy is fresh again.
 
+```anim
+{
+  "type": "sequence",
+  "title": "The edge revalidates a stale copy",
+  "participants": ["Browser", "CDN edge", "Origin"],
+  "messages": [
+    { "from": "Browser", "to": "CDN edge", "label": "GET /products/42", "caption": "The browser asks the nearby edge for the page." },
+    { "from": "CDN edge", "to": "CDN edge", "label": "copy found, max-age passed", "caption": "The edge has the key, but the copy is stale." },
+    { "from": "CDN edge", "to": "Origin", "label": "GET, If-None-Match: \"v7\"", "caption": "It asks the origin whether version v7 is still current." },
+    { "from": "Origin", "to": "CDN edge", "label": "304 Not Modified", "caption": "Nothing changed, so the origin sends no body." },
+    { "from": "CDN edge", "to": "Browser", "label": "200 OK from cache", "caption": "The edge marks its copy fresh and serves it." }
+  ]
+}
+```
+
+Notice that the long hop still costs a round trip, but it carries headers only, not the page body.
+
 ```mermaid
 flowchart TD
     Q["Request reaches edge"] --> K{"Key in cache?"}
@@ -231,9 +248,39 @@ A user in Sydney opens a product page. The HTML is the same for all logged-out u
 
 **Step 3: CDN, cache hit.** DNS 10 ms, TCP 10 ms, TLS 10 ms, request 10 ms: **40 ms**.
 
+```anim
+{
+  "type": "terminal",
+  "title": "Timing the cold request from Sydney",
+  "frames": [
+    { "lines": ["$ curl -so /dev/null -w @fmt.txt https://origin.example.com/products/42", "dns      0.060000", "connect  0.260000", "tls      0.460000", "ttfb     0.700000"], "caption": "Straight to the origin: each handshake adds 200 ms, first byte at 700 ms (illustrative)." },
+    { "lines": ["$ curl -so /dev/null -w @fmt.txt https://origin.example.com/products/42", "dns      0.060000", "connect  0.260000", "tls      0.460000", "ttfb     0.700000", "$ curl -so /dev/null -w @fmt.txt https://www.example.com/products/42", "dns      0.010000", "connect  0.020000", "tls      0.030000", "ttfb     0.040000"], "caption": "Through the Sydney edge on a cache hit, each step costs 10 ms: 40 ms total." }
+  ]
+}
+```
+
+Notice that curl's timings are cumulative, so subtract neighbours to see each step: 200 ms per round trip to the origin, 10 ms to the edge.
+
 **Step 4: CDN, cache miss.** The user side is still 40 ms. The edge has a warm pool to the origin, so it pays no handshakes: 190 + 40 = 230 ms. Total **270 ms**, well under 700 ms, because the three setup round trips happened over 10 ms instead of 200 ms.
 
 **Step 5: expected value.** With a 90% hit ratio (illustrative), expected first-visit time is 0.9 × 40 + 0.1 × 270 = 36 + 27 = **63 ms**.
+
+```anim
+{
+  "type": "bars",
+  "title": "Time to first byte for the Sydney user",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }], "caption": "A first visit straight to the origin takes 700 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "No CDN, warm", "value": 240 }], "highlight": ["No CDN, warm"], "caption": "Reusing the connection drops it to 240 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "No CDN, warm", "value": 240 }, { "label": "CDN hit", "value": 40 }], "highlight": ["CDN hit"], "caption": "A cache hit at the Sydney edge takes 40 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "No CDN, warm", "value": 240 }, { "label": "CDN hit", "value": 40 }, { "label": "CDN miss", "value": 270 }], "highlight": ["CDN miss"], "caption": "A miss costs 270 ms, because handshakes still happen over 10 ms." },
+    { "bars": [{ "label": "No CDN, cold", "value": 700 }, { "label": "No CDN, warm", "value": 240 }, { "label": "CDN hit", "value": 40 }, { "label": "CDN miss", "value": 270 }, { "label": "Expected, 90% hit", "value": 63 }], "highlight": ["Expected, 90% hit"], "caption": "At a 90% hit ratio the expected first visit is 63 ms." }
+  ]
+}
+```
+
+Notice that even a CDN miss beats the cold direct request by 430 ms, purely because the handshakes moved to a short hop.
 
 **Step 6: the uncacheable API call.** It behaves like step 4: about 270 ms on a new connection and 200 ms (10 + 190) on a warm one. The CDN still saves about 430 ms on a first request, purely by moving handshakes. Going lower means moving data or compute closer, such as a read replica in the region. That is the multi-region question of lesson 26.
 

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A script runs `rm -rf $BUILD_DIR/*`. One day BUILD_DIR is unset. What actually runs?",
+      "options": [
+        "Nothing, because rm refuses empty arguments",
+        "rm -rf /*, which tries to delete everything under the root directory",
+        "rm -rf on the current directory only",
+        "rm prints a usage error and exits"
+      ],
+      "answer": 1,
+      "explanation": "The shell expands the empty variable before rm runs, so the pattern becomes /* and rm receives every top-level directory. Use \"${BUILD_DIR:?}\" so the shell stops with an error instead."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A variable f holds the file name `q3 report.pdf`. Which command deletes exactly that file?",
+      "options": [
+        "rm $f",
+        "rm '$f'",
+        "rm \"$f\"",
+        "rm *$f*"
+      ],
+      "answer": 2,
+      "explanation": "Double quotes expand the variable but stop word splitting, so rm gets one argument. Unquoted, it splits into two arguments; single quotes pass the literal text $f."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which command sends both normal output and error messages of ./job.sh to job.log?",
+      "options": [
+        "./job.sh 2>&1 > job.log",
+        "./job.sh > job.log 2>&1",
+        "./job.sh | job.log",
+        "./job.sh 2> job.log"
+      ],
+      "answer": 1,
+      "explanation": "Redirections apply left to right. First stdout goes to the file, then stderr copies stdout. In the reversed form, stderr copies stdout while it still points at the terminal."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You run `sort names.txt > names.txt`. What happens?",
+      "options": [
+        "names.txt is sorted in place",
+        "sort refuses because input and output are the same",
+        "The shell truncates names.txt before sort reads it, so the file ends up empty",
+        "The sorted lines are appended after the original ones"
+      ],
+      "answer": 2,
+      "explanation": "The shell sets up `>` before sort starts, and `>` truncates the file. sort then reads an empty file. Write to a new file and rename it, or use `sort -o names.txt names.txt`."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In bash with default options, a directory has no .bak files. What does `ls *.bak` do?",
+      "options": [
+        "Lists nothing and exits 0",
+        "Lists every file in the directory",
+        "Opens an interactive prompt",
+        "Passes the literal text *.bak to ls, which reports that the file does not exist"
+      ],
+      "answer": 3,
+      "explanation": "Bash leaves an unmatched glob unchanged unless nullglob or failglob is set, so ls receives the literal name *.bak and reports an error."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which approach is the safest way to remove rotated logs older than 14 days under /var/log/app?",
+      "options": [
+        "Run find with the same filters and -print, check the list, then rerun with -delete",
+        "cd /var/log/app && rm -rf *",
+        "rm -rf /var/log/app/*.log*",
+        "Delete the whole /var/log directory and let services recreate it"
+      ],
+      "answer": 0,
+      "explanation": "Previewing with -print and then reusing the identical filters with -delete removes exactly what you checked. The glob options would also delete the live log, and deleting /var/log breaks services."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "`false | true; echo $?` prints 0. Why?",
+      "options": [
+        "A pipeline's status is the status of its last command unless pipefail is set",
+        "false always returns 0 inside a pipe",
+        "echo resets $? to 0",
+        "Pipes ignore exit codes completely"
+      ],
+      "answer": 0,
+      "explanation": "Without `set -o pipefail`, bash reports the last command's status, so the failure of false is hidden. This is why scripts enable pipefail."
+    }
+  ]
+}
