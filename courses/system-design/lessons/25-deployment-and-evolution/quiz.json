@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team rebuilds its container image separately for staging and production from the same commit. What is the main risk?",
+      "options": [
+        "Production may run dependency versions that were never tested in staging",
+        "The images will have the same digest, which confuses the registry",
+        "Rollback becomes faster than it should be",
+        "Staging will use more capacity than production"
+      ],
+      "answer": 0,
+      "explanation": "Rebuilding can resolve different dependencies or toolchains, so production runs bytes that were never tested. Build once and promote the same digest. Identical digests would be the goal, not a problem."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A canary on 5% of instances shows p99 latency 20% higher than the rest of the production fleet, which has been running for three days. What should you conclude?",
+      "options": [
+        "The new code is slower and must be rolled back",
+        "Nothing reliable yet: compare against a baseline of the old version started at the same time",
+        "The canary is too small; move straight to 50%",
+        "p99 is too noisy to use, so only check the average"
+      ],
+      "answer": 1,
+      "explanation": "Fresh instances have cold caches and unwarmed runtimes, so they can look slower than a warm fleet regardless of code. A same-size, same-age baseline isolates the effect of the code. Dropping p99 would hide the tail regressions canaries exist to catch."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which rollout strategy is unsafe for an endpoint that charges a customer's card unless writes are sandboxed?",
+      "options": [
+        "Rolling update",
+        "Blue-green",
+        "Canary",
+        "Shadow traffic"
+      ],
+      "answer": 3,
+      "explanation": "Shadow traffic sends a copy of each real request to the new version. If that copy performs a real side effect, the customer is charged twice. The other strategies serve each request once."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A new release writes order totals in a new JSON shape that the previous release cannot parse. The release has a bug and must be reverted. What is the problem?",
+      "options": [
+        "There is none; feature flags make any release reversible",
+        "Blue-green would undo the data change automatically",
+        "Rolling back brings the old code back, but it cannot read the rows the new code already wrote",
+        "Rolling back is fine as long as it happens within the bake time"
+      ],
+      "answer": 2,
+      "explanation": "Rollback restores code, not data. The old version now meets data it cannot read, so rollback becomes a second outage. The change should have used expand and contract so N-1 could tolerate N's writes. Flags and blue-green guard code paths and routing, not stored data."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A release flag for a new search page has been at 100% for nine months. What is the best action?",
+      "options": [
+        "Remove the flag and the old code branch, since the feature is done",
+        "Keep it forever as a cheap kill switch",
+        "Flip it off once a month to test the old path",
+        "Convert it into an experiment flag"
+      ],
+      "answer": 0,
+      "explanation": "Stale release flags multiply code paths and can be flipped by mistake, running code that has not executed in production for months. Delete the flag and the dead branch. If a real kill switch is needed, create an ops flag on purpose and exercise it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You are renaming users.fullname to users.display_name with expand and contract. Release R2 reads COALESCE(display_name, fullname) and writes both. Which step must come next?",
+      "options": [
+        "Drop fullname immediately",
+        "Ship a release that stops writing fullname, once R2 runs everywhere and R1 is no longer a rollback target",
+        "Run the backfill job for the first time",
+        "Add the display_name column"
+      ],
+      "answer": 1,
+      "explanation": "The order is expand, dual-write, backfill, read new, stop writing old, then drop. Dropping fullname now would break R2's fallback and any rollback to R1. The column and backfill must already exist before R2."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In PostgreSQL, you need display_name to be non-null on a 200-million-row table that takes writes all day. Which approach avoids holding an ACCESS EXCLUSIVE lock during a full table scan?",
+      "options": [
+        "ALTER TABLE users ALTER COLUMN display_name SET NOT NULL directly",
+        "One UPDATE that fills every null, then SET NOT NULL in the same transaction",
+        "Recreate the table with the constraint and swap names",
+        "Add CHECK (display_name IS NOT NULL) NOT VALID, then VALIDATE CONSTRAINT in a separate statement"
+      ],
+      "answer": 3,
+      "explanation": "NOT VALID adds the constraint without checking existing rows, and VALIDATE CONSTRAINT scans under a weaker lock that allows reads and writes. A direct SET NOT NULL scans the table while holding ACCESS EXCLUSIVE, blocking all traffic. From PostgreSQL 12, a later SET NOT NULL can reuse the validated check and skip the scan."
+    }
+  ]
+}

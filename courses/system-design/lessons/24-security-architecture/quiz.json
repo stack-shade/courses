@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A confidential server-side web app already authenticates to the token endpoint with a client secret. Should it still use PKCE with the authorisation code grant?",
+      "options": [
+        "No, PKCE only exists for public clients without secrets",
+        "Yes, because PKCE also blocks authorisation code injection, and RFC 9700 recommends it for confidential clients",
+        "No, the state parameter makes PKCE redundant",
+        "Only if the app also uses the implicit grant"
+      ],
+      "answer": 1,
+      "explanation": "PKCE binds the code to the client instance that started the flow, which also stops an attacker injecting a stolen code into a victim's session. RFC 9700 requires it for public clients and recommends it for confidential ones. The state parameter protects against CSRF on the redirect but does not bind the code to a secret only the client knows."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your API validates JWT access tokens by checking the signature and the exp claim only. Which attack does this leave open?",
+      "options": [
+        "A token issued for a different API by the same authorisation server is accepted",
+        "An expired token is accepted",
+        "A token with a tampered payload is accepted",
+        "The refresh token can be used directly as an access token in every case"
+      ],
+      "answer": 0,
+      "explanation": "Without an aud check, any valid token from the same issuer works, including one minted for a low-value API. The signature check already stops tampering, and the exp check stops expired tokens, so those options are covered."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A security incident requires revoking one user's sessions immediately. The APIs use self-contained JWT access tokens with a 10-minute lifetime. What is the most accurate statement?",
+      "options": [
+        "Revocation is instant because JWTs are checked against the auth server on each call",
+        "Revocation is impossible until the user changes their password",
+        "Revoking the refresh token stops new access tokens, but issued ones work for up to 10 minutes unless the gateway checks a deny-list",
+        "JWTs must be switched to the implicit grant to support revocation"
+      ],
+      "answer": 2,
+      "explanation": "JWTs are validated locally, so the auth server is not consulted per call. Revoking the refresh token prevents renewal, leaving at most the remaining access token lifetime. For emergencies, a short deny-list of token ids at the gateway closes that window. The first option describes opaque tokens with introspection."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An attacker copies a DPoP-bound access token from a log file. Why does replaying it from their own machine fail?",
+      "options": [
+        "DPoP tokens expire after one request",
+        "DPoP tokens are encrypted and the attacker cannot read them",
+        "The API only accepts DPoP tokens from the original IP address",
+        "Each request needs a fresh proof signed with the client's private key, whose thumbprint is bound into the token"
+      ],
+      "answer": 3,
+      "explanation": "DPoP (RFC 9449) binds the token to a public key. The API requires a proof JWT signed by the matching private key for each request, covering method, URL and time. The attacker has the token but not the key. DPoP does not rely on IP addresses or single-use tokens."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Users in a pooled multi-tenant SaaS can read other tenants' invoices by changing the id in GET /invoices/{id}. The gateway validates tokens correctly. Where must the main fix go?",
+      "options": [
+        "In the invoice service: load the invoice and check its tenant and ownership against the tenant in the token",
+        "At the gateway: add a scope called invoices:read",
+        "In the browser: hide invoice ids from the URL",
+        "At the TLS layer: require TLS 1.3"
+      ],
+      "answer": 0,
+      "explanation": "This is broken object level authorisation. Only the service that loads the object knows which tenant owns it, so the ownership check belongs there, with row-level security as a backstop. A scope says the caller may read invoices in general, not this invoice. Hiding ids or upgrading TLS does nothing for authorisation."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You must rotate the master key protecting 40 TB of field-encrypted data that uses envelope encryption with one data key per tenant (2,000 tenants). What does rotation involve?",
+      "options": [
+        "Decrypting and re-encrypting all 40 TB with the new key",
+        "Re-wrapping 2,000 small data keys with the new key-encryption key; the ciphertext stays as it is",
+        "Nothing, because KMS keys never need rotating",
+        "Deleting all tenants' data keys, which crypto-shreds the data"
+      ],
+      "answer": 1,
+      "explanation": "The key-encryption key only wraps data keys. Rotating it means unwrapping and re-wrapping each data key, which is 2,000 tiny KMS operations. Deleting the data keys would destroy access to the data, which is crypto-shredding, not rotation."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "In a STRIDE review, a tenant admin claims they never issued a refund that appears in the system. Which category is this and what mitigates it?",
+      "options": [
+        "Spoofing; require mTLS between services",
+        "Denial of service; add per-tenant rate limits",
+        "Repudiation; keep an append-only audit log of user, tenant, action, time and request id",
+        "Tampering; encrypt the refunds table at rest"
+      ],
+      "answer": 2,
+      "explanation": "Repudiation is a user denying an action they took. The defence is trustworthy evidence: an append-only, tamper-evident audit log tied to authenticated identities. Encryption at rest protects confidentiality, not proof of who did what."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A team plans to authorise internal calls to the payment service by checking that the source IP is inside the private network. What is the better design?",
+      "options": [
+        "Keep the IP check and add a longer firewall rule list",
+        "Share one static API key across all internal services",
+        "Accept any call that carries a user access token",
+        "Use mTLS with workload identities such as SPIFFE IDs and allow only the invoice service to call /charge"
+      ],
+      "answer": 3,
+      "explanation": "IP addresses are reused and a single breached pod inside the network would pass the check. Workload identity with short-lived certificates proves which service is calling, and an allow-list limits who can reach the charge endpoint. A shared static key leaks easily and identifies no one. A user token says on whose behalf, not which workload is calling."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A write to x (from 0 to 1) runs from t=0 to t=10. Reader B gets 1 during t=2..4. Reader C gets 0 during t=6..8. Which statement is correct?",
+      "options": [
+        "Linearizable, because C's read overlaps the write",
+        "Not linearizable: B saw the new value and finished before C started, so C must also see 1",
+        "Not sequentially consistent either",
+        "Linearizable, because the write had not finished when C read"
+      ],
+      "answer": 1,
+      "explanation": "Overlap alone is not enough. B's result forces the write's linearization point before t=4; C starts at t=6, so it must come after the write. The history is still sequentially consistent (order C, write, B), because sequential consistency ignores real time."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In Gilbert and Lynch's proof of CAP, what does 'consistency' mean?",
+      "options": [
+        "Linearizability of a read/write object",
+        "ACID consistency: transactions preserve integrity constraints",
+        "All replicas eventually hold the same value",
+        "Serializability of transactions"
+      ],
+      "answer": 0,
+      "explanation": "The theorem is about atomic (linearizable) consistency of a single register. The C in ACID is an application-level invariant property, unrelated to CAP; eventual convergence is much weaker."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A database has one leader and asynchronous followers. Clients may read from any follower; writes go only to the leader. During a partition, followers cut off from the leader keep serving reads but cannot accept writes. In CAP terms this system is:",
+      "options": [
+        "CP, because writes need the leader",
+        "AP, because reads keep working",
+        "CA, because it does not tolerate partitions",
+        "Neither: follower reads are not linearizable, and cut-off nodes reject writes"
+      ],
+      "answer": 3,
+      "explanation": "Stale follower reads break linearizability, so it is not CAP-consistent; nodes that cannot accept writes break CAP availability. This is why describing each operation's guarantees beats a two-letter label."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does PACELC add to CAP?",
+      "options": [
+        "A proof that partitions are rare",
+        "A third option, partition-free consistency",
+        "That even without a partition, stronger consistency costs latency because operations must coordinate with other replicas",
+        "That availability and latency are the same thing"
+      ],
+      "answer": 2,
+      "explanation": "Abadi's point is the 'Else' branch: in normal operation you still choose between latency and consistency on every request. CAP says nothing about the no-partition case."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A user posts a comment and immediately reloads; the comment is missing because the read hit a lagging replica. Which is the cheapest guarantee that fixes this?",
+      "options": [
+        "Linearizability for all reads",
+        "Read your writes, for example with a version token checked by the serving replica",
+        "Eventual consistency",
+        "Strict serializability"
+      ],
+      "answer": 1,
+      "explanation": "The anomaly is scoped to one user's session. Read your writes fixes it without global coordination. Linearizability would also fix it but makes every read pay coordination latency."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A leaderless store uses N=3, W=2, R=2 with last-write-wins timestamps and no read repair. Which claim is true?",
+      "options": [
+        "Quorum overlap is not sufficient: in-progress or failed writes and clock-based conflict resolution can still produce stale or lost reads",
+        "It is linearizable because W + R > N",
+        "It cannot serve any read during a single-node failure",
+        "It is sequentially consistent by construction"
+      ],
+      "answer": 0,
+      "explanation": "Overlap guarantees that a read quorum meets a completed write, but a partial write can be seen by one reader and missed by a later one, and LWW can drop the truly later write. Linearizable quorum reads need write-back (as in ABD) or consensus."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which operation most clearly needs linearizability?",
+      "options": [
+        "Showing a product's average rating",
+        "Rendering a social feed",
+        "Counting page views for analytics",
+        "Claiming a unique username"
+      ],
+      "answer": 3,
+      "explanation": "Uniqueness is an invariant that two concurrent claims on different replicas could violate, so the check-and-set must act on one up-to-date copy. The others tolerate staleness or approximate counts."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A database acknowledges a commit after the WAL record is fsynced, but before the modified data pages are written. Power fails one second later. What happens to that commit?",
+      "options": [
+        "It is lost, because the data pages were never written",
+        "It is half-applied and the table is corrupted",
+        "It is preserved: on restart the database replays the WAL and reapplies the change",
+        "It is preserved only if a replica exists"
+      ],
+      "answer": 2,
+      "explanation": "The write-ahead rule guarantees the change description is on stable storage before acknowledgement, so crash recovery replays it into the data pages. Data pages are written lazily by design; their absence is exactly what the log covers."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A table is far larger than memory, and the workload updates random 100-byte rows. Why is write amplification high on a B-tree with 8 KB pages?",
+      "options": [
+        "Each small change dirties a whole page, and the full 8 KB page is written back to disk, often for just one change",
+        "B-trees append every change to a new file and merge files later",
+        "B-trees must rewrite the whole tree on every insert",
+        "B-trees keep no write-ahead log"
+      ],
+      "answer": 0,
+      "explanation": "With random keys over a large table, each dirty page usually holds only one change by the time it is flushed, so about 8,192 bytes go to disk for 100 bytes of data. Appending to files and merging later describes an LSM-tree."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An LSM store has 4 L0 files and 4 levels, with Bloom filters at 10 bits per key (about 1% false positives). Roughly how many disk reads does a point lookup of an existing key cost when filters are cached?",
+      "options": [
+        "About 8, one per file or level checked",
+        "About 1.1: one real read plus a few false-positive reads",
+        "About 4, one per level",
+        "Zero, because Bloom filters store the values"
+      ],
+      "answer": 1,
+      "explanation": "Bloom filters rule out most files without touching disk. About 8 filters are consulted, each with roughly a 1% chance of a wasted read, so expected reads are about 1 + 0.08. Filters store only membership bits, not values."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which workload is the weakest fit for an LSM-tree compared with a B-tree?",
+      "options": [
+        "Ingesting 50,000 small events per second",
+        "Storing 10 TB of append-mostly logs on SSDs with limited write endurance",
+        "Point lookups by key with Bloom filters cached",
+        "Frequent long range scans over a key range with many overwritten and deleted keys"
+      ],
+      "answer": 3,
+      "explanation": "Bloom filters cannot help range queries, so an LSM scan must merge every sorted run and skip stale versions and tombstones. Heavy ingest and endurance-limited SSDs are where LSM-trees shine."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Leveled LSM compaction with fanout 10 has a typical space amplification of about 1.1. Where does that number come from?",
+      "options": [
+        "The last level holds about 90% of the data, so stale versions in the upper levels add at most about 11%",
+        "Bloom filters add 10% to every file",
+        "Every key is stored twice, once in the WAL",
+        "Compression always saves exactly 10%"
+      ],
+      "answer": 0,
+      "explanation": "With each level ten times the previous one, the last level dominates; the upper levels, which are the only place stale duplicates can hide, sum to about one ninth of it. Size-tiered compaction can need about 2x temporarily during big merges."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The query is WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC LIMIT 20. Which index is best?",
+      "options": [
+        "(created_at, tenant_id, status)",
+        "(status) and (tenant_id) as two separate indexes",
+        "(tenant_id, status, created_at)",
+        "(tenant_id, created_at, status)"
+      ],
+      "answer": 2,
+      "explanation": "Both equality columns come first so the engine reaches one contiguous range, and that range is already ordered by created_at, so it reads 20 entries and stops. Putting created_at second forces the engine to filter status across all of a tenant's rows."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "EXPLAIN ANALYZE shows a Seq Scan with 'Rows Removed by Filter: 4,999,950' returning 50 rows. What does it tell you?",
+      "options": [
+        "The query is optimal; sequential scans are always fastest",
+        "The database read about 5 million rows to find 50; an index matching the filter is likely missing or unusable",
+        "The sort step is the bottleneck",
+        "Statistics are perfect, so nothing can be improved"
+      ],
+      "answer": 1,
+      "explanation": "A large rows-removed count means most of the work was reading rows only to discard them. An index whose leading columns match the filter lets the engine jump to the 50 rows. Sequential scans win only when a large fraction of the table matches."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A team adds eight secondary indexes to a write-heavy table to speed up dashboards. What is the most likely result?",
+      "options": [
+        "Writes get faster because lookups are indexed",
+        "No change; indexes only affect reads",
+        "Reads get slower because the planner is confused",
+        "Every insert and many updates must also update up to eight more trees, raising write latency, WAL volume and storage"
+      ],
+      "answer": 3,
+      "explanation": "Each index is another structure to maintain on every write that touches its columns, adding write amplification and log volume. Indexes help the dashboards' reads but are paid for on every write."
+    }
+  ]
+}

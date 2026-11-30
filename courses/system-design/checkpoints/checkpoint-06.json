@@ -1,0 +1,177 @@
+{
+  "title": "Checkpoint 6: Design at scale and practice",
+  "module": "design-practice",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A payments service needs zero data loss if a region fails, and writes come from users on two continents. Which data strategy fits the payment ledger?",
+      "options": [
+        "Async multi-writer replication with last-writer-wins",
+        "Nightly backups copied to a second region",
+        "Commit through a consensus protocol with replicas in three regions, accepting cross-region write latency",
+        "A CRDT counter per account"
+      ],
+      "answer": 2,
+      "explanation": "Zero RPO plus an invariant on balances needs synchronous agreement across regions. Async replication loses the replication lag on failure, and CRDTs cannot enforce invariants such as 'never below zero'."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An active-active service runs in two regions at 65% peak utilisation each. One region fails. What happens, and what was the planning error?",
+      "options": [
+        "The survivor needs about 130% of its capacity and saturates; with two regions each must stay at or below 50% at peak",
+        "Nothing; active-active means automatic spare capacity",
+        "DNS caching causes the failure, not capacity",
+        "The survivor runs at 65% because load halves during failures"
+      ],
+      "answer": 0,
+      "explanation": "Surviving the loss of one of N regions requires peak utilisation at or below (N - 1) / N, which is 50% for two regions. At 65%, the survivor receives double its load and falls over too."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which practice prevents split brain when promoting a standby database in another region?",
+      "options": [
+        "Lowering DNS TTLs to 5 seconds",
+        "Running more read replicas",
+        "Using last-writer-wins on every table",
+        "Fencing with an increasing epoch checked by storage, and promotion decided by a quorum of independent observers"
+      ],
+      "answer": 3,
+      "explanation": "Fencing ensures an old primary that comes back cannot write, and quorum-based promotion avoids two regions each deciding they are primary. DNS changes only affect routing, not who may write."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A 12-engineer team has a monolith whose modules freely query each other's tables. Deploys are slow but the domain is still changing monthly. What is the best next step?",
+      "options": [
+        "Rewrite as 20 microservices in one quarter",
+        "Move to a modular monolith: enforce module interfaces and per-module schemas, then extract services only where a boundary hurts",
+        "Adopt cell-based architecture",
+        "Move every function to serverless"
+      ],
+      "answer": 1,
+      "explanation": "Enforcing boundaries inside one deployable fixes the coupling and creates seams cheaply while the domain is still moving. A big-bang split would freeze uncertain boundaries into network contracts."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A SaaS platform partitions its 2,000 tenants into 25 equal cells. A bad configuration reaches one cell before the rollout halts. Roughly what share of tenants is affected, and which shared component must stay especially simple?",
+      "options": [
+        "100%; the API gateway",
+        "About 4%; the cell router",
+        "About 25%; the database",
+        "About 50%; the CDN"
+      ],
+      "answer": 1,
+      "explanation": "One cell of 25 equal cells holds about 4% of tenants. The cell router is shared by everyone, so it must be minimal and keep working from cached mappings to avoid becoming a global single point of failure."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A request passes through 6 services in series, each 99.9% available. Which change most improves availability without making any service more reliable?",
+      "options": [
+        "Add retries at every layer",
+        "Increase timeouts on every call",
+        "Remove non-essential services from the critical path using async events, caches and fallbacks",
+        "Split each service into two smaller ones"
+      ],
+      "answer": 2,
+      "explanation": "Serial availability multiplies: 0.999^6 is about 99.4%. Removing dependencies from the critical path raises the product directly. Retries everywhere cause retry storms, and more splitting adds more links."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Peak load is 12,000 req/s. One server meets the latency target up to 800 req/s. You plan at 60% utilisation and must survive losing one of 3 zones. How many servers?",
+      "options": [
+        "15",
+        "25",
+        "38, rounded to 39 for 13 per zone",
+        "60"
+      ],
+      "answer": 2,
+      "explanation": "Usable per server: 800 x 0.6 = 480 req/s, so 12,000 / 480 = 25 servers. Zone-loss headroom: 25 x 3/2 = 37.5, rounded up to a multiple of 3 gives 39. 25 omits failure headroom."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A video-heavy app's illustrative bill shows CDN egress at 60%, compute at 9% and logs at 8%. Which change should come first?",
+      "options": [
+        "Move servers to a cheaper instance family",
+        "Shorten log retention from 30 to 25 days",
+        "Replace the queue with a cheaper one",
+        "Reduce bytes per view with better encoding and right-sized renditions, and negotiate CDN pricing"
+      ],
+      "answer": 3,
+      "explanation": "Effort should follow the cost ranking. Egress scales with bytes per view, so cutting bytes moves the largest line. Compute savings touch a small share of the bill."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "At minute 25 of a 45-minute design session you have not started the high-level design. What should you do?",
+      "options": [
+        "Close open choices with a one-line rationale, note open questions, draw a simple end-to-end design, and protect time for at least one deep dive and a wrap-up",
+        "Skip the high-level design and go straight to deep dives",
+        "Ask for 15 more minutes",
+        "Restart with a different prompt interpretation"
+      ],
+      "answer": 0,
+      "explanation": "The high-level design should end around minute 28. Being behind means decide and move on, keeping the diagram simple. Skipping it leaves deep dives with no context."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "An interviewer asks, 'Why not shard the database?' Your estimates show 40 writes/s and 200 GB after three years. How do you respond?",
+      "options": [
+        "Agree and redraw the design with 16 shards",
+        "Treat it as a probe: restate, explain that one primary with replicas handles these numbers, and say what thresholds would trigger sharding",
+        "Say sharding is always a mistake",
+        "Change the subject to caching"
+      ],
+      "answer": 1,
+      "explanation": "Pushback is often a probe of whether you understand your choice. Defend with the numbers and name the switching condition. Caving shows weak judgement; dismissing sharding outright shows weak knowledge."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Which ADR is most useful to an engineer reading it two years later?",
+      "options": [
+        "'We use a message broker.'",
+        "A title, a link to a meeting recording, and the deciders' names",
+        "Context with the forces and numbers at the time, options considered, the decision, and positive and negative consequences with revisit conditions",
+        "A copy of the full design doc"
+      ],
+      "answer": 2,
+      "explanation": "Context and consequences let a future reader see whether the forces still hold and what would break if the decision changed. A bare statement or a recording link does not explain why."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A reviewer finds that a design's peak notification rate is 4 times the email provider's rate limit. How should the comment be written?",
+      "options": [
+        "nitpick: rate limit looks low",
+        "question: is this fine?",
+        "'You did not think about rate limits.'",
+        "issue (blocking): peak is 2,000/s but the provider allows 500/s, building a backlog that breaks the 60 s goal; please raise the limit, add a provider, or revise the goal"
+      ],
+      "answer": 3,
+      "explanation": "The finding breaks a stated goal, so it is blocking. A good comment labels its weight, states the numbers, explains the impact, offers directions, and addresses the design rather than the author."
+    }
+  ],
+  "designPrompt": {
+    "title": "Take a regional booking service global",
+    "prompt": "A restaurant table-booking service runs in one region and serves 4 million monthly users in Europe. It is expanding to North America and Asia-Pacific, aiming for 15 million monthly users within two years. Requirements: a table must never be double-booked; browsing restaurants must load in under 300 ms p95 for users on every continent; the service must survive the loss of a region with RTO 30 minutes; booking data for EU users must stay in the EU. The team is 25 engineers in 4 teams, currently working in one monolith. Using the design review framework, produce: requirements and estimates, a region and data placement plan, routing and failover, an architecture-style recommendation for the next two years, a capacity plan and a monthly cost model with clearly illustrative prices, and two ADRs for your most significant decisions.",
+    "rubric": [
+      "Clarifies scope and states estimates (peak browse and booking QPS, storage growth) with explicit assumptions, and says what the numbers imply.",
+      "Classifies data (restaurant catalogue, user profiles, bookings and table inventory, EU-regulated data) and chooses placement and replication per class.",
+      "Prevents double booking with a single writer per restaurant (for example a home region per restaurant) or a consensus-backed store, and states the latency cost.",
+      "Meets the residency constraint by keeping EU users' booking data in EU regions, and explains how cross-region reads and routing respect it.",
+      "Describes global routing, health signals, failover with fencing, and regional capacity sized for the loss of one region.",
+      "Recommends an architecture style that fits 25 engineers in 4 teams (for example modular monolith plus a few extracted services), with a strangler-style migration path and reasoning about blast radius.",
+      "Produces a capacity plan using a target utilisation and failure headroom, and a monthly cost model by line item with illustrative prices labelled as such and the largest cost driver identified.",
+      "Writes two ADRs with context, options considered, decision and consequences, including at least one accepted downside.",
+      "Names the top bottleneck and failure mode, monitoring signals, and how the design changes at 10x load."
+    ]
+  }
+}

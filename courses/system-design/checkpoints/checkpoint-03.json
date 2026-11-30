@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 3: Building blocks for scale",
+  "module": "building-blocks",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service runs 60 instances, each with a database pool of 15. Requests hold a connection for 6 ms, and the fleet serves 5,000 req/s. The database struggles with connection count. What is the best fix?",
+      "options": [
+        "Raise the database's connection limit to 2,000",
+        "Shrink each pool to a few connections and put a transaction-mode pooler in front of the database",
+        "Add 30 more instances to spread the load",
+        "Open a fresh connection per request"
+      ],
+      "answer": 1,
+      "explanation": "Only about 5,000 × 0.006 = 30 connections are busy on average, but the fleet can open 900. Small pools plus a pooler match real demand. More instances or a higher limit make contention worse."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Peak needs 48 instances. You run across four availability zones and must survive losing one. How many instances do you run?",
+      "options": [
+        "48",
+        "60",
+        "64",
+        "96"
+      ],
+      "answer": 2,
+      "explanation": "Three surviving zones must carry 48, so 16 per zone. Four zones × 16 = 64."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Requests to an API range from 20 ms to 5 s. Several independent L7 proxies balance across the backends. Which algorithm is the best default?",
+      "options": [
+        "Round robin",
+        "Hash of client IP",
+        "Global least connections",
+        "Least outstanding requests chosen between two random backends"
+      ],
+      "answer": 3,
+      "explanation": "Power of two choices is load-aware, so slow requests do not pile up, and it avoids the herding that global least connections causes when many proxies each see only their own counts."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A token bucket allows r = 50 req/s with capacity b = 500. An idle client then sends 80 req/s steadily. About when is it first rejected?",
+      "options": [
+        "Immediately",
+        "After about 6 seconds",
+        "After about 17 seconds",
+        "Never"
+      ],
+      "answer": 2,
+      "explanation": "The bucket drains at 80 − 50 = 30 tokens/s from 500 tokens, so it empties after about 500 / 30 ≈ 16.7 s. After that, roughly 30 of every 80 requests per second are rejected."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Reads are 80,000/s and the database can serve 2,000/s. A cache sits in front. What is the minimum hit ratio, and what happens if the cache is flushed?",
+      "options": [
+        "97.5%; a flush sends 40× the safe load to the database",
+        "90%; a flush doubles database load",
+        "99%; nothing, because the database has headroom",
+        "75%; a flush sends 4× the safe load"
+      ],
+      "answer": 0,
+      "explanation": "Misses must be at most 2,000 / 80,000 = 2.5%, so h ≥ 97.5%. An empty cache sends all 80,000 reads/s, 40× the safe rate, so warm-up, replication and a concurrency cap are needed."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "In cache-aside, which sequence leaves a stale value in the cache until its TTL expires?",
+      "options": [
+        "Writer updates the DB then deletes the key; a reader later misses and loads the new value",
+        "Reader misses and reads the old value; writer updates the DB and deletes the key; reader then sets the old value",
+        "Reader hits the cache; writer deletes the key",
+        "Writer deletes the key before any reader has cached it, and no reads happen"
+      ],
+      "answer": 1,
+      "explanation": "The slow reader's set lands after the writer's delete, putting the old value back. Leases or versioned sets stop it; a TTL bounds it."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A home-page key is read 15,000 times per second and takes 400 ms to rebuild. Which combination best prevents a stampede at expiry?",
+      "options": [
+        "Shorter TTL and more cache memory",
+        "Write-through caching",
+        "Single-flight per instance plus serving the stale value while one request refreshes it",
+        "Switching eviction from LRU to LFU"
+      ],
+      "answer": 2,
+      "explanation": "Without protection about 15,000 × 0.4 = 6,000 rebuilds start. Coalescing limits rebuilds to one per process, and stale-while-revalidate means nobody waits. TTL length, write pattern and eviction policy do not address concurrent misses."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A consumer updates a database and then commits its Kafka offset. Which statement about its guarantees is precise?",
+      "options": [
+        "It is exactly-once because Kafka is durable",
+        "It is at-most-once because the offset is committed",
+        "It is exactly-once if the idempotent producer is enabled",
+        "It is at-least-once; a crash between the two steps repeats the update, so the update must be idempotent or committed with the offset in one transaction"
+      ],
+      "answer": 3,
+      "explanation": "Processing before committing gives at-least-once delivery. Effectively-once processing needs idempotent effects or storing the offset in the same database transaction. The idempotent producer only prevents duplicate writes into the log."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Payment events must be applied in order per account. The topic is keyed by account ID. Which change would silently break that ordering?",
+      "options": [
+        "Increasing the partition count while producing new events",
+        "Adding a second consumer group for analytics",
+        "Enabling the idempotent producer",
+        "Increasing retention from 7 to 14 days"
+      ],
+      "answer": 0,
+      "explanation": "Changing the partition count changes which partition a key hashes to, so new events for an account may land on a different partition and be processed before older ones. Other groups, idempotence and retention do not affect per-partition order."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A topic has 40 partitions; each message takes 20 ms. Peak input is 1,500 messages/s. After a 20-minute consumer outage at peak, about how long does catching up take?",
+      "options": [
+        "It never catches up at peak",
+        "About 20 minutes",
+        "About 1 hour",
+        "About 6 minutes"
+      ],
+      "answer": 2,
+      "explanation": "Capacity is 40 × 50 = 2,000/s. Backlog is 1,500 × 1,200 s = 1.8 million. Net drain is 2,000 − 1,500 = 500/s, so about 3,600 s, roughly an hour. Headroom decides recovery time."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "Where should a 2 GB user video and its title, owner and status live?",
+      "options": [
+        "Both in the relational database",
+        "Both in the search index",
+        "Bytes in object storage via a presigned upload; title, owner, status and object key in the database",
+        "Bytes in the CDN only; metadata in object storage"
+      ],
+      "answer": 2,
+      "explanation": "Object storage is built for large, immutable blobs; the database holds the queryable metadata and the key. The CDN is a cache, not a store of record, and the search index is derived."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Which use case is the best fit for an approximate nearest-neighbour vector index?",
+      "options": [
+        "Find orders for customer 42 placed in March",
+        "Find help articles that answer a question phrased in the user's own words",
+        "Find tickets containing the exact string E-40917",
+        "Find the average CPU per minute for the last 6 hours"
+      ],
+      "answer": 1,
+      "explanation": "Similarity by meaning is what embeddings capture. Exact filters belong in the database, exact tokens in keyword search, and time-range aggregates in a time-series store."
+    }
+  ],
+  "designPrompt": {
+    "title": "Design the backend for a photo-sharing app's upload and feed path",
+    "prompt": "Users upload photos (up to 25 MB) and view a feed of recent photos from accounts they follow. Assume 5 million daily active users, 2 million uploads per day with a peak of 10× the average rate, and 300 million photo views per day. Each upload needs three resized versions and a content-safety check before it appears in feeds. Design the upload path, processing pipeline, serving path and the caching and traffic-management layers. Give numbers for upload throughput, storage growth, processing capacity, cache hit ratio targets, and rate limits, and explain how your design behaves when the processing workers or the cache fail.",
+    "rubric": [
+      "Uses presigned direct uploads to object storage with server-chosen keys, short expiry and size and type limits; metadata and status live in the database",
+      "Estimates peak upload rate (about 230 uploads/s at 10× an average of about 23/s) and storage growth with the resized versions, stating assumptions",
+      "Processes uploads asynchronously through a queue with idempotent, versioned outputs, capped retries, a dead-letter queue and explicit status states",
+      "Serves images through a CDN with immutable, versioned URLs and explains the cache key and per-user privacy concerns",
+      "Caches feed or metadata reads with a justified pattern, TTL and hit-ratio target, and addresses stampedes and the stale-write race",
+      "Places stateless API instances behind an L7 load balancer, sizes the fleet with zone headroom, and protects the database with pool sizing or a pooler",
+      "Defines per-user upload rate limits with a named algorithm and parameters, plus a fail-open or fail-closed policy",
+      "Explains behaviour under worker failure (backlog, lag alerting, catch-up headroom) and under cache failure (backend protection, warm-up)"
+    ]
+  }
+}

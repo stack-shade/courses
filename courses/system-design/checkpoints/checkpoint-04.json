@@ -1,0 +1,163 @@
+{
+  "title": "Checkpoint 4: Distributed systems",
+  "module": "distributed-systems",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A mobile app, an API gateway and an order service each make up to 3 attempts on failure. The restaurant database behind the order service is down. Roughly how many attempts reach it for each user action, and what is the best first fix?",
+      "options": [
+        "9; add jitter at every layer",
+        "27; retry at one layer only and add a retry budget",
+        "9; increase timeouts",
+        "27; add more database replicas"
+      ],
+      "answer": 1,
+      "explanation": "Attempts multiply: 3 × 3 × 3 = 27. Jitter spreads retries over time but does not reduce their number; retrying at one layer with a budget does."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Using full jitter with base 200 ms and cap 5 s, what is the sleep range before the retry with n = 3?",
+      "options": [
+        "Exactly 1,600 ms",
+        "800 to 1,600 ms",
+        "0 to 5,000 ms",
+        "0 to 1,600 ms"
+      ],
+      "answer": 3,
+      "explanation": "The ceiling is min(5,000, 200 × 2^3) = 1,600 ms, and full jitter picks uniformly between 0 and the ceiling. 800 to 1,600 ms is equal jitter."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A client's request to create a payment times out. Which design lets it retry safely?",
+      "options": [
+        "The client reuses one idempotency key per payment intent, and the server stores the key with the payment in the same transaction",
+        "The client generates a new key on each retry",
+        "The server deduplicates using the request timestamp",
+        "The client waits 30 s before retrying"
+      ],
+      "answer": 0,
+      "explanation": "Reusing the key lets the server recognise the repeat and return the stored result. A new key per retry defeats deduplication, and timestamps are not unique or reliable."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Over processes [A, B, C], event x has vector [2, 1, 0] and event y has [1, 2, 0]. Their Lamport times are 3 and 4. What is the relationship?",
+      "options": [
+        "x happened before y, because 3 < 4",
+        "y happened before x",
+        "x and y are concurrent; the Lamport order carries no causal meaning here",
+        "They are the same event"
+      ],
+      "answer": 2,
+      "explanation": "Neither vector dominates (x is larger in A's entry, y in B's), so the events are concurrent. Lamport clocks only guarantee that causal order implies smaller timestamps, not the converse."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A system uses last write wins with wall-clock timestamps. Server clocks differ by up to 1 s. What is the risk?",
+      "options": [
+        "Writes become slower by 1 s",
+        "A write that truly came later, within 1 s of another, can get a smaller timestamp and be silently discarded",
+        "Replicas never converge",
+        "Reads become linearizable"
+      ],
+      "answer": 1,
+      "explanation": "Skew lets a causally later write carry an earlier timestamp. LWW keeps the larger timestamp, so the later write is lost without any error. Replicas still converge, just to the wrong value."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement about CAP, as proved by Gilbert and Lynch, is accurate?",
+      "options": [
+        "Every system must choose two of consistency, availability and partition tolerance",
+        "It shows eventual consistency is impossible under partitions",
+        "It describes the latency cost of consistency in normal operation",
+        "During a network partition, a read/write register cannot be both linearizable and answer every request at every non-failed node"
+      ],
+      "answer": 3,
+      "explanation": "CAP's consistency is linearizability and its availability is a non-error response from every non-failing node. It says nothing about normal operation (that is PACELC) and weaker models can remain available."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A user updates their profile and immediately reloads, but sees the old version because the read went to a lagging replica. What is the cheapest guarantee to add?",
+      "options": [
+        "Read your writes, using a version token or routing that user's reads to the leader briefly",
+        "Linearizability for all reads",
+        "Two-phase commit for profile updates",
+        "Strict serializability"
+      ],
+      "answer": 0,
+      "explanation": "The anomaly is confined to one user's session, so a session guarantee fixes it without making every read pay coordination latency."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "In Raft, a leader of term 6 sees that an entry from term 4 is stored on a majority. When can it treat that entry as committed?",
+      "options": [
+        "Immediately, because it is on a majority",
+        "Once every follower has it",
+        "Once an entry from term 6, after it in the log, is stored on a majority",
+        "Never; old-term entries are always discarded"
+      ],
+      "answer": 2,
+      "explanation": "Raft counts replicas only for current-term entries. Committing a term-6 entry also commits everything before it. Counting old-term entries directly allows the Figure 8 overwrite."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "A lock holder pauses for 45 s; its 30 s lease expires and another client takes the lock. What prevents the first client's late write from corrupting data?",
+      "options": [
+        "A shorter lease",
+        "Storage that rejects writes carrying a fencing token lower than the highest it has accepted",
+        "The first client checking the lease before every write",
+        "Running the lock service on 5 nodes instead of 3"
+      ],
+      "answer": 1,
+      "explanation": "The paused client cannot know it lost the lock between its check and its write. Only the resource can enforce order, using monotonically increasing fencing tokens."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "Why is two-phase commit usually avoided between independently owned services?",
+      "options": [
+        "It cannot guarantee atomicity",
+        "It requires vector clocks",
+        "It is only defined for two participants",
+        "Participants that voted yes block, holding locks, if the coordinator fails, and most external APIs cannot take part"
+      ],
+      "answer": 3,
+      "explanation": "2PC is atomic, but its blocking problem and the need for every participant to support the protocol make sagas a better fit across services. Inside one database with a replicated coordinator, 2PC is fine."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A stream job uses 5-minute tumbling windows on event time and a watermark of max event time minus 1 minute. The largest event time seen is 14:06:30. Which is true?",
+      "options": [
+        "The watermark is 14:05:30, so window [14:00, 14:05) has fired and [14:05, 14:10) is still open",
+        "The watermark is 14:06:30 and all windows up to 14:10 have fired",
+        "No window can fire until processing time reaches 14:10",
+        "The watermark is 14:05:30, so [14:05, 14:10) has fired"
+      ],
+      "answer": 0,
+      "explanation": "Watermark = 14:06:30 − 1 min = 14:05:30. It has passed 14:05:00, closing [14:00, 14:05), but not 14:10:00. Windows fire on the watermark, not on the wall clock."
+    }
+  ],
+  "designPrompt": {
+    "title": "Reliable ride completion across services",
+    "prompt": "A ride-hailing platform completes 3,000 rides per second at peak. When a ride ends, the system must: charge the rider through an external payment provider, credit the driver's earnings ledger, release the driver for new matches, and publish a ride-completed event to a fraud stream processor and a nightly finance reconciliation. Each of these lives in a different service with its own database, and the payment provider sometimes takes 3 s and occasionally times out. Exactly one dispatcher instance per city must assign drivers. Design the ride-completion flow and the per-city dispatcher leadership. Explain timeouts and retries, how you avoid double charges and lost events, the consistency each operation needs, how leadership is elected and fenced, and which pipelines are streaming versus batch.",
+    "rubric": [
+      "Sets timeouts from a latency budget, retries at one layer with capped attempts, full jitter and a retry budget, and protects the payment provider with a circuit breaker and bulkhead",
+      "Uses an idempotency key per ride for the payment call, reused on every retry and stored atomically with the result",
+      "Models ride completion as an orchestrated saga with explicit compensations and a clearly identified pivot (payment capture), and avoids 2PC across services with a reason",
+      "Publishes events with a transactional outbox and CDC, keyed by ride ID, with idempotent consumers that store processed event IDs",
+      "States the consistency model per operation (for example linearizable for driver assignment, read your writes for the rider's receipt, eventual for analytics) and what happens during a partition",
+      "Elects one dispatcher per city through a consensus-backed coordination service with leases, and passes a fencing token that the assignment store checks",
+      "Chooses stream processing with event-time windows and watermarks for fraud, and batch for reconciliation, with justification",
+      "Shows key numbers: in-flight payment calls by Little's law (about 3,000 × 3 s = 9,000 at worst), outbox event rate, and failover time"
+    ]
+  }
+}

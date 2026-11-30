@@ -1,6 +1,6 @@
 # StackShade Courses — Product & Content Plan
 
-> **Purpose:** Build the educational home for the [StackShade YouTube channel](https://www.youtube.com/@StackShade). This is the product and content blueprint. The website implementation is intentionally delegated to Claude using [CLAUDE_BUILD_PROMPT.md](CLAUDE_BUILD_PROMPT.md).
+> **Purpose:** Build the educational home for the [StackShade YouTube channel](https://www.youtube.com/@StackShade). This is the product and content blueprint. The website lives in `apps/web/`; see [shared/publishing.md](shared/publishing.md).
 
 **Repository:** https://github.com/stack-shade/courses  
 **YouTube:** https://www.youtube.com/@StackShade  
@@ -101,42 +101,25 @@ The repository is a **course monorepo**: shared platform material once, independ
 .
 ├── README.md
 ├── PLAN.md
-├── CLAUDE_BUILD_PROMPT.md
 ├── CONTRIBUTING.md
+├── apps/web/                # Next.js static site (see shared/publishing.md)
 ├── courses/
 │   ├── catalog.json
 │   ├── README.md
-│   └── <course-slug>/
-│       ├── README.md
+│   └── <course-slug>/       # layout defined in shared/standards/content-format.md
 │       ├── course.json
-│       ├── roadmap.md
-│       ├── curriculum.md
-│       ├── lessons/
-│       ├── modules/
-│       ├── slides/
-│       ├── labs/
-│       ├── projects/
-│       ├── case-studies/
-│       ├── diagrams/
-│       ├── resources/
-│       ├── assessments/
-│       ├── templates/
-│       ├── assets/
-│       └── downloads/
+│       ├── README.md
+│       ├── glossary.json
+│       ├── lessons/NN-slug/{index.md,slides.md,quiz.json}
+│       ├── checkpoints/
+│       ├── case-studies/NN-slug/{index.md,slides.md}
+│       ├── labs/NN-slug/
+│       └── projects/<slug>/
 ├── shared/
 │   ├── standards/
-│   ├── templates/
-│   ├── resources/
 │   └── publishing.md
-├── apps/
-│   └── web/                 # Claude builds the Next.js application here
-├── public/
-│   ├── brand/
-│   └── course-thumbnails/
 ├── scripts/
-│   └── new-course.sh
-└── .github/
-    └── workflows/           # Claude adds validated CI + GitHub Pages deployment
+└── .github/workflows/pages.yml
 ```
 
 Do not put the website source inside a course. Do not copy shared templates into every course. A new course must be added to `courses/catalog.json` and use a separate `courses/<slug>/` directory.

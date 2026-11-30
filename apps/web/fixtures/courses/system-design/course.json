@@ -1,0 +1,731 @@
+{
+  "$schemaVersion": 2,
+  "slug": "system-design",
+  "title": "System Design: From First Principles to Production",
+  "tagline": "Design, estimate, explain and evolve systems that survive real traffic.",
+  "description": "A structured path from requirements and estimation to data, scaling building blocks, distributed systems, production operations and full design reviews.",
+  "level": "Beginner to advanced",
+  "category": "Software Engineering",
+  "status": "in-progress",
+  "estimatedHours": 45,
+  "audience": [
+    "Students and early-career developers who want to understand how real systems are built",
+    "Developers preparing for system design interviews",
+    "Engineers moving toward senior or architecture responsibilities"
+  ],
+  "prerequisites": [
+    "Comfortable writing small programs in any language",
+    "Basic familiarity with HTTP and SQL helps but is not required"
+  ],
+  "outcomes": [
+    "Turn an ambiguous prompt into requirements and estimates",
+    "Choose and justify data stores, caches, queues and partitioning",
+    "Reason about partial failure, consistency and consensus",
+    "Define SLOs, observability and resilience plans",
+    "Run a design review and write a design doc with ADRs"
+  ],
+  "modules": [
+    {
+      "slug": "foundations",
+      "number": 1,
+      "title": "Foundations: thinking in systems",
+      "summary": "How to approach a design, pin down requirements, estimate load, and understand what happens on the wire.",
+      "lessons": [
+        "01-what-is-system-design",
+        "02-requirements-and-quality-attributes",
+        "03-back-of-the-envelope-estimation",
+        "04-how-a-request-travels",
+        "05-api-design"
+      ],
+      "checkpoint": "checkpoint-01"
+    },
+    {
+      "slug": "data",
+      "number": 2,
+      "title": "Data: storing and serving state",
+      "summary": "Data models, transactions, storage engines, replication and sharding: where most design decisions live.",
+      "lessons": [
+        "06-data-modeling-and-database-choice",
+        "07-transactions-and-isolation",
+        "08-storage-engines-and-indexes",
+        "09-replication",
+        "10-partitioning-and-sharding"
+      ],
+      "checkpoint": "checkpoint-02"
+    },
+    {
+      "slug": "building-blocks",
+      "number": 3,
+      "title": "Building blocks for scale",
+      "summary": "Stateless services, load balancers, caches, queues and specialised stores: the parts every large system reuses.",
+      "lessons": [
+        "11-scaling-the-application-tier",
+        "12-load-balancing-and-traffic-management",
+        "13-caching",
+        "14-asynchronous-messaging",
+        "15-blob-storage-search-and-specialized-stores"
+      ],
+      "checkpoint": "checkpoint-03"
+    },
+    {
+      "slug": "distributed-systems",
+      "number": 4,
+      "title": "Distributed systems",
+      "summary": "Partial failure, time, consistency, consensus and distributed transactions: what changes when one machine becomes many.",
+      "lessons": [
+        "16-partial-failure-timeouts-and-retries",
+        "17-time-clocks-and-ordering",
+        "18-consistency-models-and-cap",
+        "19-consensus-and-coordination",
+        "20-distributed-transactions-and-event-pipelines"
+      ],
+      "checkpoint": "checkpoint-04"
+    },
+    {
+      "slug": "production",
+      "number": 5,
+      "title": "Running systems in production",
+      "summary": "Reliability targets, observability, resilience, security and safe change: what keeps a design alive after launch.",
+      "lessons": [
+        "21-reliability-slos-and-error-budgets",
+        "22-observability",
+        "23-resilience-and-disaster-recovery",
+        "24-security-architecture",
+        "25-deployment-and-evolution"
+      ],
+      "checkpoint": "checkpoint-05"
+    },
+    {
+      "slug": "design-practice",
+      "number": 6,
+      "title": "Design at scale and practice",
+      "summary": "Multi-region systems, architecture styles, cost, and the repeatable process for running and writing up a design.",
+      "lessons": [
+        "26-multi-region-architecture",
+        "27-architecture-styles",
+        "28-capacity-and-cost-modeling",
+        "29-the-design-review-framework",
+        "30-design-docs-and-adrs"
+      ],
+      "checkpoint": "checkpoint-06"
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-what-is-system-design",
+      "number": 1,
+      "module": "foundations",
+      "title": "What system design is and how to approach it",
+      "summary": "The design loop: requirements, estimates, a first design, bottlenecks, trade-offs and iteration.",
+      "objectives": [
+        "Explain what system design is and why trade-offs are its core skill",
+        "Use the design loop to structure any problem",
+        "Read a simple architecture diagram and name each component's job"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "02-requirements-and-quality-attributes",
+      "number": 2,
+      "module": "foundations",
+      "title": "Requirements and quality attributes",
+      "summary": "Turn a vague product idea into functional requirements, non-functional targets and explicit constraints.",
+      "objectives": [
+        "Separate functional from non-functional requirements",
+        "Write measurable targets for latency, availability, durability and consistency",
+        "Identify the read/write shape and the riskiest requirement"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "03-back-of-the-envelope-estimation",
+      "number": 3,
+      "module": "foundations",
+      "title": "Back-of-the-envelope estimation",
+      "summary": "Estimate QPS, peak load, storage, bandwidth and memory fast enough to guide a design.",
+      "objectives": [
+        "Use powers of two and latency numbers from memory",
+        "Convert daily active users into average and peak QPS",
+        "Estimate storage, bandwidth and cache size with stated assumptions"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "04-how-a-request-travels",
+      "number": 4,
+      "module": "foundations",
+      "title": "How a request travels",
+      "summary": "DNS, TCP, TLS, HTTP versions, CDNs and proxies: every hop between a click and a response.",
+      "objectives": [
+        "Trace a request from browser to server and back",
+        "Explain where latency comes from on each hop",
+        "Choose where to terminate TLS and what a CDN edge can do"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "05-api-design",
+      "number": 5,
+      "module": "foundations",
+      "title": "API design",
+      "summary": "Design clean, evolvable APIs: REST, gRPC, GraphQL and real-time; pagination, idempotency, versioning and errors.",
+      "objectives": [
+        "Pick a request style that fits the client and the data",
+        "Design pagination, filtering and idempotent writes",
+        "Version and evolve an API without breaking clients"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "06-data-modeling-and-database-choice",
+      "number": 6,
+      "module": "data",
+      "title": "Data modeling and choosing a database",
+      "summary": "Relational, document, key-value, wide-column and graph models, and how access patterns drive the choice.",
+      "objectives": [
+        "Model the same domain relationally and as documents",
+        "Match access patterns to a data model",
+        "Justify a database choice with requirements, not popularity"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "07-transactions-and-isolation",
+      "number": 7,
+      "module": "data",
+      "title": "Transactions and isolation",
+      "summary": "ACID, isolation levels, anomalies, MVCC and locking, with the bugs each level prevents.",
+      "objectives": [
+        "Explain what each ACID property guarantees",
+        "Recognise dirty reads, lost updates, write skew and phantoms",
+        "Pick an isolation level or locking strategy for a workload"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "08-storage-engines-and-indexes",
+      "number": 8,
+      "module": "data",
+      "title": "Storage engines and indexes",
+      "summary": "B-trees, LSM-trees, write-ahead logs and secondary indexes, and how they shape read and write cost.",
+      "objectives": [
+        "Compare B-tree and LSM-tree read, write and space amplification",
+        "Explain why a write-ahead log makes writes durable",
+        "Design indexes for a query and read a query plan"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "09-replication",
+      "number": 9,
+      "module": "data",
+      "title": "Replication",
+      "summary": "Leader-follower, multi-leader and leaderless replication, replication lag and the anomalies it causes.",
+      "objectives": [
+        "Compare synchronous and asynchronous replication",
+        "Handle read-your-writes and monotonic-read problems",
+        "Reason about quorums and failover risks"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "10-partitioning-and-sharding",
+      "number": 10,
+      "module": "data",
+      "title": "Partitioning and sharding",
+      "summary": "Range and hash partitioning, consistent hashing, rebalancing, hot keys and cross-shard queries.",
+      "objectives": [
+        "Choose a partition key from access patterns",
+        "Explain consistent hashing and virtual nodes",
+        "Plan for hot keys, rebalancing and cross-shard operations"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "11-scaling-the-application-tier",
+      "number": 11,
+      "module": "building-blocks",
+      "title": "Scaling the application tier",
+      "summary": "Stateless services, horizontal scaling, autoscaling, sessions, connection pools and concurrency models.",
+      "objectives": [
+        "Make a service stateless and explain why it matters",
+        "Size a fleet and configure autoscaling signals",
+        "Avoid connection-pool and thread-pool exhaustion"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "12-load-balancing-and-traffic-management",
+      "number": 12,
+      "module": "building-blocks",
+      "title": "Load balancing and traffic management",
+      "summary": "L4 and L7 balancing, algorithms, health checks, service discovery, API gateways and rate limiting.",
+      "objectives": [
+        "Choose between L4 and L7 load balancing",
+        "Compare round robin, least connections and power of two choices",
+        "Design health checks and a rate limiter"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "13-caching",
+      "number": 13,
+      "module": "building-blocks",
+      "title": "Caching",
+      "summary": "Cache layers, read and write patterns, eviction, invalidation, stampedes and CDNs.",
+      "objectives": [
+        "Choose cache-aside, read-through, write-through or write-back",
+        "Estimate the effect of hit ratio on load and latency",
+        "Prevent stampedes and stale-data bugs"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "14-asynchronous-messaging",
+      "number": 14,
+      "module": "building-blocks",
+      "title": "Asynchronous messaging",
+      "summary": "Queues and logs, pub/sub, delivery guarantees, ordering, backpressure and dead-letter queues.",
+      "objectives": [
+        "Decide when work should be asynchronous",
+        "Compare a message queue with a replicated log",
+        "Design idempotent consumers with retries and a dead-letter queue"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "15-blob-storage-search-and-specialized-stores",
+      "number": 15,
+      "module": "building-blocks",
+      "title": "Blob storage, search and specialised stores",
+      "summary": "Object storage and media pipelines, inverted indexes, time-series, geospatial and vector stores.",
+      "objectives": [
+        "Store and serve large files with object storage and a CDN",
+        "Explain how an inverted index answers a search query",
+        "Pick a specialised store for time-series, geo or vector data"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "16-partial-failure-timeouts-and-retries",
+      "number": 16,
+      "module": "distributed-systems",
+      "title": "Partial failure, timeouts and retries",
+      "summary": "Timeouts, retries with backoff and jitter, idempotency, circuit breakers, bulkheads and hedged requests.",
+      "objectives": [
+        "Set timeouts from latency budgets",
+        "Retry safely with backoff, jitter and idempotency keys",
+        "Contain failures with circuit breakers and bulkheads"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "17-time-clocks-and-ordering",
+      "number": 17,
+      "module": "distributed-systems",
+      "title": "Time, clocks and ordering",
+      "summary": "Why wall clocks lie, and how Lamport clocks, vector clocks and hybrid logical clocks order events.",
+      "objectives": [
+        "Explain clock skew and why timestamps cannot order events safely",
+        "Apply Lamport and vector clocks to a sequence of messages",
+        "Choose an ordering mechanism for a real problem"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "18-consistency-models-and-cap",
+      "number": 18,
+      "module": "distributed-systems",
+      "title": "Consistency models and CAP",
+      "summary": "Linearizability, sequential, causal and eventual consistency, CAP and PACELC, without the myths.",
+      "objectives": [
+        "Define the main consistency models precisely",
+        "Explain what CAP does and does not say",
+        "Pick a consistency level per operation"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "19-consensus-and-coordination",
+      "number": 19,
+      "module": "distributed-systems",
+      "title": "Consensus and coordination",
+      "summary": "Raft, leader election, leases, fencing tokens, and coordination services like etcd and ZooKeeper.",
+      "objectives": [
+        "Explain how Raft elects a leader and replicates a log",
+        "Use leases and fencing tokens to make locks safe",
+        "Decide when a system needs consensus at all"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "20-distributed-transactions-and-event-pipelines",
+      "number": 20,
+      "module": "distributed-systems",
+      "title": "Distributed transactions and event pipelines",
+      "summary": "Two-phase commit, sagas, the outbox pattern, change data capture, and stream versus batch processing.",
+      "objectives": [
+        "Compare two-phase commit with sagas",
+        "Publish events reliably with an outbox and CDC",
+        "Choose stream or batch processing for a data pipeline"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "21-reliability-slos-and-error-budgets",
+      "number": 21,
+      "module": "production",
+      "title": "Reliability, SLOs and error budgets",
+      "summary": "SLIs, SLOs, SLAs, availability math, redundancy and error budgets.",
+      "objectives": [
+        "Write SLIs and SLOs for a user journey",
+        "Calculate availability of serial and redundant components",
+        "Use an error budget to make release decisions"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "22-observability",
+      "number": 22,
+      "module": "production",
+      "title": "Observability",
+      "summary": "Metrics, logs and traces, cardinality, alerting on symptoms and burn rates, and debugging unknown failures.",
+      "objectives": [
+        "Choose metrics, logs and traces for a service",
+        "Design alerts on symptoms and SLO burn rate",
+        "Use a trace to find where latency goes"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "23-resilience-and-disaster-recovery",
+      "number": 23,
+      "module": "production",
+      "title": "Resilience and disaster recovery",
+      "summary": "Load shedding, graceful degradation, backups, RPO and RTO, failover drills and chaos engineering.",
+      "objectives": [
+        "Shed load and degrade gracefully under overload",
+        "Set RPO and RTO and design backups that restore",
+        "Plan and run a failure drill"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "24-security-architecture",
+      "number": 24,
+      "module": "production",
+      "title": "Security architecture",
+      "summary": "Authentication, authorisation, OAuth and OIDC, secrets, encryption, multi-tenancy and threat modelling.",
+      "objectives": [
+        "Design authentication and authorisation for a service",
+        "Protect data in transit and at rest and manage secrets",
+        "Threat-model a design with STRIDE"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "25-deployment-and-evolution",
+      "number": 25,
+      "module": "production",
+      "title": "Deployment and safe evolution",
+      "summary": "CI/CD, blue-green and canary releases, feature flags, and zero-downtime schema migrations.",
+      "objectives": [
+        "Choose a rollout strategy and rollback plan",
+        "Use feature flags without creating debt",
+        "Run an expand-and-contract schema migration"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "26-multi-region-architecture",
+      "number": 26,
+      "module": "design-practice",
+      "title": "Multi-region architecture",
+      "summary": "Active-passive and active-active regions, data placement, global routing and conflict resolution.",
+      "objectives": [
+        "Compare active-passive and active-active designs",
+        "Decide where data lives and how it replicates across regions",
+        "Route users globally and handle regional failure"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "27-architecture-styles",
+      "number": 27,
+      "module": "design-practice",
+      "title": "Architecture styles",
+      "summary": "Monoliths, modular monoliths, microservices, event-driven systems, serverless and cell-based architecture.",
+      "objectives": [
+        "Compare architecture styles by team and system needs",
+        "Split a monolith along sensible boundaries",
+        "Explain cell-based architecture and blast radius"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "28-capacity-and-cost-modeling",
+      "number": 28,
+      "module": "design-practice",
+      "title": "Capacity and cost modelling",
+      "summary": "Turn estimates into fleet sizes, storage plans and a monthly cost, and find the biggest cost levers.",
+      "objectives": [
+        "Turn load estimates into a capacity plan with headroom",
+        "Build a simple monthly cost model",
+        "Find and reduce the largest cost drivers"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "29-the-design-review-framework",
+      "number": 29,
+      "module": "design-practice",
+      "title": "The design review framework",
+      "summary": "A step-by-step method for interviews and real design reviews, with timing, prompts and pitfalls.",
+      "objectives": [
+        "Run a 45-minute design in clear phases",
+        "Drive the conversation with requirements and estimates",
+        "Present trade-offs and respond to pushback"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    },
+    {
+      "slug": "30-design-docs-and-adrs",
+      "number": 30,
+      "module": "design-practice",
+      "title": "Design docs and ADRs",
+      "summary": "Write design documents and architecture decision records that get read, reviewed and remembered.",
+      "objectives": [
+        "Structure a design document reviewers can act on",
+        "Record decisions as ADRs with context and consequences",
+        "Review someone else's design constructively"
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "01-url-shortener",
+      "title": "Design a URL shortener",
+      "level": "beginner",
+      "afterLesson": 5,
+      "status": "draft"
+    },
+    {
+      "slug": "02-rate-limiter",
+      "title": "Design a rate limiter",
+      "level": "beginner",
+      "afterLesson": 12,
+      "status": "draft"
+    },
+    {
+      "slug": "03-distributed-key-value-store",
+      "title": "Design a distributed key-value store",
+      "level": "intermediate",
+      "afterLesson": 10,
+      "status": "draft"
+    },
+    {
+      "slug": "04-notification-system",
+      "title": "Design a notification system",
+      "level": "intermediate",
+      "afterLesson": 14,
+      "status": "draft"
+    },
+    {
+      "slug": "05-news-feed",
+      "title": "Design a news feed",
+      "level": "intermediate",
+      "afterLesson": 13,
+      "status": "draft"
+    },
+    {
+      "slug": "06-chat-system",
+      "title": "Design a chat system",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "draft"
+    },
+    {
+      "slug": "07-search-autocomplete",
+      "title": "Design search autocomplete",
+      "level": "intermediate",
+      "afterLesson": 15,
+      "status": "draft"
+    },
+    {
+      "slug": "08-web-crawler",
+      "title": "Design a web crawler",
+      "level": "intermediate",
+      "afterLesson": 16,
+      "status": "draft"
+    },
+    {
+      "slug": "09-video-streaming-platform",
+      "title": "Design a video streaming platform",
+      "level": "advanced",
+      "afterLesson": 15,
+      "status": "draft"
+    },
+    {
+      "slug": "10-ride-hailing-dispatch",
+      "title": "Design ride-hailing dispatch",
+      "level": "advanced",
+      "afterLesson": 19,
+      "status": "draft"
+    },
+    {
+      "slug": "11-payment-system",
+      "title": "Design a payment system",
+      "level": "advanced",
+      "afterLesson": 20,
+      "status": "draft"
+    },
+    {
+      "slug": "12-ticket-booking",
+      "title": "Design a ticket booking system",
+      "level": "advanced",
+      "afterLesson": 20,
+      "status": "draft"
+    }
+  ],
+  "labs": [
+    {
+      "slug": "01-estimation-calculator",
+      "title": "Build an estimation calculator",
+      "afterLesson": 3,
+      "status": "draft"
+    },
+    {
+      "slug": "02-cache-hit-ratio",
+      "title": "Cache hit ratio and stampedes",
+      "afterLesson": 13,
+      "status": "draft"
+    },
+    {
+      "slug": "03-load-balancer-algorithms",
+      "title": "Load-balancing algorithms under load",
+      "afterLesson": 12,
+      "status": "draft"
+    },
+    {
+      "slug": "04-consistent-hashing",
+      "title": "Consistent hashing and rebalancing",
+      "afterLesson": 10,
+      "status": "draft"
+    },
+    {
+      "slug": "05-retries-and-idempotency",
+      "title": "Retries, jitter and idempotent consumers",
+      "afterLesson": 16,
+      "status": "draft"
+    },
+    {
+      "slug": "06-quorum-replication",
+      "title": "Quorums and replication lag",
+      "afterLesson": 9,
+      "status": "draft"
+    },
+    {
+      "slug": "07-raft-leader-election",
+      "title": "Raft leader election",
+      "afterLesson": 19,
+      "status": "draft"
+    },
+    {
+      "slug": "08-slo-burn-rate",
+      "title": "SLO burn-rate alerting",
+      "afterLesson": 22,
+      "status": "draft"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "url-shortener-build",
+      "title": "Build a production-style URL shortener",
+      "level": "foundation",
+      "afterLesson": 10,
+      "status": "draft"
+    },
+    {
+      "slug": "notification-platform",
+      "title": "Design and prototype a notification platform",
+      "level": "intermediate",
+      "afterLesson": 20,
+      "status": "draft"
+    },
+    {
+      "slug": "global-chat-design",
+      "title": "Design a multi-region chat service",
+      "level": "advanced",
+      "afterLesson": 26,
+      "status": "draft"
+    },
+    {
+      "slug": "capstone-design-doc",
+      "title": "Capstone: write and defend a design document",
+      "level": "capstone",
+      "afterLesson": 30,
+      "status": "draft"
+    }
+  ]
+}

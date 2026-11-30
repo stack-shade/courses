@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "What is the main difference in purpose between a design document and an ADR?",
+      "options": [
+        "A design doc gathers feedback on a proposal now; an ADR records one decision and its context for future maintainers",
+        "A design doc is for code, an ADR is for infrastructure",
+        "ADRs are longer and more detailed than design docs",
+        "There is no difference; the names are interchangeable"
+      ],
+      "answer": 0,
+      "explanation": "Design docs exist to get the right feedback before building and are mostly frozen afterwards. ADRs are short, immutable records that explain why a decision was made, so later changes are deliberate."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A design doc describes only the proposed solution and says 'alternatives were considered but rejected'. What is the most important review comment?",
+      "options": [
+        "nitpick: the title could be shorter",
+        "praise: concise document",
+        "question: which font is used in the diagrams?",
+        "issue (blocking): describe at least two real alternatives with honest pros and cons and why each loses against the goals"
+      ],
+      "answer": 3,
+      "explanation": "Without alternatives, reviewers cannot judge whether the proposal is the best choice, and the doc becomes a notification. Fair alternatives are one of the core properties of a reviewable doc."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your team reverses a decision recorded in ADR-0012. What is the right way to update the records?",
+      "options": [
+        "Rewrite ADR-0012 with the new decision",
+        "Delete ADR-0012 to avoid confusion",
+        "Write a new ADR with the new context and decision, link ADR-0012, and mark ADR-0012 as superseded",
+        "Add a comment in the code instead"
+      ],
+      "answer": 2,
+      "explanation": "ADRs are immutable so the history stays true: the old decision was right in its context. A superseding ADR explains what changed. Editing or deleting erases why the system once looked different."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which section of an ADR would have prevented an engineer from removing a transactional outbox they thought was needless?",
+      "options": [
+        "The date",
+        "Context and consequences, which explain the failure it prevents and what breaks without it",
+        "The list of deciders",
+        "The ADR number"
+      ],
+      "answer": 1,
+      "explanation": "Context records the forces (lost events when the broker is down) and consequences record what the decision protects and costs. Those tell a future reader what removing it would break."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A doc has eight invited reviewers, no focus areas and no deadline; after three weeks only two have commented. What change is most likely to fix this?",
+      "options": [
+        "Invite more reviewers",
+        "Schedule a meeting to read the doc together",
+        "Name 3-4 reviewers with specific focus areas, a decider and a decision deadline, and require explicit approval",
+        "Approve it, since nobody objected"
+      ],
+      "answer": 2,
+      "explanation": "Specific requests and deadlines get reviews done; silence is not agreement. Reading together in a meeting is expensive and favours whoever speaks most."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You are reviewing a design. In which order should you spend your attention for the most impact?",
+      "options": [
+        "Goals and non-goals, then recompute key numbers, then failure paths and operability",
+        "Spelling, then diagrams, then goals",
+        "Code samples first, then everything else",
+        "Only the alternatives section"
+      ],
+      "answer": 0,
+      "explanation": "A wrong goal makes later comments moot, a 10x estimate error changes the design, and failure paths are where designs most often fall short. Style comments come last."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which review comment is most actionable?",
+      "options": [
+        "'This won't scale.'",
+        "'You forgot about failures.'",
+        "'Have you considered a different approach?'",
+        "'issue (blocking): at 120 orders/s, a 10-minute relay stall leaves 72,000 unpublished rows. What alerts on it, and how does the relay catch up?'"
+      ],
+      "answer": 3,
+      "explanation": "It is labelled with its weight, specific, grounded in the doc's numbers, about the design rather than the author, and asks a question the author can answer. The others are vague or personal."
+    }
+  ]
+}

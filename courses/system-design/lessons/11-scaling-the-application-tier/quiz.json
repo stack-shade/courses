@@ -1,0 +1,85 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Users are logged out whenever the team deploys. Sessions are stored in each server's memory and the load balancer uses sticky cookies. What is the most robust fix?",
+      "options": [
+        "Increase the sticky-cookie lifetime so users stay pinned longer",
+        "Store sessions in a shared session store or a signed token so any instance can serve any user",
+        "Deploy less often to reduce logouts",
+        "Add more instances so each holds fewer sessions"
+      ],
+      "answer": 1,
+      "explanation": "The root cause is state stuck to one instance. Moving it to a shared store or a client-carried signed token makes instances interchangeable. A longer sticky cookie does nothing when the pinned instance is replaced."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An instance receives 120 req/s with 50 ms average latency. A downstream call slows so average latency becomes 1.5 s. Roughly how many requests are in flight on that instance now?",
+      "options": ["6", "60", "180", "1,500"],
+      "answer": 2,
+      "explanation": "By Little's law, in-flight = 120 req/s × 1.5 s = 180. Before the slowdown it was 120 × 0.05 = 6. Traffic did not change; time in the system did."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A service is slow because its database is saturated. Its autoscaler scales on p95 latency. What is the most likely result?",
+      "options": [
+        "Latency improves because more instances share the load",
+        "Nothing changes because the autoscaler ignores latency",
+        "The fleet shrinks to save cost",
+        "More instances open more connections and the database gets slower"
+      ],
+      "answer": 3,
+      "explanation": "Scaling on latency adds instances for a problem that instances cannot fix. Each new instance opens its own pool, adding load to the bottleneck. Scale on a signal more instances reduce, such as CPU or concurrency, and cap the maximum."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Peak traffic needs 40 instances. You run in three availability zones and must survive losing one. How many instances should run at peak?",
+      "options": ["40", "60", "54", "80"],
+      "answer": 1,
+      "explanation": "Two surviving zones must carry all 40, so each zone needs 20. Three zones × 20 = 60. 54 is roughly 40 + one third, which still leaves the survivors short."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "50 instances each have a database pool of 20. Each request holds a connection for 5 ms and the fleet serves 4,000 req/s. What is the best change?",
+      "options": [
+        "Shrink pools to a few connections each and route through a transaction-mode pooler",
+        "Raise the database connection limit to 1,000",
+        "Double the pool size so requests never wait",
+        "Remove the pool and open a connection per request"
+      ],
+      "answer": 0,
+      "explanation": "Only about 4,000 × 0.005 = 20 connections are busy on average, yet the fleet can open 1,000. Small pools plus a pooler match real demand. Raising the limit costs database memory and contention, and opening a connection per request is far slower."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Why should a liveness health check usually not call the database?",
+      "options": [
+        "Database calls are too slow for health checks to ever succeed",
+        "Health checks are not allowed to open connections",
+        "A database blip would mark every instance unhealthy at once and remove the whole fleet",
+        "The load balancer cannot parse database errors"
+      ],
+      "answer": 2,
+      "explanation": "If every instance's health depends on the same database, one database hiccup fails all checks together and the load balancer removes healthy instances. Keep liveness shallow and handle dependency failures with timeouts and degraded responses."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A service switches from a 200-thread pool to lightweight virtual threads with no other change. Under a spike, what new risk appears?",
+      "options": [
+        "Requests become slower because virtual threads cannot do I/O",
+        "Thousands of concurrent tasks can now hit the database at once because the thread limit no longer bounds them",
+        "The service can no longer use connection pools",
+        "Memory use rises because each virtual thread reserves 1 MB"
+      ],
+      "answer": 1,
+      "explanation": "Cheap threads remove the natural concurrency cap that a fixed pool gave. Something else, such as a semaphore, a bounded pool with a wait timeout, or load shedding, must now limit downstream work."
+    }
+  ]
+}

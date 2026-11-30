@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does the framework put estimation before the API and data model?",
+      "options": [
+        "Interviewers always ask for numbers first",
+        "Estimates are easier than APIs",
+        "The data model cannot be drawn without storage totals in bytes",
+        "The numbers decide which problems are hard, such as caching versus write scaling, and so shape the later choices"
+      ],
+      "answer": 3,
+      "explanation": "Estimates are useful only because they change decisions: a 400:1 read ratio points to caching, a tiny dataset rules out early sharding. Doing them first means later choices rest on facts, not guesses."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In a 45-minute session, which allocation follows the framework's budget?",
+      "options": [
+        "Clarify 15, high-level 25, wrap-up 5",
+        "Clarify 5, estimate 4, API 4, data 5, high-level 10, deep dives 13, wrap-up 4",
+        "Deep dives 30, everything else 15",
+        "Estimate 10, API 10, data 10, high-level 15"
+      ],
+      "answer": 1,
+      "explanation": "The default budget is 5, 4, 4, 5, 10, 13, 4. It leaves the largest block for deep dives, where depth shows, and reserves time for the wrap-up."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "The interviewer asks, 'Why not use a graph database here?' Your access patterns are simple key lookups. What is the best response?",
+      "options": [
+        "Switch to a graph database immediately",
+        "Say graph databases are bad",
+        "Restate the question, treat it as a probe, and explain with your access patterns why a key-value store wins, plus when a graph database would make sense",
+        "Ignore the question and continue"
+      ],
+      "answer": 2,
+      "explanation": "This is most likely a probe of whether you understand your choice. Switching shows weak conviction; dismissing the alternative shows weak knowledge. Defend with criteria and name when the alternative would win."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Midway through, the interviewer says, 'Legal now requires all data for EU users to stay in the EU.' What should you do first?",
+      "options": [
+        "Add the constraint to the requirements list, then trace which components it changes",
+        "Say it is out of scope",
+        "Start again from scratch",
+        "Add a CDN"
+      ],
+      "answer": 0,
+      "explanation": "This is a new constraint, not a probe. Writing it into the requirements keeps the board consistent, then you trace its effects, such as data placement and routing. Restarting wastes time; most of the design survives."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which of these is a red flag in a design session?",
+      "options": [
+        "Stating explicitly what is out of scope",
+        "Proposing your own deep dives and inviting redirection",
+        "Adding sharding and a message queue to the first diagram when peak writes are 30 per second",
+        "Narrating one read path and one write path"
+      ],
+      "answer": 2,
+      "explanation": "Complexity the numbers do not justify suggests pattern matching instead of reasoning. Start simple and add components in deep dives when a number calls for them. The other options are good practice."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement follows the four-beat trade-off shape?",
+      "options": [
+        "We use a cache because caches are fast.",
+        "We could use a cache or read replicas; reads are 300 times writes and p99 must be under 100 ms; a cache wins on latency; the cost is staleness up to 10 s, and we would switch to replicas if staleness must be zero.",
+        "Everyone uses a cache here.",
+        "A cache is required by the interviewer."
+      ],
+      "answer": 1,
+      "explanation": "The four beats are options, criteria tied to requirements or numbers, choice, and cost with a switching condition. 'We use a cache because caches are fast' gives a choice without alternatives, criteria or cost."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You found a real flaw yourself during a deep dive: two workers can process the same job. What does the framework recommend?",
+      "options": [
+        "Hide it and hope it is not noticed",
+        "Restart the whole design",
+        "Move to wrap-up immediately",
+        "Say so plainly, then fix it, for example with idempotent processing or a lease, and update the board"
+      ],
+      "answer": 3,
+      "explanation": "Acknowledging a flaw quickly and fixing it is a strong signal of judgement. Defending or hiding a broken design is a red flag. Most flaws need a local fix, not a restart."
+    }
+  ]
+}

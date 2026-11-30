@@ -1,0 +1,2 @@
+"""Estimation calculator."""
+print("ok")

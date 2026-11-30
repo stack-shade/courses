@@ -1,0 +1,5 @@
+[
+  {"term": "QPS", "definition": "Queries per second: the request rate a component handles.", "lesson": "03-back-of-the-envelope-estimation"},
+  {"term": "Trade-off", "definition": "A choice where gaining one quality costs another.", "lesson": "01-what-is-system-design"},
+  {"term": "Cache hit ratio", "definition": "The share of reads served from cache.", "lesson": "13-caching"}
+]

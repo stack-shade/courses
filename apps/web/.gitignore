@@ -1,0 +1,9 @@
+# Build output and caches
+.next/
+out/
+.cache/
+*.tsbuildinfo
+next-env.d.ts
+# Generated at build time by scripts/prebuild.ts
+public/downloads/
+src/generated/

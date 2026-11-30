@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A leader has two followers configured as 'any 1 of 2 must flush before commit returns'. One follower's disk fails. What happens to writes?",
+      "options": [
+        "Writes stall until both followers are back",
+        "Writes continue, each commit waiting for the remaining follower",
+        "Writes continue asynchronously with no follower confirmation",
+        "The leader steps down automatically"
+      ],
+      "answer": 1,
+      "explanation": "A quorum of one out of two is still reachable, so commits wait for the healthy follower. Writes would stall only if both followers were unavailable, which is the point of quorum-synchronous rather than synchronous-to-one-named-follower."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A user posts a comment and immediately reloads; the comment is missing, though it appears a second later. Which fix keeps the reload on followers and is exact rather than a guess?",
+      "options": [
+        "Route the user to the leader for 5 seconds after any write",
+        "Increase the number of followers",
+        "Return the commit position with the write and read only from a follower whose replayed position is at least that value",
+        "Lower the heartbeat timeout"
+      ],
+      "answer": 2,
+      "explanation": "A position token guarantees the follower has applied the user's write before serving the read. A fixed 5-second leader window works most of the time but guesses at lag and moves load to the leader."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A user refreshes a list twice and an item appears, then disappears. Each refresh went to a different follower. Which guarantee was violated?",
+      "options": [
+        "Monotonic reads",
+        "Atomicity",
+        "Consistent prefix",
+        "Durability"
+      ],
+      "answer": 0,
+      "explanation": "Monotonic reads means a user never sees an older state after a newer one. Reading from followers with different lag breaks it. Consistent prefix is about seeing an effect before its cause, such as an answer before its question."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A primary takes 3,000 writes/s and its only follower is asynchronous with 250 ms of lag when the primary's machine dies. The follower is promoted. Roughly how many acknowledged writes are lost?",
+      "options": [
+        "None",
+        "About 12",
+        "About 3,000",
+        "About 750"
+      ],
+      "answer": 3,
+      "explanation": "Lost writes are about write rate times lag: 3,000 per second times 0.25 s is 750. They were acknowledged by the old primary but never reached the follower."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A leaderless store uses N = 3. Which setting allows stale reads even with strict quorums and no failures?",
+      "options": [
+        "W = 2, R = 2",
+        "W = 1, R = 1",
+        "W = 3, R = 1",
+        "W = 1, R = 3"
+      ],
+      "answer": 1,
+      "explanation": "With W + R = 2, which is not greater than N = 3, a read can ask a replica the write never reached. Each of the other options has W + R greater than 3, so read and write sets overlap."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Two regions each run a leader and replicate to each other. A user's profile is edited in both regions within the same second, and conflicts are resolved by last write wins. What is the main risk?",
+      "options": [
+        "One edit is silently discarded, and clock skew may make it the newer one",
+        "Both edits are rejected",
+        "The regions stop replicating permanently",
+        "Reads in both regions become linearizable"
+      ],
+      "answer": 0,
+      "explanation": "Last write wins keeps the value with the higher timestamp and drops the other without an error. Clocks on different machines disagree, so the dropped edit can be the one that really happened later."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "During a network partition, the old leader is still running and reachable by some clients while a follower is promoted. What prevents data divergence?",
+      "options": [
+        "Raising the replication lag alert threshold",
+        "Using asynchronous replication",
+        "Fencing: ensuring the old leader can no longer accept writes, for example by epoch checks or revoking its access",
+        "Adding more read replicas"
+      ],
+      "answer": 2,
+      "explanation": "Without fencing, both nodes accept writes and the data splits (split brain). Fencing makes the old leader's writes fail once a new leader exists. The other options do not stop the old leader from writing."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Why do most designs keep cross-region replicas asynchronous even for important data?",
+      "options": [
+        "Synchronous replication is impossible across regions",
+        "A synchronous cross-region follower adds a long round trip, tens of milliseconds or more, to every commit and stalls writes when the link fails",
+        "Asynchronous replication never loses data",
+        "Cross-region replicas cannot serve reads"
+      ],
+      "answer": 1,
+      "explanation": "It is possible but expensive: every commit pays the inter-region round trip and depends on the link. Teams usually accept a small, stated recovery point for a full-region loss instead. Async replication can lose recent writes; that is the accepted trade."
+    }
+  ]
+}

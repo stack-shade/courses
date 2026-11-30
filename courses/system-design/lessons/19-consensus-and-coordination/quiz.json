@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Why does a 4-node consensus cluster offer no availability benefit over a 3-node one?",
+      "options": [
+        "Raft forbids even cluster sizes",
+        "The majority of 4 is 3, so it still tolerates only 1 failure while each write needs one more acknowledgement",
+        "Even clusters always split votes",
+        "4 nodes cannot form a quorum"
+      ],
+      "answer": 1,
+      "explanation": "Fault tolerance is floor((n - 1) / 2). Both 3 and 4 tolerate 1 failure, but 4 needs 3 acknowledgements per write. Raft does allow even sizes; they are just wasteful."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Node X's log ends with an entry at index 9, term 4. Candidate Y asks for X's vote in term 6; Y's log ends at index 12, term 3. What does X do (assuming it has not voted in term 6)?",
+      "options": [
+        "Grants the vote, because Y's log is longer",
+        "Grants the vote, because term 6 is higher than X's term",
+        "Refuses, because Y's last entry has an older term (3 < 4), so Y's log is less up-to-date",
+        "Refuses, because candidates must have the same log length"
+      ],
+      "answer": 2,
+      "explanation": "Raft compares the last entry's term first; only on a tie does length matter. A longer log with an older last term may be missing committed entries, so it must not win."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A follower receives AppendEntries with prevLogIndex = 8, prevLogTerm = 5, but its entry at index 8 has term 4. What happens?",
+      "options": [
+        "The follower rejects; the leader retries with an earlier prevLogIndex until logs match, then the follower's conflicting entries are replaced",
+        "The follower accepts and keeps both versions",
+        "The follower becomes a candidate",
+        "The leader steps down"
+      ],
+      "answer": 0,
+      "explanation": "The consistency check fails, so the follower rejects. The leader backs up until it finds the last matching entry; everything after that on the follower is overwritten with the leader's entries. This enforces the Log Matching property."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A new leader in term 5 finds an entry from term 3 that is already stored on a majority. Why can it not mark that entry committed yet?",
+      "options": [
+        "Entries from earlier terms are always discarded",
+        "It must wait for every follower, not just a majority",
+        "Commit indices only advance on heartbeats",
+        "A node whose last entry has a newer term could still win an election and overwrite it; the leader must first commit an entry from its own term"
+      ],
+      "answer": 3,
+      "explanation": "This is the Figure 8 scenario in the Raft paper. Counting replicas only for current-term entries ensures that once committed, a majority's last term is the current one, so no node lacking the entry can win."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Client 1 holds a lease with fencing token 50 and pauses. The lease expires and client 2 gets token 51 and writes. Client 1 wakes and writes with token 50. Which component must prevent damage?",
+      "options": [
+        "Client 1, by checking the time before writing",
+        "The lock service, by revoking client 1's network access",
+        "The storage, by rejecting tokens lower than the highest it has accepted",
+        "Client 2, by renewing its lease more often"
+      ],
+      "answer": 2,
+      "explanation": "Client 1 cannot reliably know it was paused or that its lease expired between the check and the write. Only the resource sees both writes and can enforce ordering by token."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A deposed Raft leader on the minority side of a partition still receives a read request. If it answers from its local state without any check, what can happen?",
+      "options": [
+        "It returns stale data, because a new leader may have committed newer writes",
+        "Nothing, reads are always safe on a leader",
+        "The read blocks forever",
+        "It corrupts the log"
+      ],
+      "answer": 0,
+      "explanation": "Linearizable reads need the leader to confirm it is still leader (ReadIndex with a majority heartbeat) or to rely on a lease with bounded clock drift. Otherwise it can serve values that were already overwritten on the majority side."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A nightly report job is idempotent: running it twice just overwrites the same output file. Two instances may start. What is the most proportionate protection?",
+      "options": [
+        "A 5-node consensus cluster with fencing tokens checked by the file store",
+        "A simple lease to avoid wasting work; correctness does not depend on it",
+        "Two-phase commit between the instances",
+        "No scheduler at all"
+      ],
+      "answer": 1,
+      "explanation": "When duplicate execution is harmless, a lock is only an efficiency measure, and a simple lease is enough. Consensus and fencing are for locks that protect correctness."
+    }
+  ]
+}

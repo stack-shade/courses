@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A load test shows one server meets the p99 target up to 1,200 req/s. Peak load is 24,000 req/s, the target utilisation is 50%, and you must survive losing one of 4 zones. How many servers do you provision?",
+      "options": [
+        "20",
+        "40",
+        "About 54, rounded to 56 for 14 per zone",
+        "80"
+      ],
+      "answer": 2,
+      "explanation": "Usable per server: 1,200 x 0.5 = 600 req/s, so 40 servers. Surviving the loss of one of 4 zones means 3 zones carry everything: 40 x 4/3 = 53.3, rounded up to a multiple of 4 gives 56. 40 forgets failure headroom."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why do latency-sensitive services usually target 50-70% utilisation rather than 90%?",
+      "options": [
+        "Cloud providers charge more above 70%",
+        "CPUs overheat above 70%",
+        "Autoscaling cannot work above 70%",
+        "Queueing delay grows steeply as utilisation approaches 100%, so bursts cause large latency spikes"
+      ],
+      "answer": 3,
+      "explanation": "In queueing models, time in system scales roughly with 1 / (1 - utilisation): about 2.5x at 60% but 10x at 90%. Keeping utilisation lower absorbs bursts without blowing the latency objective."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A service receives 2,000 req/s and each request holds a database connection for 40 ms. What does Little's law say about connections in use?",
+      "options": [
+        "About 50",
+        "About 80",
+        "About 500",
+        "About 2,000"
+      ],
+      "answer": 1,
+      "explanation": "L = lambda x W = 2,000 req/s x 0.04 s = 80 connections in use on average. Peaks will be higher, so pool limits need margin above this."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "For a photo-sharing app serving 1 billion image views per day, which line item is most likely to dominate the monthly bill?",
+      "options": [
+        "API server compute",
+        "Message queue requests",
+        "Data transfer to users through the CDN",
+        "Database instance hours"
+      ],
+      "answer": 2,
+      "explanation": "Bytes served scale with views x bytes per view: 1 billion x 100 KB is 100 TB per day. For media products, egress typically dwarfs compute. Optimising servers first targets a small share of the bill."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A model prices object storage for month 1 only. Uploads add 30 TB per month and nothing is deleted. What is the main error?",
+      "options": [
+        "Storage accumulates, so the month-12 storage bill is about 12 times month 1 unless retention or tiering applies",
+        "Storage is billed per request, not per GB",
+        "Storage prices drop automatically each month",
+        "Replication makes storage free"
+      ],
+      "answer": 0,
+      "explanation": "Storage is billed per GB-month on everything retained. With constant uploads and no deletion, stored volume grows linearly, so the bill grows every month. Model the curve and set lifecycle policies."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You replace illustrative prices with real ones. Which step is most often missed and causes the model to drift from the invoice?",
+      "options": [
+        "Choosing a programming language for the model",
+        "Recording region and check date, applying volume tiers, and adding items like support plans, NAT processing and inter-region transfer",
+        "Rounding all numbers to one significant figure",
+        "Using the same price for every region"
+      ],
+      "answer": 1,
+      "explanation": "Real bills include tiered rates, region-specific prices and items calculators omit. Without dates and regions, the model silently goes stale. Calibrate line by line against the first invoice."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Image-processing workers read jobs from a durable queue and can retry any job. Which pricing model fits them best?",
+      "options": [
+        "Three-year committed capacity sized for the five-year forecast",
+        "On-demand only, to avoid any interruption",
+        "Dedicated hosts",
+        "Spot or preemptible capacity, because interrupted jobs return to the queue and are retried"
+      ],
+      "answer": 3,
+      "explanation": "Spot capacity is cheapest but can be reclaimed at short notice. Queue-driven, idempotent, retryable work tolerates that. Long commitments sized to a forecast risk paying for unused capacity."
+    }
+  ]
+}

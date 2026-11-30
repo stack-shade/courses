@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Users upload 1–4 GB videos through the API servers, which stream them to storage. Under load, API latency for unrelated endpoints rises. What is the best change?",
+      "options": [
+        "Add more API servers",
+        "Issue presigned URLs so clients upload directly to object storage, and track status in the database",
+        "Store videos in the database to avoid a second system",
+        "Compress videos on the API servers before storing them"
+      ],
+      "answer": 1,
+      "explanation": "Streaming large uploads holds API workers for minutes. Presigned direct uploads keep the API in control of permissions and keys while the bytes bypass it. Adding servers treats the symptom at high cost."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A presigned upload URL lets the client choose the object key and is valid for 7 days. What is the main risk?",
+      "options": [
+        "Uploads will be slower",
+        "The CDN cannot cache the object",
+        "Clients can overwrite other users' files or store arbitrary content for a long time",
+        "Multipart uploads stop working"
+      ],
+      "answer": 2,
+      "explanation": "A presigned URL is a capability. Client-chosen keys allow overwriting or squatting, and a long expiry widens the window for abuse. The server should choose keys, use short expiry and constrain type and size."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why is multipart upload better than a single PUT for a 3 GB file on a mobile connection?",
+      "options": [
+        "Failed parts can be retried alone and parts can upload in parallel",
+        "Multipart uploads are encrypted and single PUTs are not",
+        "Multipart objects are stored with higher durability",
+        "Multipart avoids the need for presigned URLs"
+      ],
+      "answer": 0,
+      "explanation": "A failure near the end of a single PUT restarts the whole upload. With parts, only the failed part is retried, and several parts can upload at once. Durability and encryption do not depend on the upload method."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A transcoding job crashes halfway and is retried. How do you make sure the retry does not produce duplicate or mixed outputs?",
+      "options": [
+        "Disable retries for transcoding",
+        "Write outputs under a random new prefix each attempt",
+        "Run two workers on every job and keep the faster result",
+        "Write outputs to a deterministic prefix keyed by source object and version, and mark READY only after all renditions are written"
+      ],
+      "answer": 3,
+      "explanation": "Deterministic, versioned output keys make the job idempotent: a retry overwrites its own partial output. Random prefixes leave orphans, and disabling retries leaves failed uploads stuck."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Postings: 'cache' -> [2, 5, 9, 14], 'stampede' -> [5, 7, 14, 20]. Which documents match 'cache AND stampede', and how is this computed efficiently?",
+      "options": [
+        "Docs 5 and 14, by walking both sorted lists in step",
+        "Docs 2, 5, 7, 9, 14 and 20, by merging the lists",
+        "Doc 14 only, by scanning each document's text",
+        "Docs 5 and 14, by scanning every document for both words"
+      ],
+      "answer": 0,
+      "explanation": "AND intersects postings lists. Because both are sorted by doc ID, a linear walk (with skips on long lists) finds 5 and 14 without touching any document text. Merging gives OR."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A team adds a user_id label to their request-latency metric in a time-series database. The service has 8 million users. What happens?",
+      "options": [
+        "Queries get faster because data is more specific",
+        "Nothing; labels are free",
+        "The number of series can grow toward millions, exhausting memory and slowing ingestion",
+        "The database automatically drops the label"
+      ],
+      "answer": 2,
+      "explanation": "Each unique label combination is a separate series. An unbounded label like user_id creates a cardinality explosion. Keep labels to bounded sets and put per-user data in logs or traces."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An internal tool must find support tickets mentioning the exact error code E-40917. A teammate proposes a vector database. What is the better choice?",
+      "options": [
+        "A vector index with a high recall setting",
+        "A geospatial index",
+        "A time-series store",
+        "Keyword search (an inverted index or database full-text search), which matches exact tokens"
+      ],
+      "answer": 3,
+      "explanation": "Embeddings capture meaning, so exact identifiers can be missed or ranked below similar-looking codes. Keyword search matches the exact token. Hybrid search is useful when both meaning and exact terms matter."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A product has 400,000 documents to embed at 768 dimensions and already runs PostgreSQL. What is a sensible starting point?",
+      "options": [
+        "A dedicated vector database cluster from day one",
+        "A vector extension such as pgvector with an approximate index, measuring recall and latency",
+        "Store vectors in object storage and scan them per query",
+        "Skip indexing and compute similarity in the browser"
+      ],
+      "answer": 1,
+      "explanation": "400,000 × 768 × 4 bytes is about 1.2 GB, which fits comfortably inside the existing database. An extension avoids a new system and keeps filters and joins in SQL. Move to a dedicated store when scale or query rate demands it."
+    }
+  ]
+}

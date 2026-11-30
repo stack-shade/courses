@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A startup with 5 engineers and a domain that changes weekly asks which style to start with. What is the best recommendation?",
+      "options": [
+        "Microservices, so they will not need to migrate later",
+        "Cell-based architecture from day one",
+        "One serverless function per database table",
+        "A modular monolith with enforced module boundaries and per-module schemas"
+      ],
+      "answer": 3,
+      "explanation": "Early on, boundaries are uncertain and moving them inside one codebase is cheap. A modular monolith gives clear ownership without network and operational costs. Microservices would freeze guesses about boundaries into network contracts that are expensive to change."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Two services are always deployed together and both write to the same orders table. What is this, and what should you do?",
+      "options": [
+        "A healthy microservice pair; keep it",
+        "An event-driven system; add a queue between them",
+        "A distributed monolith; merge them or give one service ownership of the data",
+        "A cell; add a cell router"
+      ],
+      "answer": 2,
+      "explanation": "Lockstep deploys and a shared table mean the services are coupled like a monolith while paying network costs. Either merge them or make one the owner of orders and have the other use its API or events."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A checkout request calls four services in series, each 99.9% available. Notifications is one of them but only sends a confirmation email. What is the most effective change?",
+      "options": [
+        "Publish an OrderPlaced event and send the email asynchronously, removing notifications from the critical path",
+        "Retry each call three times at every layer",
+        "Move all four services into one cell",
+        "Increase the timeout on every call"
+      ],
+      "answer": 0,
+      "explanation": "Serial availability multiplies, so removing a non-essential dependency from the critical path raises checkout availability directly. Retries at every layer can create retry storms, and longer timeouts make slow failures worse."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does cell-based architecture limit that microservices alone do not?",
+      "options": [
+        "The number of programming languages used",
+        "The share of customers affected by a single failure or bad deploy",
+        "Network latency between services",
+        "The need for a load balancer"
+      ],
+      "answer": 1,
+      "explanation": "Microservices isolate failures by feature, but a fault in one service still affects every customer. Cells replicate the whole stack per customer subset, so one cell's failure touches only its customers."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which is the most important design rule for the cell router?",
+      "options": [
+        "It should contain business logic so cells stay simple",
+        "It should be deployed inside one of the cells",
+        "It should query every cell to find the customer",
+        "It should be minimal and keep routing from cached mappings if the control plane is down"
+      ],
+      "answer": 3,
+      "explanation": "The router is the only component shared by all customers, so it can still cause a full outage. Keeping it to a lookup and forward, with cached mappings, makes it statically stable."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A workload runs at a steady 2,000 requests per second all day. Why might serverless functions be a poor fit?",
+      "options": [
+        "Per-invocation pricing at sustained high load can exceed the cost of always-on servers, and there is no idle time to save on",
+        "Functions cannot handle more than 100 requests per second",
+        "Serverless cannot connect to databases",
+        "Serverless functions cannot be deployed more than once a day"
+      ],
+      "answer": 0,
+      "explanation": "Serverless saves money by scaling to zero and absorbing spikes. A flat, high load gives no idle periods, so per-invocation and duration charges can exceed the cost of servers sized for that load. Model both options."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You are extracting a search capability from a monolith using the strangler fig pattern. Which step order is right?",
+      "options": [
+        "Delete the monolith code, build the service, then add a facade",
+        "Let the new service read the monolith's tables directly forever",
+        "Add a routing facade, build the service fed by change events, shift traffic gradually, move data ownership, delete old code",
+        "Rewrite the entire monolith as services in one release"
+      ],
+      "answer": 2,
+      "explanation": "The strangler fig replaces one capability at a time behind a facade, with gradual traffic shifting and a final deletion step. Reading the monolith's tables directly turns its schema into a shared contract nobody can change."
+    }
+  ]
+}

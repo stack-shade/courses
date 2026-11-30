@@ -1,0 +1,103 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A client calls a payment API and the request times out. What can the client conclude?",
+      "options": [
+        "The payment failed, so it is safe to retry with a new request",
+        "The payment succeeded, because timeouts only happen on slow successes",
+        "The outcome is unknown: the request, the processing or the reply may have failed",
+        "The server crashed, so the payment cannot have happened"
+      ],
+      "answer": 2,
+      "explanation": "A timeout means silence, which is consistent with a lost request, a crash mid-work, or a completed charge whose reply was lost. Treating it as a failure and retrying without an idempotency key risks a double charge."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A request passes through an app, a gateway and two services before reaching a database. The four callers each make up to 3 attempts. The database is down. How many attempts reach it per user action?",
+      "options": ["12", "81", "27", "3"],
+      "answer": 1,
+      "explanation": "Attempts multiply across layers: 3 × 3 × 3 × 3 = 81. Adding them (12) is the common mistake; the product is why retries belong at one layer with a budget."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Using full jitter with base 100 ms and cap 1 s, what is the range of the sleep before the retry with n = 4?",
+      "options": [
+        "Exactly 1,600 ms",
+        "Between 800 ms and 1,600 ms",
+        "Between 0 and 1,600 ms",
+        "Between 0 and 1,000 ms"
+      ],
+      "answer": 3,
+      "explanation": "The ceiling is min(cap, base × 2^n) = min(1,000, 1,600) = 1,000 ms, and full jitter samples uniformly from 0 to the ceiling. Forgetting the cap gives 0 to 1,600 ms."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why do clients that use exponential backoff without jitter still overload a recovering service?",
+      "options": [
+        "Clients that failed together retry at the same moments, so load arrives in synchronised spikes",
+        "Exponential backoff increases the total number of retries",
+        "Backoff makes each retry larger in payload",
+        "Backoff disables connection reuse"
+      ],
+      "answer": 0,
+      "explanation": "Without randomness, every client computes the same schedule, so retries cluster. Jitter spreads them out. Backoff itself does not change the number of retries; only caps and budgets do that."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A server stores idempotency keys in a cache and writes the order to the database separately. What can go wrong?",
+      "options": [
+        "Nothing, as long as the cache has a 24-hour TTL",
+        "A crash between the two writes can record the key without the order, or the order without the key, breaking deduplication",
+        "Idempotency keys only work for GET requests",
+        "The cache will reject duplicate keys and return 500"
+      ],
+      "answer": 1,
+      "explanation": "The key and the effect must commit atomically, usually in one database transaction with a unique constraint. Writing them separately creates a window where a retry either double-applies or returns success for work that never happened."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A service receives 200 req/s that call a recommendations dependency with a 1 s timeout. The dependency hangs. The service has 150 threads shared by all features. What best keeps the rest of the service working?",
+      "options": [
+        "Raise the timeout to 5 s so fewer calls fail",
+        "Add two more retries with jitter",
+        "Give recommendations a bulkhead of, say, 30 slots, reject when full, and open a circuit breaker with a cached fallback",
+        "Add an unbounded queue in front of the recommendations client"
+      ],
+      "answer": 2,
+      "explanation": "By Little's law the hung dependency would hold 200 × 1 = 200 threads, more than the 150 available. A bulkhead caps its share and a breaker fails fast with a fallback. A longer timeout or more retries make exhaustion worse; an unbounded queue only hides it."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "When are hedged requests a bad idea?",
+      "options": [
+        "For idempotent reads with a long latency tail",
+        "When the service is slow because it is overloaded, or when the request is a non-idempotent write",
+        "When fan-out is large",
+        "When replicas hold identical data"
+      ],
+      "answer": 1,
+      "explanation": "Hedging adds load, which deepens overload, and a duplicated write can apply twice. It works best for idempotent reads where slowness comes from per-server hiccups and there is spare capacity."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "The gateway has already used 950 ms of a 1,000 ms deadline when a request reaches a service whose dependency typically takes 80 ms. What should the service do?",
+      "options": [
+        "Call the dependency with its normal 500 ms timeout",
+        "Retry the dependency twice to be safe",
+        "Queue the request for later",
+        "Fail fast, because the remaining 50 ms is less than the typical dependency latency"
+      ],
+      "answer": 3,
+      "explanation": "With deadline propagation, the service sees only 50 ms left. Starting an 80 ms call wastes work whose result the caller will throw away. Using the fixed 500 ms timeout ignores the caller's deadline."
+    }
+  ]
+}

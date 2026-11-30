@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A consumer reads a message, commits its offset, then sends a push notification. It crashes after committing but before sending. What guarantee is this, and what is the effect?",
+      "options": [
+        "At-least-once; the notification is sent twice",
+        "At-most-once; the notification is never sent",
+        "Exactly-once; the broker resends automatically",
+        "At-least-once; the notification is delayed"
+      ],
+      "answer": 1,
+      "explanation": "Committing before processing is at-most-once. After restart, the consumer resumes past the committed offset, so the message is skipped and the notification is lost."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A team enables Kafka transactions and says their consumer, which calls an external payment API, is now exactly-once. What is wrong with that claim?",
+      "options": [
+        "Kafka transactions only work with a single partition",
+        "Nothing; transactions make all side effects exactly-once",
+        "Transactions only make producers idempotent",
+        "Transactions make log-to-log processing atomic, but an external API call can still happen and then be repeated after a crash"
+      ],
+      "answer": 3,
+      "explanation": "Kafka transactions atomically commit output messages and input offsets inside Kafka. An external call is outside that transaction. Use an idempotency key with the payment provider and record processed IDs."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Events for each bank account must be applied in order. Which partition key is best?",
+      "options": [
+        "Account ID",
+        "A random UUID per event, for even spread",
+        "The event type",
+        "The timestamp rounded to the second"
+      ],
+      "answer": 0,
+      "explanation": "Order is guaranteed only within a partition. Keying by account ID puts all of an account's events in one partition. Random keys spread load but destroy per-account order; event type creates a few hot partitions."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "To go faster, a consumer pulls 500 messages from one partition and hands them to a 32-thread pool. What problem does this introduce?",
+      "options": [
+        "Messages are lost",
+        "The partition count must increase",
+        "Messages for the same key can be processed out of order",
+        "The consumer group rebalances constantly"
+      ],
+      "answer": 2,
+      "explanation": "A thread pool completes messages in any order, so two updates to the same key can be applied in the wrong order. Hash each message's key to a fixed thread to keep per-key order while gaining parallelism."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A topic has 30 partitions. Each message takes 40 ms to process sequentially. Peak input is 900 messages/s. Can one consumer group keep up, and what about catching up after an outage?",
+      "options": [
+        "Yes with room to spare: capacity is 1,500/s",
+        "No: capacity is 30 × 25 = 750/s, below peak, so adding consumers alone cannot fix it",
+        "Yes: adding a 31st consumer gives the needed headroom",
+        "No: capacity is 300/s"
+      ],
+      "answer": 1,
+      "explanation": "Each partition handles 1 / 0.04 = 25 messages/s, so 30 partitions give 750/s, below the 900/s peak. Extra consumers beyond 30 sit idle. Add partitions, speed up processing, or process by key in parallel."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A malformed message causes the consumer to throw every time. The consumer retries forever. In a log-based system, what is the visible symptom?",
+      "options": [
+        "Lag grows on that one partition while others are fine",
+        "All partitions stop",
+        "The message is silently deleted",
+        "The broker moves it to a dead-letter queue automatically"
+      ],
+      "answer": 0,
+      "explanation": "The consumer cannot commit past the poison message, so its partition stalls and lag grows there. Cap retries and write the message to a dead-letter topic. Most log brokers do not dead-letter automatically."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which consumer operation is naturally idempotent?",
+      "options": [
+        "Increment the user's points by 10",
+        "Append a row to an audit table with a new auto-increment ID",
+        "Send a welcome email",
+        "Set order 77's status to SHIPPED if its version is lower than 5"
+      ],
+      "answer": 3,
+      "explanation": "Setting an absolute value guarded by a version gives the same result however many times it runs, and ignores stale events. Increments, new-ID inserts and emails repeat their effect on each delivery."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A new analytics service needs the last 5 days of order events. Which design makes that possible without asking the producer to resend?",
+      "options": [
+        "A classic queue with acknowledgement",
+        "A replicated log with 7-day retention, where the new consumer group starts from an old offset",
+        "A synchronous API call from checkout to analytics",
+        "A dead-letter queue"
+      ],
+      "answer": 1,
+      "explanation": "A log keeps messages for the retention period regardless of who has read them, and each group has its own offsets, so a new group can replay history. A queue deletes messages once acked."
+    }
+  ]
+}

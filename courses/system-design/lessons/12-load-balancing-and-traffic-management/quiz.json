@@ -1,0 +1,93 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A gRPC service has 10 backends behind an L4 balancer. After scaling to 20 backends, the 10 new ones get almost no traffic. Why?",
+      "options": [
+        "The L4 balancer cannot route UDP",
+        "New backends fail their health checks for the first hour",
+        "Clients reuse long-lived HTTP/2 connections, and L4 balancing chooses a backend only per connection",
+        "gRPC requires sticky sessions"
+      ],
+      "answer": 2,
+      "explanation": "gRPC multiplexes many requests over a few long-lived connections. An L4 balancer picks a backend when the connection opens, so existing connections keep going to the old backends. An L7 proxy or client-side balancing spreads individual requests."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Ten independent balancer instances each use global least-connections. A fresh backend joins with zero connections. What is the risk, and what avoids it?",
+      "options": [
+        "Every balancer sends it new requests at once; picking the better of two random backends avoids the herd",
+        "The backend is ignored forever; round robin fixes it",
+        "Connections are dropped; consistent hashing fixes it",
+        "There is no risk because least-connections is always optimal"
+      ],
+      "answer": 0,
+      "explanation": "Each balancer sees the new backend as least loaded and floods it. Power of two choices keeps load awareness, but two random picks rarely all hit the same backend, so herding mostly disappears."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A limit is 100 requests per minute with a fixed window counter. What is the largest number of requests a client can get admitted within a 2-second span?",
+      "options": ["100", "101", "150", "200"],
+      "answer": 3,
+      "explanation": "The counter resets on the clock. 100 requests at 12:05:59 and 100 at 12:06:00 are all admitted, so 200 in about two seconds."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A token bucket has refill r = 20 tokens/s and capacity b = 200. Starting full, what is the most requests a client can get admitted in the first 30 seconds?",
+      "options": ["600", "800", "200", "620"],
+      "answer": 1,
+      "explanation": "Maximum = b + r × T = 200 + 20 × 30 = 800. The first 200 come from the full bucket, then 20 per second."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Sliding window counter, limit 300 per minute. The previous minute had 240 requests, the current minute has 130, and 20 s have elapsed. What does the limiter estimate?",
+      "options": ["370", "290", "210", "130"],
+      "answer": 1,
+      "explanation": "Estimate = 130 + 240 × (1 − 20/60) = 130 + 160 = 290, which is under 300, so the request is allowed."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Every instance's readiness check runs a query on the shared database. The database pauses for 20 seconds during a failover. What happens?",
+      "options": [
+        "Only the instances using that database are affected, which is correct behaviour",
+        "Nothing, because readiness failures are ignored by balancers",
+        "Instances restart, which fixes the database",
+        "All instances fail readiness together and the balancer has nothing to route to, turning a brief pause into a full outage"
+      ],
+      "answer": 3,
+      "explanation": "A shared dependency in readiness makes every backend fail at once. Keep readiness local to the instance, handle dependency failures with timeouts and degraded responses, and use a panic threshold so the balancer fails open."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A rate limiter runs on 40 gateway instances, each with its own in-memory token bucket set to the customer's full quota. What does a customer actually get?",
+      "options": [
+        "Exactly their quota",
+        "Up to about 40 times their quota, depending on how requests are spread",
+        "One fortieth of their quota",
+        "Their quota, but with higher latency"
+      ],
+      "answer": 1,
+      "explanation": "Each instance admits up to the full quota independently. Use a shared store with atomic updates, or give each instance a share of the limit and accept some error."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "The rate-limit store goes down. The API serves mostly ordinary paying customers, and backends have spare capacity. Which policy is usually right?",
+      "options": [
+        "Fail open: admit requests, perhaps with a coarse local limit, and alert",
+        "Fail closed: reject all requests until the store returns",
+        "Return 500 for every request",
+        "Switch to a fixed window stored in each client"
+      ],
+      "answer": 0,
+      "explanation": "Failing closed turns a limiter outage into a full API outage. Failing open, with a local fallback limit to blunt abuse, keeps service available. Fail closed only where overload would cause real harm, such as an expensive or fragile backend."
+    }
+  ]
+}
