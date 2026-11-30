@@ -272,6 +272,21 @@ total = 0.9999 × 0.9995 × 0.99999975 × 0.999999 = 0.99940  →  about 26.0 mi
 
 Now the design has about 17 minutes of headroom under the 43.2-minute budget.
 
+```anim
+{
+  "type": "bars",
+  "title": "Expected bad minutes per 30 days",
+  "unit": "min",
+  "frames": [
+    { "bars": [{ "label": "Budget (99.9%)", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }], "highlight": ["Serial chain"], "caption": "The serial chain expects 90.7 bad minutes, over the 43.2-minute budget." },
+    { "bars": [{ "label": "Budget (99.9%)", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }, { "label": "+2nd payment", "value": 47.5 }], "highlight": ["+2nd payment"], "caption": "A second payment provider cuts it to 47.5 minutes, still over budget." },
+    { "bars": [{ "label": "Budget (99.9%)", "value": 43.2 }, { "label": "Serial chain", "value": 90.7 }, { "label": "+2nd payment", "value": 47.5 }, { "label": "+DB standby", "value": 26.0 }], "highlight": ["+DB standby"], "caption": "A database standby brings it to 26.0 minutes, under budget." }
+  ]
+}
+```
+
+Notice that each fix targets the weakest remaining link, and only the second fix gets under the budget line.
+
 **Step 6: be honest about the assumptions.** If each database failover causes 45 seconds of errors and happens twice a month, add 1.5 minutes. The payment failover router is a new serial component. The checkout service is now the weakest link, spending about 21.6 of the 26 minutes alone. Invest there next: zone-spread replicas and safer deploys.
 
 **Step 7: use the budget.** In week two, a bad config push causes 1,400 failed checkouts before rollback. That is 70% of the 2,000-request budget with 16 days left in the rolling window. Under the policy:
@@ -279,6 +294,21 @@ Now the design has about 17 minutes of headroom under the 43.2-minute budget.
 - Above 50% spent: the team moves to the caution state. Rollouts go to 1% of traffic first and bake for an hour.
 - The incident spent more than 20% in one go, so it gets a postmortem. The action item: validate config changes in a canary before global push.
 - If another 600 checkouts fail, the budget is gone and feature releases freeze until the window rolls past the incident.
+
+```anim
+{
+  "type": "table",
+  "title": "Spending the 2,000-request budget",
+  "columns": ["Event", "Failed so far", "Budget spent", "Policy state"],
+  "frames": [
+    { "rows": [["Window start", "0", "0%", "Healthy"]], "caption": "The window starts with all 2,000 failed checkouts available." },
+    { "rows": [["Window start", "0", "0%", "Healthy"], ["Bad config push", "1,400", "70%", "Caution"]], "highlightRows": [1], "caption": "One config push spends 70%, past the 50% caution threshold." },
+    { "rows": [["Window start", "0", "0%", "Healthy"], ["Bad config push", "1,400", "70%", "Caution"], ["600 more fail", "2,000", "100%", "Frozen"]], "highlightRows": [2], "caption": "Another 600 failures empty the budget and freeze feature releases." }
+  ]
+}
+```
+
+Notice that the measured spend, not a meeting, moves the team from one state to the next.
 
 The policy did not need a meeting to decide any of this.
 

@@ -87,6 +87,26 @@ Here is why we use percentiles. The average of these thousand requests is under 
 
 ---
 
+<!-- layout: anim -->
+# Average versus p99
+```anim
+{
+  "type": "bars",
+  "title": "1,000 requests, two summaries",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "980 requests", "value": 50 }, { "label": "20 requests", "value": 2000 }], "caption": "980 requests take 50 ms; 20 take 2,000 ms." },
+    { "bars": [{ "label": "average", "value": 89 }, { "label": "p99", "value": 2000 }], "highlight": ["p99"], "caption": "The average says 89 ms; the p99 says 2 seconds." }
+  ]
+}
+```
+Write latency targets as percentiles.
+
+???
+Here are a thousand requests: nine hundred eighty take fifty milliseconds and twenty take two seconds. The average comes out at eighty-nine milliseconds, which looks fine on a dashboard. But sort them and the nine hundred ninetieth request takes two full seconds. That is the p99, and it is what your unluckiest users feel.
+
+---
+
 <!-- layout: diagram -->
 # Fan-out makes rare slowness common
 ```mermaid
@@ -189,6 +209,30 @@ Look for strict invariants under contention, latency targets with no room for ro
 
 ???
 Here is the booking service in numbers. Ten million searches a day is about one hundred sixteen per second on average, and we assume five times that at dinner. Bookings are tiny in total. The number that matters is eighty-three attempts per second on forty rows for one restaurant. That is contention, not capacity.
+
+---
+
+<!-- layout: anim -->
+# One place says yes exactly once
+```anim
+{
+  "type": "sequence",
+  "title": "Two diners race for the last table",
+  "participants": ["Diner A", "Diner B", "Service", "Database"],
+  "messages": [
+    { "from": "Diner A", "to": "Service", "label": "book table 7", "caption": "Diner A asks for the last table." },
+    { "from": "Diner B", "to": "Service", "label": "book table 7", "caption": "Diner B asks for it too." },
+    { "from": "Service", "to": "Database", "label": "UPDATE if free (A)", "caption": "A's conditional update runs first." },
+    { "from": "Database", "to": "Service", "label": "1 row updated", "caption": "A wins the row." },
+    { "from": "Service", "to": "Database", "label": "UPDATE if free (B)", "caption": "B's update finds the row taken." },
+    { "from": "Database", "to": "Service", "label": "0 rows updated", "caption": "B is rejected, not double-booked." }
+  ]
+}
+```
+The riskiest requirement shapes the core design.
+
+???
+This is the riskiest requirement in action. Two diners try to book the last table at the same moment. The service sends each booking as a conditional update that only succeeds if the table is still free. The first one updates one row and wins; the second updates zero rows and is told the table is gone.
 
 ---
 

@@ -93,6 +93,21 @@ Latency is the time from request to response. An average hides the slow requests
 
 Suppose 1,000 requests arrive. 980 take 50 ms and 20 take 2,000 ms. The average is (980 × 50 + 20 × 2,000) / 1,000 = 89 ms, which looks fine. But sort the requests and the 990th one takes 2,000 ms, so the p99 is 2 seconds. A page that makes 20 such requests has a 1 − 0.98^20 ≈ 33% chance of hitting at least one slow one.
 
+```anim
+{
+  "type": "bars",
+  "title": "Why the average hides the slow requests",
+  "unit": "ms",
+  "frames": [
+    { "bars": [{ "label": "980 requests", "value": 50 }, { "label": "20 requests", "value": 2000 }], "caption": "Of 1,000 requests, 980 take 50 ms and 20 take 2,000 ms." },
+    { "bars": [{ "label": "980 requests", "value": 50 }, { "label": "20 requests", "value": 2000 }, { "label": "average", "value": 89 }], "highlight": ["average"], "caption": "The average is 89 ms, which looks healthy." },
+    { "bars": [{ "label": "average", "value": 89 }, { "label": "p50", "value": 50 }, { "label": "p99", "value": 2000 }], "highlight": ["p99"], "caption": "Sorted, the 990th request takes 2,000 ms, so p99 is 2 seconds." }
+  ]
+}
+```
+
+Notice that the average sits far closer to the fast requests than to the slow ones that users remember.
+
 Tail latency grows when one request fans out to many servers. Dean and Barroso give the classic example: if each server is slow 1% of the time, a request that must wait for 100 servers is slow 1 − 0.99^100 ≈ 63% of the time.
 
 ```mermaid
@@ -125,6 +140,23 @@ Availability is the fraction of time (or of requests) the system serves correctl
 | 99.999% ("five nines") | 25.9 seconds | 5.26 minutes |
 
 The arithmetic is (1 − availability) × period. For 99.9% over a month: 0.001 × 30 × 24 × 60 min = 43.2 minutes.
+
+```anim
+{
+  "type": "table",
+  "title": "Nines into minutes for a 30-day month",
+  "columns": ["availability", "(1 − A) × 43,200 min", "allowed downtime"],
+  "frames": [
+    { "rows": [["99%", "0.01 × 43,200", "7.2 hours"]], "highlight": [[0, 2]], "caption": "Two nines allow 432 minutes, or 7.2 hours, a month." },
+    { "rows": [["99%", "0.01 × 43,200", "7.2 hours"], ["99.9%", "0.001 × 43,200", "43.2 minutes"]], "highlight": [[1, 2]], "caption": "Each extra nine divides the budget by ten." },
+    { "rows": [["99%", "0.01 × 43,200", "7.2 hours"], ["99.9%", "0.001 × 43,200", "43.2 minutes"], ["99.95%", "0.0005 × 43,200", "21.6 minutes"]], "highlight": [[2, 2]], "caption": "A half step, 99.95%, halves it to 21.6 minutes." },
+    { "rows": [["99%", "0.01 × 43,200", "7.2 hours"], ["99.9%", "0.001 × 43,200", "43.2 minutes"], ["99.95%", "0.0005 × 43,200", "21.6 minutes"], ["99.99%", "0.0001 × 43,200", "4.32 minutes"]], "highlight": [[3, 2]], "caption": "Four nines leave 4.32 minutes, less than a human response." },
+    { "rows": [["99%", "0.01 × 43,200", "7.2 hours"], ["99.9%", "0.001 × 43,200", "43.2 minutes"], ["99.95%", "0.0005 × 43,200", "21.6 minutes"], ["99.99%", "0.0001 × 43,200", "4.32 minutes"], ["99.999%", "0.00001 × 43,200", "25.9 seconds"]], "highlight": [[4, 2]], "caption": "Five nines leave 25.9 seconds a month." }
+  ]
+}
+```
+
+Notice how fast the budget shrinks: from 99.9% to 99.99% you go from time to fix things by hand to time only automation can use.
 
 Two things follow. First, each extra nine allows ten times less downtime and usually costs much more: more replicas, regions, automation and on-call discipline. Four minutes a month is less than it takes a human to read an alert and log in, so four nines implies automated failover. Second, define availability per user journey: "search 99.9%, booking 99.95%" beats one number for the whole product.
 
@@ -236,6 +268,26 @@ The read/write ratio is 10,000,000 / 200,000 = 50:1. The hot key matters more th
 **Step 5: constraints.** Four engineers who know a relational database well. EU users' data stays in the EU. Launch in one city in 10 weeks.
 
 **Step 6: riskiest requirement.** "No double booking during a table release" is the riskiest. It drives the core design: every booking for a given restaurant slot must pass through one place that can say "yes" exactly once, such as a database row with a uniqueness constraint or a conditional update. Search, by contrast, can use replicas and caches because 30 seconds of staleness is allowed.
+
+```anim
+{
+  "type": "sequence",
+  "title": "Two diners race for the last table",
+  "participants": ["Diner A", "Diner B", "Booking service", "Database"],
+  "messages": [
+    { "from": "Diner A", "to": "Booking service", "label": "book table 7 at 19:00", "caption": "Diner A asks for the last free table." },
+    { "from": "Diner B", "to": "Booking service", "label": "book table 7 at 19:00", "caption": "Diner B asks for the same table a moment later." },
+    { "from": "Booking service", "to": "Database", "label": "UPDATE if free (A)", "caption": "The service claims the table with a conditional update." },
+    { "from": "Database", "to": "Booking service", "label": "1 row updated", "caption": "The row was free, so A's update succeeds." },
+    { "from": "Booking service", "to": "Database", "label": "UPDATE if free (B)", "caption": "B's update runs against the same row." },
+    { "from": "Database", "to": "Booking service", "label": "0 rows updated", "caption": "The row is no longer free, so nothing changes." },
+    { "from": "Booking service", "to": "Diner A", "label": "confirmed", "caption": "Diner A gets the table." },
+    { "from": "Booking service", "to": "Diner B", "label": "sorry, just taken", "caption": "Diner B is told the truth instead of being double-booked." }
+  ]
+}
+```
+
+Notice that the database row, not the service, decides the winner, so the answer stays correct with any number of service copies.
 
 **Step 7: the spec.** The result fits on one screen:
 

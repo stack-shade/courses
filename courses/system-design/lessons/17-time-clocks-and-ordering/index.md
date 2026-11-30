@@ -151,6 +151,25 @@ sequenceDiagram
 | c1 | C | local, 0 + 1 | 1 |
 | c2 | C | receive m2 (t = 4): max(1, 4) + 1 | 5 |
 
+```anim
+{
+  "type": "table",
+  "title": "Lamport counters through the trace",
+  "columns": ["Process", "Counter", "Last event"],
+  "frames": [
+    {"rows": [["A", "0", "-"], ["B", "0", "-"], ["C", "0", "-"]], "caption": "All three counters start at 0."},
+    {"rows": [["A", "1", "a1"], ["B", "1", "b1"], ["C", "1", "c1"]], "highlight": [[0, 1], [1, 1], [2, 1]], "caption": "Each process does a local event and increments to 1."},
+    {"rows": [["A", "2", "a2 send m1"], ["B", "1", "b1"], ["C", "1", "c1"]], "highlight": [[0, 1]], "caption": "A increments to 2 and sends m1 carrying 2."},
+    {"rows": [["A", "3", "a3"], ["B", "1", "b1"], ["C", "1", "c1"]], "highlight": [[0, 1]], "caption": "A's local event a3 takes its counter to 3."},
+    {"rows": [["A", "3", "a3"], ["B", "3", "b2 receive m1"], ["C", "1", "c1"]], "highlight": [[1, 1]], "caption": "B receives t = 2 and sets max(1, 2) + 1 = 3."},
+    {"rows": [["A", "3", "a3"], ["B", "4", "b3 send m2"], ["C", "1", "c1"]], "highlight": [[1, 1]], "caption": "B increments to 4 and sends m2 carrying 4."},
+    {"rows": [["A", "3", "a3"], ["B", "4", "b3 send m2"], ["C", "5", "c2 receive m2"]], "highlight": [[2, 1]], "caption": "C receives t = 4 and sets max(1, 4) + 1 = 5."}
+  ]
+}
+```
+
+Notice that a3 and b2 both reach 3 by unrelated routes, so equal or nearby numbers say nothing about causality.
+
 Check the clock condition: a2 → b2 → b3 → c2, and indeed 2 < 3 < 4 < 5.
 
 Now look at a3 and b3. L(a3) = 3 < L(b3) = 4. Did a3 happen before b3? No. A did a3 after sending m1; nothing from a3 ever reached B. They are concurrent. The Lamport clock gave them an order, but the order carries no causal meaning. That is the limitation vector clocks fix.
@@ -185,6 +204,26 @@ Entries are ordered [A, B, C].
 | b3 | B increments, sends m2 | [2, 3, 0] |
 | c1 | C increments | [0, 0, 1] |
 | c2 | max([0,0,1], [2,3,0]) = [2,3,1], then C increments | [2, 3, 2] |
+
+```anim
+{
+  "type": "table",
+  "title": "Vector clocks through the same trace",
+  "columns": ["Process", "Vector", "Last event"],
+  "frames": [
+    {"rows": [["A", "[0, 0, 0]", "-"], ["B", "[0, 0, 0]", "-"], ["C", "[0, 0, 0]", "-"]], "caption": "Every vector starts at zero, ordered [A, B, C]."},
+    {"rows": [["A", "[1, 0, 0]", "a1"], ["B", "[0, 1, 0]", "b1"], ["C", "[0, 0, 1]", "c1"]], "highlight": [[0, 1], [1, 1], [2, 1]], "caption": "Each local event bumps only its own entry."},
+    {"rows": [["A", "[2, 0, 0]", "a2 send m1"], ["B", "[0, 1, 0]", "b1"], ["C", "[0, 0, 1]", "c1"]], "highlight": [[0, 1]], "caption": "A increments and sends m1 with [2, 0, 0]."},
+    {"rows": [["A", "[3, 0, 0]", "a3"], ["B", "[0, 1, 0]", "b1"], ["C", "[0, 0, 1]", "c1"]], "highlight": [[0, 1]], "caption": "A's local event a3 gives [3, 0, 0]."},
+    {"rows": [["A", "[3, 0, 0]", "a3"], ["B", "[2, 2, 0]", "b2 receive m1"], ["C", "[0, 0, 1]", "c1"]], "highlight": [[1, 1]], "caption": "B takes the entrywise max, [2, 1, 0], then increments its entry."},
+    {"rows": [["A", "[3, 0, 0]", "a3"], ["B", "[2, 3, 0]", "b3 send m2"], ["C", "[0, 0, 1]", "c1"]], "highlight": [[1, 1]], "caption": "B increments and sends m2 with [2, 3, 0]."},
+    {"rows": [["A", "[3, 0, 0]", "a3"], ["B", "[2, 3, 0]", "b3 send m2"], ["C", "[2, 3, 2]", "c2 receive m2"]], "highlight": [[2, 1]], "caption": "C merges to [2, 3, 1], then increments: [2, 3, 2]."},
+    {"rows": [["A", "[3, 0, 0]", "a3"], ["B", "[2, 3, 0]", "b3 send m2"], ["C", "[2, 3, 2]", "c2 receive m2"]], "highlightRows": [0, 1], "caption": "a3 and b3 each win one entry, so neither dominates: concurrent."}
+  ]
+}
+```
+
+Notice that the final A and B rows each have one larger entry, which is how the vectors expose concurrency.
 
 Now compare pairs:
 
@@ -241,6 +280,24 @@ A group chat service stores messages in per-room order on 3 replicas. Users comp
 **Current design.** Each API server stamps the message with its wall clock and replicas sort by timestamp. Assume NTP keeps servers within about 50 ms most of the time, but occasionally one server drifts by up to 2 s (illustrative).
 
 **Step 1: find the failure.** Alice sends "Lunch?" through server S1 at true time T. Bob sees it 300 ms later and replies "Yes" through S2. If S2's clock is behind S1's by more than 300 ms, "Yes" gets a smaller timestamp and sorts above "Lunch?". With a 2 s drift, any reply within 2 s can be misordered.
+
+```anim
+{
+  "type": "sequence",
+  "title": "A reply sorted above its question",
+  "participants": ["Alice", "S1", "Bob", "S2", "Replicas"],
+  "messages": [
+    {"from": "Alice", "to": "S1", "label": "Lunch?", "caption": "Alice sends Lunch? through server S1 at true time T."},
+    {"from": "S1", "to": "Replicas", "label": "Lunch? stamped T", "caption": "S1 stamps the message with its own clock."},
+    {"from": "Replicas", "to": "Bob", "label": "Lunch?", "caption": "Bob sees the message 300 ms later."},
+    {"from": "Bob", "to": "S2", "label": "Yes", "caption": "Bob replies Yes through server S2."},
+    {"from": "S2", "to": "Replicas", "label": "Yes stamped before T", "caption": "S2 runs more than 300 ms behind, so Yes gets the smaller stamp."},
+    {"from": "Replicas", "to": "Replicas", "label": "sort by timestamp", "caption": "Sorting by stamp puts the reply above its question."}
+  ]
+}
+```
+
+Notice that every replica sorts correctly by the stamps it was given; the error entered at S2's clock.
 
 **Step 2: what ordering do we actually need?** Readers must see a reply after the message it replies to (causal order). Messages from people who did not see each other's messages can appear in either order, as long as every reader sees the same order.
 

@@ -127,6 +127,20 @@ Any list endpoint will one day return a very long list. Decide how to page on da
 `GET /orders?limit=50&offset=100000` is easy to build: the database runs `ORDER BY created_at DESC LIMIT 50 OFFSET 100000`. It has two problems.
 
 - **Cost grows with depth.** Most databases must walk past all skipped rows. Page 1 touches 50 rows; the page at offset 100,000 touches 100,050 rows to return 50.
+
+```anim
+{
+  "type": "bars",
+  "title": "Rows touched to return one page of 50",
+  "unit": "rows",
+  "frames": [
+    { "bars": [{ "label": "offset 0", "value": 50 }], "caption": "Page 1 reads the 50 rows it returns." },
+    { "bars": [{ "label": "offset 0", "value": 50 }, { "label": "offset 100,000", "value": 100050 }], "highlight": ["offset 100,000"], "caption": "At offset 100,000 the database walks 100,050 rows to return 50." }
+  ]
+}
+```
+
+Notice that both pages return 50 rows, but the deep one costs about 2,000 times more.
 - **Pages shift under concurrent writes.** If 3 new orders arrive while a user reads page 1, page 2 starts 3 rows earlier than expected and repeats 3 items. Deletes cause skipped items instead.
 
 Offset is still fine for small, slowly changing lists where users jump to "page 7".
@@ -146,6 +160,21 @@ LIMIT 51;  -- one extra row tells us whether another page exists
 ```
 
 The `id` tie-breaker matters: two orders can share a timestamp, and without it the cursor could skip or repeat one. With an index on `(customer_id, created_at, id)`, every page costs about the same at any depth, and inserts at the top do not shift later pages.
+
+```anim
+{
+  "type": "array",
+  "title": "Offset versus cursor while new orders arrive (order IDs, newest first, page size 3)",
+  "frames": [
+    { "values": [9, 8, 7, 6, 5, 4, 3, 2, 1], "pointers": { "offset": 0 }, "highlight": [0, 1, 2], "caption": "Page 1 with offset 0 returns orders 9, 8 and 7." },
+    { "values": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "highlight": [0, 1, 2], "caption": "Three new orders, 12, 11 and 10, arrive at the top." },
+    { "values": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "pointers": { "offset": 3 }, "highlight": [3, 4, 5], "caption": "Offset 3 now returns 9, 8 and 7 again: three duplicates." },
+    { "values": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "pointers": { "after": 5 }, "muted": [0, 1, 2, 3, 4, 5], "done": [6, 7, 8], "caption": "A cursor asks for orders older than 7 and gets 6, 5 and 4." }
+  ]
+}
+```
+
+Notice that the cursor names a position in the data, so inserts above it cannot move it.
 
 | Aspect | Offset | Cursor |
 |---|---|---|
@@ -199,6 +228,22 @@ Notice that the retry never touches the orders table. The client gets the same o
 ### The details that make it correct
 
 - **Claim the key atomically.** Two retries can arrive at the same moment on different servers. Insert the key row with a unique constraint before doing any work. The loser of the race sees the row in the in-progress state and gets a 409 Conflict ("a request with this key is still being processed"), or waits briefly and then reads the result. Checking first and inserting later lets both through.
+
+```anim
+{
+  "type": "table",
+  "title": "The idempotency key store during a retry",
+  "columns": ["key", "request hash", "state", "stored response"],
+  "frames": [
+    { "rows": [["k1", "a91f", "in progress", "-"]], "highlight": [[0, 2]], "caption": "The first POST claims k1 with an atomic insert before any work." },
+    { "rows": [["k1", "a91f", "completed", "201, ord_9001"]], "highlight": [[0, 2], [0, 3]], "caption": "The order is created and the 201 response is stored with the key." },
+    { "rows": [["k1", "a91f", "completed", "201, ord_9001"]], "highlightRows": [0], "caption": "The retry with k1 and hash a91f gets the stored 201; no new order." },
+    { "rows": [["k1", "a91f", "completed", "201, ord_9001"]], "highlight": [[0, 1]], "caption": "A request reusing k1 with hash 7c2e is rejected with 422." }
+  ]
+}
+```
+
+Notice that a matching hash replays the stored result, and a different hash fails.
 - **Reject mismatched reuse.** If the stored hash differs from the new request, the client has a bug. Return an error (the IETF draft suggests 422) instead of replaying an unrelated response.
 - **Commit the key with the effect.** If the order and the key live in one database, write them in one transaction. If not, decide how a crash between them recovers: let the key expire, or have the retry check whether the order exists.
 - **Store only deterministic results.** Store successes and validation failures. Do not store a 503 from a brief overload; the retry should be allowed to succeed.

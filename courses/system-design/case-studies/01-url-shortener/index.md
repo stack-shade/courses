@@ -257,6 +257,157 @@ The **redirect path**: the redirect service looks the code up in the cache, fall
 
 The **analytics path**: an aggregator reads click events in batches, writes raw events to object storage, and adds counts into `link_daily_clicks`.
 
+```anim
+{
+  "type": "graph",
+  "title": "One redirect at 20,000 per second",
+  "nodes": [
+    {
+      "id": "b",
+      "label": "Browser",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "r",
+      "label": "Redirect service",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "c",
+      "label": "Cache",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "d",
+      "label": "Links DB",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "q",
+      "label": "Click queue",
+      "col": 2,
+      "row": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "b",
+      "to": "r",
+      "label": "GET /code"
+    },
+    {
+      "from": "r",
+      "to": "c",
+      "label": "get"
+    },
+    {
+      "from": "r",
+      "to": "d",
+      "label": "on miss"
+    },
+    {
+      "from": "r",
+      "to": "q",
+      "label": "async"
+    },
+    {
+      "from": "r",
+      "to": "b",
+      "label": "302"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "b",
+        "r"
+      ],
+      "edges": [
+        [
+          "b",
+          "r"
+        ]
+      ],
+      "caption": "A click reaches the redirect service, one of 20,000 per second at peak."
+    },
+    {
+      "active": [
+        "r",
+        "c"
+      ],
+      "edges": [
+        [
+          "r",
+          "c"
+        ]
+      ],
+      "status": {
+        "c": "hit"
+      },
+      "caption": "Most lookups hit the 3 GB cache of hot links."
+    },
+    {
+      "active": [
+        "r",
+        "d"
+      ],
+      "edges": [
+        [
+          "r",
+          "c"
+        ],
+        [
+          "r",
+          "d"
+        ]
+      ],
+      "status": {
+        "c": "miss"
+      },
+      "caption": "On a miss the service reads the database and fills the cache."
+    },
+    {
+      "active": [
+        "r",
+        "q"
+      ],
+      "edges": [
+        [
+          "r",
+          "q"
+        ]
+      ],
+      "status": {
+        "q": "queued"
+      },
+      "caption": "The click event goes to the queue without waiting."
+    },
+    {
+      "active": [
+        "r",
+        "b"
+      ],
+      "edges": [
+        [
+          "r",
+          "b"
+        ]
+      ],
+      "status": {
+        "b": "302"
+      },
+      "caption": "The browser gets a 302 with the long URL."
+    }
+  ]
+}
+```
+
+Notice that the database is only touched on a cache miss and the click event never sits on the response path.
+
 ## Deep dives
 
 ### Generating unique, short, hard-to-guess codes
@@ -277,6 +428,171 @@ There are three common approaches. Each one is fine for some products.
 2. Each link API instance leases a block, for example 100,000 IDs. The allocator atomically advances the counter by 100,000 and returns the range.
 3. The instance hands out IDs from its block in memory. At 200 creates/s across 10 instances, each instance uses about 20 IDs/s, so a block lasts more than an hour. The allocator sees about one request per instance per hour.
 4. If an instance crashes, the unused part of its block is simply skipped. Gaps cost nothing: 62^7 is 580 times what we need.
+
+```anim
+{
+  "type": "table",
+  "title": "Leasing ID blocks of 100,000",
+  "columns": [
+    "holder",
+    "range",
+    "next ID",
+    "left"
+  ],
+  "frames": [
+    {
+      "rows": [
+        [
+          "allocator",
+          "counter at 4,200,000",
+          "-",
+          "-"
+        ],
+        [
+          "API 1",
+          "none",
+          "-",
+          "0"
+        ],
+        [
+          "API 2",
+          "none",
+          "-",
+          "0"
+        ]
+      ],
+      "caption": "The allocator holds one durable counter; no instance has a block yet."
+    },
+    {
+      "rows": [
+        [
+          "allocator",
+          "counter at 4,300,000",
+          "-",
+          "-"
+        ],
+        [
+          "API 1",
+          "4,200,000-4,299,999",
+          "4,200,000",
+          "100,000"
+        ],
+        [
+          "API 2",
+          "none",
+          "-",
+          "0"
+        ]
+      ],
+      "highlight": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "caption": "API 1 leases a block; the counter jumps by 100,000 atomically."
+    },
+    {
+      "rows": [
+        [
+          "allocator",
+          "counter at 4,400,000",
+          "-",
+          "-"
+        ],
+        [
+          "API 1",
+          "4,200,000-4,299,999",
+          "4,200,000",
+          "100,000"
+        ],
+        [
+          "API 2",
+          "4,300,000-4,399,999",
+          "4,300,000",
+          "100,000"
+        ]
+      ],
+      "highlight": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "caption": "API 2 leases the next block; the two ranges never overlap."
+    },
+    {
+      "rows": [
+        [
+          "allocator",
+          "counter at 4,400,000",
+          "-",
+          "-"
+        ],
+        [
+          "API 1",
+          "4,200,000-4,299,999",
+          "4,272,000",
+          "28,000"
+        ],
+        [
+          "API 2",
+          "4,300,000-4,399,999",
+          "4,372,000",
+          "28,000"
+        ]
+      ],
+      "highlight": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "caption": "At about 20 IDs/s each, an hour uses 72,000 IDs with no coordination."
+    },
+    {
+      "rows": [
+        [
+          "allocator",
+          "counter at 4,400,000",
+          "-",
+          "-"
+        ],
+        [
+          "API 1",
+          "crashed",
+          "-",
+          "skipped"
+        ],
+        [
+          "API 2",
+          "4,300,000-4,399,999",
+          "4,372,001",
+          "27,999"
+        ]
+      ],
+      "highlightRows": [
+        1
+      ],
+      "caption": "If API 1 crashes, its unused IDs are skipped; gaps cost nothing."
+    }
+  ]
+}
+```
+
+Notice that the allocator is touched once per block, so uniqueness costs one write per instance per hour, not one per link.
 
 Sequential IDs are guessable: `aZ3kP9q` would be followed by `aZ3kP9r`. To fix this, pass the integer through a **reversible scramble** before encoding: a keyed permutation of the 42-bit space (62^7 is just under 2^42), such as a small Feistel network with a secret key. Because it is a permutation, distinct inputs still give distinct outputs, so uniqueness is preserved. Outputs that land above 62^7 − 1 are re-scrambled until they fit (a technique called cycle walking).
 

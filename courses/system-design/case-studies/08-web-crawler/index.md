@@ -234,6 +234,226 @@ Follow the loop. The frontier hands out URLs whose host is ready to be contacted
 
 Each crawler node runs all of these components for the hosts it owns. Cross-node traffic is only the batched routing of discovered links to their owner.
 
+```anim
+{
+  "type": "graph",
+  "title": "One URL around the crawl loop",
+  "nodes": [
+    {
+      "id": "fr",
+      "label": "Frontier",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "fw",
+      "label": "Fetch worker",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "rb",
+      "label": "Robots cache",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "dn",
+      "label": "DNS cache",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "web",
+      "label": "Website",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "st",
+      "label": "Object storage",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "pa",
+      "label": "Parser",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "dd",
+      "label": "Dedup",
+      "col": 4,
+      "row": 1
+    },
+    {
+      "id": "rt",
+      "label": "Router",
+      "col": 4,
+      "row": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "fr",
+      "to": "fw",
+      "label": "lease"
+    },
+    {
+      "from": "fw",
+      "to": "rb"
+    },
+    {
+      "from": "fw",
+      "to": "dn"
+    },
+    {
+      "from": "fw",
+      "to": "web",
+      "label": "GET"
+    },
+    {
+      "from": "fw",
+      "to": "st"
+    },
+    {
+      "from": "fw",
+      "to": "pa"
+    },
+    {
+      "from": "pa",
+      "to": "dd",
+      "label": "links"
+    },
+    {
+      "from": "dd",
+      "to": "rt"
+    },
+    {
+      "from": "rt",
+      "to": "fr",
+      "label": "by host"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "fr",
+        "fw"
+      ],
+      "edges": [
+        [
+          "fr",
+          "fw"
+        ]
+      ],
+      "status": {
+        "fr": "host ready"
+      },
+      "caption": "The frontier leases a URL only for a host whose delay has passed."
+    },
+    {
+      "active": [
+        "fw",
+        "rb",
+        "dn"
+      ],
+      "edges": [
+        [
+          "fw",
+          "rb"
+        ],
+        [
+          "fw",
+          "dn"
+        ]
+      ],
+      "status": {
+        "rb": "allowed"
+      },
+      "caption": "The worker checks cached robots rules and resolves DNS from a local cache."
+    },
+    {
+      "active": [
+        "fw",
+        "web"
+      ],
+      "edges": [
+        [
+          "fw",
+          "web"
+        ]
+      ],
+      "status": {
+        "web": "200 or 304"
+      },
+      "caption": "It downloads with strict timeouts; the average fetch takes about 1 second."
+    },
+    {
+      "active": [
+        "fw",
+        "st",
+        "pa"
+      ],
+      "edges": [
+        [
+          "fw",
+          "st"
+        ],
+        [
+          "fw",
+          "pa"
+        ]
+      ],
+      "status": {
+        "st": "25 KB"
+      },
+      "caption": "The page is stored, about 25 KB compressed, and handed to the parser."
+    },
+    {
+      "active": [
+        "pa",
+        "dd"
+      ],
+      "edges": [
+        [
+          "pa",
+          "dd"
+        ]
+      ],
+      "status": {
+        "dd": "seen?"
+      },
+      "caption": "Extracted links are normalised and checked against 8-byte fingerprints in the seen-set."
+    },
+    {
+      "active": [
+        "dd",
+        "rt",
+        "fr"
+      ],
+      "edges": [
+        [
+          "dd",
+          "rt"
+        ],
+        [
+          "rt",
+          "fr"
+        ]
+      ],
+      "status": {
+        "fr": "new URLs"
+      },
+      "caption": "New links go to the node that owns their host and join its frontier."
+    }
+  ]
+}
+```
+
+Notice that the loop closes on the frontier: at 2,000 pages per second and about 10 new URLs per page early on, the frontier grows far faster than it drains.
+
 ### One fetch cycle
 
 ```mermaid
@@ -309,6 +529,140 @@ How it works:
 3. **Refill.** When a back queue empties, the selector pulls from the front queues, biased toward high priority, until it finds a URL for a host that does not already have a back queue, assigns that host to the empty queue, and moves the host's waiting URLs in.
 4. **Heap.** A min-heap holds one entry per back queue, keyed by the earliest time that host may be contacted again.
 5. **Lease.** A worker pops the heap top, waits until its time if needed, takes the head URL from that back queue, fetches it, and pushes the queue back onto the heap with `now + delay`.
+
+```anim
+{
+  "type": "table",
+  "title": "The heap releases the earliest ready host",
+  "columns": [
+    "host",
+    "next allowed",
+    "queue head"
+  ],
+  "frames": [
+    {
+      "rows": [
+        [
+          "a.example",
+          "t=0 s",
+          "/news/1"
+        ],
+        [
+          "b.example",
+          "t=2 s",
+          "/p/7"
+        ],
+        [
+          "c.example",
+          "t=3 s",
+          "/blog"
+        ],
+        [
+          "d.example",
+          "t=6 s",
+          "/"
+        ]
+      ],
+      "highlightRows": [
+        0
+      ],
+      "caption": "Ordered by next allowed time, a.example is at the top and ready now."
+    },
+    {
+      "rows": [
+        [
+          "b.example",
+          "t=2 s",
+          "/p/7"
+        ],
+        [
+          "c.example",
+          "t=3 s",
+          "/blog"
+        ],
+        [
+          "a.example",
+          "t=5 s",
+          "/news/2"
+        ],
+        [
+          "d.example",
+          "t=6 s",
+          "/"
+        ]
+      ],
+      "highlight": [
+        [
+          2,
+          1
+        ]
+      ],
+      "caption": "A worker fetches /news/1; a.example goes back into the heap at t=5 s."
+    },
+    {
+      "rows": [
+        [
+          "c.example",
+          "t=3 s",
+          "/blog"
+        ],
+        [
+          "a.example",
+          "t=5 s",
+          "/news/2"
+        ],
+        [
+          "d.example",
+          "t=6 s",
+          "/"
+        ],
+        [
+          "b.example",
+          "t=7 s",
+          "/p/8"
+        ]
+      ],
+      "highlight": [
+        [
+          3,
+          1
+        ]
+      ],
+      "caption": "At t=2 s, b.example is ready; it is fetched and pushed back to t=7 s."
+    },
+    {
+      "rows": [
+        [
+          "c.example",
+          "t=3 s",
+          "/blog"
+        ],
+        [
+          "a.example",
+          "t=5 s",
+          "/news/2"
+        ],
+        [
+          "d.example",
+          "t=6 s",
+          "/"
+        ],
+        [
+          "b.example",
+          "t=7 s",
+          "/p/8"
+        ]
+      ],
+      "highlightRows": [
+        0
+      ],
+      "caption": "No host is contacted before its 5 s delay ends, and the next ready host waits on top."
+    }
+  ]
+}
+```
+
+Notice that the heap interleaves hosts instead of draining one: that is why 2,000 fetches per second with a 5-second delay need at least 10,000 ready hosts.
 
 A common rule of thumb from the same source is to have about three times as many back queues as fetch threads, so there are always ready hosts. In our numbers, with 2,000 fetches in flight and a 5-second delay, we need at least 10,000 hosts ready, so 10,000 to 30,000 back queues across the cluster.
 

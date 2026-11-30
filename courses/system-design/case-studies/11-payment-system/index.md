@@ -151,6 +151,185 @@ Notice where the boundaries are. The payment service owns payment state and is t
 
 Why not write the ledger in the same database transaction as the payment? At small scale you can, and it is simpler. We separate them because the ledger has different scaling, retention and access-control needs, and because the outbox gives the same guarantee: the ledger entry will eventually exist if and only if the state change committed.
 
+```anim
+{
+  "type": "graph",
+  "title": "A payment and its ledger entry",
+  "nodes": [
+    {
+      "id": "c",
+      "label": "Client",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "api",
+      "label": "Payments API",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "ps",
+      "label": "Payment service",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "pr",
+      "label": "Provider",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "db",
+      "label": "Payments DB",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "rl",
+      "label": "Outbox relay",
+      "col": 3,
+      "row": 3
+    },
+    {
+      "id": "ev",
+      "label": "Event log",
+      "col": 4,
+      "row": 3
+    },
+    {
+      "id": "ls",
+      "label": "Ledger service",
+      "col": 5,
+      "row": 3
+    }
+  ],
+  "edges": [
+    {
+      "from": "c",
+      "to": "api"
+    },
+    {
+      "from": "api",
+      "to": "ps"
+    },
+    {
+      "from": "ps",
+      "to": "pr",
+      "label": "authorise"
+    },
+    {
+      "from": "ps",
+      "to": "db",
+      "label": "state + outbox"
+    },
+    {
+      "from": "db",
+      "to": "rl"
+    },
+    {
+      "from": "rl",
+      "to": "ev",
+      "label": "publish"
+    },
+    {
+      "from": "ev",
+      "to": "ls",
+      "label": "post entry"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "c",
+        "api",
+        "ps"
+      ],
+      "edges": [
+        [
+          "c",
+          "api"
+        ],
+        [
+          "api",
+          "ps"
+        ]
+      ],
+      "caption": "A payment arrives with an idempotency key; peak is about 1,200 per second."
+    },
+    {
+      "active": [
+        "ps",
+        "pr"
+      ],
+      "edges": [
+        [
+          "ps",
+          "pr"
+        ]
+      ],
+      "status": {
+        "pr": "approved"
+      },
+      "caption": "The payment service calls the provider with a per-attempt provider key."
+    },
+    {
+      "active": [
+        "ps",
+        "db"
+      ],
+      "edges": [
+        [
+          "ps",
+          "db"
+        ]
+      ],
+      "status": {
+        "db": "1 commit"
+      },
+      "caption": "State change and outbox row commit in one local transaction."
+    },
+    {
+      "active": [
+        "db",
+        "rl",
+        "ev"
+      ],
+      "edges": [
+        [
+          "db",
+          "rl"
+        ],
+        [
+          "rl",
+          "ev"
+        ]
+      ],
+      "caption": "The relay publishes the outbox row, possibly twice."
+    },
+    {
+      "active": [
+        "ev",
+        "ls"
+      ],
+      "edges": [
+        [
+          "ev",
+          "ls"
+        ]
+      ],
+      "status": {
+        "ls": "balanced"
+      },
+      "caption": "The ledger posts a balanced entry once, deduplicated by source event ID."
+    }
+  ]
+}
+```
+
+Notice that the payment service never writes the ledger directly; every hop after the commit is at-least-once and deduplicated by its receiver.
+
 ## Deep dives
 
 ### Deep dive 1: idempotency keys end to end
@@ -274,6 +453,67 @@ The trigger is deferred, so it runs at commit after all lines of the entry exist
 - **Idempotent posting.** `journal_entries` has a unique `source_event_id`. The ledger service inserts with `ON CONFLICT DO NOTHING`, so a redelivered event cannot post twice.
 - **Balances are derived.** A balance is the sum of lines. For speed, keep a balance table updated in the same transaction as the lines, and periodically verify it against the sum.
 - **Hot accounts.** `platform_revenue` receives a line from every payment. Updating its balance row 1,200 times per second serialises on one row lock. Fixes: do not maintain a live balance for accounts that never need a real-time check, or split the account into N sub-accounts (for example `platform_revenue:07`) chosen at random and summed when read.
+
+```anim
+{
+  "type": "bars",
+  "title": "Row updates per second on the platform revenue balance",
+  "unit": "updates/s per row",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "1 balance row",
+          "value": 1200
+        }
+      ],
+      "highlight": [
+        "1 balance row"
+      ],
+      "caption": "At the 1,200 payments/s peak, one balance row takes 1,200 updates per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "sub-account 00",
+          "value": 150
+        },
+        {
+          "label": "sub-account 01",
+          "value": 150
+        },
+        {
+          "label": "sub-account 02",
+          "value": 150
+        },
+        {
+          "label": "sub-account 03",
+          "value": 150
+        },
+        {
+          "label": "sub-account 04",
+          "value": 150
+        },
+        {
+          "label": "sub-account 05",
+          "value": 150
+        },
+        {
+          "label": "sub-account 06",
+          "value": 150
+        },
+        {
+          "label": "sub-account 07",
+          "value": 150
+        }
+      ],
+      "caption": "Split into 8 random sub-accounts, each row takes about 150 updates per second."
+    }
+  ]
+}
+```
+
+Notice that the total is unchanged; splitting only spreads the lock, and reading the balance now means summing 8 rows (8 is an illustrative choice).
 
 ### Deep dive 3: provider webhooks
 

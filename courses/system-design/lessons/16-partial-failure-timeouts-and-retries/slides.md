@@ -96,6 +96,31 @@ If each of four layers makes three attempts, the failing database sees the produ
 
 ---
 
+<!-- layout: anim -->
+# Watch the attempts multiply
+
+```anim
+{
+  "type": "bars",
+  "title": "Attempts reaching each hop",
+  "unit": "attempts",
+  "max": 81,
+  "frames": [
+    { "bars": [{ "label": "Gateway", "value": 3 }], "caption": "The app makes 3 attempts." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }], "caption": "The gateway triples them: 9." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }, { "label": "Payment service", "value": 27 }], "caption": "Checkout triples again: 27." },
+    { "bars": [{ "label": "Gateway", "value": 3 }, { "label": "Checkout", "value": 9 }, { "label": "Payment service", "value": 27 }, { "label": "Payment DB", "value": 81 }], "highlight": ["Payment DB"], "caption": "The database sees 81 per click." }
+  ]
+}
+```
+
+Each layer multiplies the load of the layer above.
+
+???
+The app makes three attempts at the gateway. The gateway retries each of those three times, so nine reach checkout. Checkout does the same, so twenty-seven reach the payment service. The database at the bottom sees eighty-one attempts for a single click.
+
+---
+
 <!-- layout: code -->
 # Exponential backoff with full jitter
 ```text
@@ -108,6 +133,28 @@ sleep   = random_uniform(0, ceiling)
 
 ???
 Backoff grows the wait after each failure. Full jitter picks a random point between zero and that ceiling, so clients that failed together do not retry together. In Brooker's simulation, full jitter did far less total work than backoff without jitter.
+
+---
+
+<!-- layout: anim -->
+# Backoff doubles the wait
+
+```anim
+{
+  "type": "array",
+  "title": "Backoff waits in ms, base 100 ms",
+  "frames": [
+    { "values": ["100", "-", "-", "-", "-"], "pointers": { "n": 0 }, "highlight": [0], "caption": "First retry waits 100 ms." },
+    { "values": ["100", "200", "400", "-", "-"], "pointers": { "n": 2 }, "highlight": [2], "caption": "By n = 2 the wait is 400 ms." },
+    { "values": ["100", "200", "400", "800", "1600"], "pointers": { "n": 4 }, "done": [0, 1, 2, 3, 4], "caption": "By n = 4 it is 1,600 ms." }
+  ]
+}
+```
+
+Full jitter then picks a random sleep below each ceiling.
+
+???
+The first retry waits the base of one hundred milliseconds. Each later retry doubles the wait, so the third retry waits four hundred. By the fifth retry the wait is one point six seconds, and it keeps doubling until the ten second cap. Without jitter every client follows this exact schedule, which is why we randomise it.
 
 ---
 

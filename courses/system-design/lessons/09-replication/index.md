@@ -115,6 +115,24 @@ Fixes, from simplest to most precise:
 - **Read from the leader for a short window after a write.** Remember the time of the user's last write (in a cookie or session) and route their reads to the leader for, say, 5 s. Cheap, but the window is a guess about lag.
 - **Carry a position token.** The leader returns the commit position (in PostgreSQL, a WAL log sequence number, or LSN). The client sends it with the next read, and the read goes to a follower whose replayed position is at least that token, or waits briefly until it is. PostgreSQL exposes a follower's replayed position through `pg_last_wal_replay_lsn()`. This is exact and keeps reads on followers.
 
+```anim
+{
+  "type": "sequence",
+  "title": "Read-your-writes with a position token",
+  "participants": ["User", "Leader", "Follower"],
+  "messages": [
+    { "from": "User", "to": "Leader", "label": "update address", "caption": "The write goes to the leader." },
+    { "from": "Leader", "to": "User", "label": "ok, token LSN 9120", "caption": "The leader returns the commit position with the reply." },
+    { "from": "User", "to": "Follower", "label": "read address, token 9120", "caption": "The next read carries the token to a follower." },
+    { "from": "Follower", "to": "Follower", "label": "replayed 9100 < 9120: wait", "caption": "The follower has not replayed that far, so it waits briefly." },
+    { "from": "Leader", "to": "Follower", "label": "log records up to 9120", "caption": "Replication delivers the missing log records." },
+    { "from": "Follower", "to": "User", "label": "new address", "caption": "Replayed past 9120, the follower returns the user's own change." }
+  ]
+}
+```
+
+Notice that the read stays on the follower: the token turns a guess about lag into an exact check.
+
 ### Monotonic reads
 
 A user reads twice, from two followers at different lags, and sees time go backwards: data present on the first read is gone on the second. This is the "vanishing order" in the opening story.
@@ -162,6 +180,23 @@ flowchart LR
 
 With N = 3, a write is acknowledged when W = 2 replicas confirm it. A read asks R = 2 replicas. Because W + R = 4 > N = 3, every read set overlaps every write set in at least one replica, so the read sees v2 and returns it. Notice the repair: the coordinator writes v2 back to replica 3, which is called **read repair**. A background **anti-entropy** process compares replicas, typically with Merkle trees (hash trees over key ranges), to fix keys that are never read.
 
+```anim
+{
+  "type": "array",
+  "title": "N = 3, W = 2, R = 2 with one lost write",
+  "frames": [
+    { "values": ["v1", "v1", "v1"], "caption": "All three replicas of the key hold v1." },
+    { "values": ["v2", "v2", "v1"], "highlight": [0, 1], "muted": [2], "caption": "The write of v2 reaches replicas 1 and 2; the copy to replica 3 is lost." },
+    { "values": ["v2", "v2", "v1"], "done": [0, 1], "muted": [2], "caption": "Two confirmations meet W = 2, so the write is acknowledged." },
+    { "values": ["v2", "v2", "v1"], "pointers": { "read": 1, "read 2": 2 }, "highlight": [1, 2], "caption": "A read asks R = 2 replicas: replica 2 says v2, replica 3 says v1." },
+    { "values": ["v2", "v2", "v1"], "pointers": { "read": 1 }, "done": [1], "highlight": [2], "caption": "The sets overlap at replica 2, so the read returns the newer v2." },
+    { "values": ["v2", "v2", "v2"], "done": [0, 1, 2], "caption": "Read repair writes v2 back to replica 3." }
+  ]
+}
+```
+
+Notice that the read touched the one stale replica and still answered correctly, because W + R = 4 > N = 3 forced an overlap.
+
 | N, W, R | Reads see latest write? | Writes survive | Reads survive |
 |---|---|---|---|
 | 3, 2, 2 | Yes, W + R > N | 1 replica down | 1 replica down |
@@ -190,6 +225,21 @@ stateDiagram-v2
 - **Choosing the new leader.** Pick the follower with the most of the log. With asynchronous replication, whatever it did not receive is lost: lost writes ≈ write rate × lag at failure time. If those writes had side effects elsewhere (an email sent, a primary key handed out and cached), the system can end up inconsistent.
 - **Split brain.** If the old leader is alive but was only cut off, two nodes may both accept writes. The defence is **fencing**: make sure the old leader cannot write once a new one exists, for example by revoking its storage access, cutting it off from clients, or by having every write carry an epoch number that the storage layer checks (lessons 19 and 23).
 - **Rejoining.** The old leader may hold writes the new leader never saw. It must discard them and resync from the new leader before rejoining (PostgreSQL provides `pg_rewind` for this).
+
+```anim
+{
+  "type": "bars",
+  "title": "Acknowledged writes lost at failover",
+  "unit": "writes",
+  "frames": [
+    { "bars": [{ "label": "Shop, async", "value": 3000 }], "highlight": ["Shop, async"], "caption": "The shop: 2,000 writes/s times 1.5 s of lag is about 3,000 lost writes." },
+    { "bars": [{ "label": "Shop, async", "value": 3000 }, { "label": "Ledger, async", "value": 800 }], "highlight": ["Ledger, async"], "caption": "The ledger with async followers: 4,000/s times 200 ms is 800." },
+    { "bars": [{ "label": "Shop, async", "value": 3000 }, { "label": "Ledger, async", "value": 800 }, { "label": "Ledger, quorum", "value": 0 }], "highlight": ["Ledger, quorum"], "caption": "With quorum-synchronous followers, a promoted follower has every acknowledged commit." }
+  ]
+}
+```
+
+Notice that the loss is write rate times lag, so only removing the lag from the commit path drives it to zero.
 
 Consensus protocols such as Raft (lesson 19) solve election and fencing together, which is why many modern databases build replication on top of them.
 

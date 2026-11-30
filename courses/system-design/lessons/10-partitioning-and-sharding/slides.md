@@ -100,6 +100,27 @@ Nodes and keys share one circular hash space. Each key belongs to the first node
 
 ---
 
+<!-- layout: anim -->
+# Adding a node to the ring
+
+```anim
+{
+  "type": "array",
+  "title": "Node E joins at 0.62",
+  "frames": [
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "C 0.75", "k 0.90", "D 1.00"], "caption": "Keys and nodes in ring order." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "C 0.75", "k 0.90", "D 1.00"], "pointers": { "key": 4, "owner": 5 }, "highlight": [4, 5], "caption": "Key 0.61 belongs to the next node clockwise, C." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "E 0.62", "C 0.75", "k 0.90", "D 1.00"], "pointers": { "key": 4, "owner": 5 }, "highlight": [4, 5], "caption": "E joins at 0.62 and takes key 0.61." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "E 0.62", "C 0.75", "k 0.90", "D 1.00"], "done": [0, 2, 7], "highlight": [4], "caption": "No other key moves." }
+  ]
+}
+```
+
+???
+Here the ring is drawn as a line from zero to one. Each key belongs to the first node after it, so key 0.61 belongs to C. When E joins at 0.62, only the keys between B and E change owner, here just one. Every other key stays where it was, which is the whole point of consistent hashing.
+
+---
+
 <!-- layout: bullets -->
 # Virtual nodes
 - One position per node: very uneven arcs
@@ -146,6 +167,27 @@ Moving a partition is a copy followed by a cut-over. Throttle it, because it com
 
 ???
 Consistent hashing cannot fix one key that is hotter than a node. Split it: write to a random one of sixteen sub-keys, which hash to different nodes. Reads sum the sixteen, so cache the total for about a second. The count can be a second stale, which is fine for likes and not for balances.
+
+---
+
+<!-- layout: anim -->
+# Splitting the hot key
+
+```anim
+{
+  "type": "bars",
+  "title": "Busiest node load, viral post",
+  "unit": "requests/s",
+  "frames": [
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }], "caption": "A node serves 40,000/s and normally runs at 15,000." },
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }, { "label": "Hot key's node", "value": 75000 }], "highlight": ["Hot key's node"], "caption": "60,000 likes/s on one key overload its node." },
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }, { "label": "Hot key's node", "value": 75000 }, { "label": "Each, 16 subkeys", "value": 27000 }], "highlight": ["Each, 16 subkeys"], "caption": "16 sub-keys spread it: about 27,000 per node." }
+  ]
+}
+```
+
+???
+A node handles about forty thousand requests per second and normally runs at fifteen thousand. Sixty thousand likes per second on one key all land on one node, far past capacity, and adding nodes does not help. Splitting the counter into sixteen sub-keys spreads the writes, so each node takes about twelve thousand extra and stays near twenty-seven thousand.
 
 ---
 

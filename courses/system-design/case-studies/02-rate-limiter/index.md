@@ -250,6 +250,84 @@ Note that the check happens **before** any backend work. Rejected requests cost 
 
 With 100 in the previous window and 0 in the current, the estimate is 75, so only 25 more requests are allowed in the first quarter-minute. It assumes requests in the previous window were evenly spread, which is why it is approximate. Cloudflare's engineering post describes using this approach at very large scale.
 
+```anim
+{
+  "type": "bars",
+  "title": "Requests passed around a minute boundary",
+  "unit": "requests",
+  "max": 200,
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "fixed: 10:00",
+          "value": 100
+        }
+      ],
+      "caption": "The limit is 100 per minute; a client sends 100 at 10:00:59."
+    },
+    {
+      "bars": [
+        {
+          "label": "fixed: 10:00",
+          "value": 100
+        },
+        {
+          "label": "fixed: 10:01",
+          "value": 100
+        }
+      ],
+      "highlight": [
+        "fixed: 10:01"
+      ],
+      "caption": "The counter resets at 10:01:00, so 100 more pass."
+    },
+    {
+      "bars": [
+        {
+          "label": "fixed: 10:00",
+          "value": 100
+        },
+        {
+          "label": "fixed: 10:01",
+          "value": 100
+        },
+        {
+          "label": "fixed: 2 s total",
+          "value": 200
+        }
+      ],
+      "highlight": [
+        "fixed: 2 s total"
+      ],
+      "caption": "Fixed windows let 200 requests through in two seconds, 2x the limit."
+    },
+    {
+      "bars": [
+        {
+          "label": "fixed: 2 s total",
+          "value": 200
+        },
+        {
+          "label": "sliding: estimate",
+          "value": 75
+        },
+        {
+          "label": "sliding: allowed",
+          "value": 25
+        }
+      ],
+      "highlight": [
+        "sliding: allowed"
+      ],
+      "caption": "At 10:01:15 the sliding counter estimates 75, so only 25 more pass."
+    }
+  ]
+}
+```
+
+Notice that the fixed window doubles the limit at the boundary, while the sliding estimate keeps the burst close to 100.
+
 **The token bucket** is our choice. It has two parameters that product managers understand: a **sustained rate** (refill per second) and a **burst size** (capacity). It handles per-request cost naturally (an expensive call spends 10 tokens). And its state is two numbers, updated lazily: we never run a timer to add tokens; we compute how many would have been added since the last request.
 
 `tokens_now = min(capacity, tokens_then + (now − ts) × refill_rate)`
@@ -259,6 +337,70 @@ GCRA (the generic cell rate algorithm) is a mathematically equivalent formulatio
 ### Making the check atomic across 40 gateways
 
 The naive implementation reads the counter, checks it in the gateway, then writes it back. Two gateways doing this at the same moment both read "1 token left", both allow, both write "0". The client got 2 requests for 1 token. Under load, this race lets clients exceed their limits by a lot.
+
+```anim
+{
+  "type": "sequence",
+  "title": "Two gateways spend one token twice",
+  "participants": [
+    "Gateway A",
+    "Counter store",
+    "Gateway B"
+  ],
+  "messages": [
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "read tokens",
+      "caption": "Gateway A reads the bucket: 1 token left."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "read tokens",
+      "caption": "Gateway B reads at the same moment and also sees 1 token."
+    },
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "write tokens = 0",
+      "caption": "A allows its request and writes 0."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "write tokens = 0",
+      "caption": "B also allows and writes 0: two requests passed for one token."
+    },
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "EVALSHA token_bucket",
+      "caption": "The fix: send the whole read, decide, write as one script."
+    },
+    {
+      "from": "Counter store",
+      "to": "Gateway A",
+      "label": "allowed, 0 left",
+      "caption": "The script runs atomically, so A gets the last token."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "EVALSHA token_bucket",
+      "caption": "B's script runs after A's finishes on that shard."
+    },
+    {
+      "from": "Counter store",
+      "to": "Gateway B",
+      "label": "rejected, retry_after",
+      "caption": "B sees 0 tokens and returns 429 to its client."
+    }
+  ]
+}
+```
+
+Notice that the race needs no bug in either gateway; only moving the decision into one atomic step on the shard removes it.
 
 The fix is to make **read, decide, write** one atomic operation inside the store. In Redis, a Lua script runs atomically: no other command runs on that shard while it executes. This is the token bucket as a script (Redis 7 or later, where scripts may call `TIME` before writing):
 

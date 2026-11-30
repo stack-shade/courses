@@ -47,7 +47,7 @@ Think of a restaurant. The rate limiter is the reservation policy. The load shed
 Why queues make it worse
 
 ???
-Let's start with the first bad day: more work than capacity.
+Let's start with the first bad day: more work than capacity. We will see why a queue cannot create capacity, only waiting.
 
 ---
 
@@ -174,6 +174,41 @@ These ranges are illustrative. The point is the pattern: everything that fails o
 
 ---
 
+<!-- layout: anim -->
+# Replicas copy the mistake
+
+```anim
+{
+  "type": "graph",
+  "title": "A bad delete meets replicas and a backup",
+  "nodes": [
+    { "id": "s", "label": "Script", "col": 0, "row": 1 },
+    { "id": "p", "label": "Primary", "col": 2, "row": 1 },
+    { "id": "b", "label": "Replica B", "col": 4, "row": 0 },
+    { "id": "c", "label": "Replica C", "col": 4, "row": 2 },
+    { "id": "k", "label": "Backup", "col": 2, "row": 3 }
+  ],
+  "edges": [
+    { "from": "s", "to": "p", "label": "DELETE" },
+    { "from": "p", "to": "b" },
+    { "from": "p", "to": "c" },
+    { "from": "k", "to": "p", "label": "restore" }
+  ],
+  "frames": [
+    { "active": ["s", "p"], "edges": [["s", "p"]], "status": { "p": "deleted" }, "caption": "A script deletes 40,000 orders on the primary." },
+    { "active": ["p", "b", "c"], "edges": [["p", "b"], ["p", "c"]], "status": { "p": "deleted", "b": "deleted", "c": "deleted" }, "caption": "Both replicas apply the delete within milliseconds." },
+    { "active": ["k", "p"], "edges": [["k", "p"]], "status": { "p": "restored", "k": "intact" }, "caption": "Only the backup, a copy from the past, can restore the orders." }
+  ]
+}
+```
+
+Replicas protect against site loss, not bad writes.
+
+???
+A cleanup script runs against the wrong environment and deletes forty thousand orders. Copying every change is the replicas' job, so both of them delete the same orders within milliseconds. The backup is a copy from the past that the delete cannot reach. That is why you need both replicas and backups.
+
+---
+
 <!-- layout: numbers -->
 # Worked example: a 2 TB order database
 - **83 min** to restore 2 TB at 400 MB/s
@@ -183,6 +218,29 @@ These ranges are illustrative. The point is the pattern: everything that fails o
 
 ???
 The target was a one-hour recovery time. Restoring two terabytes alone takes eighty-three minutes at our assumed speed, so backups cannot meet it. More frequent base backups shrink the replay. A replica delayed by one hour gives a fast undo for mistakes noticed quickly, and the team documents two hours for the rare late case.
+
+---
+
+<!-- layout: anim -->
+# Which option meets a 1-hour RTO?
+
+```anim
+{
+  "type": "bars",
+  "title": "Recovery time for a bad delete",
+  "unit": "min",
+  "frames": [
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }], "highlight": ["Nightly + WAL"], "caption": "Nightly backup plus WAL takes about 116 minutes." },
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }, { "label": "6-hourly + WAL", "value": 91 }], "highlight": ["6-hourly + WAL"], "caption": "6-hourly base backups get it to about 91 minutes." },
+    { "bars": [{ "label": "RTO target", "value": 60 }, { "label": "Nightly + WAL", "value": 116 }, { "label": "6-hourly + WAL", "value": 91 }, { "label": "Delayed replica", "value": 15 }], "highlight": ["Delayed replica"], "caption": "A delayed replica recovers in about 15 minutes." }
+  ]
+}
+```
+
+Copying 2 TB dominates every backup restore.
+
+???
+With a nightly base backup, restore plus worst-case replay takes about one hundred and sixteen minutes. Taking base backups every six hours shrinks the replay to about eight minutes, but the total is still ninety-one. A replica delayed by one hour recovers in about fifteen minutes, if the mistake is noticed within that hour.
 
 ---
 

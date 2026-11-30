@@ -80,6 +80,47 @@ flowchart LR
 
 Read it left to right. A client finds the service through DNS and reaches the nearest CDN edge. Requests the edge cannot answer go to a load balancer, which spreads them across identical app servers. App servers read hot data from a cache, durable data from a database, and push slow work onto a queue for workers.
 
+```anim
+{
+  "type": "graph",
+  "title": "One request through the building blocks",
+  "nodes": [
+    { "id": "c", "label": "Client", "col": 0, "row": 1 },
+    { "id": "dns", "label": "DNS", "col": 1, "row": 0 },
+    { "id": "cdn", "label": "CDN edge", "col": 1, "row": 1 },
+    { "id": "lb", "label": "Load balancer", "col": 2, "row": 1 },
+    { "id": "app", "label": "App server", "col": 3, "row": 1 },
+    { "id": "cache", "label": "Cache", "col": 4, "row": 0 },
+    { "id": "db", "label": "Database", "col": 4, "row": 1 },
+    { "id": "q", "label": "Queue", "col": 4, "row": 2 },
+    { "id": "w", "label": "Worker", "col": 5, "row": 2 },
+    { "id": "os", "label": "Object storage", "col": 5, "row": 3 }
+  ],
+  "edges": [
+    { "from": "c", "to": "dns", "label": "lookup" },
+    { "from": "c", "to": "cdn" },
+    { "from": "cdn", "to": "lb", "label": "miss" },
+    { "from": "lb", "to": "app" },
+    { "from": "app", "to": "cache", "label": "get" },
+    { "from": "app", "to": "db", "label": "query" },
+    { "from": "app", "to": "q", "label": "enqueue" },
+    { "from": "q", "to": "w" },
+    { "from": "w", "to": "os", "label": "write" }
+  ],
+  "frames": [
+    { "active": ["c", "dns"], "edges": [["c", "dns"]], "caption": "The client asks DNS for the service's IP addresses." },
+    { "active": ["c", "cdn"], "edges": [["c", "cdn"]], "status": { "cdn": "miss" }, "caption": "The nearest CDN edge cannot answer this request." },
+    { "active": ["cdn", "lb", "app"], "edges": [["cdn", "lb"], ["lb", "app"]], "caption": "The load balancer passes it to a healthy app server." },
+    { "active": ["app", "cache"], "edges": [["app", "cache"]], "status": { "cache": "miss" }, "caption": "The app checks the cache for hot data first." },
+    { "active": ["app", "db"], "edges": [["app", "db"]], "caption": "On a miss it reads the durable copy from the database." },
+    { "active": ["app", "q"], "edges": [["app", "q"]], "caption": "Slow work, such as resizing a photo, goes onto the queue." },
+    { "active": ["q", "w", "os"], "edges": [["q", "w"], ["w", "os"]], "status": { "os": "stored" }, "caption": "A worker takes the job and writes the file to object storage." }
+  ]
+}
+```
+
+Notice that the request touches stateless boxes on the way in, and every box it reads from or writes to at the end holds state.
+
 | Component | Its job | Typical question it raises |
 |---|---|---|
 | Client | Shows the UI and sends requests (browser, mobile app, another service) | What can the client retry or cache itself? |
@@ -194,6 +235,24 @@ Let us run the loop once on the recipe-sharing site from the start of this lesso
 - Each recipe has 5 photos at 500 KB each, so 2.5 MB per recipe. 10,000 × 2.5 MB = 25 GB of photos per day, about 9 TB per year.
 - Each page view loads, say, 3 photos: 350 × 3 × 500 KB ≈ 525 MB/s at peak, which is about 4.2 Gbit/s.
 
+```anim
+{
+  "type": "table",
+  "title": "Estimating the recipe site, one line at a time",
+  "columns": ["quantity", "calculation", "result"],
+  "frames": [
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"]], "highlight": [[0, 2]], "caption": "One million users viewing 10 pages each gives 10 million views a day." },
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"], ["average views/s", "10,000,000 / 86,400", "≈ 116"]], "highlight": [[1, 2]], "caption": "Divide by 86,400 seconds: about 116 views per second." },
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"], ["average views/s", "10,000,000 / 86,400", "≈ 116"], ["peak views/s", "116 × 3", "≈ 350"]], "highlight": [[2, 2]], "caption": "A 3× peak factor gives about 350 views per second." },
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"], ["average views/s", "10,000,000 / 86,400", "≈ 116"], ["peak views/s", "116 × 3", "≈ 350"], ["writes/s", "10,000 / 86,400", "≈ 0.12"]], "highlight": [[3, 2]], "caption": "Ten thousand posts a day is only 0.12 writes per second." },
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"], ["average views/s", "10,000,000 / 86,400", "≈ 116"], ["peak views/s", "116 × 3", "≈ 350"], ["writes/s", "10,000 / 86,400", "≈ 0.12"], ["photos per day", "10,000 × 2.5 MB", "25 GB"]], "highlight": [[4, 2]], "caption": "Five 500 KB photos per post add 25 GB of photos a day." },
+    { "rows": [["views per day", "1,000,000 × 10", "10,000,000"], ["average views/s", "10,000,000 / 86,400", "≈ 116"], ["peak views/s", "116 × 3", "≈ 350"], ["writes/s", "10,000 / 86,400", "≈ 0.12"], ["photos per day", "10,000 × 2.5 MB", "25 GB"], ["peak photo traffic", "350 × 3 × 500 KB", "525 MB/s"]], "highlight": [[5, 2]], "highlightRows": [5], "caption": "Three photos per view at peak need 525 MB/s, about 4.2 Gbit/s." }
+  ]
+}
+```
+
+Notice that the request rate looks small while the last row, bandwidth, is the number that will shape the design.
+
 **Step 3: First design.** One load balancer, two stateless app servers, one relational database for recipes and users, and photos stored in object storage. The app server returns the page with photo URLs that point at object storage.
 
 **Step 4: Bottlenecks.** Walk the numbers through:
@@ -208,6 +267,21 @@ Let us run the loop once on the recipe-sharing site from the start of this lesso
 - For the database: add a standby in a second availability zone with automatic failover. The cost is a second database and a short failover window where writes fail. Asynchronous replication could lose the last writes before a crash, which breaks "never lost", so we choose synchronous replication and accept slightly slower writes. At 0.12 writes per second, that is cheap.
 
 **Step 6: Iterate.** With a CDN and an assumed 95% hit ratio, origin photo traffic drops to 5% of 525 MB/s, about 26 MB/s. The next question is search: a `LIKE '%term%'` query scans every row once the table holds millions of recipes. That sends us back to requirements. Typo-tolerant search needs a search index (lesson 15); "starts with" matching on titles might work with an ordinary index.
+
+```anim
+{
+  "type": "bars",
+  "title": "Peak photo traffic before and after the CDN",
+  "unit": "MB/s",
+  "frames": [
+    { "bars": [{ "label": "Peak photo need", "value": 525 }], "caption": "At peak, photos need about 525 MB/s from the origin." },
+    { "bars": [{ "label": "Peak photo need", "value": 525 }, { "label": "1 Gbit/s link", "value": 125 }], "highlight": ["Peak photo need"], "caption": "One 1 Gbit/s link moves only about 125 MB/s." },
+    { "bars": [{ "label": "Peak photo need", "value": 525 }, { "label": "1 Gbit/s link", "value": 125 }, { "label": "Origin with CDN", "value": 26 }], "highlight": ["Origin with CDN"], "caption": "With a 95% CDN hit ratio, the origin serves about 26 MB/s." }
+  ]
+}
+```
+
+Notice that the CDN does not make photos smaller; it moves 95% of the traffic away from the origin.
 
 ```mermaid
 flowchart LR

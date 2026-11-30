@@ -117,6 +117,75 @@ This is the classic race. If each gateway reads the counter, decides locally and
 
 ---
 
+<!-- layout: anim -->
+# The double-spend race and its fix
+```anim
+{
+  "type": "sequence",
+  "title": "Two gateways spend one token twice",
+  "participants": [
+    "Gateway A",
+    "Counter store",
+    "Gateway B"
+  ],
+  "messages": [
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "read tokens",
+      "caption": "Gateway A reads the bucket: 1 token left."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "read tokens",
+      "caption": "Gateway B reads at the same moment and also sees 1 token."
+    },
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "write tokens = 0",
+      "caption": "A allows its request and writes 0."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "write tokens = 0",
+      "caption": "B also allows and writes 0: two requests passed for one token."
+    },
+    {
+      "from": "Gateway A",
+      "to": "Counter store",
+      "label": "EVALSHA token_bucket",
+      "caption": "The fix: send the whole read, decide, write as one script."
+    },
+    {
+      "from": "Counter store",
+      "to": "Gateway A",
+      "label": "allowed, 0 left",
+      "caption": "The script runs atomically, so A gets the last token."
+    },
+    {
+      "from": "Gateway B",
+      "to": "Counter store",
+      "label": "EVALSHA token_bucket",
+      "caption": "B's script runs after A's finishes on that shard."
+    },
+    {
+      "from": "Counter store",
+      "to": "Gateway B",
+      "label": "rejected, retry_after",
+      "caption": "B sees 0 tokens and returns 429 to its client."
+    }
+  ]
+}
+```
+
+???
+Two gateways read the same bucket at the same moment and both see one token. Both allow, both write zero, and the client got two requests for one token. The fix sends one script to the store, which runs it atomically on its shard. The second gateway then sees zero tokens and returns a 429.
+
+---
+
 <!-- layout: code -->
 # Token bucket, inside the store
 ```lua

@@ -146,6 +146,30 @@ The filled example records why the outbox exists. Two broker maintenance windows
 
 ---
 
+<!-- layout: anim -->
+# Supersede, never edit
+
+```anim
+{
+  "type": "table",
+  "title": "ADR-0007 over time",
+  "columns": ["ADR", "Status"],
+  "frames": [
+    { "rows": [["ADR-0007 outbox", "Proposed"]], "caption": "The outbox decision is proposed." },
+    { "rows": [["ADR-0007 outbox", "Accepted"]], "highlight": [[0, 1]], "caption": "It is accepted and its text is now fixed." },
+    { "rows": [["ADR-0007 outbox", "Accepted"], ["ADR-00NN CDC", "Proposed"]], "highlight": [[1, 1]], "caption": "New context brings a change data capture proposal." },
+    { "rows": [["ADR-0007 outbox", "Superseded"], ["ADR-00NN CDC", "Accepted"]], "highlight": [[0, 1], [1, 1]], "caption": "The new ADR is accepted; only the old status changes." }
+  ]
+}
+```
+
+The history stays true because nothing is rewritten.
+
+???
+ADR-0007 starts as a proposal and is accepted, and from then on its content is fixed. Later, a schema-mapping layer makes change data capture attractive, so a new ADR is proposed rather than an edit. When it is accepted, ADR-0007 only gets a new status pointing to its successor.
+
+---
+
 <!-- layout: diagram -->
 # A review process that works
 ```mermaid
@@ -200,6 +224,30 @@ Labels tell the author how much weight each comment carries. Without them, autho
 
 ???
 In the worked example, one reviewer multiplied two numbers from the doc and found the plan could not meet its own goal at peak. That blocking comment was worth more than the rest of the review. The fix was a higher rate plan, recorded as an ADR.
+
+---
+
+<!-- layout: anim -->
+# How the backlog builds
+
+```anim
+{
+  "type": "bars",
+  "title": "Email backlog in a 10-minute peak",
+  "unit": "emails waiting",
+  "max": 900000,
+  "frames": [
+    { "bars": [{ "label": "Minute 0", "value": 0 }], "caption": "2,000 emails/s arrive; the provider sends 500/s." },
+    { "bars": [{ "label": "Minute 0", "value": 0 }, { "label": "Minute 10", "value": 900000 }], "highlight": ["Minute 10"], "caption": "After 10 minutes, 900,000 emails wait." },
+    { "bars": [{ "label": "Minute 0", "value": 0 }, { "label": "Minute 10", "value": 900000 }, { "label": "Minute 40", "value": 0 }], "highlight": ["Minute 40"], "caption": "Draining at 500/s takes 30 more minutes." }
+  ]
+}
+```
+
+The 60 s goal fails by half an hour.
+
+???
+At peak, two thousand emails per second arrive but the provider sends only five hundred. Fifteen hundred extra per second for six hundred seconds leaves nine hundred thousand waiting. At five hundred per second that takes at least thirty more minutes to drain, so the sixty-second goal fails badly.
 
 ---
 

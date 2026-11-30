@@ -169,6 +169,86 @@ flowchart LR
 
 Read the diagram from the left. Everything first hits the CDN edge, which serves static pages, the queue status file and the availability snapshot. The waiting room service hands out queue numbers and admission tokens. Only requests carrying a valid access token pass the gateway to the booking service, which is the only writer to the inventory database. A snapshotter publishes the availability bitmap every second, so seat-map reads never touch the primary. A sweeper tidies expired holds, although, as we will see, correctness does not depend on it.
 
+```anim
+{
+  "type": "bars",
+  "title": "Load that reaches each layer",
+  "unit": "requests/s",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "No queue",
+          "value": 2000000
+        }
+      ],
+      "caption": "Without a waiting room, 2 million visitors polling each second hit inventory."
+    },
+    {
+      "bars": [
+        {
+          "label": "No queue",
+          "value": 2000000
+        },
+        {
+          "label": "Queue polls",
+          "value": 100000
+        }
+      ],
+      "caption": "Queue status polls every 20 s are 100,000 per second, served by the CDN."
+    },
+    {
+      "bars": [
+        {
+          "label": "No queue",
+          "value": 2000000
+        },
+        {
+          "label": "Queue polls",
+          "value": 100000
+        },
+        {
+          "label": "Seat map reads",
+          "value": 1600
+        }
+      ],
+      "caption": "4,750 admitted shoppers read about 1,600 snapshots per second."
+    },
+    {
+      "bars": [
+        {
+          "label": "No queue",
+          "value": 2000000
+        },
+        {
+          "label": "Queue polls",
+          "value": 100000
+        },
+        {
+          "label": "Seat map reads",
+          "value": 1600
+        },
+        {
+          "label": "Hold writes",
+          "value": 50
+        },
+        {
+          "label": "Confirmations",
+          "value": 11
+        }
+      ],
+      "highlight": [
+        "Hold writes",
+        "Confirmations"
+      ],
+      "caption": "The primary sees about 50 holds and 11 confirmations per second."
+    }
+  ]
+}
+```
+
+Notice that the bars for the database are too small to see: the edge and the waiting room absorb almost all of the load.
+
 ## Deep dives
 
 ### Deep dive 1: the virtual waiting room
@@ -208,6 +288,114 @@ elif room > 0 and inventory_db_healthy():
 ```
 
 The controller also watches database latency: if hold p99 rises, admit fewer. When everything is held or sold, it switches the queue to "paused" (seats may come back from expiring holds) or "sold out", so 2 million people stop waiting.
+
+```anim
+{
+  "type": "array",
+  "title": "The admission watermark moves through the queue",
+  "caption": "Each cell is one minute of admissions, about 950 queue numbers.",
+  "frames": [
+    {
+      "values": [
+        "1-950",
+        "951-1900",
+        "1901-2850",
+        "2851-3800",
+        "3801-4750",
+        "4751-5700",
+        "5701-6650",
+        "6651-7600"
+      ],
+      "pointers": {
+        "admitted": 0
+      },
+      "highlight": [
+        0
+      ],
+      "caption": "At 10:00 the lobby is shuffled and admission starts with the first numbers."
+    },
+    {
+      "values": [
+        "1-950",
+        "951-1900",
+        "1901-2850",
+        "2851-3800",
+        "3801-4750",
+        "4751-5700",
+        "5701-6650",
+        "6651-7600"
+      ],
+      "pointers": {
+        "admitted": 2
+      },
+      "done": [
+        0,
+        1
+      ],
+      "highlight": [
+        2
+      ],
+      "caption": "At about 16 per second, the watermark passes 950 numbers each minute."
+    },
+    {
+      "values": [
+        "1-950",
+        "951-1900",
+        "1901-2850",
+        "2851-3800",
+        "3801-4750",
+        "4751-5700",
+        "5701-6650",
+        "6651-7600"
+      ],
+      "pointers": {
+        "admitted": 4
+      },
+      "done": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "highlight": [
+        4
+      ],
+      "caption": "After 5 minutes about 4,750 shoppers are active, the target."
+    },
+    {
+      "values": [
+        "1-950",
+        "951-1900",
+        "1901-2850",
+        "2851-3800",
+        "3801-4750",
+        "4751-5700",
+        "5701-6650",
+        "6651-7600"
+      ],
+      "pointers": {
+        "admitted": 5
+      },
+      "done": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "muted": [
+        0
+      ],
+      "highlight": [
+        5
+      ],
+      "caption": "Early shoppers finish or time out, which frees room to admit the next block."
+    }
+  ]
+}
+```
+
+Notice that the watermark advances only as fast as active sessions end, so the database sees a steady 16 admissions per second whatever the queue length.
 
 **Bots.** Require a verified account to join, one queue slot per account, a CAPTCHA or proof-of-work at join, and purchase limits per account and per payment card. These raise the cost of automated buying; none of them is perfect, which is why limits are also enforced at checkout.
 

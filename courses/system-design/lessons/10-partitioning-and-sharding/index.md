@@ -95,6 +95,22 @@ A common hybrid is the compound key from the table above: hash the first part to
 
 The obvious mapping is `node = hash(key) % N`. It spreads load perfectly, until N changes. When N goes from 4 to 5, a key stays put only if `h % 4 == h % 5`. For uniformly distributed hashes that is true for 4 of every 20 hash values, so **80% of keys move**. In general, going from N to N + 1 nodes moves N / (N + 1) of the data. At 12 TB, adding one machine would mean copying about 10 TB across the network.
 
+```anim
+{
+  "type": "table",
+  "title": "Five sample keys when N goes from 4 to 5",
+  "columns": ["Key hash", "hash % 4", "hash % 5", "Moves?"],
+  "frames": [
+    { "rows": [["21", "1", "-", "-"], ["6", "2", "-", "-"], ["15", "3", "-", "-"], ["13", "1", "-", "-"], ["28", "0", "-", "-"]], "caption": "With 4 nodes, each key lives on node hash % 4." },
+    { "rows": [["21", "1", "1", "no"], ["6", "2", "-", "-"], ["15", "3", "-", "-"], ["13", "1", "-", "-"], ["28", "0", "-", "-"]], "highlight": [[0, 3]], "caption": "Key 21: 21 % 5 is 1, the same node, so it stays." },
+    { "rows": [["21", "1", "1", "no"], ["6", "2", "1", "yes"], ["15", "3", "0", "yes"], ["13", "1", "-", "-"], ["28", "0", "-", "-"]], "highlight": [[1, 3], [2, 3]], "caption": "Keys 6 and 15 land on different nodes and must move." },
+    { "rows": [["21", "1", "1", "no"], ["6", "2", "1", "yes"], ["15", "3", "0", "yes"], ["13", "1", "3", "yes"], ["28", "0", "3", "yes"]], "highlight": [[3, 3], [4, 3]], "caption": "Keys 13 and 28 move too: 4 of 5 keys, the 80% average." }
+  ]
+}
+```
+
+Notice that keys move between the old nodes as well, not only onto the new one, which is wasted copying.
+
 ### Consistent hashing
 
 Consistent hashing (Karger and colleagues, 1997) places both nodes and keys on the same circular hash space, a ring. Each key belongs to the first node found walking clockwise from the key's position.
@@ -112,6 +128,22 @@ flowchart LR
 ```
 
 Read the diagram left to right as one trip around the ring: each key is owned by the next node after it. Now add node E at 0.62. Only the keys between B (0.50) and E (0.62) change owner, from C to E. Every other key stays. With N nodes evenly placed, adding one moves only about 1 / (N + 1) of the keys, and they all move to the new node.
+
+```anim
+{
+  "type": "array",
+  "title": "Adding node E at 0.62 to the ring",
+  "frames": [
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "C 0.75", "k 0.90", "D 1.00"], "caption": "Keys and nodes laid out by ring position, from 0 up to 1." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "C 0.75", "k 0.90", "D 1.00"], "pointers": { "key": 0, "owner": 1 }, "highlight": [0, 1], "caption": "Each key belongs to the next node clockwise: 0.12 goes to A." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "C 0.75", "k 0.90", "D 1.00"], "pointers": { "key": 4, "owner": 5 }, "highlight": [4, 5], "caption": "Key 0.61 belongs to C at 0.75." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "E 0.62", "C 0.75", "k 0.90", "D 1.00"], "pointers": { "key": 4, "owner": 5 }, "highlight": [4, 5], "caption": "Node E joins at 0.62, so key 0.61 now belongs to E." },
+    { "values": ["k 0.12", "A 0.25", "k 0.40", "B 0.50", "k 0.61", "E 0.62", "C 0.75", "k 0.90", "D 1.00"], "done": [0, 2, 7], "highlight": [4], "caption": "Every other key keeps its owner; only the arc 0.50 to 0.62 moved." }
+  ]
+}
+```
+
+Notice that the new node only takes keys from the arc just before it, and only from one neighbour, C.
 
 ### Virtual nodes
 
@@ -210,6 +242,21 @@ A post goes viral. Its like counter `likes:post:777` receives 60,000 increments 
 3. Each sub-key now takes 60,000 / 16 = 3,750 increments per second, and each node about 12,000 per second from this post. Added to its normal 15,000, that is about 27,000, within the 40,000 capacity.
 4. Reads sum the 16 sub-keys. That turns one read into 16, so cache the summed total for 1 s. If the post is read 200,000 times per second, the cache absorbs nearly all of it and the store sees about 16 sub-key reads per second per cache instance.
 5. Only split keys that are detected as hot, and merge them back when traffic drops; splitting every counter makes every read 16 times more expensive.
+
+```anim
+{
+  "type": "bars",
+  "title": "Load on the busiest node during the viral post",
+  "unit": "requests/s",
+  "frames": [
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }], "caption": "Each node can serve about 40,000 requests/s and normally runs at 15,000." },
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }, { "label": "Hot key's node", "value": 75000 }], "highlight": ["Hot key's node"], "caption": "60,000 increments/s on one key push its node to about 75,000." },
+    { "bars": [{ "label": "Capacity", "value": 40000 }, { "label": "Normal node", "value": 15000 }, { "label": "Hot key's node", "value": 75000 }, { "label": "Each, 16 subkeys", "value": 27000 }], "highlight": ["Each, 16 subkeys"], "caption": "Split into 16 sub-keys, each node adds about 12,000: 27,000 in total." }
+  ]
+}
+```
+
+Notice that adding nodes would not have moved the 75,000 bar at all; only splitting the key spreads it.
 
 The trade-off is stated plainly: the displayed like count can be up to about a second stale, and the code has to know which keys are split. For a like counter that is fine. For an account balance it would not be; there you would serialise on one shard and shorten the transaction instead (lesson 07).
 

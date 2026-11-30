@@ -126,6 +126,41 @@ Consistency here is linearizability, not ACID consistency. Availability means ev
 
 ---
 
+<!-- layout: anim -->
+# The proof in four steps
+
+```anim
+{
+  "type": "graph",
+  "title": "A partition forces a choice",
+  "nodes": [
+    {"id": "c1", "label": "Client 1", "col": 0, "row": 1},
+    {"id": "g1", "label": "Group 1", "col": 1, "row": 1},
+    {"id": "g2", "label": "Group 2", "col": 3, "row": 1},
+    {"id": "c2", "label": "Client 2", "col": 4, "row": 1}
+  ],
+  "edges": [
+    {"from": "c1", "to": "g1", "label": "write x=1"},
+    {"from": "g1", "to": "g2", "label": "replicate"},
+    {"from": "c2", "to": "g2", "label": "read x"}
+  ],
+  "frames": [
+    {"active": ["c1", "g1"], "edges": [["c1", "g1"]], "status": {"g1": "x=1", "g2": "x=0"}, "caption": "Client 1 writes x = 1, and group 1 accepts it."},
+    {"muted": ["c1"], "status": {"g1": "x=1", "g2": "x=0"}, "caption": "The partition loses every message, so group 2 never learns."},
+    {"active": ["c2", "g2"], "edges": [["c2", "g2"]], "status": {"g1": "x=1", "g2": "x=0"}, "caption": "Client 2 reads x from group 2."},
+    {"active": ["g2"], "status": {"g1": "x=1", "g2": "answers 0"}, "caption": "Answer x = 0: available, but not linearizable."},
+    {"active": ["g2"], "status": {"g1": "x=1", "g2": "refuses"}, "caption": "Or refuse: linearizable, but not available."}
+  ]
+}
+```
+
+During a partition, group 2 must answer stale or refuse.
+
+???
+Client 1 writes x equals one, and group 1 accepts it. The partition loses every message, so group 2 still holds zero. When client 2 reads from group 2, it can answer zero and stay available, or refuse and stay linearizable. It cannot do both.
+
+---
+
 <!-- layout: bullets -->
 # What CAP does not say
 - Not "pick two of three": partitions are not optional
@@ -158,6 +193,46 @@ Abadi's point is that even with no partition, consistency costs latency, because
 
 ???
 Quorum overlap is necessary, not sufficient. The ABD algorithm makes majority quorums linearizable by having reads write back what they saw, which costs an extra round trip.
+
+---
+
+<!-- layout: anim -->
+# Overlap is not enough
+
+```anim
+{
+  "type": "graph",
+  "title": "W + R > N, write in progress",
+  "nodes": [
+    {"id": "w", "label": "Writer", "col": 0, "row": 2},
+    {"id": "r1", "label": "Replica 1", "col": 2, "row": 1},
+    {"id": "r2", "label": "Replica 2", "col": 2, "row": 2},
+    {"id": "r3", "label": "Replica 3", "col": 2, "row": 3},
+    {"id": "b", "label": "Reader B", "col": 4, "row": 1},
+    {"id": "c", "label": "Reader C", "col": 4, "row": 3}
+  ],
+  "edges": [
+    {"from": "w", "to": "r1", "label": "write"},
+    {"from": "w", "to": "r2"},
+    {"from": "w", "to": "r3"},
+    {"from": "b", "to": "r1"},
+    {"from": "b", "to": "r2"},
+    {"from": "c", "to": "r2"},
+    {"from": "c", "to": "r3"}
+  ],
+  "frames": [
+    {"active": ["w", "r1"], "edges": [["w", "r1"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0"}, "caption": "The write has reached 1 of 3 replicas."},
+    {"active": ["b", "r1", "r2"], "edges": [["b", "r1"], ["b", "r2"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1"}, "caption": "Reader B's quorum includes it and reads 1."},
+    {"active": ["c", "r2", "r3"], "edges": [["c", "r2"], ["c", "r3"]], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1", "c": "reads 0"}, "caption": "Reader C starts later, misses it, and reads 0."},
+    {"active": ["b", "c"], "status": {"r1": "x=1", "r2": "x=0", "r3": "x=0", "b": "reads 1", "c": "stale"}, "caption": "C saw older data than B: not linearizable."}
+  ]
+}
+```
+
+Two quorum reads, in real-time order, return new then old.
+
+???
+A write has reached only one of three replicas. Reader B happens to include that replica and reads the new value. Reader C starts after B finished, picks the other two replicas, and reads the old value. That history is not linearizable, even though every read and write quorum overlaps.
 
 ---
 

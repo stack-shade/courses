@@ -76,15 +76,40 @@ Terms are numbered and each has at most one leader. Every message carries a term
 
 ---
 
-<!-- layout: bullets -->
-# Elections
-- Candidate increments term, votes for itself, sends RequestVote
-- Vote only if candidate's log is **at least as up-to-date**
-- Majority wins; split votes retry with a higher term
-- **Randomised timeouts**, for example 150 to 300 ms
+<!-- layout: anim -->
+# A Raft election
+
+```anim
+{
+  "type": "graph",
+  "title": "Raft elects a new leader",
+  "nodes": [
+    {"id": "s1", "label": "S1", "col": 0, "row": 0},
+    {"id": "s2", "label": "S2", "col": 4, "row": 0},
+    {"id": "s3", "label": "S3", "col": 2, "row": 2},
+    {"id": "s4", "label": "S4", "col": 0, "row": 4},
+    {"id": "s5", "label": "S5", "col": 4, "row": 4}
+  ],
+  "edges": [
+    {"from": "s1", "to": "s3", "label": "heartbeat"},
+    {"from": "s3", "to": "s2", "label": "RequestVote"},
+    {"from": "s3", "to": "s4", "label": "RequestVote"},
+    {"from": "s3", "to": "s5", "label": "RequestVote"}
+  ],
+  "frames": [
+    {"active": ["s1", "s3"], "edges": [["s1", "s3"]], "status": {"s1": "leader t1"}, "caption": "S1 leads term 1 and sends heartbeats."},
+    {"active": ["s3"], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "candidate t2", "s4": "follower", "s5": "follower"}, "caption": "S1 crashes; S3 times out first and becomes a candidate in term 2."},
+    {"active": ["s3", "s2", "s4", "s5"], "edges": [["s3", "s2"], ["s3", "s4"], ["s3", "s5"]], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "candidate t2", "s4": "follower", "s5": "follower"}, "caption": "S3 sends RequestVote to every other node."},
+    {"active": ["s3", "s2", "s4"], "edges": [["s3", "s2"], ["s3", "s4"]], "muted": ["s1"], "status": {"s1": "crashed", "s2": "votes S3", "s3": "candidate t2", "s4": "votes S3", "s5": "follower"}, "caption": "S2 and S4 grant their votes: with its own, S3 has 3 of 5."},
+    {"active": ["s3"], "muted": ["s1"], "status": {"s1": "crashed", "s2": "follower", "s3": "leader t2", "s4": "follower", "s5": "follower"}, "caption": "A majority makes S3 leader of term 2, and it starts heartbeats."}
+  ]
+}
+```
+
+Randomised timeouts let one candidate start first and win cleanly.
 
 ???
-The up-to-date check compares the last entry's term, then the log length. It guarantees a candidate missing committed entries cannot win. Randomised timeouts make it likely one node starts first and wins cleanly.
+S1 leads and sends heartbeats, until it crashes. S3's randomised timeout fires first, so it moves to term two, votes for itself and asks the others for votes. S2 and S4 grant them because S3's log is at least as up-to-date as theirs. Three of five is a majority, so S3 becomes leader.
 
 ---
 
@@ -208,6 +233,31 @@ Both give linearizable writes, liveness tracking and change notifications. Use t
 
 ???
 The cluster survives a full zone loss. If the scheduler dies, a standby takes over within ten seconds with a higher token, and any write from the old instance is rejected by the database.
+
+---
+
+<!-- layout: anim -->
+# The takeover, message by message
+
+```anim
+{
+  "type": "sequence",
+  "title": "Fencing the old scheduler",
+  "participants": ["Old scheduler", "etcd", "New scheduler", "Jobs DB"],
+  "messages": [
+    {"from": "Old scheduler", "to": "Old scheduler", "label": "40 s pause, token 9,640", "caption": "The scheduler with token 9,640 pauses."},
+    {"from": "New scheduler", "to": "etcd", "label": "create key after lease expiry", "caption": "After the 10 s lease expires, a standby takes the key."},
+    {"from": "etcd", "to": "New scheduler", "label": "revision 9,812", "caption": "Its token is the higher revision, 9,812."},
+    {"from": "Old scheduler", "to": "Jobs DB", "label": "UPDATE ... fence = 9640", "caption": "The old scheduler wakes and writes."},
+    {"from": "Jobs DB", "to": "Old scheduler", "label": "0 rows updated", "caption": "Its stale token updates zero rows."}
+  ]
+}
+```
+
+The database enforces the lock, not the scheduler.
+
+???
+The active scheduler pauses while holding token nine thousand six hundred and forty. Its lease expires after ten seconds, and a standby creates the key at revision nine thousand eight hundred and twelve. When the old scheduler wakes and writes, the conditional update matches zero rows, so it exits.
 
 ---
 

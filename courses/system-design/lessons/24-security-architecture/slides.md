@@ -89,6 +89,32 @@ The client invents a random verifier and sends only its SHA-256 hash at the star
 
 ---
 
+<!-- layout: anim -->
+# A stolen code fails without the verifier
+
+```anim
+{
+  "type": "sequence",
+  "title": "PKCE stops a stolen code",
+  "participants": ["Client", "Auth server", "Thief"],
+  "messages": [
+    { "from": "Client", "to": "Auth server", "label": "/authorize with code_challenge", "caption": "The client sends only the hash of its secret verifier." },
+    { "from": "Auth server", "to": "Client", "label": "code via redirect", "caption": "The code returns through the browser, where it can leak." },
+    { "from": "Thief", "to": "Auth server", "label": "/token with stolen code", "caption": "A thief who copied the code tries to redeem it." },
+    { "from": "Auth server", "to": "Thief", "label": "rejected", "caption": "Without the verifier the token call fails." },
+    { "from": "Client", "to": "Auth server", "label": "/token with code + verifier", "caption": "The real client presents the verifier." },
+    { "from": "Auth server", "to": "Client", "label": "access, ID, refresh tokens", "caption": "The hash matches the challenge, so tokens are issued." }
+  ]
+}
+```
+
+What leaks through the browser is useless on its own.
+
+???
+The client starts by sending only the SHA-256 hash of a random verifier. The code then comes back through the browser, and suppose a leaky log hands it to a thief. The thief's token request fails, because it cannot show the verifier. The real client presents the verifier, the server checks the hash, and the tokens are issued.
+
+---
+
 <!-- layout: compare -->
 # Three tokens, three audiences
 ## ID token
@@ -143,16 +169,37 @@ Tokens in local storage are readable by any script on the page, so one cross-sit
 
 ---
 
-<!-- layout: bullets -->
-# Authorisation models and placement
-- **RBAC**: roles; simple, but roles multiply
-- **ABAC**: attributes such as tenant and region
-- **ReBAC**: relationships for sharing and hierarchies
-- Gateway checks scopes; **service checks objects**
-- Deny by default; policies in version control with tests
+<!-- layout: anim -->
+# Only the service knows the owner
+
+```anim
+{
+  "type": "graph",
+  "title": "A cross-tenant read meets layered checks",
+  "nodes": [
+    { "id": "u", "label": "Tenant 41 user", "col": 0, "row": 1 },
+    { "id": "g", "label": "Gateway", "col": 2, "row": 1 },
+    { "id": "s", "label": "Invoice service", "col": 4, "row": 1 },
+    { "id": "d", "label": "Pooled DB", "col": 4, "row": 3 }
+  ],
+  "edges": [
+    { "from": "u", "to": "g", "label": "GET invoice 8812" },
+    { "from": "g", "to": "s" },
+    { "from": "s", "to": "d" }
+  ],
+  "frames": [
+    { "active": ["u", "g"], "edges": [["u", "g"]], "caption": "A tenant 41 user asks for tenant 77's invoice 8812." },
+    { "active": ["g"], "status": { "g": "scope ok" }, "caption": "The gateway checks the token and scope, and passes it on." },
+    { "active": ["s", "d"], "edges": [["g", "s"], ["s", "d"]], "status": { "g": "scope ok", "s": "denied" }, "caption": "The service loads the invoice, sees tenant 77 and denies the read." },
+    { "active": ["d"], "status": { "g": "scope ok", "s": "denied", "d": "RLS backstop" }, "caption": "Row-level security would still filter the row if the check were missing." }
+  ]
+}
+```
+
+Gateway checks scopes; the service checks objects; deny by default.
 
 ???
-Most systems mix the three models. The key placement rule is that only the service that loads the object can check ownership, so object-level checks live there. A central policy engine helps consistency, but run it as a local library or sidecar so it does not add a network hop per request.
+Most systems mix roles, attributes and relationships, but placement matters more than the model. The gateway can only check that the token is valid and carries the invoices read scope. The invoice service is the one place that loads the object, so it sees that invoice 8812 belongs to tenant 77 and denies the read. Row-level security in the database is the backstop if someone forgets that check.
 
 ---
 

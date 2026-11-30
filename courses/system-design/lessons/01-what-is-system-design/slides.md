@@ -60,16 +60,26 @@ Here is the loop we use everywhere in this course. Clarify requirements, estimat
 
 ---
 
-<!-- layout: bullets -->
-# What each step produces
-- **Requirements:** features, measurable targets, constraints
-- **Estimates:** peak QPS, storage, bandwidth, memory
-- **First design:** boxes, data flow, where state lives
-- **Bottlenecks:** the part that breaks first
-- **Trade-offs:** options, costs, a choice and its reason
+<!-- layout: anim -->
+# The loop on the recipe site
+```anim
+{
+  "type": "table",
+  "title": "What each step produced",
+  "columns": ["step", "output"],
+  "frames": [
+    { "rows": [["Requirements", "p99 under 300 ms, 99.9%"]], "highlight": [[0, 1]], "caption": "Requirements give testable targets." },
+    { "rows": [["Requirements", "p99 under 300 ms, 99.9%"], ["Estimates", "350 req/s, 525 MB/s"]], "highlight": [[1, 1]], "caption": "Estimates turn them into peak numbers." },
+    { "rows": [["Requirements", "p99 under 300 ms, 99.9%"], ["Estimates", "350 req/s, 525 MB/s"], ["First design", "LB, 2 apps, DB, storage"]], "highlight": [[2, 1]], "caption": "The first design shows boxes and where data lives." },
+    { "rows": [["Requirements", "p99 under 300 ms, 99.9%"], ["Estimates", "350 req/s, 525 MB/s"], ["First design", "LB, 2 apps, DB, storage"], ["Bottlenecks", "photo bandwidth, one DB"]], "highlight": [[3, 1]], "caption": "Walking the numbers finds what breaks first." },
+    { "rows": [["Requirements", "p99 under 300 ms, 99.9%"], ["Estimates", "350 req/s, 525 MB/s"], ["First design", "LB, 2 apps, DB, storage"], ["Bottlenecks", "photo bandwidth, one DB"], ["Trade-offs", "CDN, sync standby"]], "highlight": [[4, 1]], "caption": "Each bottleneck ends in a choice and a reason." }
+  ]
+}
+```
+Every step hands a concrete output to the next.
 
 ???
-Each step has an output, and if you finish a step without that output you are not done with it. Requirements give you targets you can test. Estimates give you numbers. The first design gives you boxes and arrows. The bottleneck step names what breaks first, and the trade-off step ends with a decision and a reason.
+Each step has an output, and if you finish a step without it you are not done. For the recipe site, requirements gave a latency and availability target, and estimates gave three hundred fifty requests per second and five hundred twenty-five megabytes per second of photos. The first design was a load balancer, two app servers, a database and object storage. Walking the numbers found photo bandwidth and the single database, and the trade-offs chose a CDN and a synchronous standby.
 
 ---
 
@@ -98,6 +108,47 @@ Read it left to right and name each box's job.
 
 ???
 A client reaches the nearest CDN edge. Anything the edge cannot answer goes to a load balancer, which spreads requests across identical app servers. App servers read hot data from a cache, durable data from the database, and push slow work onto a queue for background workers. DNS and object storage complete the usual picture.
+
+---
+
+<!-- layout: anim -->
+# Follow one request
+```anim
+{
+  "type": "graph",
+  "title": "One request through the building blocks",
+  "nodes": [
+    { "id": "c", "label": "Client", "col": 0, "row": 1 },
+    { "id": "cdn", "label": "CDN edge", "col": 1, "row": 1 },
+    { "id": "lb", "label": "Load balancer", "col": 2, "row": 1 },
+    { "id": "app", "label": "App server", "col": 3, "row": 1 },
+    { "id": "cache", "label": "Cache", "col": 4, "row": 0 },
+    { "id": "db", "label": "Database", "col": 4, "row": 1 },
+    { "id": "q", "label": "Queue", "col": 4, "row": 2 },
+    { "id": "w", "label": "Worker", "col": 5, "row": 2 }
+  ],
+  "edges": [
+    { "from": "c", "to": "cdn" },
+    { "from": "cdn", "to": "lb", "label": "miss" },
+    { "from": "lb", "to": "app" },
+    { "from": "app", "to": "cache", "label": "get" },
+    { "from": "app", "to": "db", "label": "query" },
+    { "from": "app", "to": "q", "label": "enqueue" },
+    { "from": "q", "to": "w" }
+  ],
+  "frames": [
+    { "active": ["c", "cdn"], "edges": [["c", "cdn"]], "status": { "cdn": "miss" }, "caption": "The edge cannot answer, so the request goes on." },
+    { "active": ["cdn", "lb", "app"], "edges": [["cdn", "lb"], ["lb", "app"]], "caption": "The load balancer picks a healthy app server." },
+    { "active": ["app", "cache"], "edges": [["app", "cache"]], "status": { "cache": "miss" }, "caption": "The app tries the cache first." },
+    { "active": ["app", "db"], "edges": [["app", "db"]], "caption": "On a miss it reads the database." },
+    { "active": ["app", "q", "w"], "edges": [["app", "q"], ["q", "w"]], "caption": "Slow work goes to a queue for a worker." }
+  ]
+}
+```
+Stateless boxes on the way in, stateful boxes at the end.
+
+???
+Let us follow one request. The CDN edge cannot answer it, so it goes to the load balancer, which picks a healthy app server. The app tries the cache, and on a miss reads the database. Anything slow, like resizing a photo, goes onto a queue for a worker.
 
 ---
 

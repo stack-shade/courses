@@ -68,6 +68,24 @@ backend reads per second = total reads per second × (1 − h)
 
 The important pattern: going from 90% to 99% looks like a 9-point gain, but it cuts backend load by **10×**. Each extra "nine" in hit ratio divides backend load by ten. Hit ratio is the number to watch, and small changes near the top matter a lot.
 
+```anim
+{
+  "type": "bars",
+  "title": "Database reads at 50,000 reads/s as hit ratio rises",
+  "unit": "reads/s",
+  "max": 10000,
+  "frames": [
+    { "bars": [{ "label": "80% hit", "value": 10000 }], "caption": "At 80% hits, 10,000 reads/s still reach the database." },
+    { "bars": [{ "label": "80% hit", "value": 10000 }, { "label": "90% hit", "value": 5000 }], "caption": "At 90%, misses halve to 5,000 reads/s." },
+    { "bars": [{ "label": "80% hit", "value": 10000 }, { "label": "90% hit", "value": 5000 }, { "label": "95% hit", "value": 2500 }], "caption": "At 95%, 2,500 reads/s." },
+    { "bars": [{ "label": "80% hit", "value": 10000 }, { "label": "90% hit", "value": 5000 }, { "label": "95% hit", "value": 2500 }, { "label": "99% hit", "value": 500 }], "highlight": ["99% hit"], "caption": "At 99%, 500 reads/s: ten times less than at 90%." },
+    { "bars": [{ "label": "80% hit", "value": 10000 }, { "label": "90% hit", "value": 5000 }, { "label": "95% hit", "value": 2500 }, { "label": "99% hit", "value": 500 }, { "label": "99.9% hit", "value": 50 }], "highlight": ["99.9% hit"], "caption": "At 99.9%, 50 reads/s: another nine, another ten times." }
+  ]
+}
+```
+
+Notice that each added nine shrinks the bar tenfold.
+
 The reverse is also true. If the cache restarts and h falls from 99% to 0%, backend load rises 100×. Size your recovery plan for that moment.
 
 ### Average latency
@@ -164,6 +182,23 @@ A cache has finite memory. When it is full, an **eviction policy** chooses what 
 - **TTL-based** drops entries closest to expiry.
 - **Admission policies** such as TinyLFU decide whether a new item is worth caching at all, by comparing its estimated frequency with the victim's. In-process libraries like Caffeine use a variant (W-TinyLFU) and achieve high hit ratios on skewed workloads.
 
+```anim
+{
+  "type": "array",
+  "title": "An LRU cache with four slots",
+  "frames": [
+    { "values": ["A", "B", "C", "D"], "pointers": { "LRU": 0 }, "caption": "Reads of A, B, C and D fill the cache; the left end is least recently used." },
+    { "values": ["B", "C", "D", "A"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read A: a hit, so A moves to the most recent end." },
+    { "values": ["C", "D", "A", "E"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read E: a miss with the cache full, so B is evicted." },
+    { "values": ["D", "A", "E", "C"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read C: a hit, so C moves to the most recent end." },
+    { "values": ["A", "E", "C", "F"], "pointers": { "LRU": 0 }, "highlight": [3], "caption": "Read F: a miss, so D, now least recent, is evicted." },
+    { "values": ["S1", "S2", "S3", "S4"], "highlight": [0, 1, 2, 3], "caption": "A scan reads four one-off keys and evicts every hot entry." }
+  ]
+}
+```
+
+Notice the last step: four one-off reads flush every hot key.
+
 Redis does not track exact LRU order. It samples a few keys and evicts the best candidate among them, which approximates LRU or LFU cheaply. Its `maxmemory-policy` setting chooses between `noeviction`, `allkeys-lru`, `allkeys-lfu`, `volatile-*` variants that only evict keys with a TTL, and others. With `noeviction`, a full cache rejects writes, which surprises teams who expected it to behave like a cache.
 
 ## Stampedes and hot keys
@@ -214,6 +249,24 @@ A product page service serves 40,000 reads/s at peak and 400 writes/s (price and
 **Step 6: stampede.** The home page lists 50 featured products, each read 5,000 times per second. Use single-flight per instance plus soft TTL with stale-while-revalidate for these keys.
 
 **Step 7: staleness.** Product descriptions: TTL 10 minutes plus delete on write. Price: delete on write plus CDC-driven invalidation to catch writes from the pricing batch job, TTL 60 s as the safety net. Stock at checkout: read from the database, never from cache.
+
+```anim
+{
+  "type": "table",
+  "title": "Product page cache, step by step",
+  "columns": ["quantity", "calculation", "result"],
+  "frames": [
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"]], "highlightRows": [0], "caption": "The database can take 4,000 of 40,000 reads, so h must be at least 0.90." },
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"], ["cache size", "2,000,000 × 3 KB", "6 GB"]], "highlightRows": [1], "caption": "Caching every product needs 6 GB plus overhead." },
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"], ["cache size", "2,000,000 × 3 KB", "6 GB"], ["invalidation misses", "400 / 40,000", "1%"]], "highlightRows": [2], "caption": "400 deletes per second add 1% misses, so h is about 97%." },
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"], ["cache size", "2,000,000 × 3 KB", "6 GB"], ["invalidation misses", "400 / 40,000", "1%"], ["database reads", "40,000 × 0.03", "1,200/s"]], "highlightRows": [3], "caption": "Database reads fall to 1,200/s, well under 4,000." },
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"], ["cache size", "2,000,000 × 3 KB", "6 GB"], ["invalidation misses", "400 / 40,000", "1%"], ["database reads", "40,000 × 0.03", "1,200/s"], ["average latency", "0.6 + 0.03 × 8", "0.84 ms"]], "highlightRows": [4], "caption": "Average latency is 0.84 ms." },
+    { "rows": [["max miss ratio", "4,000 / 40,000", "10%"], ["cache size", "2,000,000 × 3 KB", "6 GB"], ["invalidation misses", "400 / 40,000", "1%"], ["database reads", "40,000 × 0.03", "1,200/s"], ["average latency", "0.6 + 0.03 × 8", "0.84 ms"], ["cold start load", "40,000 × 1.0", "40,000/s"]], "highlightRows": [5], "caption": "An empty cache sends 40,000 reads/s, ten times the safe limit." }
+  ]
+}
+```
+
+Notice that the last row shows what an empty cache costs.
 
 ## Trade-offs and failure modes
 

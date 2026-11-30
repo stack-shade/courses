@@ -246,6 +246,22 @@ relay can publish.
 
 Read the example against the story in "Why this matters". An engineer who finds this file before removing the outbox learns, in two minutes, what it protects against and what would break. That is the whole value of the practice.
 
+```anim
+{
+  "type": "table",
+  "title": "Superseding ADR-0007 without editing it",
+  "columns": ["ADR", "Decision", "Status"],
+  "frames": [
+    { "rows": [["ADR-0003", "Log-based message broker", "Accepted"], ["ADR-0007", "Transactional outbox", "Proposed"]], "highlight": [[1, 2]], "caption": "ADR-0007 is proposed on top of the earlier broker decision." },
+    { "rows": [["ADR-0003", "Log-based message broker", "Accepted"], ["ADR-0007", "Transactional outbox", "Accepted"]], "highlight": [[1, 2]], "caption": "The deciders accept it; its context and consequences are now fixed." },
+    { "rows": [["ADR-0003", "Log-based message broker", "Accepted"], ["ADR-0007", "Transactional outbox", "Accepted"], ["ADR-00NN", "Change data capture", "Proposed"]], "highlight": [[2, 2]], "caption": "A schema-mapping layer changes the context, so a new ADR is proposed." },
+    { "rows": [["ADR-0003", "Log-based message broker", "Accepted"], ["ADR-0007", "Transactional outbox", "Superseded by ADR-00NN"], ["ADR-00NN", "Change data capture", "Accepted"]], "highlight": [[1, 2], [2, 2]], "caption": "The new ADR is accepted and only ADR-0007's status changes." }
+  ]
+}
+```
+
+Notice that the old record keeps its reasoning; only its status line points to the newer decision.
+
 ## Reviewing someone else's design
 
 A review exists to make the design better and to spread understanding, not to prove the reviewer is clever.
@@ -303,7 +319,41 @@ A team writes a design doc: "Move notification sending off the checkout path." T
 - *suggestion (non-blocking)*: Make the worker idempotent on order ID; at-least-once delivery will produce duplicates.
 - *nitpick*: The diagram labels the queue two different ways.
 
+```anim
+{
+  "type": "bars",
+  "title": "Email backlog during a 10-minute peak",
+  "unit": "emails waiting",
+  "max": 900000,
+  "frames": [
+    { "bars": [{ "label": "Minute 0", "value": 0 }], "caption": "The peak starts: 2,000 emails/s arrive, the provider sends 500/s." },
+    { "bars": [{ "label": "Minute 0", "value": 0 }, { "label": "Minute 10", "value": 900000 }], "highlight": ["Minute 10"], "caption": "After 10 minutes, (2,000 - 500) x 600 = 900,000 emails are waiting." },
+    { "bars": [{ "label": "Minute 0", "value": 0 }, { "label": "Minute 10", "value": 900000 }, { "label": "Minute 40", "value": 0 }], "highlight": ["Minute 40"], "caption": "Draining at 500/s takes at least 30 more minutes, far past the 60 s goal." }
+  ]
+}
+```
+
+Notice that one recomputed number turned a vague worry into a blocking issue with a size.
+
 **Step 3: the outcome.** The author confirms with the provider that a higher plan allows 2,500/s for an illustrative extra cost, adds it to the cost section, and keeps the 60 s goal. The idempotency suggestion is accepted. Two ADRs are written: "Send transactional email asynchronously via a queue" and "Use the provider's higher rate plan rather than a second provider", each with context and consequences. The doc status moves to Approved.
+
+```anim
+{
+  "type": "sequence",
+  "title": "From blocking comment to approval",
+  "participants": ["Author", "Reviewers", "Provider", "Decider"],
+  "messages": [
+    { "from": "Author", "to": "Reviewers", "label": "doc with three focus areas", "caption": "The author sends the doc to three reviewers, each with a focus." },
+    { "from": "Reviewers", "to": "Author", "label": "blocking: 2,000/s over 500/s", "caption": "A reviewer recomputes the peak and finds the rate-limit gap." },
+    { "from": "Author", "to": "Provider", "label": "higher rate plan available?", "caption": "The author checks options with the email provider." },
+    { "from": "Provider", "to": "Author", "label": "higher plan: 2,500/s", "caption": "A higher plan allows 2,500 emails per second." },
+    { "from": "Author", "to": "Reviewers", "label": "cost added, 60 s goal kept", "caption": "The author adds the cost and keeps the 60 s goal." },
+    { "from": "Decider", "to": "Author", "label": "approved, record two ADRs", "caption": "The doc is approved and two ADRs record the decisions." }
+  ]
+}
+```
+
+Notice that the review ends in written records, not only in a changed design.
 
 The blocking comment was worth more than the rest of the review combined, and it came from recomputing one number.
 

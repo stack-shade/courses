@@ -80,6 +80,29 @@ One server holds a thousand requests per second in our load test, so it plans fo
 
 ---
 
+<!-- layout: anim -->
+# Fill in the fleet plan
+
+```anim
+{
+  "type": "table",
+  "title": "API fleet plan",
+  "columns": ["Step", "Value"],
+  "frames": [
+    { "rows": [["Per server at 60%", "600 req/s"]], "caption": "A 1,000 req/s server plans for 600 at 60%." },
+    { "rows": [["Per server at 60%", "600 req/s"], ["Servers for 17,400", "29"]], "highlight": [[1, 1]], "caption": "Peak load needs 29 servers." },
+    { "rows": [["Per server at 60%", "600 req/s"], ["Servers for 17,400", "29"], ["Survive zone loss", "45"]], "highlight": [[2, 1]], "caption": "Times 1.5, rounded to zones: 45 servers." }
+  ]
+}
+```
+
+One assumption per row.
+
+???
+Each row of the plan applies one assumption. A thousand requests per second measured, at a sixty percent target, gives six hundred per server. The peak of 17,400 needs twenty-nine servers. Surviving a zone loss takes one and a half times that, rounded to forty-five.
+
+---
+
 <!-- layout: code -->
 # Little's law sizes pools
 ```text
@@ -135,6 +158,30 @@ For media products, bytes moved to users dominate. Unit economics turn the total
 
 ???
 Sort line items by cost and work from the top. Image size beats everything. Log sampling keeps all errors and a tenth of successes. Tiering and commitments add a few thousand more. Together, about 37 percent off, mostly without touching servers.
+
+---
+
+<!-- layout: anim -->
+# Savings by lever
+
+```anim
+{
+  "type": "bars",
+  "title": "Monthly savings per lever",
+  "unit": "USD per month",
+  "max": 25000,
+  "frames": [
+    { "bars": [{ "label": "Smaller images", "value": 24600 }], "caption": "Smaller images save about $24,600." },
+    { "bars": [{ "label": "Smaller images", "value": 24600 }, { "label": "Log sampling", "value": 6700 }], "caption": "Log sampling adds about $6,700." },
+    { "bars": [{ "label": "Smaller images", "value": 24600 }, { "label": "Log sampling", "value": 6700 }, { "label": "Storage tiering", "value": 2700 }, { "label": "Commit compute", "value": 2300 }], "highlight": ["Smaller images"], "caption": "Tiering and commitments add $5,000; images dominate." }
+  ]
+}
+```
+
+One lever on bytes beats the other three combined.
+
+???
+Watch the bars grow in order of size. Smaller images alone save about twenty-four thousand six hundred dollars a month. Log sampling, tiering and a compute commitment together save less than that. The bill drops from about ninety-seven thousand to about sixty-one thousand dollars.
 
 ---
 

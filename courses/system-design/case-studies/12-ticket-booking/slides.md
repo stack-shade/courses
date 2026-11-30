@@ -79,6 +79,160 @@ Randomising the lobby removes the incentive to refresh or flood the start time w
 
 ---
 
+<!-- layout: anim -->
+# From queue to a held seat
+```anim
+{
+  "type": "graph",
+  "title": "From queue to a held seat",
+  "nodes": [
+    {
+      "id": "u",
+      "label": "Shopper",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "cdn",
+      "label": "CDN edge",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "wr",
+      "label": "Waiting room",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "gw",
+      "label": "Gateway",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "bk",
+      "label": "Booking",
+      "col": 3,
+      "row": 2
+    },
+    {
+      "id": "db",
+      "label": "Inventory DB",
+      "col": 4,
+      "row": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "u",
+      "to": "cdn"
+    },
+    {
+      "from": "cdn",
+      "to": "wr",
+      "label": "join"
+    },
+    {
+      "from": "cdn",
+      "to": "gw",
+      "label": "token"
+    },
+    {
+      "from": "gw",
+      "to": "bk"
+    },
+    {
+      "from": "bk",
+      "to": "db",
+      "label": "hold"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "u",
+        "cdn"
+      ],
+      "edges": [
+        [
+          "u",
+          "cdn"
+        ]
+      ],
+      "status": {
+        "cdn": "6,700/s"
+      },
+      "caption": "About 6,700 visitors per second arrive at the CDN edge."
+    },
+    {
+      "active": [
+        "cdn",
+        "wr"
+      ],
+      "edges": [
+        [
+          "cdn",
+          "wr"
+        ]
+      ],
+      "status": {
+        "wr": "queued"
+      },
+      "caption": "Each gets a signed queue number and polls a cached status file."
+    },
+    {
+      "active": [
+        "wr"
+      ],
+      "status": {
+        "wr": "16/s admit"
+      },
+      "caption": "The controller admits about 16 shoppers per second with access tokens."
+    },
+    {
+      "active": [
+        "cdn",
+        "gw",
+        "bk"
+      ],
+      "edges": [
+        [
+          "cdn",
+          "gw"
+        ],
+        [
+          "gw",
+          "bk"
+        ]
+      ],
+      "caption": "Only requests with a valid token pass the gateway to booking."
+    },
+    {
+      "active": [
+        "bk",
+        "db"
+      ],
+      "edges": [
+        [
+          "bk",
+          "db"
+        ]
+      ],
+      "status": {
+        "db": "50 holds/s"
+      },
+      "caption": "The inventory primary sees about 50 hold transactions per second."
+    }
+  ]
+}
+```
+
+???
+Follow one shopper through the system. The edge absorbs the arrival spike and the queue polling. The admission controller lets about sixteen shoppers per second through with access tokens. By the time a request reaches the inventory database, the load is about fifty holds per second.
+
+---
+
 <!-- layout: code -->
 # Taking a hold, all or nothing
 ```sql

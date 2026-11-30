@@ -237,7 +237,42 @@ Prompt: "Design a comment system for a news site." Here is a condensed 45-minute
 
 The interviewer pushes back: "Why not a wide-column store for write scale?" That is a probe. Response: restate (writes peak at about 50/s), note that the relational database handles that easily and supports moderation queries, and state when the choice flips (sustained writes in the tens of thousands per second, or storage beyond a single primary).
 
+```anim
+{
+  "type": "sequence",
+  "title": "Answering a probe with numbers",
+  "participants": ["Interviewer", "Candidate"],
+  "messages": [
+    { "from": "Interviewer", "to": "Candidate", "label": "Why not a wide-column store?", "caption": "The interviewer questions the relational choice." },
+    { "from": "Candidate", "to": "Candidate", "label": "classify: a probe", "caption": "Nothing new or broken was raised, so it is a probe." },
+    { "from": "Candidate", "to": "Interviewer", "label": "restate: writes peak ~50/s", "caption": "Restate the criterion: writes peak at about 50 per second." },
+    { "from": "Candidate", "to": "Interviewer", "label": "relational handles it easily", "caption": "The relational database handles that load and supports moderation queries." },
+    { "from": "Candidate", "to": "Interviewer", "label": "flips at tens of thousands/s", "caption": "Say when the choice flips: sustained writes in the tens of thousands per second." }
+  ]
+}
+```
+
+Notice that the design does not change; the answer only makes the original criterion and its limit explicit.
+
 **41-45 Wrap-up.** Top bottleneck: cache and CDN for hot articles. Main failure: cache cluster loss sends 23,000 req/s to replicas; mitigate with request coalescing and serving stale. Monitor cache hit ratio, replica lag, moderation queue age. At 10×: shard comments by `article_id`, add regional read replicas.
+
+```anim
+{
+  "type": "table",
+  "title": "The board fills in, phase by phase",
+  "columns": ["Clock", "Phase", "On the board"],
+  "frames": [
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"]], "caption": "Clarify: core actions, targets and out-of-scope items go up first." },
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"], ["5-9", "Estimate", "23,000 reads/s, 50 writes/s"]], "highlight": [[1, 2]], "caption": "Estimate: reads dwarf writes, so this is a caching problem." },
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"], ["5-9", "Estimate", "23,000 reads/s, 50 writes/s"], ["9-13", "API", "post, list, reply, report"], ["13-18", "Data", "relational, by article_id"]], "highlight": [[3, 2]], "caption": "API and data: four endpoints and a relational table keyed by article." },
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"], ["5-9", "Estimate", "23,000 reads/s, 50 writes/s"], ["9-13", "API", "post, list, reply, report"], ["13-18", "Data", "relational, by article_id"], ["18-28", "High-level", "CDN, cache, event, worker"]], "highlight": [[4, 2]], "caption": "High-level design: one write path and one read path narrated." },
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"], ["5-9", "Estimate", "23,000 reads/s, 50 writes/s"], ["9-13", "API", "post, list, reply, report"], ["13-18", "Data", "relational, by article_id"], ["18-28", "High-level", "CDN, cache, event, worker"], ["28-41", "Deep dives", "hot key, moderation, top"]], "highlight": [[5, 2]], "caption": "Deep dives: the hot article, moderation latency and top sort." },
+    { "rows": [["0-5", "Clarify", "4 core actions, p99 200 ms"], ["5-9", "Estimate", "23,000 reads/s, 50 writes/s"], ["9-13", "API", "post, list, reply, report"], ["13-18", "Data", "relational, by article_id"], ["18-28", "High-level", "CDN, cache, event, worker"], ["28-41", "Deep dives", "hot key, moderation, top"], ["41-45", "Wrap-up", "cache loss, shard at 10x"]], "highlightRows": [6], "caption": "Wrap-up at minute 41: bottleneck, failure mode and the 10x plan." }
+  ]
+}
+```
+
+Notice that each row exists because the one above it does: the numbers pick the deep dives.
 
 ## Trade-offs and failure modes
 

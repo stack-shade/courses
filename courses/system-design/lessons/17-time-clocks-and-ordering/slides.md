@@ -24,6 +24,31 @@ B's write truly came second and depended on A's. But B's server clock was one an
 
 ---
 
+<!-- layout: anim -->
+# How the fix was lost
+
+```anim
+{
+  "type": "sequence",
+  "title": "Last write wins drops B's fix",
+  "participants": ["Editor A", "S1", "Editor B", "S2", "Replicas"],
+  "messages": [
+    {"from": "Editor A", "to": "S1", "label": "edit", "caption": "A's edit reaches S1."},
+    {"from": "S1", "to": "Replicas", "label": "stamp 10:00:00.050", "caption": "S1 stamps it with a correct clock."},
+    {"from": "Editor B", "to": "S2", "label": "fix, 1 s later", "caption": "B saves a fix one second later."},
+    {"from": "S2", "to": "Replicas", "label": "stamp 09:59:59.550", "caption": "S2 runs 1.5 s slow, so the stamp is earlier."},
+    {"from": "Replicas", "to": "Replicas", "label": "larger stamp wins: keep A", "caption": "Replicas keep A's write and drop B's fix."}
+  ]
+}
+```
+
+The replicas did nothing wrong; the stamp was wrong.
+
+???
+Editor A's edit reaches S1, which stamps it correctly. One second later Editor B saves a fix through S2. S2's clock is one and a half seconds slow, so the fix carries an earlier stamp. The replicas keep the larger stamp, and B's fix disappears without an error.
+
+---
+
 <!-- layout: compare -->
 # Two clocks on every machine
 ## Wall clock
@@ -135,6 +160,31 @@ A vector clock keeps one counter per process. On receive, take the element-wise 
 
 ???
 Now the concurrency is visible. a3 has a bigger A entry, b3 has a bigger B entry, so neither came first. And a2 reaching c2 through two messages shows up as every entry being less than or equal.
+
+---
+
+<!-- layout: anim -->
+# Vectors filling in
+
+```anim
+{
+  "type": "table",
+  "title": "Vector clocks, [A, B, C]",
+  "columns": ["Process", "Vector"],
+  "frames": [
+    {"rows": [["A", "[0,0,0]"], ["B", "[0,0,0]"], ["C", "[0,0,0]"]], "caption": "All vectors start at zero."},
+    {"rows": [["A", "[2,0,0]"], ["B", "[0,1,0]"], ["C", "[0,0,1]"]], "highlight": [[0, 1]], "caption": "After local events, A sends m1 at [2,0,0]."},
+    {"rows": [["A", "[3,0,0]"], ["B", "[2,2,0]"], ["C", "[0,0,1]"]], "highlight": [[1, 1]], "caption": "B merges m1 and increments: [2,2,0]."},
+    {"rows": [["A", "[3,0,0]"], ["B", "[2,3,0]"], ["C", "[2,3,2]"]], "highlight": [[2, 1]], "caption": "B sends m2; C merges and increments: [2,3,2]."},
+    {"rows": [["A", "[3,0,0]"], ["B", "[2,3,0]"], ["C", "[2,3,2]"]], "highlightRows": [0, 1], "caption": "a3 and b3 each win one entry: concurrent."}
+  ]
+}
+```
+
+Each receive takes the entrywise maximum, then bumps its own entry.
+
+???
+All three vectors start at zero. A does two events and sends m1 carrying two, zero, zero. B merges that and bumps its own entry, then sends m2, and C merges and bumps to two, three, two. At the end, a3 and b3 each have one larger entry, so neither dominates and they are concurrent.
 
 ---
 

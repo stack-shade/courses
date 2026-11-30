@@ -116,6 +116,23 @@ Take 1 billion rows of about 100 bytes in a B-tree with 8 KB pages (illustrative
 - An internal page holds about 400 keys with pointers (16-byte keys plus pointers and overhead), so the levels above the leaves have 15.6 M / 400 ≈ 39,000 pages, then 39,000 / 400 ≈ 98 pages, then 1 root.
 - Height: 4 levels. The internal pages total about 39,100 × 8 KB ≈ 320 MB.
 
+```anim
+{
+  "type": "table",
+  "title": "Build the B-tree for 1 billion rows, bottom up",
+  "columns": ["Level", "Entries per page", "Pages", "Size"],
+  "frames": [
+    { "rows": [["Leaves", "64 rows", "15.6 M", "125 GB"]], "highlight": [[0, 2]], "caption": "1 billion rows at 64 per leaf need about 15.6 million leaf pages." },
+    { "rows": [["Leaves", "64 rows", "15.6 M", "125 GB"], ["Level above", "400 keys", "39,000", "312 MB"]], "highlight": [[1, 2]], "caption": "400 keys per internal page: 15.6 M / 400 is about 39,000 pages." },
+    { "rows": [["Leaves", "64 rows", "15.6 M", "125 GB"], ["Level above", "400 keys", "39,000", "312 MB"], ["Next level", "400 keys", "98", "784 KB"]], "highlight": [[2, 2]], "caption": "39,000 / 400 is about 98 pages." },
+    { "rows": [["Leaves", "64 rows", "15.6 M", "125 GB"], ["Level above", "400 keys", "39,000", "312 MB"], ["Next level", "400 keys", "98", "784 KB"], ["Root", "98 keys", "1", "8 KB"]], "highlight": [[3, 2]], "caption": "98 pointers fit in one root page, so the tree has 4 levels." },
+    { "rows": [["Leaves", "64 rows", "15.6 M", "125 GB"], ["Level above", "400 keys", "39,000", "312 MB"], ["Next level", "400 keys", "98", "784 KB"], ["Root", "98 keys", "1", "8 KB"]], "highlightRows": [1, 2, 3], "caption": "The internal levels total about 320 MB and stay cached." }
+  ]
+}
+```
+
+Notice how fast the levels shrink: each step up divides by 400, so only the 125 GB of leaves lives on disk.
+
 That fits in memory, so a point lookup reads the upper 3 levels from cache and does **one** disk read for the leaf.
 
 ### Amplification
@@ -140,6 +157,40 @@ flowchart LR
     L2 -->|"compact"| L3["L3: 25.6 GB"]
     L3 -->|"compact"| L4["L4: 256 GB"]
 ```
+
+```anim
+{
+  "type": "graph",
+  "title": "A write's life in a leveled LSM-tree",
+  "nodes": [
+    { "id": "w", "label": "Write", "col": 0, "row": 1 },
+    { "id": "wal", "label": "WAL", "col": 1, "row": 0 },
+    { "id": "mt", "label": "Memtable 64 MB", "col": 1, "row": 2 },
+    { "id": "l0", "label": "L0 files", "col": 2, "row": 2 },
+    { "id": "l1", "label": "L1 256 MB", "col": 3, "row": 2 },
+    { "id": "l2", "label": "L2 2.56 GB", "col": 4, "row": 2 },
+    { "id": "l3", "label": "L3 25.6 GB", "col": 5, "row": 2 }
+  ],
+  "edges": [
+    { "from": "w", "to": "wal", "label": "append" },
+    { "from": "w", "to": "mt", "label": "insert" },
+    { "from": "mt", "to": "l0", "label": "flush" },
+    { "from": "l0", "to": "l1", "label": "compact" },
+    { "from": "l1", "to": "l2", "label": "compact" },
+    { "from": "l2", "to": "l3", "label": "compact" }
+  ],
+  "frames": [
+    { "active": ["w", "wal"], "edges": [["w", "wal"]], "status": { "wal": "write 1" }, "caption": "The write is appended to the WAL first, so it survives a crash." },
+    { "active": ["w", "mt"], "edges": [["w", "mt"]], "status": { "wal": "write 1", "mt": "filling" }, "caption": "It is inserted into the sorted in-memory memtable and acknowledged." },
+    { "active": ["mt", "l0"], "edges": [["mt", "l0"]], "status": { "mt": "full", "l0": "write 2" }, "caption": "At 64 MB the memtable is flushed as an immutable sorted file." },
+    { "active": ["l0", "l1"], "edges": [["l0", "l1"]], "status": { "l1": "write 3" }, "caption": "Compaction merges L0 files into the single sorted run of L1." },
+    { "active": ["l1", "l2"], "edges": [["l1", "l2"]], "status": { "l2": "up to 10x" }, "caption": "Merging down rewrites up to 10 times as many bytes in the next level." },
+    { "active": ["l2", "l3"], "edges": [["l2", "l3"]], "status": { "l3": "up to 10x" }, "caption": "Each deeper merge repeats that cost: this is write amplification." }
+  ]
+}
+```
+
+Notice that every byte is written once to the WAL and once more at each level, which is where the 15 to 33× figure below comes from.
 
 The sizes follow a common leveled configuration (RocksDB's long-standing defaults, usually tuned): 64 MB memtable, 256 MB first level, each level 10 times the previous (fanout T = 10). In **leveled compaction**, each level below L0 is one sorted run. In **size-tiered compaction**, a level holds several overlapping runs, merged when enough similar-sized runs accumulate.
 
@@ -252,6 +303,22 @@ No sort node, because the index already returns rows in `due_date` order; the sc
 - B-tree with random keys over a table much larger than memory: up to about 80 × 2 MB/s ≈ 160 MB/s of page writes in the worst case, plus WAL. The observed 100 MB/s sits within that range.
 - LSM, leveled, write amplification about 15 to 33×: about 30 to 66 MB/s.
 - The range query "last hour for one device" works in both if the key is `(device_id, timestamp)`; the LSM pays a merge across runs.
+
+```anim
+{
+  "type": "bars",
+  "title": "Device writes for 2 MB/s of application data",
+  "unit": "MB/s",
+  "frames": [
+    { "bars": [{ "label": "App data", "value": 2 }], "caption": "20,000 records per second at 100 bytes is 2 MB/s." },
+    { "bars": [{ "label": "App data", "value": 2 }, { "label": "B-tree worst", "value": 160 }], "highlight": ["B-tree worst"], "caption": "Each random 100-byte change can flush a whole 8 KB page: up to 80x." },
+    { "bars": [{ "label": "App data", "value": 2 }, { "label": "B-tree worst", "value": 160 }, { "label": "B-tree seen", "value": 100 }], "highlight": ["B-tree seen"], "caption": "The observed 100 MB/s sits inside that range." },
+    { "bars": [{ "label": "App data", "value": 2 }, { "label": "B-tree worst", "value": 160 }, { "label": "B-tree seen", "value": 100 }, { "label": "LSM typical", "value": 30 }, { "label": "LSM worst", "value": 66 }], "highlight": ["LSM typical", "LSM worst"], "caption": "A leveled LSM at 15 to 33x writes about 30 to 66 MB/s." }
+  ]
+}
+```
+
+Notice that even the LSM's worst case writes less than the B-tree's observed rate, which is why it wears the SSDs more slowly.
 
 The LSM fits this write-heavy, append-mostly workload better, provided you plan memory for Bloom filters and disk bandwidth for compaction.
 

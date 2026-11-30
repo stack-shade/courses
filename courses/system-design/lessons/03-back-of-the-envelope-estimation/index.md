@@ -151,6 +151,20 @@ Average QPS = DAU × actions per user per day ÷ 86,400.
 
 For 10 million DAU who each load a feed 20 times per day: 10^7 × 20 = 2 × 10^8 requests per day. Dividing by 10^5 gives 2,000 QPS. Dividing by 86,400 gives 2,315 QPS. Either is fine if you remember the shortcut comes out about 14% low.
 
+```anim
+{
+  "type": "terminal",
+  "title": "Average QPS for 10 million users, two ways",
+  "frames": [
+    { "lines": ["$ python3 -c \"print(10**7 * 20)\"", "200000000"], "caption": "Ten million users times 20 feed loads is 2 × 10^8 requests a day." },
+    { "lines": ["$ python3 -c \"print(10**7 * 20)\"", "200000000", "$ python3 -c \"print(2 * 10**8 / 86400)\"", "2314.814814814815"], "caption": "Dividing by 86,400 seconds gives about 2,315 QPS." },
+    { "lines": ["$ python3 -c \"print(10**7 * 20)\"", "200000000", "$ python3 -c \"print(2 * 10**8 / 86400)\"", "2314.814814814815", "$ python3 -c \"print(2 * 10**8 / 10**5)\"", "2000.0"], "caption": "The 10^5 shortcut gives 2,000 QPS, about 14% low." }
+  ]
+}
+```
+
+Notice that both answers lead to the same design, which is why the 10^5 shortcut is safe for rough work.
+
 ### Peak QPS
 
 Traffic follows a daily curve because users sleep and wake at similar local times. A service whose users sit in one or two time zones often peaks at **2 to 3 times** its daily average; a global audience gives a flatter curve. Launches, sales and viral posts can push short spikes to **10 times** the average or more.
@@ -221,6 +235,20 @@ In-flight requests = arrival rate × average time in the system.
 
 At 4,000 QPS and 50 ms average latency, the system holds 4,000 × 0.05 = **200 requests in flight**. That sizes worker threads, connections and pool slots. It also makes a latency regression a capacity problem: at 100 ms, concurrency doubles to 400 and pools sized for 200 start queueing.
 
+```anim
+{
+  "type": "bars",
+  "title": "Little's Law at 4,000 QPS",
+  "unit": "requests in flight",
+  "frames": [
+    { "bars": [{ "label": "pool size", "value": 200 }, { "label": "at 50 ms", "value": 200 }], "caption": "4,000 QPS × 0.05 s keeps 200 requests in flight, filling a 200-slot pool." },
+    { "bars": [{ "label": "pool size", "value": 200 }, { "label": "at 50 ms", "value": 200 }, { "label": "at 100 ms", "value": 400 }], "highlight": ["at 100 ms"], "caption": "At 100 ms the same traffic needs 400 slots, so 200 requests queue." }
+  ]
+}
+```
+
+Notice that the traffic did not change at all; only latency doubled, and the pool ran out.
+
 ### Sanity checks
 
 - **Compare with a real system.** If a modest internal tool "needs" 500 servers, an assumption is wrong.
@@ -264,6 +292,25 @@ Egress is 100× ingress, so thumbnails need a CDN.
 **Step 6: application servers.** Assume, illustratively, one API server sustains 1,000 feed QPS at safe utilisation (a load test must confirm it). Peak needs 7 servers. To survive losing one of three zones, two zones must hold 7, so each zone needs 4 (3.5 rounded up): **12 servers**. With one zone down, 8 servers carry 875 QPS each. At 100 ms average latency, Little's Law gives 7,000 × 0.1 = 700 requests in flight, about 88 per surviving server.
 
 **Step 7: decisions.** Photos go to object storage, thumbnails behind a CDN, metadata into one replicated database with a small cache cluster, and about 12 stateless API servers across 3 zones. Writes at 35 per second do not need sharding yet. A few minutes of arithmetic made all five calls.
+
+```anim
+{
+  "type": "table",
+  "title": "The photo app estimate, step by step",
+  "columns": ["quantity", "calculation", "result"],
+  "frames": [
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"]], "highlight": [[0, 2]], "caption": "Ten million users loading the feed 20 times gives 2 × 10^8 loads a day." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"]], "highlight": [[1, 2]], "caption": "Divide by 86,400 seconds: about 2,315 QPS on average." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"], ["peak QPS", "2,315 × 3", "≈ 7,000"]], "highlight": [[2, 2]], "caption": "A peak factor of 3 gives about 7,000 QPS to size for." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"], ["peak QPS", "2,315 × 3", "≈ 7,000"], ["photo storage/year", "2 TB × 365 × 3", "≈ 2.2 PB"]], "highlight": [[3, 2]], "caption": "Two TB of photos a day, kept a year in 3 copies, is about 2.2 PB." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"], ["peak QPS", "2,315 × 3", "≈ 7,000"], ["photo storage/year", "2 TB × 365 × 3", "≈ 2.2 PB"], ["peak thumbnail egress", "7,000 × 1 MB × 8", "≈ 56 Gbit/s"]], "highlight": [[4, 2]], "caption": "Each feed load returns 1 MB of thumbnails, so peak egress is about 56 Gbit/s." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"], ["peak QPS", "2,315 × 3", "≈ 7,000"], ["photo storage/year", "2 TB × 365 × 3", "≈ 2.2 PB"], ["peak thumbnail egress", "7,000 × 1 MB × 8", "≈ 56 Gbit/s"], ["cache hot set", "7 × 10^6 × 1 KB × 2", "≈ 14 GB"]], "highlight": [[5, 2]], "caption": "Seven days of 1 KB metadata with 2× overhead fits in about 14 GB." },
+    { "rows": [["feed loads/day", "10^7 × 20", "2 × 10^8"], ["average QPS", "2 × 10^8 ÷ 86,400", "≈ 2,315"], ["peak QPS", "2,315 × 3", "≈ 7,000"], ["photo storage/year", "2 TB × 365 × 3", "≈ 2.2 PB"], ["peak thumbnail egress", "7,000 × 1 MB × 8", "≈ 56 Gbit/s"], ["cache hot set", "7 × 10^6 × 1 KB × 2", "≈ 14 GB"], ["API servers", "4 per zone × 3 zones", "12"]], "highlight": [[6, 2]], "caption": "Two zones must carry 7 servers' load, so 3 zones of 4 make 12." }
+  ]
+}
+```
+
+Notice that each row reuses a result from an earlier row, so one wrong assumption shows up in every line after it.
 
 ## Trade-offs and failure modes
 

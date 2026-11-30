@@ -56,6 +56,168 @@ There is no cluster-wide leader. The client hashes the key and sends the request
 
 ---
 
+<!-- layout: anim -->
+# A quorum write, step by step
+```anim
+{
+  "type": "graph",
+  "title": "A quorum write with N = 3 and W = 2",
+  "nodes": [
+    {
+      "id": "cl",
+      "label": "Client",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "co",
+      "label": "Coordinator",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "a",
+      "label": "Replica AZ-a",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "b",
+      "label": "Replica AZ-b",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "c",
+      "label": "Replica AZ-c",
+      "col": 4,
+      "row": 4
+    }
+  ],
+  "edges": [
+    {
+      "from": "cl",
+      "to": "co",
+      "label": "PUT"
+    },
+    {
+      "from": "co",
+      "to": "a"
+    },
+    {
+      "from": "co",
+      "to": "b"
+    },
+    {
+      "from": "co",
+      "to": "c"
+    },
+    {
+      "from": "co",
+      "to": "cl",
+      "label": "200 OK"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "cl",
+        "co"
+      ],
+      "edges": [
+        [
+          "cl",
+          "co"
+        ]
+      ],
+      "caption": "The client hashes the key and sends the PUT to a coordinator."
+    },
+    {
+      "active": [
+        "co",
+        "a",
+        "b",
+        "c"
+      ],
+      "edges": [
+        [
+          "co",
+          "a"
+        ],
+        [
+          "co",
+          "b"
+        ],
+        [
+          "co",
+          "c"
+        ]
+      ],
+      "caption": "The coordinator sends the write to the three replicas on the preference list."
+    },
+    {
+      "active": [
+        "co",
+        "a",
+        "b"
+      ],
+      "edges": [
+        [
+          "co",
+          "a"
+        ],
+        [
+          "co",
+          "b"
+        ]
+      ],
+      "status": {
+        "a": "ack",
+        "b": "ack",
+        "c": "slow"
+      },
+      "caption": "Two replicas acknowledge; the replica in AZ-c is slow."
+    },
+    {
+      "active": [
+        "cl",
+        "co"
+      ],
+      "edges": [
+        [
+          "co",
+          "cl"
+        ]
+      ],
+      "status": {
+        "a": "ack",
+        "b": "ack",
+        "c": "slow"
+      },
+      "caption": "W = 2 is met, so the client gets 200 OK without waiting."
+    },
+    {
+      "active": [
+        "c"
+      ],
+      "edges": [],
+      "status": {
+        "a": "v2",
+        "b": "v2",
+        "c": "repaired"
+      },
+      "caption": "Hinted handoff, read repair or anti-entropy later bring AZ-c up to date."
+    }
+  ]
+}
+```
+W = 2 of N = 3: the slowest replica never blocks the client.
+
+???
+The client sends the write to a coordinator, which forwards it to all three replicas, one per AZ. Two replicas acknowledge, and that meets W equals two, so the client gets its answer. The slow replica in AZ-c catches up later through hinted handoff, read repair or anti-entropy.
+
+---
+
 <!-- layout: compare -->
 # Placing keys
 ## hash mod N

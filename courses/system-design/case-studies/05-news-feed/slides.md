@@ -113,6 +113,95 @@ Now take an account with a hundred million followers. One post takes over three 
 
 ---
 
+<!-- layout: anim -->
+# A celebrity post, pushed
+
+```anim
+{
+  "type": "bars",
+  "title": "Fan-out backlog from celebrity posts",
+  "unit": "seconds",
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "Freshness target",
+          "value": 10
+        }
+      ],
+      "caption": "A post should reach followers within 10 seconds."
+    },
+    {
+      "bars": [
+        {
+          "label": "Freshness target",
+          "value": 10
+        },
+        {
+          "label": "1 post, 100M",
+          "value": 200
+        }
+      ],
+      "highlight": [
+        "1 post, 100M"
+      ],
+      "caption": "One post to 100 million followers at 500,000 inserts/s takes 200 s."
+    },
+    {
+      "bars": [
+        {
+          "label": "Freshness target",
+          "value": 10
+        },
+        {
+          "label": "1 post, 100M",
+          "value": 200
+        },
+        {
+          "label": "10 posts, 100M",
+          "value": 2000
+        }
+      ],
+      "highlight": [
+        "10 posts, 100M"
+      ],
+      "caption": "Ten such posts in a minute queue 1 billion inserts, about 33 minutes."
+    },
+    {
+      "bars": [
+        {
+          "label": "Freshness target",
+          "value": 10
+        },
+        {
+          "label": "1 post, 100M",
+          "value": 200
+        },
+        {
+          "label": "10 posts, 100M",
+          "value": 2000
+        },
+        {
+          "label": "Hybrid",
+          "value": 0
+        }
+      ],
+      "highlight": [
+        "Hybrid"
+      ],
+      "caption": "The hybrid writes celebrity posts to one timeline, so no fan-out backlog builds."
+    }
+  ]
+}
+```
+
+Push fan-out for huge accounts blows the 10-second freshness target.
+
+???
+Start with the freshness target of ten seconds. One post to a hundred million followers, with half a million spare inserts per second, takes two hundred seconds. Ten such posts during a live final queue about thirty-three minutes of work, and ordinary posts wait behind them. The hybrid writes celebrity posts once to their own timeline, so that backlog never forms.
+
+---
+
 <!-- layout: diagram -->
 # The hybrid
 ```mermaid

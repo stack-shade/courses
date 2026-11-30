@@ -149,6 +149,26 @@ Related features solve narrower problems. Kafka's **idempotent producer** gives 
 - **Idempotency keys downstream.** For external calls (payments), pass the message ID as an idempotency key so the provider deduplicates. Lesson 16 covers this.
 - **Version checks.** Apply an update only if its version is newer than the stored one. This also defends against reordering.
 
+```anim
+{
+  "type": "sequence",
+  "title": "A redelivery meets a deduplication table",
+  "participants": ["Broker", "Consumer", "Database"],
+  "messages": [
+    { "from": "Broker", "to": "Consumer", "label": "message 42", "caption": "The consumer receives message 42." },
+    { "from": "Consumer", "to": "Database", "label": "effect + insert id 42", "caption": "One transaction applies the effect and records ID 42." },
+    { "from": "Database", "to": "Consumer", "label": "commit ok", "caption": "The effect and the ID commit together." },
+    { "from": "Consumer", "to": "Consumer", "label": "crash before offset commit", "caption": "The consumer crashes before committing its offset." },
+    { "from": "Broker", "to": "Consumer", "label": "message 42 again", "caption": "After restart the broker delivers message 42 again." },
+    { "from": "Consumer", "to": "Database", "label": "effect + insert id 42", "caption": "The consumer tries the same transaction." },
+    { "from": "Database", "to": "Consumer", "label": "unique violation, rollback", "caption": "The ID already exists, so the whole transaction rolls back." },
+    { "from": "Consumer", "to": "Broker", "label": "commit offset 43", "caption": "The consumer skips the duplicate and commits past it." }
+  ]
+}
+```
+
+Notice that the message was delivered twice but its effect committed only once.
+
 The **outbox pattern** solves the producer-side twin of this problem: writing to your database and publishing a message atomically. Write the event to an outbox table in the same transaction as the business change, and have a relay publish it. Lesson 20 covers it.
 
 ## Ordering
@@ -212,6 +232,24 @@ An order-events pipeline. Assumptions (illustrative): peak 2,000 events per seco
 **Step 3: storage.** 2,000 events/s × 1 KB = 2 MB/s. Per day: 2 MB/s × 86,400 s = 172.8 GB. For 7 days: about 1.21 TB. With replication factor 3: about **3.6 TB** across the cluster, before compression. (This uses the peak rate for every second, so it is an upper bound.)
 
 **Step 4: recovery time.** The database is down for 30 minutes at peak. Backlog: 2,000 × 1,800 s = 3.6 million events. With 96 consumers at 40 events/s, the group drains 3,840 events/s while 2,000 more arrive, a net 1,840 events/s. Catch-up takes 3.6 M / 1,840 ≈ 1,960 s, about **33 minutes**. With only 50 partitions, net drain would be 0 events/s at peak and the backlog would never shrink until traffic fell. Headroom is what makes recovery possible.
+
+```anim
+{
+  "type": "bars",
+  "title": "Draining a 3.6 million event backlog at peak",
+  "unit": "million events",
+  "max": 3.6,
+  "frames": [
+    { "bars": [{ "label": "96 partitions", "value": 3.6 }, { "label": "50 partitions", "value": 3.6 }], "caption": "The database returns with 3.6 million events waiting." },
+    { "bars": [{ "label": "96 partitions", "value": 2.5 }, { "label": "50 partitions", "value": 3.6 }], "caption": "After 10 minutes, 96 partitions have cut it by 1.1 million." },
+    { "bars": [{ "label": "96 partitions", "value": 1.39 }, { "label": "50 partitions", "value": 3.6 }], "caption": "After 20 minutes, 1.39 million remain; 50 partitions have not moved." },
+    { "bars": [{ "label": "96 partitions", "value": 0.29 }, { "label": "50 partitions", "value": 3.6 }], "caption": "After 30 minutes, 0.29 million remain." },
+    { "bars": [{ "label": "96 partitions", "value": 0 }, { "label": "50 partitions", "value": 3.6 }], "highlight": ["50 partitions"], "caption": "At about 33 minutes 96 partitions are caught up; 50 never catch up at peak." }
+  ]
+}
+```
+
+Notice that the 50-partition bar never moves: with no headroom, net drain at peak is zero.
 
 **Step 5: idempotency.** The consumer writes the event's effect and inserts the event ID into `processed_events` in one transaction. Duplicates from rebalances or retries fail the unique constraint and are skipped. IDs are kept for 8 days, one more than retention.
 

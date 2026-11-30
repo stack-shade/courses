@@ -132,6 +132,126 @@ The ladder gives the player options. Six rungs from 1080p down to 144p sum to ab
 
 ---
 
+<!-- layout: anim -->
+# Adaptive bitrate in action
+```anim
+{
+  "type": "array",
+  "title": "Rung chosen for each 4-second segment",
+  "frames": [
+    {
+      "values": [
+        "360p",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+      ],
+      "pointers": {
+        "now": 0
+      },
+      "highlight": [
+        0
+      ],
+      "caption": "Start on a low rung, 360p at 0.8 Mbit/s, so the first segment arrives fast."
+    },
+    {
+      "values": [
+        "360p",
+        "720p",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+      ],
+      "pointers": {
+        "now": 1
+      },
+      "highlight": [
+        1
+      ],
+      "caption": "Measured throughput is high, so the next segment climbs to 720p at 3.0 Mbit/s."
+    },
+    {
+      "values": [
+        "360p",
+        "720p",
+        "1080p",
+        "1080p",
+        "?",
+        "?",
+        "?",
+        "?"
+      ],
+      "pointers": {
+        "now": 3
+      },
+      "highlight": [
+        2,
+        3
+      ],
+      "caption": "Throughput stays above 5 Mbit/s, so the player settles on 1080p."
+    },
+    {
+      "values": [
+        "360p",
+        "720p",
+        "1080p",
+        "1080p",
+        "480p",
+        "?",
+        "?",
+        "?"
+      ],
+      "pointers": {
+        "now": 4
+      },
+      "highlight": [
+        4
+      ],
+      "caption": "Bandwidth drops, so the next segment switches down to 480p at 1.5 Mbit/s."
+    },
+    {
+      "values": [
+        "360p",
+        "720p",
+        "1080p",
+        "1080p",
+        "480p",
+        "720p",
+        "720p",
+        "720p"
+      ],
+      "pointers": {
+        "now": 7
+      },
+      "done": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "caption": "Every switch happens cleanly at a segment boundary because keyframes are aligned."
+    }
+  ]
+}
+```
+Illustrative: each cell is one 4-second segment.
+
+???
+All the intelligence lives in the player. It starts low for a fast start, measures throughput on each segment and picks the next rung from the ladder. When bandwidth drops it steps down instead of stalling. Switches are clean only because every rung places keyframes at the same timestamps.
+
+---
+
 <!-- layout: compare -->
 # Segment length trade-off
 ## 2 second segments

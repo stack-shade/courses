@@ -262,6 +262,26 @@ This is the only irreversible step. Take a backup and confirm in query logs that
 | 5. Stop old writes (R3) | Writes only new | Redeploy R2 |
 | 6. Contract | Drop old column | Restore from backup |
 
+
+```anim
+{
+  "type": "table",
+  "title": "Renaming fullname to display_name, step by step",
+  "columns": ["Step", "fullname", "display_name", "Reads use"],
+  "frames": [
+    { "rows": [["Start (R0)", "written", "-", "fullname"]], "caption": "Before the change, every version reads and writes fullname." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"]], "highlightRows": [1], "caption": "Expand adds display_name as a nullable column; no code uses it yet." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"], ["2. R1", "written", "written", "fullname"]], "highlightRows": [2], "caption": "R1 writes both columns but still reads fullname." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"], ["2. R1", "written", "written", "fullname"], ["3. Backfill", "written", "old rows copied", "fullname"]], "highlightRows": [3], "caption": "A batched job copies old rows into display_name." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"], ["2. R1", "written", "written", "fullname"], ["3. Backfill", "written", "old rows copied", "fullname"], ["4. R2", "written", "written", "new, with fallback"]], "highlightRows": [4], "caption": "R2 reads display_name with a fallback and still writes both." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"], ["2. R1", "written", "written", "fullname"], ["3. Backfill", "written", "old rows copied", "fullname"], ["4. R2", "written", "written", "new, with fallback"], ["5. R3", "not written", "written", "display_name"]], "highlightRows": [5], "caption": "R3 stops writing fullname once R1 is no longer a rollback target." },
+    { "rows": [["Start (R0)", "written", "-", "fullname"], ["1. Expand", "written", "nullable, empty", "fullname"], ["2. R1", "written", "written", "fullname"], ["3. Backfill", "written", "old rows copied", "fullname"], ["4. R2", "written", "written", "new, with fallback"], ["5. R3", "not written", "written", "display_name"], ["6. Contract", "dropped", "written", "display_name"]], "highlightRows": [6], "caption": "Contract drops fullname, the only irreversible step." }
+  ]
+}
+```
+
+Notice that fullname is written until R3, so every earlier release stays a safe rollback target.
+
 The same pattern handles splitting tables, changing types, or changing an API field. It costs more releases, but each is boring, which is the goal.
 
 ## Worked example
@@ -275,6 +295,37 @@ A marketplace order service runs 40 instances at 4,000 requests per second at pe
 **Step 3: check sample size.** Baseline error rate is about 0.1%. In 30 minutes each group serves 200 × 1,800 = 360,000 requests, so the baseline expects about 360 errors. A regression to 0.2% gives about 720. Noise on a count is roughly its square root (about 19 for 360), so that gap is unmistakable. Stage 1 at 1% sees only about 36 errors per group, enough to catch crashes, which is its job.
 
 **Step 4: run it.** Stage 1 passes. At stage 2 the judge reports errors and p50 as pass, but p99 latency is 340 ms on the canary against 250 ms on the baseline for the whole 30 minutes. The score falls below threshold and the canary rolls back automatically. Exposure: 5% of traffic for 30 minutes, mostly slow rather than failed.
+
+
+```anim
+{
+  "type": "graph",
+  "title": "Canary for release 2.14 against a baseline",
+  "nodes": [
+    { "id": "lb", "label": "Load balancer", "col": 0, "row": 2 },
+    { "id": "p", "label": "Production, old", "col": 2, "row": 0 },
+    { "id": "b", "label": "Baseline, old", "col": 2, "row": 2 },
+    { "id": "c", "label": "Canary, 2.14", "col": 2, "row": 4 },
+    { "id": "j", "label": "Canary judge", "col": 4, "row": 3 }
+  ],
+  "edges": [
+    { "from": "lb", "to": "p" },
+    { "from": "lb", "to": "b" },
+    { "from": "lb", "to": "c" },
+    { "from": "b", "to": "j", "label": "metrics" },
+    { "from": "c", "to": "j", "label": "metrics" }
+  ],
+  "frames": [
+    { "active": ["lb", "p"], "edges": [["lb", "p"]], "caption": "Before the rollout, all 40 instances run the old version." },
+    { "active": ["lb", "b", "c"], "edges": [["lb", "b"], ["lb", "c"]], "status": { "b": "1%", "c": "1%" }, "caption": "Stage 1 sends 1% to each group and passes." },
+    { "active": ["lb", "b", "c"], "edges": [["lb", "b"], ["lb", "c"]], "status": { "b": "5%", "c": "5%" }, "caption": "Stage 2: each group gets 2 instances and about 200 requests per second." },
+    { "active": ["b", "c", "j"], "edges": [["b", "j"], ["c", "j"]], "status": { "b": "p99 250 ms", "c": "p99 340 ms" }, "caption": "Errors and p50 pass, but canary p99 is 340 ms against 250 ms." },
+    { "active": ["j", "c"], "status": { "j": "fail", "c": "rolled back" }, "caption": "The score falls below threshold and the canary rolls back automatically." }
+  ]
+}
+```
+
+Notice that only 5% of traffic ever saw the slow version, and no human had to make the call.
 
 **Step 5: diagnose.** Comparing traces (lesson 22) shows the dual-write code issues two `UPDATE` statements instead of one. Release 2.14.1 writes both columns in one statement and passes every stage.
 

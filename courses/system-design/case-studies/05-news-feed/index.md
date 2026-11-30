@@ -283,6 +283,172 @@ Notice that the client gets its 201 before any fan-out happens. The outbox row i
 
 If `feed:{user}` does not exist (a user who has been away for weeks), the feed service rebuilds it on the fly by pulling the author timelines of everyone they follow, the slow path that fan-out normally avoids, and writes the result back to the cache.
 
+```anim
+{
+  "type": "graph",
+  "title": "One feed load on the read path",
+  "nodes": [
+    {
+      "id": "c",
+      "label": "Client",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "fs",
+      "label": "Feed service",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "fc",
+      "label": "Feed cache",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "ct",
+      "label": "Celebrity timelines",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "pc",
+      "label": "Post cache",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "pdb",
+      "label": "Post store",
+      "col": 3,
+      "row": 4
+    }
+  ],
+  "edges": [
+    {
+      "from": "c",
+      "to": "fs"
+    },
+    {
+      "from": "fs",
+      "to": "fc",
+      "label": "20 IDs"
+    },
+    {
+      "from": "fs",
+      "to": "ct",
+      "label": "merge"
+    },
+    {
+      "from": "fs",
+      "to": "pc",
+      "label": "multi-get"
+    },
+    {
+      "from": "pc",
+      "to": "pdb",
+      "label": "miss"
+    },
+    {
+      "from": "fs",
+      "to": "c"
+    }
+  ],
+  "frames": [
+    {
+      "active": [
+        "c",
+        "fs"
+      ],
+      "edges": [
+        [
+          "c",
+          "fs"
+        ]
+      ],
+      "caption": "A feed load arrives, one of about 100,000 per second at peak."
+    },
+    {
+      "active": [
+        "fs",
+        "fc"
+      ],
+      "edges": [
+        [
+          "fs",
+          "fc"
+        ]
+      ],
+      "status": {
+        "fc": "20 IDs"
+      },
+      "caption": "Read up to 20 post IDs older than the cursor from feed:{user}."
+    },
+    {
+      "active": [
+        "fs",
+        "ct"
+      ],
+      "edges": [
+        [
+          "fs",
+          "ct"
+        ]
+      ],
+      "caption": "Merge in recent IDs from the few celebrities the user follows."
+    },
+    {
+      "active": [
+        "fs",
+        "pc"
+      ],
+      "edges": [
+        [
+          "fs",
+          "pc"
+        ]
+      ],
+      "status": {
+        "pc": "99% hit"
+      },
+      "caption": "Hydrate the 20 IDs with one multi-get to the post cache."
+    },
+    {
+      "active": [
+        "pc",
+        "pdb"
+      ],
+      "edges": [
+        [
+          "pc",
+          "pdb"
+        ]
+      ],
+      "caption": "Only misses reach the post store and refill the cache."
+    },
+    {
+      "active": [
+        "fs",
+        "c"
+      ],
+      "edges": [
+        [
+          "fs",
+          "c"
+        ]
+      ],
+      "muted": [
+        "pdb"
+      ],
+      "caption": "Filter deleted or hidden posts and return the page."
+    }
+  ]
+}
+```
+
+Notice that the social graph never appears on this path: the expensive follower lookups were paid for on the write path.
+
 ## Deep dives
 
 ### Fan-out on write, fan-out on read and the celebrity problem
@@ -343,6 +509,132 @@ def read_feed(user_id, cursor, limit=20):
     ids = heapq.nlargest(limit, set(pushed) | set(pulled))   # IDs are time-ordered
     return hydrate(ids, viewer=user_id)
 ```
+
+```anim
+{
+  "type": "array",
+  "title": "Hybrid read: merge the pushed feed with a celebrity timeline",
+  "frames": [
+    {
+      "values": [
+        "p98",
+        "p95",
+        "p91",
+        "p88",
+        "|",
+        "c97",
+        "c90"
+      ],
+      "pointers": {
+        "feed": 0,
+        "celeb": 5
+      },
+      "muted": [
+        4
+      ],
+      "caption": "Pushed IDs on the left, one celebrity timeline on the right, newest first."
+    },
+    {
+      "values": [
+        "p98",
+        "p95",
+        "p91",
+        "p88",
+        "|",
+        "c97",
+        "c90"
+      ],
+      "pointers": {
+        "feed": 1,
+        "celeb": 5
+      },
+      "muted": [
+        4
+      ],
+      "done": [
+        0
+      ],
+      "caption": "p98 is the newest ID, so it is taken first."
+    },
+    {
+      "values": [
+        "p98",
+        "p95",
+        "p91",
+        "p88",
+        "|",
+        "c97",
+        "c90"
+      ],
+      "pointers": {
+        "feed": 1,
+        "celeb": 6
+      },
+      "muted": [
+        4
+      ],
+      "done": [
+        0,
+        5
+      ],
+      "caption": "c97 is newer than p95, so the celebrity post comes next."
+    },
+    {
+      "values": [
+        "p98",
+        "p95",
+        "p91",
+        "p88",
+        "|",
+        "c97",
+        "c90"
+      ],
+      "pointers": {
+        "feed": 2,
+        "celeb": 6
+      },
+      "muted": [
+        4
+      ],
+      "done": [
+        0,
+        5,
+        1
+      ],
+      "caption": "p95 is newer than c90 and is taken."
+    },
+    {
+      "values": [
+        "p98",
+        "p95",
+        "p91",
+        "p88",
+        "|",
+        "c97",
+        "c90"
+      ],
+      "pointers": {
+        "feed": 3,
+        "celeb": 6
+      },
+      "muted": [
+        4,
+        3,
+        6
+      ],
+      "done": [
+        0,
+        5,
+        1,
+        2
+      ],
+      "caption": "With a page size of 4, the page is p98, c97, p95, p91."
+    }
+  ]
+}
+```
+
+Notice that the merge only compares the heads of short sorted lists, which is why pulling a handful of celebrity timelines per read stays cheap.
 
 Two refinements matter in practice. First, skip **inactive followers** during push: if a follower has not opened the app in 30 days, do not write to their feed at all and let the rebuild path handle them when they return. With a 30-day-inactive share of, say, 40%, this alone removes 40% of fan-out writes. Second, the threshold is not only about follower count. A mid-size account that posts 200 times a day costs more to push than a large account that posts weekly, so the real rule is "push when expected reads of this author's posts exceed writes", which is the Feeding Frenzy rule again.
 

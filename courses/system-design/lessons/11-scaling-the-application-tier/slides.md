@@ -184,6 +184,29 @@ Thread per request is simple but each thread costs memory. Event loops and light
 ???
 Each instance has its own pool, and the database sees the total. Twenty times twenty is four hundred connections, four times the PostgreSQL default. Yet Little's law says one instance needs less than one connection on average. Size pools from measurement, and put a pooler in front.
 
+
+---
+
+<!-- layout: anim -->
+# Latency alone exhausts the pool
+```anim
+{
+  "type": "bars",
+  "title": "In flight vs 50 threads at 80 req/s",
+  "unit": "requests",
+  "max": 240,
+  "frames": [
+    { "bars": [{ "label": "Threads", "value": 50 }, { "label": "In flight", "value": 8 }], "caption": "Payments at 100 ms: 8 in flight." },
+    { "bars": [{ "label": "Threads", "value": 50 }, { "label": "In flight", "value": 80 }], "highlight": ["In flight"], "caption": "At 1 s: 80 in flight, more than 50 threads." },
+    { "bars": [{ "label": "Threads", "value": 50 }, { "label": "In flight", "value": 240 }], "highlight": ["In flight"], "caption": "At 3 s: 240 in flight, every thread is stuck." }
+  ]
+}
+```
+Traffic never changes; only latency does.
+
+???
+The instance gets eighty requests per second the whole time. At one hundred milliseconds per payment call, only eight requests are in flight. When payments slow to one second, eighty are in flight, more than the fifty threads. At three seconds it is two hundred and forty, and every thread is stuck waiting.
+
 ---
 
 <!-- layout: diagram -->
@@ -212,6 +235,28 @@ Payments slow to three seconds. In-flight requests jump past the thread pool, so
 
 ???
 Fifty instances carry the peak. To survive losing a zone, run twenty-five per zone, seventy-five in total. With pools of four per instance and a transaction-mode pooler, three hundred client connections share about sixty-four database connections. Schedule the scale-up before the sale opens.
+
+---
+
+<!-- layout: anim -->
+# Sizing the ticket sale fleet
+```anim
+{
+  "type": "table",
+  "title": "From peak traffic to connections",
+  "columns": ["quantity", "result"],
+  "frames": [
+    { "rows": [["per instance", "120 req/s"]], "highlightRows": [0], "caption": "60% of a 200 req/s ceiling." },
+    { "rows": [["per instance", "120 req/s"], ["peak need", "50"]], "highlightRows": [1], "caption": "6,000 / 120 = 50 instances." },
+    { "rows": [["per instance", "120 req/s"], ["peak need", "50"], ["zone-safe fleet", "75"]], "highlightRows": [2], "caption": "25 per zone in three zones survives losing one." },
+    { "rows": [["per instance", "120 req/s"], ["peak need", "50"], ["zone-safe fleet", "75"], ["client connections", "300"]], "highlightRows": [3], "caption": "75 instances × pool of 4." },
+    { "rows": [["per instance", "120 req/s"], ["peak need", "50"], ["zone-safe fleet", "75"], ["client connections", "300"], ["server connections", "64"]], "highlightRows": [4], "caption": "A pooler funnels 300 into 64 database connections." }
+  ]
+}
+```
+
+???
+Start with one instance: sixty percent of a two hundred request ceiling is one hundred and twenty. The peak of six thousand needs fifty instances. Surviving a zone loss raises that to seventy-five. Pools of four give three hundred client connections, and a transaction-mode pooler funnels them into about sixty-four on the database.
 
 ---
 

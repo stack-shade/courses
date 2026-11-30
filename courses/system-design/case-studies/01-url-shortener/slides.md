@@ -165,6 +165,70 @@ RFC 9110 lets clients cache a 301 indefinitely. That is fast, but we lose repeat
 
 ---
 
+<!-- layout: anim -->
+# Hit ratio sets database load
+```anim
+{
+  "type": "bars",
+  "title": "Database reads at 20,000 redirects per second",
+  "unit": "reads/s",
+  "max": 20000,
+  "frames": [
+    {
+      "bars": [
+        {
+          "label": "0% hits",
+          "value": 20000
+        }
+      ],
+      "caption": "With no cache, all 20,000 redirects/s read the database."
+    },
+    {
+      "bars": [
+        {
+          "label": "0% hits",
+          "value": 20000
+        },
+        {
+          "label": "90% hits",
+          "value": 2000
+        }
+      ],
+      "highlight": [
+        "90% hits"
+      ],
+      "caption": "A 90% hit ratio leaves 2,000 reads/s: one primary plus a replica."
+    },
+    {
+      "bars": [
+        {
+          "label": "0% hits",
+          "value": 20000
+        },
+        {
+          "label": "90% hits",
+          "value": 2000
+        },
+        {
+          "label": "99% hits",
+          "value": 200
+        }
+      ],
+      "highlight": [
+        "99% hits"
+      ],
+      "caption": "At 99% only 200 reads/s reach the database, which is nearly idle."
+    }
+  ]
+}
+```
+Each extra nine of hit ratio removes a factor of ten.
+
+???
+Start with no cache: every one of twenty thousand redirects per second becomes a database read. At ninety percent hits, the load drops to two thousand reads per second, which one primary and a replica handle. At ninety-nine percent, only two hundred reads per second reach the database. Links never change after creation, so a high hit ratio is cheap to keep.
+
+---
+
 <!-- layout: numbers -->
 # Why the cache decides everything
 - **20,000 DB reads/s** at a 0% hit ratio
@@ -198,18 +262,6 @@ Writing a counter per click would put a database write on the hot path and creat
 
 ???
 These are the failures an interviewer will poke at. The cold cache is the most dangerous. Replica lag gives a confusing 404 right after creation, so confirm on the primary before caching a negative result. And because shorteners hide destinations, abuse controls are a core requirement.
-
----
-
-<!-- layout: bullets -->
-# At 10× and 100×
-- **10×**: shard `links` by hash of `code`, CDN for hot links
-- **10×**: grow the cache with consistent hashing
-- **100×**: full read copy of links in every region
-- **100×**: disjoint ID ranges per region, no cross-region writes
-
-???
-At ten times the scale, the data outgrows one primary, so we shard by code, which keeps every redirect on a single shard. At a hundred times, redirects must be served locally in each region, and each region allocates codes from its own range so creates never need global coordination.
 
 ---
 

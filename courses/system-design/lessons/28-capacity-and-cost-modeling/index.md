@@ -99,6 +99,23 @@ flowchart TD
 
 Read it top to bottom: measured limit, then target utilisation, then failure headroom, then round up to a multiple of the zone count. Autoscaling can lower the average below this, but the peak plan sets the quotas and limits you must have available.
 
+```anim
+{
+  "type": "table",
+  "title": "Sizing the API fleet",
+  "columns": ["Step", "Value"],
+  "frames": [
+    { "rows": [["Measured limit", "1,000 req/s"]], "highlight": [[0, 1]], "caption": "A load test shows one server holds 1,000 req/s at the latency target." },
+    { "rows": [["Measured limit", "1,000 req/s"], ["At 60% target", "600 req/s"]], "highlight": [[1, 1]], "caption": "Planning at 60% utilisation leaves 600 req/s per server." },
+    { "rows": [["Measured limit", "1,000 req/s"], ["At 60% target", "600 req/s"], ["Peak load", "17,400 req/s"], ["Servers needed", "29"]], "highlight": [[3, 1]], "caption": "Peak load divided by 600 req/s needs 29 servers." },
+    { "rows": [["Measured limit", "1,000 req/s"], ["At 60% target", "600 req/s"], ["Peak load", "17,400 req/s"], ["Servers needed", "29"], ["Zone-loss factor", "x1.5"]], "highlight": [[4, 1]], "caption": "Surviving one of three zones multiplies the need by 1.5." },
+    { "rows": [["Measured limit", "1,000 req/s"], ["At 60% target", "600 req/s"], ["Peak load", "17,400 req/s"], ["Servers needed", "29"], ["Zone-loss factor", "x1.5"], ["Fleet", "45, 15 per zone"]], "highlightRows": [5], "caption": "Round up to a multiple of three zones: 45 servers, 15 per zone." }
+  ]
+}
+```
+
+Notice that each row applies one named assumption, so a reviewer can challenge any single line.
+
 ### Storage plans
 
 Storage needs a different calculation because it accumulates:
@@ -193,6 +210,21 @@ print(f"{'total':<24}{total:>10,.0f}")
 
 Running it with Python 3.10 prints 17,361 req/s peak, 45 API servers, 18 workers, and the table in the worked example below. Sizes use decimal units (1 GB = 10^6 KB), which is how cloud providers bill transfer and storage.
 
+```anim
+{
+  "type": "terminal",
+  "title": "Running the cost model",
+  "frames": [
+    { "lines": ["$ python3 cost_model.py"], "caption": "Run the script with Python 3.10." },
+    { "lines": ["$ python3 cost_model.py", "peak 17,361 req/s, 45 API VMs, 18 worker VMs"], "caption": "First the fleet: 17,361 req/s peak, 45 API servers, 18 workers." },
+    { "lines": ["$ python3 cost_model.py", "peak 17,361 req/s, 45 API VMs, 18 worker VMs", "CDN egress                  60,000  61.7%", "log ingestion                7,500   7.7%", "object storage               7,200   7.4%", "api compute                  6,570   6.8%"], "caption": "Then line items, largest first; CDN egress leads (output trimmed)." },
+    { "lines": ["$ python3 cost_model.py", "peak 17,361 req/s, 45 API VMs, 18 worker VMs", "CDN egress                  60,000  61.7%", "log ingestion                7,500   7.7%", "object storage               7,200   7.4%", "api compute                  6,570   6.8%", "...", "total                       97,200"], "caption": "The month-12 total is $97,200 (middle lines trimmed)." }
+  ]
+}
+```
+
+Notice that API compute, the line the team guessed would dominate, is only fourth.
+
 ## Replacing the illustrative prices
 
 The model's structure is durable; its prices are not. To make it real:
@@ -242,6 +274,23 @@ Running the model gives this monthly bill for month 12 (illustrative prices):
 - **Commit to the baseline compute.** If a one-year commitment gives an illustrative 35% discount on the 45 API servers, saving is about $2,300. Commit only to the floor you are sure to use.
 
 Total after these four: about $97,200 − 24,600 − 6,700 − 2,700 − 2,300 ≈ $60,900 per month, a 37% reduction, mostly without touching servers.
+
+```anim
+{
+  "type": "bars",
+  "title": "Monthly savings per lever",
+  "unit": "USD per month",
+  "max": 25000,
+  "frames": [
+    { "bars": [{ "label": "Smaller images", "value": 24600 }], "highlight": ["Smaller images"], "caption": "Smaller images save about $24,600 on CDN egress and origin fill." },
+    { "bars": [{ "label": "Smaller images", "value": 24600 }, { "label": "Log sampling", "value": 6700 }], "highlight": ["Log sampling"], "caption": "Sampling success logs saves about $6,700." },
+    { "bars": [{ "label": "Smaller images", "value": 24600 }, { "label": "Log sampling", "value": 6700 }, { "label": "Storage tiering", "value": 2700 }], "highlight": ["Storage tiering"], "caption": "Tiering photos older than 90 days saves $2,700." },
+    { "bars": [{ "label": "Smaller images", "value": 24600 }, { "label": "Log sampling", "value": 6700 }, { "label": "Storage tiering", "value": 2700 }, { "label": "Commit compute", "value": 2300 }], "highlight": ["Commit compute"], "caption": "Committing baseline compute saves about $2,300; the bill falls to about $60,900." }
+  ]
+}
+```
+
+Notice that the one lever on bytes saves more than the other three combined.
 
 **Step 4: model the trend.** Storage grows by about $600 per month at the hot price, every month, forever, unless a retention or tiering policy exists. Put the 12- and 24-month numbers in the design doc, not just month one.
 

@@ -95,6 +95,27 @@ Offset at one hundred thousand makes the database walk past one hundred thousand
 
 ---
 
+<!-- layout: anim -->
+# Why offset pages repeat items
+```anim
+{
+  "type": "array",
+  "title": "Order IDs, newest first, page size 2",
+  "frames": [
+    { "values": [6, 5, 4, 3, 2, 1], "pointers": { "offset": 0 }, "highlight": [0, 1], "caption": "Page 1 returns orders 6 and 5." },
+    { "values": [8, 7, 6, 5, 4, 3, 2, 1], "highlight": [0, 1], "caption": "Orders 8 and 7 arrive at the top." },
+    { "values": [8, 7, 6, 5, 4, 3, 2, 1], "pointers": { "offset": 2 }, "highlight": [2, 3], "caption": "Offset 2 returns 6 and 5 again." },
+    { "values": [8, 7, 6, 5, 4, 3, 2, 1], "pointers": { "after": 3 }, "done": [4, 5], "muted": [0, 1, 2, 3], "caption": "A cursor after order 5 returns 4 and 3." }
+  ]
+}
+```
+A cursor points at data, not at a row count.
+
+???
+The user reads page one and sees orders six and five. While they read, two new orders arrive at the top of the list. Page two at offset two now starts at order six again, so the user sees two duplicates. A cursor that says "older than order five" returns four and three, whatever was inserted above it.
+
+---
+
 <!-- layout: code -->
 # A cursor is a range seek
 ```sql
@@ -154,6 +175,27 @@ The client generates a unique key and sends it with the create. The server remem
 
 ???
 Two retries can land on two servers at the same moment, so check-then-insert lets both through. The atomic insert decides a single winner. A request hash catches client bugs that reuse a key for a different request.
+
+---
+
+<!-- layout: anim -->
+# Inside the key store
+```anim
+{
+  "type": "table",
+  "title": "One key, one result",
+  "columns": ["key", "hash", "state", "response"],
+  "frames": [
+    { "rows": [["k1", "a91f", "in progress", "-"]], "highlight": [[0, 2]], "caption": "The first POST claims k1 atomically." },
+    { "rows": [["k1", "a91f", "completed", "201, ord_9001"]], "highlight": [[0, 3]], "caption": "The order is created and the response stored." },
+    { "rows": [["k1", "a91f", "completed", "201, ord_9001"]], "highlightRows": [0], "caption": "A retry with k1 replays the stored 201." }
+  ]
+}
+```
+Claim first, then work, then store the result.
+
+???
+The first request inserts key k1 in the in-progress state before it does any work, so a concurrent retry cannot also start. When the order is created, the row moves to completed and stores the two hundred one response. A retry with the same key and the same request hash gets that stored response back, and no second order is created.
 
 ---
 
