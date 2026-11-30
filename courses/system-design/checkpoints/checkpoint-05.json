@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 5: Running systems in production",
+  "module": "production",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A checkout service has an SLO of 99.95% over 30 days. Its single hard dependency, a payment provider, offers 99.9%. What is the most accurate statement?",
+      "options": [
+        "The SLO is achievable as long as the checkout service itself is 99.99%",
+        "The SLO cannot be met unless the payment dependency is made redundant or soft",
+        "Serial dependencies do not affect the SLO",
+        "The SLO is met because 99.9% rounds to 99.95%"
+      ],
+      "answer": 1,
+      "explanation": "Serial availabilities multiply, so the chain can never exceed the 99.9% dependency. A second independent provider with failover, or a fallback that keeps checkout working without it, is required. Making checkout itself 99.99% still leaves the product below 99.9%."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "With a 99.9% SLO over 30 days, which error budget figure is correct?",
+      "options": [
+        "4.32 minutes",
+        "21.6 minutes",
+        "43.2 minutes",
+        "432 minutes"
+      ],
+      "answer": 2,
+      "explanation": "0.1% of 43,200 minutes is 43.2 minutes. 21.6 is the budget at 99.95%, 4.32 at 99.99% and 432 at 99%."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A 99.9% SLO uses multi-window, multi-burn-rate alerting. Why does the fast-burn page require both the 1-hour and the 5-minute windows to exceed a burn rate of 14.4?",
+      "options": [
+        "The long window proves the burn is significant; the short window stops the alert firing long after the problem has stopped",
+        "The short window lowers storage cost",
+        "Two windows double the alert's sensitivity to single errors",
+        "Prometheus cannot evaluate a single window"
+      ],
+      "answer": 0,
+      "explanation": "The 1-hour window at 14.4x means about 2% of the 30-day budget is gone, which is worth a page. Requiring the 5-minute window too means the alert resets quickly once the error rate recovers. It reduces noise rather than adding sensitivity."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An engineer adds a user_id label (2 million users) to a request counter that already has 5 endpoints x 4 status classes x 3 regions. What happens?",
+      "options": [
+        "Nothing; labels are free",
+        "Series count grows from 60 to about 120 million, overwhelming a typical metrics backend",
+        "Series count grows from 60 to about 2,000,060",
+        "Only log volume increases"
+      ],
+      "answer": 1,
+      "explanation": "Time series count is the product of label value counts: 5 x 4 x 3 = 60, times 2,000,000 users = 120 million series. High-cardinality identifiers belong in traces and logs, not metric labels."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A trace shows a 1,200 ms request where the API span takes 1,180 ms but its only child database span takes 40 ms. What does this most likely indicate?",
+      "options": [
+        "The database is the bottleneck",
+        "The trace is corrupt and should be ignored",
+        "Time is spent in the API itself or in an uninstrumented call, so add spans there",
+        "The network between client and API is slow"
+      ],
+      "answer": 2,
+      "explanation": "The gap between a parent span and its children is time the parent spent doing something not covered by child spans: its own work, lock waits, or calls without instrumentation. The database accounts for only 40 ms."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A server is at capacity. Which response best describes load shedding as opposed to rate limiting?",
+      "options": [
+        "Rejecting a client because it exceeded its 100 requests per minute quota",
+        "Blocking an IP address after failed logins",
+        "Queuing all requests until capacity returns",
+        "Rejecting low-priority requests early and cheaply because the server's own capacity is exhausted, regardless of who sent them"
+      ],
+      "answer": 3,
+      "explanation": "Rate limiting enforces a per-client quota and can trigger even when the server is idle. Load shedding protects the server based on its own capacity, preferring to drop the least important work. Unbounded queuing makes overload worse by adding latency to every request."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A database is backed up by nightly snapshots only. Which pair best describes its worst-case RPO and a key risk?",
+      "options": [
+        "RPO up to about 24 hours; restores are unproven unless they are tested regularly",
+        "RPO of zero; no risk",
+        "RPO of seconds; snapshots replicate synchronously",
+        "RPO is irrelevant because snapshots are immutable"
+      ],
+      "answer": 0,
+      "explanation": "A failure just before the next snapshot loses up to a day of writes. Adding continuous log archiving (point-in-time recovery) shrinks RPO to minutes. Any backup that has never been restored is unverified, both in correctness and in how long the restore takes."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A single-page web app needs users to sign in through an identity provider. Which approach matches current OAuth 2.0 security best practice?",
+      "options": [
+        "Implicit grant, returning the access token in the URL fragment",
+        "Resource owner password credentials grant",
+        "Authorization code grant with PKCE",
+        "Sending the ID token to every backend API as the access credential"
+      ],
+      "answer": 2,
+      "explanation": "The OAuth 2.0 Security Best Current Practice (RFC 9700) recommends authorization code with PKCE for all clients and advises against the implicit and password grants. ID tokens are meant for the client, not as API access tokens."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "In a pooled multi-tenant SaaS database, what most directly prevents one tenant from reading another tenant's rows when a developer forgets a WHERE clause?",
+      "options": [
+        "TLS between the app and the database",
+        "Database row-level security policies keyed on the tenant ID of the session",
+        "Encrypting the disk at rest",
+        "Rate limiting per tenant"
+      ],
+      "answer": 1,
+      "explanation": "Row-level security enforces the tenant filter inside the database, so a missing application filter does not leak data. TLS and disk encryption protect data in transit and at rest but not against the application asking for the wrong rows."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "You must rename users.fullname to users.display_name with zero downtime. Which step order is safe?",
+      "options": [
+        "Rename the column, then deploy code that reads display_name",
+        "Deploy code reading display_name, then rename the column",
+        "Drop fullname, add display_name, backfill",
+        "Add display_name, dual-write, backfill, switch reads, stop writing fullname, drop fullname"
+      ],
+      "answer": 3,
+      "explanation": "Expand and contract keeps old and new code working at every step, so each deploy can be rolled back. A direct rename breaks whichever code version is still running during the rollout."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A canary at 5% of traffic is being evaluated. Which comparison gives the most trustworthy signal?",
+      "options": [
+        "Canary metrics versus a same-size baseline running the old version, started at the same time",
+        "Canary metrics versus yesterday's whole-fleet metrics",
+        "Canary metrics versus the old fleet's metrics this hour",
+        "Canary error count versus zero"
+      ],
+      "answer": 0,
+      "explanation": "A fresh baseline of the same size and age removes differences caused by warm caches, uptime and traffic mix, so differences come from the code. Comparing to the long-running fleet or to yesterday mixes in those confounders."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A team has spent its entire error budget with 10 days left in the window. A feature release and a security patch are both ready. Under a typical error budget policy, what ships?",
+      "options": [
+        "Both, because the SLO is only a guideline",
+        "The security patch; the feature waits until the budget recovers",
+        "Neither, until the next calendar month",
+        "The feature, because it was planned first"
+      ],
+      "answer": 1,
+      "explanation": "Policies usually freeze non-urgent releases when the budget is exhausted but exempt security fixes and reliability improvements. Waiting for a calendar reset is wrong for rolling windows, and ignoring the policy makes the SLO meaningless."
+    }
+  ],
+  "designPrompt": {
+    "title": "Production readiness for a ticket checkout service",
+    "prompt": "A ticketing company is launching a checkout service that reserves seats and charges cards through an external payment provider (contractual SLA 99.9%). Traffic is about 3,000,000 checkouts per 30 days, with on-sale spikes of 20x normal for 10 minutes. The service stores orders in a relational database and serves several business customers (tenants) from shared infrastructure. Write a one-to-two page production plan covering: SLIs and SLOs with the error budget in minutes and requests; an availability estimate of your architecture, showing the math; the alerts you would page on; how you protect the service during on-sale spikes; backup, RPO and RTO targets and how you prove restores work; authentication for end users and for service-to-service calls, tenant isolation and a short STRIDE pass; and how you ship a schema change that renames a column without downtime.",
+    "rubric": [
+      "SLIs are good-over-valid ratios measured near the user, and SLOs state threshold, target and window; the error budget is converted correctly (for example, 99.9% is 43.2 minutes and 3,000 failed checkouts per 30 days)",
+      "Availability math multiplies serial components, identifies the payment provider as limiting, and proposes redundancy or a soft dependency while stating the independence and failover-time assumptions",
+      "Alerting pages on SLO burn rate with a long and a short window (for example 14.4x over 1 hour and 5 minutes) and routes slow burns to tickets; metrics avoid high-cardinality labels and traces cover the checkout path",
+      "Spike protection distinguishes per-tenant rate limiting from capacity-based load shedding, prioritises paying checkouts over browsing, and degrades non-essential features",
+      "Backups include point-in-time recovery with stated RPO and RTO, isolated copies, and scheduled restore tests that measure actual restore time",
+      "Security uses authorization code with PKCE for users, short-lived audience-checked access tokens, mTLS or workload identity between services, secrets in a manager, and an explicit tenant isolation model with database-level enforcement",
+      "The STRIDE pass names at least one concrete threat and mitigation for spoofing, tampering, information disclosure and denial of service",
+      "The column rename follows expand and contract with independently reversible steps, and rollouts use canaries compared against a fresh baseline with automatic rollback"
+    ]
+  }
+}

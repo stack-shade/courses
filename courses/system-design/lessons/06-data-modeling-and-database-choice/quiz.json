@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A product catalogue has 40 categories, and each category has different attributes (screen size for TVs, fabric for shirts). Filters run on a handful of common attributes. Which design fits best?",
+      "options": [
+        "One relational table per category with typed columns",
+        "A key-value store keyed by product ID only",
+        "A relational table with typed core columns plus a JSON column for category attributes, indexing the few filtered ones",
+        "A graph database with one node per attribute"
+      ],
+      "answer": 2,
+      "explanation": "Core fields stay typed and constrained, and the variable part lives in a JSON column with indexes on the attributes that are actually filtered. One table per category multiplies migrations, and a pure key-value store cannot serve filters at all."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A document store embeds each user's name inside every task they are assigned. What becomes expensive?",
+      "options": [
+        "Loading a project board",
+        "Renaming a user",
+        "Creating a new task",
+        "Deleting an empty project"
+      ],
+      "answer": 1,
+      "explanation": "The name is copied into every task the user owns, so a rename must find and rewrite all of them, and a partial failure leaves copies that disagree. Loading the board is the operation that embedding makes cheaper, not more expensive."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "The hottest query is 'latest 20 events for device D, newest first' at 50,000 writes per second of new events. Which model and key design fits?",
+      "options": [
+        "Wide-column: partition by device ID, cluster by event time descending",
+        "Document: one document per device holding all its events",
+        "Graph: an edge from each event to its device",
+        "Key-value: key by event ID"
+      ],
+      "answer": 0,
+      "explanation": "The query is a range read inside one partition, which is exactly what partition key plus clustering order serves in one sequential read, and wide-column stores handle high append rates. One document per device grows without bound, and keying by event ID cannot find a device's latest events."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which denormalisation is safest to add for a reporting query?",
+      "options": [
+        "Copying the assignee's display name onto every task",
+        "Copying a project's current status onto every task",
+        "Copying the label colour onto every comment",
+        "Copying the workspace ID onto every task, where tasks never move between workspaces"
+      ],
+      "answer": 3,
+      "explanation": "A copied value that never changes after creation cannot go stale, so it adds read speed with no sync cost. The other copies track values that change, so each change must fan out to many rows."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A team proposes a key-value store with single-table design for a new internal tool. Product managers expect to keep adding new filters and reports every month. What is the main risk?",
+      "options": [
+        "Key-value stores cannot store JSON values",
+        "Each new query pattern may need a new index or a data backfill because queries are baked into the keys",
+        "Key-value stores cannot scale past one node",
+        "Single-table design forbids more than one entity type"
+      ],
+      "answer": 1,
+      "explanation": "Single-table design is fast because each known access pattern maps onto a key design. When patterns keep changing, that strength becomes a cost: every new question needs new keys or indexes. A relational store suits shifting ad hoc queries better."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement best describes schema-on-read?",
+      "options": [
+        "The data has no schema at all",
+        "The database rejects writes that do not match the schema",
+        "The schema is interpreted by readers, so application code must handle every historical shape",
+        "Schemas are only checked during backups"
+      ],
+      "answer": 2,
+      "explanation": "Schema-on-read moves the schema from the database into the code that reads the data. The data still has a shape; every reader must now cope with all versions of it. Rejecting non-matching writes is schema-on-write."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "An estimate shows 1.5 TB of data and 3,000 writes per second at peak in three years, with many joins and money-related invariants. What is the strongest justification for the choice?",
+      "options": [
+        "Pick a distributed NoSQL store because it might be needed later",
+        "Pick whatever the most popular database is this year",
+        "Pick a relational database because the workload needs transactions and joins, and the estimated size and write rate fit a primary with replicas",
+        "Pick a graph database because data has relationships"
+      ],
+      "answer": 2,
+      "explanation": "The justification ties the choice to written requirements: invariants and joins favour relational, and the estimates fit a single primary with replicas. Choosing for hypothetical scale or popularity gives up useful guarantees without a requirement that forces it."
+    }
+  ]
+}

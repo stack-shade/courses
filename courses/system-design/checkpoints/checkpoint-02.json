@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 2: Data: storing and serving state",
+  "module": "data",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A project-management app's hottest read loads a project with its 200 open tasks and each assignee's name. Users are renamed occasionally. Which model avoids both a 200-lookup read and a rename that rewrites thousands of records?",
+      "options": [
+        "Key-value store keyed by task ID",
+        "One document per workspace embedding all projects, tasks and user names",
+        "Relational tables with an index on tasks(project_id, status) and a join to users",
+        "A graph database with an edge per task"
+      ],
+      "answer": 2,
+      "explanation": "The index turns the board into one range scan plus a join to a small, cached users table, and a rename is one row update. Embedding user names in documents makes renames fan out; a key-value store keyed by task ID needs one lookup per task."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which statement about denormalisation is correct?",
+      "options": [
+        "Copying a value that never changes after creation adds read speed with no staleness risk",
+        "Denormalisation always improves both read and write performance",
+        "Denormalised data is automatically kept consistent by the database",
+        "Normalised schemas cannot be indexed"
+      ],
+      "answer": 0,
+      "explanation": "The cost of denormalisation is keeping copies fresh when the source changes. An immutable value, such as a task's workspace ID, can never go stale. Every other copy adds write work and a risk of drift."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "At PostgreSQL read committed, two transactions each run SELECT stock, check stock > 0 in application code, then UPDATE stock with the computed value. One unit was left. What happens, and what is the cheapest correct fix?",
+      "options": [
+        "One transaction fails with a serialization error; add a retry loop",
+        "The database blocks the second SELECT; no fix needed",
+        "A dirty read occurs; raise the level to read committed",
+        "Both succeed and a unit is oversold (lost update); use UPDATE ... SET stock = stock - 1 WHERE stock > 0"
+      ],
+      "answer": 3,
+      "explanation": "Read committed allows read-then-write lost updates. A single conditional UPDATE re-checks the condition on the newest row version after waiting for the row lock, so it cannot oversell, with no retries required."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Under PostgreSQL repeatable read, two transactions each read that two rooms are free and each book a different room, breaking a rule that at most one room may be booked per team per day. Which is true?",
+      "options": [
+        "Repeatable read in PostgreSQL prevents this because it prevents phantoms",
+        "This is write skew; it needs serializable isolation, a lock on the rows read, or a constraint that encodes the rule",
+        "This is a dirty read; read committed would prevent it",
+        "This is impossible because both transactions see the same snapshot"
+      ],
+      "answer": 1,
+      "explanation": "Each transaction writes a different row after reading the same data, so there is no write-write conflict for snapshot isolation to detect. Serializable snapshot isolation tracks the read-write dependency and aborts one."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why can a database acknowledge a commit before writing the modified data pages to disk?",
+      "options": [
+        "Because the commit's write-ahead log records were fsynced first, and crash recovery replays them",
+        "Because data pages are only needed for reads",
+        "Because replicas always hold a copy",
+        "Because the operating system never loses buffered writes"
+      ],
+      "answer": 0,
+      "explanation": "The write-ahead rule puts a durable description of every committed change in the log before acknowledgement. After a crash the log is replayed into the data pages, so deferring page writes is safe."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An ingest service writes 30 MB/s of small records with random keys into a dataset much larger than memory, on SSDs with limited write endurance. Reads are mostly point lookups. Which engine and reason fit best?",
+      "options": [
+        "B-tree, because random small updates rewrite whole pages cheaply",
+        "B-tree, because it has no write-ahead log",
+        "LSM-tree with leveled compaction, because it turns random writes into sequential ones with lower write amplification, and Bloom filters keep point reads near one disk read",
+        "LSM-tree, because range scans are faster than on a B-tree"
+      ],
+      "answer": 2,
+      "explanation": "Random small writes on a large B-tree can rewrite an 8 KB page per change. An LSM batches and writes sequentially, with lower write amplification; with Bloom filters cached, point lookups cost about one disk read. Range scans are the LSM's weak spot, not its strength."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "The query is WHERE account_id = ? AND type = ? ORDER BY created_at DESC LIMIT 25. Which index lets the engine read 25 entries and stop?",
+      "options": [
+        "(created_at, account_id, type)",
+        "(account_id, type, created_at)",
+        "(type) alone",
+        "(account_id) and (created_at) as separate indexes"
+      ],
+      "answer": 1,
+      "explanation": "Equality columns first place the matching entries in one contiguous range, already ordered by created_at, so the engine reads the newest 25 and stops. With created_at first, the engine must walk all accounts' entries."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A primary with async followers handles 5,000 writes/s. At failover, the promoted follower was 400 ms behind. How many acknowledged writes are lost, roughly, and what prevents this in-region?",
+      "options": [
+        "About 12,500; add more async followers",
+        "None; followers catch up after promotion",
+        "About 200; lower the heartbeat timeout",
+        "About 2,000; quorum-synchronous replication to in-region followers"
+      ],
+      "answer": 3,
+      "explanation": "Loss is about write rate times lag: 5,000 times 0.4 s is 2,000. Requiring one in-region follower to flush before acknowledging means every acknowledged commit exists on a promotable follower."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "After creating a post, a user's reload sometimes shows no post. Reads go to followers. Which fix guarantees they see their own post while still reading from followers?",
+      "options": [
+        "Return the commit position with the write and serve the next read from a follower that has replayed at least that position",
+        "Use last-write-wins conflict resolution",
+        "Add more followers",
+        "Switch to a leaderless store with W = 1 and R = 1"
+      ],
+      "answer": 0,
+      "explanation": "A position token makes the read wait for, or route to, a follower that has applied the user's write. More followers do not reduce lag, and W = 1, R = 1 makes stale reads more likely."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A key-value cluster of 10 nodes uses consistent hashing with 256 virtual nodes each and holds 500 GB. One node is added. Roughly how much data moves, and from where?",
+      "options": [
+        "About 455 GB, reshuffled among all nodes",
+        "About 45 GB, taken in small slices from all 10 existing nodes",
+        "About 250 GB, taken from one neighbour",
+        "Nothing until the next restart"
+      ],
+      "answer": 1,
+      "explanation": "With N + 1 = 11 nodes, the new node should own about 1/11 of the data, about 45 GB. Virtual nodes spread that intake across all existing nodes, about 4.5 GB each. The 455 GB figure is what hash % N would move."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A ticket-sale counter row receives 3,000 decrements per second, each holding the row lock for 1 ms. One shard can store and serve the data easily. What is the binding limit and a fix?",
+      "options": [
+        "Disk space; add a shard",
+        "Replication lag; add followers",
+        "The single row's lock: at most about 1,000 updates/s; split the inventory into buckets updated independently",
+        "Index size; drop the primary key"
+      ],
+      "answer": 2,
+      "explanation": "Writers to one row serialise on its lock, so throughput is at most 1 / 0.001 s = 1,000 per second regardless of hardware. Splitting the count into several rows (or sub-keys) raises the ceiling roughly by the number of buckets."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "A dashboard query scatters to 200 shards. Each shard is slower than its p99 1% of the time. What is the best first improvement?",
+      "options": [
+        "Add more shards to spread the data thinner",
+        "Re-partition or add a global index so the common query touches few shards, and hedge or set deadlines for the rest",
+        "Raise every shard's isolation level to serializable",
+        "Switch from hash to modulo placement"
+      ],
+      "answer": 1,
+      "explanation": "With 200 shards, 1 - 0.99^200, about 87% of queries wait on at least one slow shard. Reducing fan-out attacks the cause; hedged requests and deadlines limit the damage from the remaining tail. More shards make fan-out worse."
+    }
+  ],
+  "designPrompt": {
+    "title": "Storage design for a food-delivery order service",
+    "prompt": "Design the data layer for a food-delivery platform's order service. Assumptions: 20 million orders per day with a peak of 1,500 order writes per second and 6 status updates per order over its life; 40,000 reads per second at peak, mostly 'track my current order' and 'my last 20 orders'; restaurants list their open orders in real time; each order is about 2 KB; orders are kept online for 2 years; payment confirmation must never be lost once acknowledged; a restaurant must never accept more orders than its configured kitchen capacity for a 15-minute slot. Describe your data model and database choice, the transaction or locking strategy for the kitchen-capacity rule, the storage engine and the indexes for the main queries, your replication and failover plan, and how you would partition the data as it grows. Show your estimates.",
+    "rubric": [
+      "Estimates storage (about 20 M x 2 KB x 730 days, roughly 29 TB before indexes and replicas) and peak write rate including status updates, and uses them to justify when sharding is needed",
+      "Lists the access patterns with rates before choosing a model, and justifies the database choice from transactions, query shapes and size rather than popularity",
+      "Identifies the kitchen-capacity rule as a lost-update or write-skew risk and enforces it with a concrete mechanism (conditional atomic update on a per-slot counter row, row lock, serializable with retries, or a constraint), naming the isolation level and the retry behaviour",
+      "Designs composite indexes in the correct column order for 'my last 20 orders' and 'restaurant open orders', and states their write cost",
+      "Uses quorum-synchronous replication in-region for payment-critical writes, states the data-loss window for any asynchronous cross-region copy, and describes failover with fencing",
+      "Handles read-after-write for 'track my current order' with a position token, leader reads, or an equivalent session guarantee",
+      "Chooses a partition key from the access patterns (for example customer ID for history and restaurant ID for kitchen views, with a secondary index or derived view for the other) and explains the cross-shard implications",
+      "Identifies at least one hot-spot risk (a very popular restaurant, a lunch-hour slot counter) and gives a specific mitigation"
+    ]
+  }
+}

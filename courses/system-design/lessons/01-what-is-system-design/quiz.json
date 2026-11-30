@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team's site fails under a traffic spike, yet code review finds no bugs. Which statement best explains this?",
+      "options": [
+        "The code must contain a bug the review missed",
+        "The system's shape (what runs where and how parts depend on each other) cannot handle the load",
+        "The programming language is too slow for web traffic",
+        "Traffic spikes cannot be planned for"
+      ],
+      "answer": 1,
+      "explanation": "Correct code can still run on a design with a single server, a saturated link or an exhausted connection pool. That is a system design problem. Assuming a hidden bug is tempting, but it ignores capacity and failure limits that no line of code can fix."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An engineer opens a design session by saying 'We will use a cache cluster and a message queue.' What is the main problem with this start?",
+      "options": [
+        "Caches and queues are outdated components",
+        "Nothing; picking components early saves time",
+        "The choices cannot be justified because requirements and load are not yet known",
+        "A design should always start with the database schema"
+      ],
+      "answer": 2,
+      "explanation": "The design loop starts with requirements and estimates, because a component is only good or bad relative to them. Starting with the schema is also premature for the same reason."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which component in a typical web architecture is usually the hardest to scale by simply adding more copies?",
+      "options": [
+        "A stateless app server",
+        "A load balancer",
+        "A CDN edge serving immutable images",
+        "The primary database holding the source of truth"
+      ],
+      "answer": 3,
+      "explanation": "The primary database holds durable state, so extra copies must agree on that state, which costs time, money and complexity. Stateless app servers can be added or removed freely, and a CDN edge holds only refetchable copies."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A service gets 8,640,000 requests per day and traffic peaks at 3 times the average. Roughly what peak load should you plan for?",
+      "options": [
+        "About 300 requests per second",
+        "About 100 requests per second",
+        "About 3,000 requests per second",
+        "About 30 requests per second"
+      ],
+      "answer": 0,
+      "explanation": "8,640,000 / 86,400 seconds = 100 requests per second on average. Times 3 gives about 300 at peak. Choosing 100 forgets the peak factor, which is exactly the load that breaks systems."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A recipe site's estimates show 350 page requests per second but about 4 Gbit/s of photo traffic at peak. Photos never change after upload. What is the best first change?",
+      "options": [
+        "Shard the recipe database",
+        "Put a CDN in front of the photo storage with long cache lifetimes",
+        "Add ten more app servers",
+        "Rewrite the app in a faster language"
+      ],
+      "answer": 1,
+      "explanation": "The numbers point to bandwidth, not request handling. Immutable photos are ideal for long CDN caching. Sharding the database is tempting because databases are a common bottleneck, but 350 simple reads per second does not need it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Two servers each have 99.9% availability and either can serve all traffic. Why is the real availability of the pair lower than the independent-failure estimate of 99.9999%?",
+      "options": [
+        "Load balancers always halve availability",
+        "Availability cannot exceed 99.9% in any system",
+        "Failures are correlated: a shared bug, power source or deploy can take both down together",
+        "Two servers double the chance that one of them fails, which lowers availability"
+      ],
+      "answer": 2,
+      "explanation": "Multiplying failure probabilities assumes independence. Real failures often share a cause, and the load balancer is a new component that can fail too. The fourth option confuses 'one fails' with 'the service fails'; with redundancy, the service fails only when both are down."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which requirement is written well enough to guide a design?",
+      "options": [
+        "The system must be scalable and fast",
+        "The system should use modern cloud technology",
+        "The system must never have any downtime",
+        "The search page returns results in under 200 ms at the 99th percentile at 5,000 requests per second"
+      ],
+      "answer": 3,
+      "explanation": "A good requirement has a measurable target and a load at which it applies, so a design can be tested against it. 'Never any downtime' sounds strict, but it is not achievable and gives no basis for trade-offs."
+    }
+  ]
+}

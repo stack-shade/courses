@@ -1,0 +1,12 @@
+{
+  "title": "Checkpoint 1: Foundations",
+  "questions": [
+    {"id": "c1", "type": "single", "prompt": "What turns a vague prompt into a design target?", "options": ["Requirements", "Caching", "Sharding"], "answer": 0, "explanation": "Requirements make the target measurable."},
+    {"id": "c2", "type": "single", "prompt": "Which is a non-functional requirement?", "options": ["Users can post", "p99 latency under 200 ms", "Users can follow"], "answer": 1, "explanation": "Latency is a quality attribute, not a feature."}
+  ],
+  "designPrompt": {
+    "title": "Design a link-in-bio page service",
+    "prompt": "Users create a public page with up to 20 links. Estimate load for 10 M users and sketch a first design.",
+    "rubric": ["States functional and non-functional requirements", "Estimates read QPS and storage with assumptions", "Names the riskiest requirement", "Explains one trade-off"]
+  }
+}

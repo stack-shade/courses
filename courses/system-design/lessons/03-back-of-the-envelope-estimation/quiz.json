@@ -1,0 +1,80 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service has 20 million DAU, and each user makes 5 writes per day. Roughly what is the average write QPS?",
+      "options": ["About 120", "About 1,200", "About 12,000", "About 120,000"],
+      "answer": 1,
+      "explanation": "20 million × 5 = 10^8 writes per day. 10^8 ÷ 86,400 ≈ 1,160 per second. Using the shortcut, 1 million per day ≈ 12 QPS, so 100 million per day ≈ 1,200 QPS. About 12,000 would be the answer for a billion writes per day."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your estimate gives 3,000 average QPS. Why should you size the application fleet for a higher number?",
+      "options": [
+        "Because 86,400 is not exactly 10^5",
+        "Because reads are always more expensive than writes",
+        "Because servers slow down as they age",
+        "Because traffic follows a daily curve and events cause spikes, so the busiest period runs well above the average"
+      ],
+      "answer": 3,
+      "explanation": "Users are active at similar local times, so the busiest hour is often 2 to 3 times the average (illustrative), and launches or viral events can go higher. A fleet sized for the average fails at peak. The 86,400 rounding error is only about 14% and is not the reason to add capacity."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A request handler makes one round trip to a data store in another continent (about 100 ms) and 1,000 main-memory lookups (about 100 ns each). What dominates its latency?",
+      "options": [
+        "The cross-continent round trip, by roughly a thousand times",
+        "The memory lookups, because there are many of them",
+        "They contribute roughly equally",
+        "Neither; CPU cache misses dominate"
+      ],
+      "answer": 0,
+      "explanation": "1,000 × 100 ns = 100 µs = 0.1 ms. The round trip is about 100 ms, roughly a thousand times larger. Counting operations without weighting them by the latency ladder leads to optimising the wrong thing."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Users upload 1 million images per day at 500 KB each. You keep 3 copies. Roughly how much storage do the images need after one year?",
+      "options": ["About 18 TB", "About 180 TB", "About 550 TB", "About 5.5 PB"],
+      "answer": 2,
+      "explanation": "10^6 × 500 KB = 500 GB per day. × 365 ≈ 182.5 TB per year. × 3 copies ≈ 550 TB. About 180 TB is the tempting answer if you forget replication."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A table will hold about 4 billion rows and is expected to grow. Which ID type should you choose?",
+      "options": [
+        "16-bit integer",
+        "64-bit integer, because a 32-bit integer tops out near 4.3 billion and leaves almost no headroom",
+        "32-bit integer, because 4 billion is well below its limit",
+        "8-bit integer with a prefix"
+      ],
+      "answer": 1,
+      "explanation": "2^32 ≈ 4.3 billion, so an unsigned 32-bit ID barely fits today and overflows with modest growth (a signed one tops out near 2.1 billion). 2^64 ≈ 1.8 × 10^19 will not run out in practice."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An endpoint serves 5,000 QPS at peak, and each response is 200 KB. What network egress does that need?",
+      "options": ["About 8 Mbit/s", "About 80 Mbit/s", "About 800 Mbit/s", "About 8 Gbit/s"],
+      "answer": 3,
+      "explanation": "5,000 × 200 KB = 10^9 bytes per second = 1 GB/s. Links are measured in bits, so multiply by 8: about 8 Gbit/s. Forgetting the factor of 8 is the most common bandwidth error, and this much egress suggests a CDN."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A service receives 2,000 QPS with an average latency of 150 ms. After a bad deploy, latency rises to 300 ms at the same QPS. What happens to concurrency?",
+      "options": [
+        "It stays at about 300, because QPS did not change",
+        "It halves to about 150",
+        "It doubles from about 300 to about 600 in-flight requests, so pools sized for 300 start queueing",
+        "It rises to about 3,000"
+      ],
+      "answer": 2,
+      "explanation": "Little's Law: in-flight = arrival rate × time in system. 2,000 × 0.15 s = 300; 2,000 × 0.3 s = 600. A latency regression at constant traffic is also a capacity problem for threads and connection pools."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A product owner says search must be \"really fast\". Which rewrite is the most useful requirement?",
+      "options": [
+        "Search should feel instant to users on all devices",
+        "Search must have an average latency under 100 ms",
+        "Search requests: p99 under 400 ms, measured at the load balancer",
+        "Search must be faster than every competitor"
+      ],
+      "answer": 2,
+      "explanation": "A useful target names the operation, a percentile, a threshold and a measurement point, so it can pass or fail a test. An average-only target is tempting but hides the slow tail that users actually notice."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Each of 100 backend servers is slow on 1% of calls. A request must wait for all 100. Roughly what fraction of requests are slow?",
+      "options": [
+        "About 63%",
+        "About 1%",
+        "About 10%",
+        "About 99%"
+      ],
+      "answer": 0,
+      "explanation": "The request is fast only if all 100 calls are fast: 0.99^100 is about 0.37, so about 63% are slow. Answering 1% assumes the slowness of one branch stays rare after fan-out, which it does not."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your booking API targets 99.95% availability over a 30-day month. How much full outage does that allow?",
+      "options": [
+        "About 4.3 minutes",
+        "About 43 minutes",
+        "About 7.2 hours",
+        "About 21.6 minutes"
+      ],
+      "answer": 3,
+      "explanation": "0.0005 × 30 × 24 × 60 minutes = 21.6 minutes. 43 minutes is the budget for 99.9%, and 4.3 minutes is the budget for 99.99%."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A storage system stayed up all month, but a bug lost 0.1% of the writes it had acknowledged. Which property failed?",
+      "options": [
+        "Availability",
+        "Durability",
+        "Latency",
+        "Freshness"
+      ],
+      "answer": 1,
+      "explanation": "Durability is about acknowledged data still being there later. The system answered requests the whole time, so availability was fine; this is why the two must be stated separately."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "In a concert ticketing system, which consistency plan fits best?",
+      "options": [
+        "Strong consistency on every read and write, including the seat map shown to browsers",
+        "Eventual consistency everywhere, fixing double sales by refunding later",
+        "Seat-map views may be a few seconds stale; the purchase step claims each seat exactly once",
+        "No consistency requirements until the first incident"
+      ],
+      "answer": 2,
+      "explanation": "Only the purchase must enforce the invariant that a seat is sold once; views can be cached and slightly stale. Strong consistency everywhere is tempting but makes the hugely read-heavy seat map slow and expensive for no user benefit."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A booking service handles 200,000 bookings per day in total. One popular restaurant gets 5,000 booking attempts in one minute for 40 tables. What is the main design risk?",
+      "options": [
+        "Total storage for bookings will run out",
+        "Contention on a hot key: many writers racing for a few rows",
+        "Average QPS is too high for one database",
+        "Search latency will exceed its p99 target"
+      ],
+      "answer": 1,
+      "explanation": "About 83 attempts per second on 40 rows is a contention problem, and the risk is double booking. Average booking QPS (about 2.3/s) and storage are tiny, so focusing on totals misses the real risk."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which of these is a constraint rather than a non-functional target?",
+      "options": [
+        "Personal data of EU users must be stored in the EU",
+        "Search p99 latency under 400 ms",
+        "99.9% of requests succeed each month",
+        "Search results reflect new restaurants within 5 minutes"
+      ],
+      "answer": 0,
+      "explanation": "Data residency is a fact the design must accept, not a quality you can trade against cost. The other options are targets for latency, availability and freshness that could be negotiated."
+    }
+  ]
+}

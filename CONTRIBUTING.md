@@ -1,13 +1,13 @@
 # Contributing to StackShade Courses
 
-Each course owns its content in `courses/<slug>/`. Shared standards and templates in `shared/` keep the courses consistent.
+Each course owns its content in `courses/<slug>/`. Shared standards in `shared/` keep the courses consistent.
 
 ## Where things go
 
 | What | Where |
 |---|---|
 | Lessons, decks, labs, case studies, projects, checkpoints, course assets | `courses/<slug>/` |
-| Reusable templates and editorial standards | `shared/` |
+| Editorial standards and the content format | `shared/` |
 | Authoring and validation scripts | `scripts/` |
 | The website (once built) | `apps/web/` |
 | CI and deployment (once built) | `.github/workflows/` |
@@ -37,8 +37,8 @@ It checks front matter, required sections, `course.json` listings and relative l
 ## Adding a course
 
 1. Run `bash scripts/new-course.sh <slug> "Course title" "One-line description"`.
-2. Fill in `course.json`, `roadmap.md` and `curriculum.md`.
-3. Add content from `shared/templates/`. List every slug in `course.json`.
+2. Fill in `course.json`.
+3. Add content in the format of `shared/standards/content-format.md`. List every slug in `course.json`.
 4. The script adds the course to `courses/catalog.json`. Add it to `courses/README.md` and the root README table yourself.
 5. Run the validator.
 

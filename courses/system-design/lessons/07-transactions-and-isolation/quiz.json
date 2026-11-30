@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A process crashes after inserting an order row but before inserting its payment row, in the same transaction. On restart, the order row is gone. Which ACID property did that?",
+      "options": [
+        "Atomicity",
+        "Consistency",
+        "Isolation",
+        "Durability"
+      ],
+      "answer": 0,
+      "explanation": "Atomicity means all of a transaction's writes happen or none do, including after a crash. Durability is about committed data surviving; this transaction never committed, so durability does not apply."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "At PostgreSQL read committed, which statement is safe against lost updates when two requests decrement stock concurrently?",
+      "options": [
+        "SELECT qty, then UPDATE stock SET qty = <value computed in the app>",
+        "UPDATE stock SET qty = qty - 1 WHERE sku = 'A' AND qty > 0",
+        "SELECT qty twice to confirm it, then UPDATE with the computed value",
+        "None: read committed cannot prevent lost updates in any form"
+      ],
+      "answer": 1,
+      "explanation": "A single UPDATE locks the row, waits for any concurrent writer to finish, and re-evaluates qty > 0 on the newest version, so no decrement is lost. Reading first and writing a computed value lets both requests base their write on the same old value."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two doctors are on call. Both transactions count on-call doctors, see 2, and each sets only their own row to off call. Which anomaly is this, and which PostgreSQL level is the lowest that prevents it without explicit locks?",
+      "options": [
+        "Lost update; repeatable read",
+        "Phantom; read committed",
+        "Dirty read; read committed",
+        "Write skew; serializable"
+      ],
+      "answer": 3,
+      "explanation": "Each transaction writes a different row after reading the same set, so there is no write-write conflict: this is write skew. Repeatable read (snapshot isolation) does not detect it; serializable snapshot isolation tracks the read-write dependencies and aborts one transaction."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Under PostgreSQL repeatable read, transaction B updates a row that transaction A updated and committed after B's snapshot was taken. What happens?",
+      "options": [
+        "B's update silently overwrites A's change",
+        "B fails with a serialization error (SQLSTATE 40001) and should be retried",
+        "B waits and then applies its change on top of A's version",
+        "A's commit is rolled back"
+      ],
+      "answer": 1,
+      "explanation": "At repeatable read, PostgreSQL refuses to let B modify a row version newer than its snapshot and raises 'could not serialize access due to concurrent update'. Waiting and re-applying on the newest version is the read committed behaviour."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A booking flow checks that no booking exists for room 7 on a date and then inserts one. Double bookings still occur. Which fix works at any isolation level?",
+      "options": [
+        "SELECT ... FOR UPDATE on the matching bookings",
+        "Reading the bookings twice before inserting",
+        "A unique constraint on (room, date)",
+        "Switching from read committed to read uncommitted"
+      ],
+      "answer": 2,
+      "explanation": "The conflicting row does not exist yet, so FOR UPDATE has nothing to lock: this is a phantom. A unique constraint makes the database reject the second insert regardless of isolation level."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Every purchase updates one inventory row and holds its lock for 4 ms until commit. Roughly what is the maximum purchase rate for that item?",
+      "options": [
+        "About 250 per second",
+        "About 4,000 per second",
+        "About 25 per second",
+        "Unlimited, because MVCC readers do not block writers"
+      ],
+      "answer": 0,
+      "explanation": "Writers to the same row serialise on its lock, so throughput is at most 1 / 0.004 s = 250 per second. MVCC lets readers avoid blocking, but two writers to one row still wait for each other."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A team switches all transactions to SERIALIZABLE in PostgreSQL to fix a race. Users start seeing occasional 500 errors. What is the most likely cause?",
+      "options": [
+        "Serializable allows dirty reads",
+        "The application treats serialization failures (40001) as fatal instead of retrying the transaction",
+        "Serializable disables indexes",
+        "Serializable transactions cannot commit concurrently"
+      ],
+      "answer": 1,
+      "explanation": "SSI aborts transactions it cannot prove serializable, including some false positives, so retries are part of using it. Without a retry loop those aborts surface as errors. Serializable transactions do run and commit concurrently."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A session runs an UPDATE, then sits idle for hours without committing. Why does this hurt a PostgreSQL database beyond the one locked row?",
+      "options": [
+        "It forces every other transaction to run at serializable",
+        "It disables the write-ahead log",
+        "It immediately deadlocks all writers",
+        "Its open transaction stops vacuum from removing dead row versions, so tables and indexes bloat"
+      ],
+      "answer": 3,
+      "explanation": "Under MVCC, old row versions are kept while any open transaction might still need them. A long-open transaction holds back that cleanup horizon, so cleanup falls behind and storage and scan costs grow. It only blocks writers on rows it actually locked."
+    }
+  ]
+}

@@ -12,7 +12,7 @@ A lesson moves from `draft` to `review` when the author has checked every item b
 ## Teaching
 
 - [ ] The lesson opens with a concrete problem, not a definition.
-- [ ] Terms are defined on first use and match the [glossary](../../courses/system-design/glossary.md) where it applies.
+- [ ] Terms are defined on first use and match the glossary (`courses/<course>/glossary.json`) where it applies.
 - [ ] The mental model comes before the precise detail.
 - [ ] Every diagram explains something, and the sentence after it says what to notice.
 - [ ] The worked example can be followed step by step without outside help.
@@ -29,6 +29,6 @@ A lesson moves from `draft` to `review` when the author has checked every item b
 
 ## Honesty
 
-- [ ] `status` and `lastReviewed` are true.
+- [ ] `status` is true.
 - [ ] Open questions and simplifications are stated, not hidden.
 - [ ] No text, figures or slides are copied from another source.

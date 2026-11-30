@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Reads are 60,000/s. Hit ratio rises from 95% to 99%. By how much does database read load change?",
+      "options": [
+        "It falls by about 4%",
+        "It falls from 3,000/s to 600/s, a 5× reduction",
+        "It falls from 6,000/s to 600/s",
+        "It stays the same because writes dominate"
+      ],
+      "answer": 1,
+      "explanation": "Backend load = reads × (1 − h). At 95% that is 60,000 × 0.05 = 3,000/s; at 99% it is 600/s. A 4-point change in hit ratio cuts misses fivefold."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A cache has a 96% hit ratio, 1 ms lookup, and a 25 ms database on miss. A dashboard shows an average of 2 ms. What is the p99 latency likely to be?",
+      "options": [
+        "About 1 ms",
+        "About 2 ms",
+        "About 26 ms",
+        "About 50 ms"
+      ],
+      "answer": 2,
+      "explanation": "4% of reads miss, which is more than 1%, so the 99th-percentile request is a miss: 1 + 25 = 26 ms. The average of 1 + 0.04 × 25 = 2 ms hides this tail."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In cache-aside, a reader misses and reads v1 from the database. Before it writes to the cache, a writer commits v2 and deletes the key. The reader then sets v1. What is the best way to stop the stale value from landing?",
+      "options": [
+        "Have the writer set v2 instead of deleting",
+        "Remove the TTL so entries are never evicted",
+        "Use a lease or version check so the reader's set is rejected after the delete",
+        "Read from a replica instead of the primary"
+      ],
+      "answer": 2,
+      "explanation": "Leases or versioned compare-and-set make the late, stale write fail. Setting v2 on write introduces a different ordering race between writers. Removing TTL makes staleness permanent, and a lagging replica makes the problem worse."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A key is read 12,000 times per second and takes 300 ms to rebuild. It expires. Without protection, roughly how many rebuild queries start before the cache is refilled?",
+      "options": [
+        "1",
+        "300",
+        "12,000",
+        "3,600"
+      ],
+      "answer": 3,
+      "explanation": "Every request during the 300 ms rebuild misses: 12,000 × 0.3 = 3,600. Single-flight, a lease, or stale-while-revalidate cuts this to roughly one per process or one in total."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A view counter receives 50,000 increments per second and losing a few seconds of counts after a crash is acceptable. Which write pattern fits best?",
+      "options": [
+        "Write-back: increment in the cache and flush aggregated counts periodically",
+        "Write-through: write every increment to the database before acknowledging",
+        "Cache-aside with delete on every increment",
+        "No cache: increment the database row directly"
+      ],
+      "answer": 0,
+      "explanation": "Write-back absorbs the burst and batches database writes. Its risk, losing unflushed updates, is acceptable here. Write-through or direct writes put 50,000 row updates per second on one hot row; deleting on every increment makes the cache useless."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "One million keys were loaded at startup with a 1-hour TTL. Exactly one hour later the database load spikes. What is the simplest fix?",
+      "options": [
+        "Switch from LRU to LFU eviction",
+        "Add random jitter to each key's TTL so expirations spread out",
+        "Increase cache memory",
+        "Use write-through"
+      ],
+      "answer": 1,
+      "explanation": "Keys loaded together with the same TTL expire together, causing a synchronised miss storm. Jitter, for example ±10%, spreads them over time. Eviction policy and memory size are unrelated to TTL expiry."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A CDN caches account pages with Cache-Control: public, max-age=300. Users report seeing other people's account details. What went wrong?",
+      "options": [
+        "max-age is too short",
+        "The CDN needs ETag support",
+        "The pages should use s-maxage instead of max-age",
+        "Per-user responses were marked cacheable by shared caches; they need private or no-store, or the user in the cache key"
+      ],
+      "answer": 3,
+      "explanation": "A shared cache stored one user's page and served it to others. Per-user content must be private or no-store at shared layers. s-maxage would make the problem the same or worse."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "The database is sized for 3,000 reads/s while the cache serves a 98% hit ratio on 100,000 reads/s. The cache cluster restarts empty. What should already be in place?",
+      "options": [
+        "Cache replication or warm-up, plus a cap on concurrent database queries so excess requests fail fast or get stale data",
+        "Nothing; the cache will refill within a second",
+        "A larger TTL",
+        "Switching all reads to write-through"
+      ],
+      "answer": 0,
+      "explanation": "An empty cache sends 100,000 reads/s to a database sized for 3,000, over 30×. Replicas avoid the empty state, warm-up refills it before traffic, and a concurrency cap protects the database while it refills."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A team wants to know which customer's requests triggered a spike in p99 latency. Which signal should hold the customer ID?",
+      "options": [
+        "Span attributes and structured log fields",
+        "A label on the request latency histogram",
+        "A gauge that tracks the current customer",
+        "The metric name itself, one metric per customer"
+      ],
+      "answer": 0,
+      "explanation": "Customer IDs are unbounded, so they belong in per-event data such as span attributes and log fields. Putting them in a histogram label creates a new set of series for every customer and can explode cardinality."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A counter has labels route (100 values), method (4), status code (10) and pod (60). What is the upper bound on its number of series?",
+      "options": [
+        "174",
+        "24,000",
+        "240,000",
+        "2,400,000"
+      ],
+      "answer": 2,
+      "explanation": "Series count is the product of distinct label values: 100 x 4 x 10 x 60 = 240,000. Adding the values (174) is the common mistake; labels multiply, they do not add."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which condition is the best candidate for a page rather than a ticket?",
+      "options": [
+        "A disk on one database replica is 85% full and growing slowly",
+        "CPU on the API fleet has been above 80% for 20 minutes",
+        "The checkout error ratio has burned error budget at 14.4x for the last hour and is still high",
+        "A TLS certificate expires in 14 days"
+      ],
+      "answer": 2,
+      "explanation": "Paging should be reserved for user-facing symptoms that need action now. A 14.4x burn on the checkout SLI is exactly that. High CPU may not hurt users at all, and the disk and certificate are real but slow risks that suit a ticket."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why does the SRE workbook pair each long alert window with a short window such as 5 minutes for a 1-hour rule?",
+      "options": [
+        "To detect total outages faster than the long window can",
+        "So the alert stops firing soon after the problem is fixed",
+        "To reduce the number of series the alert evaluates",
+        "So that low-traffic services do not page on single failures"
+      ],
+      "answer": 1,
+      "explanation": "The long window measures how much budget is at risk, but bad minutes stay inside it for up to an hour after a fix. Requiring the short window to also exceed the threshold confirms the burn is still happening, so the alert resets within minutes. It does not solve low-traffic noise; that needs minimum counts or synthetic traffic."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "For a 99.9% SLO over 30 days, an incident causes a steady 0.5% error ratio. With alerts at 14.4x (1h/5m, page), 6x (6h/30m, page) and 1x (3d/6h, ticket), what happens?",
+      "options": [
+        "The 1-hour page fires within a few minutes",
+        "The 6-hour page fires after about 6 hours",
+        "No alert fires because 0.5% is below 1.44%",
+        "Only the ticket fires, after about 14.4 hours"
+      ],
+      "answer": 3,
+      "explanation": "Burn rate is 0.5% / 0.1% = 5, below both page thresholds (14.4 and 6). The 1x rule fires when the 3-day average reaches 0.1%: 0.1/0.5 x 72 h = 14.4 h, having spent 10% of the budget. A burn that would take 6 days to empty the budget does not justify waking someone."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your traces show that 1% of requests fail, but almost none of the stored traces contain errors. Tracing uses 1% head sampling. What change fixes this most directly?",
+      "options": [
+        "Add tail sampling in the collector that keeps every trace with an error",
+        "Raise head sampling to 2%",
+        "Add an error-count label to the latency histogram",
+        "Switch the export protocol from OTLP over gRPC to OTLP over HTTP"
+      ],
+      "answer": 0,
+      "explanation": "Head sampling decides before the outcome is known, so it keeps only about 1% of failing traces. Tail sampling decides after the trace completes and can keep all errors. Doubling the head rate only doubles a tiny fraction; the protocol is irrelevant."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A trace for a 1.9 s request shows three children of the root: a 200 ms call and a 1,400 ms call that run in parallel, followed by a 300 ms call. Making which span faster cannot reduce total latency?",
+      "options": [
+        "The 1,400 ms call",
+        "The 300 ms call",
+        "The 200 ms call",
+        "All three would reduce it equally"
+      ],
+      "answer": 2,
+      "explanation": "The 200 ms call runs in parallel with the longer 1,400 ms sibling, so it is off the critical path. Speeding it up saves nothing until it becomes longer than its sibling. The 1,400 ms and 300 ms calls are both on the critical path."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A database primary is at its write limit. The team adds three read replicas. Why does this not fix the problem?",
+      "options": [
+        "Replicas cannot serve reads",
+        "Every replica applies every write, so replication adds read capacity but not write capacity",
+        "Replicas use a different storage engine",
+        "Replicas are always synchronous"
+      ],
+      "answer": 1,
+      "explanation": "Replication copies all the data and all the writes to each replica. Only partitioning, which gives each machine a fraction of the writes, raises write capacity."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A multi-tenant SaaS product runs almost every query within one tenant. Tenants vary in size, but none exceeds a few percent of total data. Which partition key fits best?",
+      "options": [
+        "tenant_id",
+        "created_at with range partitioning",
+        "A random UUID per row",
+        "The row's status column"
+      ],
+      "answer": 0,
+      "explanation": "With tenant_id, the common queries touch one shard, and no tenant is big enough to overload a shard. A random UUID spreads load but makes every tenant query scatter to all shards; created_at sends all new writes to one range."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An event table is range-partitioned by event timestamp. Write throughput does not improve when more partitions are added. Why?",
+      "options": [
+        "Range partitioning cannot use indexes",
+        "Timestamps have too few distinct values",
+        "New events always have the latest timestamp, so all writes land in the last range",
+        "Partition maps cannot hold more than a few ranges"
+      ],
+      "answer": 2,
+      "explanation": "A monotonic key sends every new write to the newest range, so one partition takes all writes regardless of how many exist. Hashing the key, or prefixing it with a hashed bucket, spreads the writes."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A cache uses node = hash(key) % N. It grows from 4 to 5 nodes. Roughly what fraction of keys now map to a different node?",
+      "options": [
+        "20%",
+        "25%",
+        "50%",
+        "80%"
+      ],
+      "answer": 3,
+      "explanation": "A key stays only if hash % 4 equals hash % 5, which holds for 4 of every 20 hash values, so 80% move. Consistent hashing would move about 20%, all onto the new node."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why do consistent hashing rings give each physical node many virtual nodes?",
+      "options": [
+        "To even out load, since a node's share becomes the sum of many small arcs, and to spread a joining node's intake across all nodes",
+        "To store more replicas of each key",
+        "To make hash computation faster",
+        "To allow range scans across the ring"
+      ],
+      "answer": 0,
+      "explanation": "One random position per node gives very uneven arcs. Many positions average out (spread roughly 1 over the square root of the vnode count), and a new node takes small slices from everyone instead of a big slice from one neighbour."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A single counter key receives 50,000 writes per second; one node handles about 20,000. Which change actually fixes it?",
+      "options": [
+        "Double the number of nodes",
+        "Write to one of 8 sub-keys chosen at random and sum them on read, caching the total briefly",
+        "Increase virtual nodes from 256 to 1,024",
+        "Move to range partitioning"
+      ],
+      "answer": 1,
+      "explanation": "All requests for one key go to its owner no matter how many nodes exist. Splitting the key into sub-keys that hash to different nodes divides its write load (here about 6,250 per sub-key). The cost is a fan-in read and slightly stale totals."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A query fans out to 100 shards and waits for all of them. Each shard is slower than its p99 one time in a hundred. About what share of fan-out queries see at least one such slow response?",
+      "options": [
+        "1%",
+        "10%",
+        "63%",
+        "100%"
+      ],
+      "answer": 2,
+      "explanation": "The chance that all 100 are fast is 0.99^100, about 0.37, so about 63% of queries hit at least one slow shard. This is why fan-out on hot paths should be avoided or mitigated with hedging and deadlines."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "Messages are partitioned by conversation_id. A new feature needs 'all messages by user U' across conversations, queried often. Which approach fits?",
+      "options": [
+        "A local index on user_id in each shard, queried on every shard every time",
+        "Re-partition all messages by user_id",
+        "Use hash % N on user_id",
+        "A global secondary index partitioned by user_id, updated asynchronously, accepting slight lag"
+      ],
+      "answer": 3,
+      "explanation": "A frequent query by a non-partition field is cheapest with a global index: one index partition per query. The cost is cross-shard, usually lagging index writes. A local index would make every such query scatter to all shards, and re-partitioning would break the main conversation queries."
+    }
+  ]
+}

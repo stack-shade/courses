@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service with 2,000 req/s capacity receives 3,000 req/s for a minute. It has a large FIFO queue and clients time out after 2 seconds. Why does useful output collapse even though CPU stays at 100%?",
+      "options": [
+        "The CPU throttles itself when it stays at 100% for too long",
+        "Workers spend their time on queued requests whose callers have already timed out",
+        "The queue drops the oldest requests, so clients never get responses",
+        "The load balancer stops sending traffic to busy servers"
+      ],
+      "answer": 1,
+      "explanation": "After about 4 seconds the queue holds more than 2 seconds of work, so every request a worker picks up is already abandoned. Throughput stays at 2,000 req/s but goodput falls toward zero. A FIFO queue drops nothing by itself, which is exactly the problem."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Every shopper in a flash sale stays well under their per-user quota, yet the service is overloaded. Which control addresses this?",
+      "options": [
+        "Lowering the per-user rate limit for everyone",
+        "A larger request queue in front of the service",
+        "Load shedding based on server capacity, dropping low-criticality work first",
+        "Adding retries with no backoff on the client"
+      ],
+      "answer": 2,
+      "explanation": "Rate limits enforce fairness per client; they cannot see that the sum of well-behaved clients exceeds capacity. Load shedding uses the server's own signals. Lowering everyone's quota is tempting but punishes users on quiet days and still does not track real capacity."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does adaptive LIFO help under overload?",
+      "options": [
+        "The newest request's caller is the most likely to still be waiting",
+        "It reduces the CPU cost of each request",
+        "It guarantees that every request is eventually served",
+        "It is fairer than FIFO in all conditions"
+      ],
+      "answer": 0,
+      "explanation": "Under overload the oldest queued requests are likely abandoned, so serving the newest first raises goodput. It is deliberately unfair to old requests, which is why systems switch back to FIFO once the queue drains."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An engineer accidentally deletes 40,000 orders. The database has a synchronous replica in another zone and nightly snapshots. What is the realistic recovery point?",
+      "options": [
+        "Zero data loss, because the replica is synchronous",
+        "A few seconds, because replication lag is small",
+        "The time of the mistake, by promoting the replica",
+        "Up to 24 hours, by restoring last night's snapshot"
+      ],
+      "answer": 3,
+      "explanation": "The sync replica commits the same delete, so it cannot undo the mistake. Only the snapshot predates the error, and it may be up to 24 hours old. Continuous log archiving (PITR) or a delayed replica would cut this to about a minute."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A 2 TB database restores at an assumed 400 MB/s, and up to 40 GB of WAL must be replayed at 20 MB/s. The RTO target is 60 minutes. What is the best conclusion?",
+      "options": [
+        "The target is met, because the restore takes about 40 minutes",
+        "The target is missed, because restore plus replay is about 116 minutes; change the mechanism or the target",
+        "The target is met if base backups are taken every 6 hours",
+        "RTO cannot be calculated before a real incident"
+      ],
+      "answer": 1,
+      "explanation": "2,000,000 MB / 400 MB/s = 5,000 s (about 83 min) plus 40,000 MB / 20 MB/s = 2,000 s (about 33 min). More frequent base backups only shrink the replay part, leaving about 91 minutes. You need a faster mechanism, such as a delayed replica, or an agreed longer RTO."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Backup jobs report success every night. What most directly proves the backups are usable?",
+      "options": [
+        "Checking that backup files are larger than yesterday's",
+        "Storing backups in two regions",
+        "Scheduled restores into an isolated environment, with content checks and measured restore time",
+        "Encrypting the backups with a strong key"
+      ],
+      "answer": 2,
+      "explanation": "A successful exit code says nothing about whether the data restores. Only a restore with row counts, checksums and application queries proves it, and timing it gives the real RTO. Copies in two regions help against site loss but can both be broken."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You plan a first chaos experiment that kills instances of the checkout service. Which plan follows chaos engineering principles?",
+      "options": [
+        "Kill one instance serving a small share of traffic, watch successful checkouts per minute against a control group, with abort criteria and a stop button",
+        "Kill half the fleet at peak to find the real breaking point",
+        "Kill random instances without telling anyone, to test the on-call response",
+        "Run the experiment only in staging and assume production behaves the same"
+      ],
+      "answer": 0,
+      "explanation": "The principles call for a user-facing steady-state metric, a hypothesis tested against a control, real-world events, and a minimised blast radius. Killing half the fleet at peak is an incident, not an experiment. Staging-only testing misses production traffic and configuration."
+    }
+  ]
+}

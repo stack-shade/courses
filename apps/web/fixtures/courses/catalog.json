@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "channel": {
+    "name": "StackShade",
+    "youtube": "https://www.youtube.com/@StackShade"
+  },
+  "courses": [
+    {
+      "slug": "system-design",
+      "title": "System Design: From First Principles to Production",
+      "description": "Design, estimate, explain and evolve systems that survive real traffic.",
+      "level": "Beginner to advanced",
+      "status": "in-progress",
+      "category": "Software Engineering",
+      "featured": true,
+      "path": "system-design/course.json",
+      "topics": [
+        "architecture",
+        "scalability",
+        "databases",
+        "distributed-systems",
+        "reliability"
+      ]
+    }
+  ]
+}

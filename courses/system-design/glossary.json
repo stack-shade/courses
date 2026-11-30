@@ -1,0 +1,762 @@
+[
+  {
+    "term": "Access pattern",
+    "definition": "A specific way the application reads or writes data, such as \"latest 20 messages in a conversation\". Schemas and keys should be designed from them.",
+    "lesson": "06-data-modeling-and-database-choice"
+  },
+  {
+    "term": "ACID",
+    "definition": "Atomicity, consistency, isolation and durability: the guarantees a transactional database gives a group of operations.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Active-active",
+    "definition": "A multi-site setup where every site serves live traffic at the same time.",
+    "lesson": "26-multi-region-architecture"
+  },
+  {
+    "term": "Architecture decision record",
+    "definition": "A short document recording one significant decision, its context, the options considered and its consequences.",
+    "lesson": "30-design-docs-and-adrs"
+  },
+  {
+    "term": "Asynchronous replication",
+    "definition": "Acknowledging a write before followers have it. Writes are fast, but a failover can lose the most recent acknowledged writes.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "At-least-once delivery",
+    "definition": "A guarantee that each message is delivered one or more times. Consumers must tolerate duplicates.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "Authentication",
+    "definition": "Verifying who a user or service is, for example with passwords, tokens or certificates.",
+    "lesson": "24-security-architecture"
+  },
+  {
+    "term": "Authorization",
+    "definition": "Deciding what an authenticated user or service is allowed to do.",
+    "lesson": "24-security-architecture"
+  },
+  {
+    "term": "Autoscaling",
+    "definition": "Adding or removing instances automatically based on a signal such as CPU, queue depth or request rate.",
+    "lesson": "11-scaling-the-application-tier"
+  },
+  {
+    "term": "Availability",
+    "definition": "The fraction of time or of requests for which a system works correctly, often written in nines (99.9% allows about 43 minutes of downtime per 30 days).",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Availability zone",
+    "definition": "An isolated data center or group of data centers within a region, close enough for low-latency synchronous replication.",
+    "lesson": "26-multi-region-architecture"
+  },
+  {
+    "term": "B-tree",
+    "definition": "A balanced tree index that keeps keys sorted in fixed-size pages and updates them in place. It is the default index in most relational databases.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Back-of-the-envelope estimation",
+    "definition": "Rough arithmetic that turns usage assumptions into load, storage and bandwidth numbers. Its purpose is to find the order of magnitude and the dominant constraint.",
+    "lesson": "03-back-of-the-envelope-estimation"
+  },
+  {
+    "term": "Back-pressure",
+    "definition": "A signal from a slow component that makes upstream components slow down, instead of letting queues grow without limit.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "Blast radius",
+    "definition": "How much of a system or user base one failure or bad change can affect.",
+    "lesson": "23-resilience-and-disaster-recovery"
+  },
+  {
+    "term": "Bloom filter",
+    "definition": "A compact probabilistic set that answers \"definitely not present\" or \"maybe present\", used to skip disk reads for missing keys.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Blue-green deployment",
+    "definition": "Running two production environments and switching traffic from the old one to the new one at once, with quick switch-back.",
+    "lesson": "25-deployment-and-evolution"
+  },
+  {
+    "term": "Bottleneck",
+    "definition": "The component whose capacity limits the throughput of the whole system. Improving anything else does not raise throughput until the bottleneck moves.",
+    "lesson": "01-what-is-system-design"
+  },
+  {
+    "term": "Bulkhead",
+    "definition": "Isolating resources such as thread pools or instances per dependency or tenant so one failure cannot exhaust them all.",
+    "lesson": "23-resilience-and-disaster-recovery"
+  },
+  {
+    "term": "Burn rate",
+    "definition": "How fast a service spends its error budget relative to the rate that would use it exactly by the end of the SLO window.",
+    "lesson": "21-reliability-slos-and-error-budgets"
+  },
+  {
+    "term": "Cache",
+    "definition": "A fast store holding copies of data that is expensive to fetch or compute, so repeated reads are served quickly.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "Cache hit ratio",
+    "definition": "The share of reads served from the cache. It depends on cache size, key popularity skew and TTL.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "Cache stampede",
+    "definition": "Many requests missing the same expired key at once and all loading it from the backend, which can overload it. Also called thundering herd or dogpile.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "Cache-aside",
+    "definition": "A caching pattern where the application reads the cache, loads from the database on a miss and writes the result into the cache.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "Canary release",
+    "definition": "Rolling a change out to a small share of traffic first and comparing its metrics with the baseline before going wider.",
+    "lesson": "25-deployment-and-evolution"
+  },
+  {
+    "term": "CAP theorem",
+    "definition": "The result that during a network partition a system must choose between staying available and staying linearizable.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "Capacity planning",
+    "definition": "Forecasting demand and provisioning enough resources, with headroom, to meet it on time.",
+    "lesson": "28-capacity-and-cost-modeling"
+  },
+  {
+    "term": "Causal consistency",
+    "definition": "A consistency model where everyone sees causally related operations in the same order, while concurrent ones may be seen in different orders.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "CDN",
+    "definition": "A content delivery network: caches at edge locations near users that serve static and cacheable content, cutting latency and origin load.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "Change data capture",
+    "definition": "Streaming a database's committed changes, usually from its log, to other systems.",
+    "lesson": "20-distributed-transactions-and-event-pipelines"
+  },
+  {
+    "term": "Circuit breaker",
+    "definition": "A wrapper that stops calling a failing dependency for a while after errors cross a threshold, then tests it with a few calls.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Clock skew",
+    "definition": "The difference between the readings of two clocks at the same instant. It makes wall-clock timestamps unsafe for ordering events across machines.",
+    "lesson": "17-time-clocks-and-ordering"
+  },
+  {
+    "term": "Compaction",
+    "definition": "Merging and rewriting storage files to drop overwritten and deleted data. In LSM trees it trades background I/O for read performance and space.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Consensus",
+    "definition": "Getting a group of nodes to agree on one value or one sequence of values, even when some nodes fail.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Consistent hashing",
+    "definition": "Placing nodes and keys on a hash ring so adding or removing a node moves only about 1/N of the keys.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Consumer group",
+    "definition": "A set of consumers that share the partitions of a topic so each message is processed by one member of the group.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "CRDT",
+    "definition": "A conflict-free replicated data type: a data structure whose concurrent updates merge automatically to the same result on every replica.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "Data residency",
+    "definition": "A requirement that certain data be stored or processed only in specific countries or regions.",
+    "lesson": "26-multi-region-architecture"
+  },
+  {
+    "term": "Dead-letter queue",
+    "definition": "A queue that collects messages a consumer repeatedly failed to process, so they can be inspected without blocking others.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "Denormalization",
+    "definition": "Storing copies of data where it is read to avoid joins. It speeds reads and makes writes and consistency harder.",
+    "lesson": "06-data-modeling-and-database-choice"
+  },
+  {
+    "term": "Design document",
+    "definition": "A written proposal that explains a problem, goals, the chosen design, alternatives and risks, so others can review it.",
+    "lesson": "30-design-docs-and-adrs"
+  },
+  {
+    "term": "Design review",
+    "definition": "A structured session where peers examine a design's requirements, risks and trade-offs before it is built.",
+    "lesson": "29-the-design-review-framework"
+  },
+  {
+    "term": "Distributed tracing",
+    "definition": "Recording the path and timing of one request across services as a tree of spans linked by a trace ID.",
+    "lesson": "22-observability"
+  },
+  {
+    "term": "DNS",
+    "definition": "The Domain Name System, which resolves names like example.com to IP addresses. Its answers are cached according to a time to live.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "Document database",
+    "definition": "A database that stores self-contained records, usually JSON-like documents, which suits data read and written as one unit.",
+    "lesson": "06-data-modeling-and-database-choice"
+  },
+  {
+    "term": "Durability",
+    "definition": "The probability that acknowledged data is not lost over a period. It is achieved with replication, checksums and backups.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Egress cost",
+    "definition": "The charge for data leaving a cloud provider or region, which often dominates for media and multi-region designs.",
+    "lesson": "28-capacity-and-cost-modeling"
+  },
+  {
+    "term": "Error budget",
+    "definition": "The amount of unreliability an SLO allows, such as 0.1% of requests over 30 days, spent on failures and risky changes.",
+    "lesson": "21-reliability-slos-and-error-budgets"
+  },
+  {
+    "term": "Event log",
+    "definition": "An append-only, ordered, retained sequence of events that many consumers can read independently and replay.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "Event-driven architecture",
+    "definition": "An architecture where components react to published events instead of calling each other directly.",
+    "lesson": "27-architecture-styles"
+  },
+  {
+    "term": "Eventual consistency",
+    "definition": "A guarantee that replicas converge to the same value if writes stop, with no bound on how stale a read can be meanwhile.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "Exactly-once processing",
+    "definition": "An effect where each input changes the output once, usually built from at-least-once delivery plus idempotent or transactional processing.",
+    "lesson": "20-distributed-transactions-and-event-pipelines"
+  },
+  {
+    "term": "Expand and contract",
+    "definition": "Changing a schema or API in backward-compatible steps: add the new form, migrate users, then remove the old form.",
+    "lesson": "25-deployment-and-evolution"
+  },
+  {
+    "term": "Exponential backoff",
+    "definition": "Waiting longer after each failed attempt, usually doubling the delay up to a cap, so retries do not hammer a struggling service.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Failure mode analysis",
+    "definition": "Systematically asking how each component can fail, what the effect is and how it is detected and mitigated.",
+    "lesson": "29-the-design-review-framework"
+  },
+  {
+    "term": "Feature flag",
+    "definition": "A runtime switch that turns code paths on or off without a deploy, separating release from deployment.",
+    "lesson": "25-deployment-and-evolution"
+  },
+  {
+    "term": "Fencing token",
+    "definition": "A number that increases with each lease or leadership change, which storage checks so a stale leader's writes are rejected.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Functional requirement",
+    "definition": "A statement of what the system must do, such as \"a user can post a message\". It describes behavior, not quality.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Graceful degradation",
+    "definition": "Serving a reduced but useful experience when a dependency fails, instead of failing completely.",
+    "lesson": "23-resilience-and-disaster-recovery"
+  },
+  {
+    "term": "gRPC",
+    "definition": "A remote procedure call framework that uses HTTP/2 and Protocol Buffers for typed, efficient service-to-service calls.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Happens-before",
+    "definition": "The causal order of events: A happens before B if B could have been influenced by A through local order or messages.",
+    "lesson": "17-time-clocks-and-ordering"
+  },
+  {
+    "term": "Hash partitioning",
+    "definition": "Assigning keys to partitions by a hash of the key. It spreads load evenly but loses efficient range scans.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Headroom",
+    "definition": "Spare capacity kept above expected peak load to absorb spikes, failures and growth. Running near 100% utilization makes queueing latency explode.",
+    "lesson": "03-back-of-the-envelope-estimation"
+  },
+  {
+    "term": "Horizontal scaling",
+    "definition": "Handling more load by adding more machines that share the work. It needs stateless services or partitioned data to work well.",
+    "lesson": "01-what-is-system-design"
+  },
+  {
+    "term": "Hot spot",
+    "definition": "A partition or key that receives far more traffic than others, so it becomes a bottleneck even when the cluster has spare capacity.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Idempotency",
+    "definition": "The property that performing an operation several times has the same effect as performing it once. It makes retries safe.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Idempotency key",
+    "definition": "A client-chosen unique ID sent with a request so the server can recognize a retry and return the original result instead of acting twice.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Inverted index",
+    "definition": "A map from each term to the documents that contain it, which is the core data structure of full-text search.",
+    "lesson": "15-blob-storage-search-and-specialized-stores"
+  },
+  {
+    "term": "Isolation level",
+    "definition": "How much concurrent transactions can see of each other's uncommitted or recent work, from read committed up to serializable.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Jitter",
+    "definition": "Random variation added to retry delays or timers so many clients do not act at the same moment.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Lamport clock",
+    "definition": "A logical counter that orders events so that if A happened before B, A gets a smaller timestamp.",
+    "lesson": "17-time-clocks-and-ordering"
+  },
+  {
+    "term": "Latency",
+    "definition": "The time one operation takes from request to response, usually reported as percentiles rather than an average.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Leader election",
+    "definition": "Choosing one node to coordinate work, with a guarantee that at most one leader is recognized per term.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Leader-follower replication",
+    "definition": "A scheme where one node accepts writes and streams changes to followers, which serve reads and can take over if the leader fails.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Leaderless replication",
+    "definition": "A scheme where clients write to and read from several replicas directly, using quorums instead of a single leader.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Least connections",
+    "definition": "A load-balancing algorithm that sends each request to the server with the fewest requests in progress.",
+    "lesson": "12-load-balancing-and-traffic-management"
+  },
+  {
+    "term": "Least privilege",
+    "definition": "Giving each user or service only the permissions it needs, so a compromise does limited damage.",
+    "lesson": "24-security-architecture"
+  },
+  {
+    "term": "Linearizability",
+    "definition": "A consistency model where every operation appears to take effect at one instant between its start and end, as if there were a single copy of the data.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "Little's law",
+    "definition": "In a stable system, the average number of items in it equals arrival rate times average time spent inside (L = λW).",
+    "lesson": "11-scaling-the-application-tier"
+  },
+  {
+    "term": "Load balancer",
+    "definition": "A component that spreads incoming requests across a pool of servers and stops sending to unhealthy ones.",
+    "lesson": "12-load-balancing-and-traffic-management"
+  },
+  {
+    "term": "Load shedding",
+    "definition": "Deliberately rejecting some requests when overloaded so the rest still succeed within their latency targets.",
+    "lesson": "12-load-balancing-and-traffic-management"
+  },
+  {
+    "term": "LSM tree",
+    "definition": "A log-structured merge tree: writes go to an in-memory table and are flushed to sorted immutable files that are merged in the background. It favors write throughput.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Message queue",
+    "definition": "A buffer that holds messages from producers until consumers process them, decoupling their speed and availability.",
+    "lesson": "14-asynchronous-messaging"
+  },
+  {
+    "term": "Metastable failure",
+    "definition": "An overload that sustains itself after its trigger is gone, for example because retries or cache misses keep load above capacity.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Metric",
+    "definition": "A numeric measurement aggregated over time, such as request rate or p99 latency, cheap to store and good for alerting.",
+    "lesson": "22-observability"
+  },
+  {
+    "term": "Microservices",
+    "definition": "An architecture of small, independently deployable services, each owning its data and communicating over the network.",
+    "lesson": "27-architecture-styles"
+  },
+  {
+    "term": "Monolith",
+    "definition": "An application built and deployed as one unit. A modular monolith keeps clear internal boundaries inside that unit.",
+    "lesson": "27-architecture-styles"
+  },
+  {
+    "term": "Multi-window alert",
+    "definition": "An alert that fires only when the burn rate is high over both a long and a short window, which gives fast detection and fast reset with few false alarms.",
+    "lesson": "21-reliability-slos-and-error-budgets"
+  },
+  {
+    "term": "MVCC",
+    "definition": "Multi-version concurrency control: keeping several versions of each row so readers do not block writers.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Non-functional requirement",
+    "definition": "A measurable quality target such as latency, availability, durability or cost. These targets usually drive the architecture more than the features do.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Normalization",
+    "definition": "Structuring data so each fact is stored once, which avoids update anomalies but needs joins to read related data.",
+    "lesson": "06-data-modeling-and-database-choice"
+  },
+  {
+    "term": "NTP",
+    "definition": "The Network Time Protocol, which synchronizes clocks over a network to within milliseconds on typical networks, with no hard bound on error.",
+    "lesson": "17-time-clocks-and-ordering"
+  },
+  {
+    "term": "OAuth 2.0",
+    "definition": "An authorization framework that lets a client get scoped access tokens to call an API on a user's behalf.",
+    "lesson": "24-security-architecture"
+  },
+  {
+    "term": "Object storage",
+    "definition": "A storage service for large immutable blobs addressed by key, with high durability and low cost per byte.",
+    "lesson": "15-blob-storage-search-and-specialized-stores"
+  },
+  {
+    "term": "Observability",
+    "definition": "How well you can understand a system's internal state from its outputs, mainly metrics, logs and traces.",
+    "lesson": "22-observability"
+  },
+  {
+    "term": "PACELC",
+    "definition": "An extension of CAP: if partitioned, choose availability or consistency; else, choose lower latency or consistency.",
+    "lesson": "18-consistency-models-and-cap"
+  },
+  {
+    "term": "Pagination",
+    "definition": "Returning a large result in pages. Cursor-based pagination stays correct and fast when data changes; offset-based pagination does not.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Partial failure",
+    "definition": "A state where some parts of a distributed system fail while others keep working, often without anyone knowing which.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Partitioning",
+    "definition": "Splitting a dataset into parts so each part can live on a different node. Also called sharding.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Peak factor",
+    "definition": "The ratio of peak load to average load. Capacity must be sized for the peak plus headroom, not for the average.",
+    "lesson": "03-back-of-the-envelope-estimation"
+  },
+  {
+    "term": "Percentile latency",
+    "definition": "The latency below which a given share of requests fall; p99 is the value 99% of requests beat. Tail percentiles reveal slow paths that averages hide.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Power of two choices",
+    "definition": "A load-balancing algorithm that picks two servers at random and sends the request to the less loaded one, which avoids herding on stale data.",
+    "lesson": "12-load-balancing-and-traffic-management"
+  },
+  {
+    "term": "QPS",
+    "definition": "Queries (or requests) per second. Average QPS is daily requests divided by 86,400 seconds; peak QPS multiplies that by a peak factor.",
+    "lesson": "03-back-of-the-envelope-estimation"
+  },
+  {
+    "term": "Quorum",
+    "definition": "The minimum number of replicas that must take part in a read (R) or write (W). With N replicas, R + W > N makes read and write sets overlap.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Raft",
+    "definition": "A consensus algorithm built around an elected leader that replicates a log to followers and commits entries once a majority stores them.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Rate limiting",
+    "definition": "Capping how many requests a client may make in a time window to protect capacity and fairness. Token bucket and sliding window are common algorithms.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Read-your-writes consistency",
+    "definition": "A guarantee that a user always sees their own earlier writes, even when reads go to replicas.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Read/write ratio",
+    "definition": "How many reads a workload performs for each write. It decides whether caching, replicas or write-optimized storage matter most.",
+    "lesson": "02-requirements-and-quality-attributes"
+  },
+  {
+    "term": "Rebalancing",
+    "definition": "Moving data between nodes when nodes are added or removed or load shifts, ideally while serving traffic and moving as little data as possible.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Region",
+    "definition": "A geographic area containing one or more data centers, usually with independent power and network from other regions.",
+    "lesson": "26-multi-region-architecture"
+  },
+  {
+    "term": "Relational database",
+    "definition": "A database that stores data in tables with a schema, supports joins and usually offers ACID transactions.",
+    "lesson": "06-data-modeling-and-database-choice"
+  },
+  {
+    "term": "Replication",
+    "definition": "Keeping copies of the same data on several machines for durability, availability and read scaling.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Replication lag",
+    "definition": "The delay between a write on the leader and its arrival on a follower. Reads from a lagging follower can return stale data.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "Request coalescing",
+    "definition": "Letting only one request load a missing key while others wait for its result. Also called single-flight.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "REST",
+    "definition": "An API style built on resources identified by URLs and manipulated with standard HTTP methods and status codes.",
+    "lesson": "05-api-design"
+  },
+  {
+    "term": "Retry budget",
+    "definition": "A limit on retries as a share of normal traffic, for example 10%, which caps how much retries can amplify load.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Retry storm",
+    "definition": "A surge of retries that multiplies load on a service that is already failing, which can keep it down after the original cause is gone.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "Reverse proxy",
+    "definition": "A server that receives client requests and forwards them to backend servers, often adding TLS termination, routing, caching or rate limiting.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "Round-trip time (RTT)",
+    "definition": "The time for a message to reach a peer and a reply to come back. Every handshake and synchronous call pays at least one RTT.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "RPO",
+    "definition": "Recovery point objective: the maximum acceptable amount of data loss after a disaster, measured as time.",
+    "lesson": "23-resilience-and-disaster-recovery"
+  },
+  {
+    "term": "RTO",
+    "definition": "Recovery time objective: the maximum acceptable time to restore service after a disaster.",
+    "lesson": "23-resilience-and-disaster-recovery"
+  },
+  {
+    "term": "Saga",
+    "definition": "A long-running business transaction split into local steps, each with a compensating action that undoes it if a later step fails.",
+    "lesson": "20-distributed-transactions-and-event-pipelines"
+  },
+  {
+    "term": "Secondary index",
+    "definition": "An index on a column other than the primary key, which speeds reads on that column and adds work to every write.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Serializability",
+    "definition": "The strongest isolation level: concurrent transactions produce the same result as if they ran one at a time in some order.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Service mesh",
+    "definition": "Infrastructure, usually sidecar or node proxies, that handles service-to-service traffic, security and telemetry outside application code.",
+    "lesson": "27-architecture-styles"
+  },
+  {
+    "term": "Shard key",
+    "definition": "The attribute used to decide which partition a record belongs to. A good one spreads load evenly and keeps common queries on one shard.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "SLI",
+    "definition": "Service level indicator: a measured ratio of good events to valid events, such as successful requests faster than 300 ms.",
+    "lesson": "21-reliability-slos-and-error-budgets"
+  },
+  {
+    "term": "SLO",
+    "definition": "Service level objective: a target for an SLI over a window, such as 99.9% of requests good over 30 days.",
+    "lesson": "21-reliability-slos-and-error-budgets"
+  },
+  {
+    "term": "Snapshot isolation",
+    "definition": "An isolation level where each transaction reads from a consistent snapshot of the database. It prevents many anomalies but allows write skew.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Split brain",
+    "definition": "A failure where two nodes both believe they are the leader and accept conflicting writes.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Stateless service",
+    "definition": "A service that keeps no client state between requests in local memory, so any instance can serve any request and instances can be added freely.",
+    "lesson": "11-scaling-the-application-tier"
+  },
+  {
+    "term": "Synchronous replication",
+    "definition": "Acknowledging a write only after followers confirm it. It avoids data loss on failover and adds their latency to every write.",
+    "lesson": "09-replication"
+  },
+  {
+    "term": "System design",
+    "definition": "The practice of choosing components, data flows and trade-offs so a system meets its functional and non-functional requirements. Most of the skill is explaining why one trade-off beats another for a given goal.",
+    "lesson": "01-what-is-system-design"
+  },
+  {
+    "term": "TCP",
+    "definition": "A transport protocol that gives an ordered, reliable byte stream over an unreliable network, at the cost of a connection handshake.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "Term",
+    "definition": "In Raft, a numbered period with at most one leader. Nodes reject messages from older terms, which stops a stale leader.",
+    "lesson": "19-consensus-and-coordination"
+  },
+  {
+    "term": "Threat model",
+    "definition": "A structured list of what you protect, from whom, and how it could be attacked, used to choose defenses.",
+    "lesson": "24-security-architecture"
+  },
+  {
+    "term": "Time-series database",
+    "definition": "A store optimized for timestamped measurements, with fast appends, compression and time-range queries.",
+    "lesson": "15-blob-storage-search-and-specialized-stores"
+  },
+  {
+    "term": "Timeout",
+    "definition": "A limit on how long a caller waits for a response. After it expires, the caller does not know whether the operation happened.",
+    "lesson": "16-partial-failure-timeouts-and-retries"
+  },
+  {
+    "term": "TLS",
+    "definition": "Transport Layer Security, the protocol that encrypts and authenticates a connection. TLS 1.3 needs one round trip for a new handshake.",
+    "lesson": "04-how-a-request-travels"
+  },
+  {
+    "term": "Trade-off",
+    "definition": "A choice where gaining one property, such as lower latency, costs another, such as consistency or money. Design decisions should name both sides.",
+    "lesson": "01-what-is-system-design"
+  },
+  {
+    "term": "Transaction",
+    "definition": "A group of reads and writes that the database treats as one unit, committed together or not at all.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Transactional outbox",
+    "definition": "Writing an event to an outbox table in the same database transaction as the state change, then publishing it from there, so state and events never disagree.",
+    "lesson": "20-distributed-transactions-and-event-pipelines"
+  },
+  {
+    "term": "TTL",
+    "definition": "Time to live: how long a cached entry or DNS record stays valid before it must be refreshed.",
+    "lesson": "13-caching"
+  },
+  {
+    "term": "Two-phase commit",
+    "definition": "A protocol where a coordinator asks all participants to prepare, then tells them all to commit or abort. It blocks if the coordinator fails at the wrong time.",
+    "lesson": "20-distributed-transactions-and-event-pipelines"
+  },
+  {
+    "term": "Unit cost",
+    "definition": "The cost of serving one unit of work, such as one million requests or one active user per month.",
+    "lesson": "28-capacity-and-cost-modeling"
+  },
+  {
+    "term": "Utilization",
+    "definition": "The fraction of time a resource is busy. Queueing delay grows sharply as utilization approaches 100%.",
+    "lesson": "11-scaling-the-application-tier"
+  },
+  {
+    "term": "Vector clock",
+    "definition": "A per-node array of counters that can tell whether two events are causally ordered or concurrent.",
+    "lesson": "17-time-clocks-and-ordering"
+  },
+  {
+    "term": "Vertical scaling",
+    "definition": "Handling more load by giving one machine more CPU, memory or disk. It is simple but has a hard ceiling and leaves a single point of failure.",
+    "lesson": "01-what-is-system-design"
+  },
+  {
+    "term": "Virtual node",
+    "definition": "One of many ring positions owned by a physical node in consistent hashing, which evens out load and spreads a failed node's keys.",
+    "lesson": "10-partitioning-and-sharding"
+  },
+  {
+    "term": "Write skew",
+    "definition": "An anomaly where two transactions read the same data, make decisions on it and write different rows, together breaking a rule neither broke alone.",
+    "lesson": "07-transactions-and-isolation"
+  },
+  {
+    "term": "Write-ahead log (WAL)",
+    "definition": "An append-only log where changes are recorded before they are applied, so the database can recover after a crash.",
+    "lesson": "08-storage-engines-and-indexes"
+  },
+  {
+    "term": "Zipf distribution",
+    "definition": "A skewed popularity distribution where the k-th most popular item is requested in proportion to 1/k^s. Real traffic is often close to it.",
+    "lesson": "13-caching"
+  }
+]

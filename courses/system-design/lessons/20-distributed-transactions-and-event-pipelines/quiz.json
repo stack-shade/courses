@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service commits an order to its database, then publishes an event to a broker. Which change makes event publication reliable without distributed transactions?",
+      "options": [
+        "Publish first, then commit the order",
+        "Retry the publish three times before returning",
+        "Write the event to an outbox table in the same database transaction as the order, and relay it to the broker afterwards",
+        "Use a longer broker timeout"
+      ],
+      "answer": 2,
+      "explanation": "The outbox makes the order and the event commit atomically in one local transaction. Reordering only flips the failure mode, and retries in the request path still lose the event if the process crashes."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In two-phase commit, a participant has voted yes and then loses contact with the coordinator. Why can it not simply abort?",
+      "options": [
+        "Aborting requires a majority vote",
+        "The coordinator may already have decided to commit and told other participants, so aborting could break atomicity",
+        "Prepared transactions cannot hold locks",
+        "Aborting is only possible in three-phase commit"
+      ],
+      "answer": 1,
+      "explanation": "A yes vote is a promise to commit if told to. Without the decision, the participant is in doubt and must wait, holding locks. That is the blocking problem."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which ordering of saga steps reduces the need for compensations after money moves?",
+      "options": [
+        "Compensatable steps, then the pivot, then retriable steps",
+        "Retriable steps first, then the pivot",
+        "The pivot first, then everything else",
+        "Order does not matter in a saga"
+      ],
+      "answer": 0,
+      "explanation": "Undoable steps go first so a failure before the pivot can be compensated. After the pivot, remaining steps should only fail transiently, so they are retried rather than compensated."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Two checkout sagas run concurrently. Saga A reserved stock and is waiting on payment. A stock report counts reserved units as sold. What property of sagas causes this, and what is a reasonable countermeasure?",
+      "options": [
+        "Lack of durability; use 2PC",
+        "Lack of atomicity; add more retries",
+        "Lack of ordering; use vector clocks",
+        "Lack of isolation; mark the reservation as PENDING so readers can treat it differently"
+      ],
+      "answer": 3,
+      "explanation": "A saga commits each step locally, so intermediate states are visible to others. Semantic locks such as a PENDING status let other operations handle them correctly."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A stream job reads from Kafka, computes results, writes them to Kafka using transactions, and also sends a push notification per event. After a crash and replay, what happens?",
+      "options": [
+        "Neither the Kafka output nor the notifications are duplicated",
+        "Kafka output is applied once, but notifications may be sent again unless the notification call is idempotent",
+        "Both are duplicated",
+        "Kafka transactions prevent the replay from happening"
+      ],
+      "answer": 1,
+      "explanation": "Kafka transactions atomically commit output and consumer offsets within Kafka. The notification is an external side effect outside that boundary, so the replay repeats it unless it carries an idempotency key."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "With 1-minute tumbling windows and a watermark of max event time minus 30 s, the largest event time seen is 10:05:40. Which window has most recently been closed by the watermark?",
+      "options": [
+        "[10:05, 10:06)",
+        "[10:03, 10:04)",
+        "[10:04, 10:05)",
+        "None yet"
+      ],
+      "answer": 2,
+      "explanation": "The watermark is 10:05:10, past 10:05:00 but not 10:06:00, so [10:04, 10:05) has fired and [10:05, 10:06) is still open. Using processing time or forgetting to subtract the delay are the usual errors."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Finance needs a daily reconciliation of captured payments against the provider's settlement file, which arrives once a day. Which processing style fits best?",
+      "options": [
+        "A batch job over the full day's data",
+        "A stream job with 1-second windows",
+        "Two-phase commit with the provider",
+        "A choreographed saga"
+      ],
+      "answer": 0,
+      "explanation": "The input is naturally bounded, completeness matters more than latency, and reruns must be easy. A stream job would add state and late-data handling with no benefit."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A CDC-based outbox relay crashes after publishing an event but before recording its position. What do consumers need?",
+      "options": [
+        "Nothing; CDC guarantees exactly-once delivery",
+        "A distributed lock around each event",
+        "A longer retention period on the broker",
+        "Deduplication by event ID, stored in the same transaction as the consumer's effect"
+      ],
+      "answer": 3,
+      "explanation": "On restart the relay republishes from its last recorded position, so the event is delivered again. Delivery is at-least-once; consumers make processing effectively-once by recording processed event IDs atomically with their effect."
+    }
+  ]
+}

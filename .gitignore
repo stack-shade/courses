@@ -24,3 +24,11 @@ courses/*/downloads/*.zip
 Thumbs.db
 .vscode/
 .idea/
+
+# Website build artifacts (apps/web)
+apps/web/out/
+apps/web/.next/
+apps/web/.cache/
+apps/web/public/downloads/
+apps/web/next-env.d.ts
+*.tsbuildinfo

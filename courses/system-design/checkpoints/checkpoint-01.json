@@ -1,0 +1,176 @@
+{
+  "title": "Checkpoint 1: Foundations: thinking in systems",
+  "module": "foundations",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You are asked to design a ticket waitlist. Before drawing any components, what should you produce first?",
+      "options": [
+        "A list of the databases you are comfortable with",
+        "Functional requirements, measurable targets and constraints",
+        "A sharding scheme for the waitlist table",
+        "A diagram with a CDN, load balancer and cache"
+      ],
+      "answer": 1,
+      "explanation": "The design loop starts with requirements, because every later choice is judged against them. A diagram first is tempting, but you cannot tell whether a CDN or cache is needed until you know the targets and the load."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which of these is a non-functional requirement written well enough to test?",
+      "options": [
+        "Users can join a waitlist for an event",
+        "The system should be highly available",
+        "Joining the waitlist returns in under 250 ms at the 99th percentile at 2,000 requests per second",
+        "The system should use microservices"
+      ],
+      "answer": 2,
+      "explanation": "It names a metric, a percentile, a threshold and the load it applies to. 'Highly available' is non-functional but has no number. 'Users can join a waitlist' is a functional requirement."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A team sets an availability target of 99.9% per 30-day month. About how much downtime does that allow?",
+      "options": [
+        "About 4.3 minutes",
+        "About 4.3 hours",
+        "About 26 seconds",
+        "About 43 minutes"
+      ],
+      "answer": 3,
+      "explanation": "A 30-day month has 43,200 minutes. 0.1% of that is 43.2 minutes. 4.3 minutes is the budget for 99.99%, one more nine."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why do requirements usually state latency as a high percentile (such as p99) rather than an average?",
+      "options": [
+        "Averages hide the slow tail that many users and fan-out requests actually experience",
+        "Percentiles are cheaper to compute than averages",
+        "Averages are always higher than percentiles",
+        "Percentiles never change with load"
+      ],
+      "answer": 0,
+      "explanation": "A good average can hide a long slow tail. When one page calls many backends, the chance that at least one call is slow grows quickly, so the tail decides what users feel. Averages are not always higher; with a skewed distribution they sit below the high percentiles."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A service has 20 million daily active users, each making 5 requests per day, with a peak factor of 2. What is the approximate peak load?",
+      "options": [
+        "About 120 requests per second",
+        "About 2,300 requests per second",
+        "About 23,000 requests per second",
+        "About 1,200 requests per second"
+      ],
+      "answer": 1,
+      "explanation": "20,000,000 × 5 = 100,000,000 requests per day. Divided by 86,400 seconds that is about 1,160 per second on average, and about 2,300 at a 2× peak. 1,200 is the average, which forgets the peak factor."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A product stores 2 million new 200 KB images per day, with 3 replicas for durability. Roughly how much raw storage does one year add?",
+      "options": [
+        "About 146 GB",
+        "About 1.5 TB",
+        "About 440 TB",
+        "About 4.4 PB"
+      ],
+      "answer": 2,
+      "explanation": "2,000,000 × 200 KB = 400 GB per day. Times 365 is about 146 TB per year, and times 3 replicas about 440 TB. 146 GB drops a factor of 1,000 in the unit conversion, a common slip."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which ordering of these operations, from fastest to slowest, is correct as an order-of-magnitude guide?",
+      "options": [
+        "L1 cache reference, main memory reference, same-datacenter round trip, cross-continent round trip",
+        "Main memory reference, L1 cache reference, cross-continent round trip, same-datacenter round trip",
+        "Same-datacenter round trip, L1 cache reference, main memory reference, cross-continent round trip",
+        "L1 cache reference, same-datacenter round trip, main memory reference, cross-continent round trip"
+      ],
+      "answer": 0,
+      "explanation": "Roughly: an L1 cache reference is about 1 ns, main memory about 100 ns, a same-datacenter round trip about 0.5 ms or less, and a cross-continent round trip 100 ms or more. Each step is two to three orders of magnitude, which is why a design avoids network round trips inside hot loops. Exact values depend on hardware and network; only the order of magnitude matters."
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "prompt": "A user is 150 ms round trip from the origin. Ignoring DNS and server time, how many round trips does a brand-new HTTPS request over TCP with TLS 1.3 need before the response starts to arrive?",
+      "options": [
+        "1 round trip",
+        "4 round trips",
+        "2 round trips",
+        "3 round trips"
+      ],
+      "answer": 3,
+      "explanation": "One round trip for the TCP handshake, one for the TLS 1.3 handshake, and one for the HTTP request and response: about 450 ms here. Two round trips would apply to QUIC (HTTP/3), which combines transport and TLS setup, or to a reused connection plus one setup step."
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "prompt": "Why does a CDN reduce latency for a user far from the origin, even on a cache miss?",
+      "options": [
+        "The CDN compresses all responses to half their size",
+        "Connection and TLS setup happen with a nearby edge, which reuses warm connections to the origin",
+        "The CDN skips TLS for faster delivery",
+        "The CDN removes the need for DNS"
+      ],
+      "answer": 1,
+      "explanation": "The expensive handshakes run over the short user-to-edge path, and the edge keeps long-lived connections to the origin, so a miss pays roughly one long round trip instead of several. Skipping TLS would be a security failure, not an optimisation."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "prompt": "A client creates an order with POST, the connection times out, and the client retries. What prevents a duplicate order?",
+      "options": [
+        "Switching the endpoint to GET",
+        "A longer client timeout",
+        "An idempotency key that the server stores with the result and checks on retry",
+        "Returning HTTP 500 on the second attempt"
+      ],
+      "answer": 2,
+      "explanation": "The server records the key with the request fingerprint and the response, and returns the stored response for a repeat. A longer timeout makes the problem rarer but does not remove it, because a request can always be lost after the server has acted on it."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "prompt": "A feed API uses offset pagination (?offset=5000&limit=50) over a table that receives new rows constantly. What problem is most likely?",
+      "options": [
+        "Deep pages get slow and users see skipped or duplicated items as rows are inserted",
+        "Clients cannot request more than one page",
+        "Offset pagination does not work over HTTP/2",
+        "Responses can no longer be cached by a CDN at all"
+      ],
+      "answer": 0,
+      "explanation": "The database must count past every skipped row, and inserts shift every offset between requests. A cursor that encodes the last seen sort key avoids both problems, at the cost of not jumping to an arbitrary page number."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "prompt": "Which change to a public JSON API is safe to ship without a new version?",
+      "options": [
+        "Renaming a response field from 'total' to 'amount'",
+        "Making a previously optional request field required",
+        "Changing a field's type from integer to string",
+        "Adding a new optional response field"
+      ],
+      "answer": 3,
+      "explanation": "Additive, optional changes keep old clients working if they ignore unknown fields. Renames, new required inputs and type changes all break existing clients, so they need a new version or a migration period with deprecation."
+    }
+  ],
+  "designPrompt": {
+    "title": "A ticket waitlist for event launches",
+    "prompt": "A concert promoter releases tickets for popular events at a fixed time. Before release, fans join a waitlist; at release, waitlisted fans are let in to buy in the order they joined. Assume 5 million fans join the waitlist for the biggest event within the 30 minutes before release, and 500,000 seats exist. Run one full pass of the design loop: write functional and non-functional requirements with numbers, estimate peak write and read load, storage and bandwidth, sketch a first design showing how a request travels from the fan's phone to your data store, design the key API endpoints (join waitlist, check position, buy) including pagination where relevant and how retries avoid duplicate entries, then name the first bottleneck and two options to address it with their trade-offs. State every assumption.",
+    "rubric": [
+      "Requirements separate functional from non-functional, and each non-functional target has a metric, a threshold and the load it applies to (for example p99 latency for joining at peak)",
+      "Names the riskiest requirement explicitly, such as fair ordering under a write burst or never losing a waitlist entry, and explains why it is the riskiest",
+      "Estimates convert 5 million joins in 30 minutes into an average of about 2,800 per second and a stated higher peak, and include storage per entry and total, with units and assumptions",
+      "The high-level design traces one request through DNS, edge or CDN, load balancer, stateless app servers and the data store, and says which parts hold state",
+      "Explains what the edge can and cannot do here: static pages and assets can be cached, but personalised position checks and writes cannot be served from a shared cache",
+      "API design uses suitable methods and status codes, makes 'join' idempotent with a client-supplied key or a natural key such as fan ID plus event ID, and explains how a retry after a timeout behaves",
+      "Identifies a concrete first bottleneck backed by the numbers (for example write throughput on one table or a hot key for the event) and compares at least two options with gains and costs",
+      "States how the design would change at 10 times the load, and what it would do if the data store were briefly unavailable during release"
+    ]
+  }
+}

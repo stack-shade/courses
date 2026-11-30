@@ -1,0 +1,7 @@
+{
+  "questions": [
+    {"id": "q1", "type": "single", "prompt": "Which step comes first in the design loop?", "options": ["Draw boxes", "Pin down requirements", "Pick a database", "Shard the data"], "answer": 1, "explanation": "Requirements decide everything else. Drawing boxes first designs the wrong system."},
+    {"id": "q2", "type": "single", "prompt": "1 M DAU at 20 requests each is roughly how many requests per second on average?", "options": ["23", "231", "2,310", "23,100"], "answer": 1, "explanation": "20,000,000 / 86,400 ≈ 231. The 2,310 option forgets the day has 86,400 seconds, not 8,640."},
+    {"id": "q3", "type": "single", "prompt": "Why size for peak load?", "options": ["Peaks are when systems fail", "It is cheaper", "Averages are always wrong", "Interviewers like it"], "answer": 0, "explanation": "Overload happens at the peak; average sizing leaves no headroom."}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service replicates asynchronously from region A to region B with typical lag of 200 ms. During a bulk import, lag grows to 90 s, and region A fails at that moment. What is the effective RPO?",
+      "options": [
+        "Zero, because replication was running",
+        "About 200 ms, the typical lag",
+        "About 90 s, the lag at the moment of failure",
+        "It depends only on the RTO"
+      ],
+      "answer": 2,
+      "explanation": "With async replication, the data at risk is whatever had not yet replicated when the region failed, so the RPO equals the lag at that moment: about 90 s. The typical lag is tempting but describes a quiet day, which is why lag must be monitored and alerted on."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You run three active-active regions and must survive the loss of any one. What is the highest safe peak utilisation per region, ignoring uneven redistribution?",
+      "options": [
+        "50%",
+        "About 67%",
+        "75%",
+        "90%"
+      ],
+      "answer": 1,
+      "explanation": "With N regions, survivors must absorb the failed region's load, so each can run at most (N - 1) / N, which is 2/3 or about 67% for three regions. 50% is the limit for two regions."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which strategy is appropriate for an account balance that must never go negative, with users writing from any region?",
+      "options": [
+        "Last writer wins using server timestamps",
+        "A grow-only counter CRDT",
+        "Accept writes locally and merge with version vectors",
+        "Route all writes for the account to one owner, or commit through a cross-region quorum"
+      ],
+      "answer": 3,
+      "explanation": "The balance has an invariant that a merge cannot enforce after the fact: two regions could each approve a withdrawal. Only a single writer or a consensus commit prevents this. CRDTs converge but cannot enforce 'never below zero'."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A team fails over by changing DNS records with a 60 s TTL. Some users still hit the failed region 10 minutes later. What is the best explanation and fix?",
+      "options": [
+        "The TTL was too long; set it to 0 and the problem disappears",
+        "Some resolvers and clients cache longer than the TTL; use anycast or client-side endpoint lists for fast failover",
+        "The DNS provider is broken; switch providers",
+        "Health checks were too frequent"
+      ],
+      "answer": 1,
+      "explanation": "DNS answers are cached by resolvers, operating systems and applications, and some ignore or extend TTLs. Anycast keeps one address and moves traffic in the network, so client caching does not matter. A TTL of 0 is not reliably honoured and raises DNS load."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why do many designs give each user a home region rather than letting every region write every user's data?",
+      "options": [
+        "It removes write conflicts for user-owned data while keeping most writes local",
+        "It makes cross-region replication unnecessary",
+        "It guarantees zero RPO",
+        "It removes the need for global routing"
+      ],
+      "answer": 0,
+      "explanation": "One writer per record means no conflicts, and most users are near their home most of the time, so writes stay local. Replication is still needed for reads and disaster recovery, and RPO still equals lag if replication is async."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "After a network partition heals, two regions both believe they are the primary and both accepted writes. Which mechanism would have prevented this?",
+      "options": [
+        "Shorter DNS TTLs",
+        "Last-writer-wins conflict resolution",
+        "Fencing with an epoch number checked by storage, plus quorum-based promotion",
+        "Running both regions at 50% utilisation"
+      ],
+      "answer": 2,
+      "explanation": "Split brain is prevented by ensuring only one primary can write: promotion needs a quorum of independent observers, and storage rejects writes carrying an older epoch. LWW only decides which conflicting write survives after the damage is done."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A quorum database has replicas in regions X, Y and Z. Round trips: X-Y 60 ms, X-Z 150 ms, Y-Z 120 ms. With a leader in Z, what is the minimum commit latency?",
+      "options": [
+        "60 ms",
+        "120 ms",
+        "150 ms",
+        "270 ms"
+      ],
+      "answer": 1,
+      "explanation": "A majority is two of three, so the leader in Z needs one acknowledgement and waits for its nearest peer, Y, at 120 ms. 60 ms would apply only to a leader in X or Y."
+    }
+  ]
+}

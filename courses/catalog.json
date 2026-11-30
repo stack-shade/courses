@@ -7,14 +7,20 @@
   "courses": [
     {
       "slug": "system-design",
-      "title": "System Design: Beginner to Advanced",
-      "description": "Learn to design, estimate, explain and evolve scalable, reliable, secure and cost-aware software systems.",
-      "level": "Beginner to Advanced",
-      "status": "in-progress",
+      "title": "System Design: From First Principles to Production",
+      "description": "Design, estimate, explain and evolve systems that survive real traffic.",
+      "level": "Beginner to advanced",
+      "status": "review",
       "category": "Software Engineering",
       "featured": true,
       "path": "system-design/course.json",
-      "topics": ["architecture", "scalability", "databases", "distributed-systems", "reliability"]
+      "topics": [
+        "architecture",
+        "scalability",
+        "databases",
+        "distributed-systems",
+        "reliability"
+      ]
     }
   ]
 }

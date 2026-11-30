@@ -1,0 +1,720 @@
+/*
+ * StackShade styles = Astryx design system + Tailwind utilities.
+ *
+ * Every colour, radius, font and shadow comes from Astryx theme tokens
+ * (@astryxdesign/theme-neutral). Do not add raw hex/px values here:
+ * change the theme instead (see AGENTS.md).
+ */
+@layer reset, theme, base, prose, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/fonts.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+/* Dark variant follows the root Astryx Theme, which sets data-theme on <html>. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * Legacy utility names used inside article bodies and interactive labs
+ * (bg-card, text-muted-foreground, border-border, ...), re-pointed at
+ * Astryx tokens so they follow the active theme and colour mode.
+ */
+@theme inline {
+  --color-background: var(--color-background-body);
+  --color-foreground: var(--color-text-primary);
+  --color-card: var(--color-background-card);
+  --color-card-foreground: var(--color-text-primary);
+  --color-popover: var(--color-background-popover);
+  --color-popover-foreground: var(--color-text-primary);
+  --color-muted: var(--color-background-muted);
+  --color-muted-foreground: var(--color-text-secondary);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-on-accent);
+  --color-secondary: var(--color-background-muted);
+  --color-secondary-foreground: var(--color-text-primary);
+  --color-destructive: var(--color-error);
+  --color-border: var(--color-border);
+  --color-input: var(--color-border);
+  --color-ring: var(--color-border-emphasized);
+  --font-sans: var(--font-family-body);
+  --font-mono: var(--font-family-code);
+}
+
+/*
+ * Long-form article prose. Article bodies are authored as plain JSX
+ * (<p>, <h2>, <ul>, <pre>), so their rhythm is set once here, from tokens.
+ */
+/* Below astryx-base: Astryx components inside articles keep their own styles. */
+@layer prose {
+  .ss-prose {
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .ss-prose > * + * {
+    margin-block-start: var(--spacing-4);
+  }
+  .ss-prose :where(h2) {
+    margin-block-start: var(--spacing-10);
+    font-size: var(--text-heading-2-size);
+    font-weight: 600;
+    line-height: 1.25;
+    scroll-margin-top: calc(var(--spacing-12) * 2);
+  }
+  .ss-prose :where(h3) {
+    margin-block-start: var(--spacing-8);
+    font-size: var(--text-heading-3-size);
+    font-weight: 600;
+    line-height: 1.3;
+    scroll-margin-top: calc(var(--spacing-12) * 2);
+  }
+  .ss-prose :where(p, li) {
+    color: var(--color-text-secondary);
+  }
+  .ss-prose :where(strong) {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .ss-prose :where(a) {
+    color: var(--color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .ss-prose :where(ul) {
+    list-style: disc;
+    padding-inline-start: var(--spacing-6);
+  }
+  .ss-prose :where(ol) {
+    list-style: decimal;
+    padding-inline-start: var(--spacing-6);
+  }
+  .ss-prose :where(li + li) {
+    margin-block-start: var(--spacing-2);
+  }
+  .ss-prose :where(:not(pre) > code) {
+    border-radius: var(--radius-inner);
+    background: var(--color-background-muted);
+    padding: 0.1em 0.35em;
+    font-family: var(--font-family-code);
+    font-size: 0.9em;
+    color: var(--color-text-primary);
+  }
+  .ss-prose :where(pre) {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--color-background-muted);
+    padding: var(--spacing-4);
+    font-family: var(--font-family-code);
+    font-size: var(--text-code-size);
+    line-height: 1.6;
+  }
+  .ss-prose :where(blockquote) {
+    border-inline-start: 3px solid var(--color-border-emphasized);
+    padding-inline-start: var(--spacing-4);
+    color: var(--color-text-secondary);
+  }
+  .ss-prose :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+  }
+  .ss-prose :where(th, td) {
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--spacing-2) var(--spacing-3);
+    text-align: start;
+    vertical-align: top;
+  }
+  .ss-prose :where(img, svg, video) {
+    max-width: 100%;
+  }
+}
+
+/*
+ * Article rhythm. Prose is written with Astryx Text/Heading/List, which reset
+ * their own margins, so vertical spacing between blocks is set here, from
+ * tokens, on direct children of the article only.
+ */
+@layer components {
+  .ss-prose > * + * {
+    margin-block-start: var(--spacing-4);
+  }
+  .ss-prose > :is(h2, h3) {
+    margin-block-start: var(--spacing-10);
+    scroll-margin-top: calc(var(--spacing-12) * 2);
+  }
+  .ss-prose > h3 {
+    margin-block-start: var(--spacing-8);
+  }
+  .ss-prose > :is(h2, h3) + * {
+    margin-block-start: var(--spacing-3);
+  }
+}
+
+@media print {
+  .ss-no-print {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* StackShade Courses additions. Colours, fonts and radii come from tokens.  */
+/* ------------------------------------------------------------------------ */
+
+@layer components {
+  /* Sticky side rails on reading pages. */
+  .ss-rail {
+    position: sticky;
+    top: calc(var(--spacing-12) + var(--spacing-8));
+    max-height: calc(100dvh - var(--spacing-12) * 2 - var(--spacing-4));
+    overflow-y: auto;
+    padding-block-end: var(--spacing-6);
+  }
+
+  /* Mermaid diagrams: both colour modes ship; show the matching one. */
+  .ss-diagram {
+    margin-inline: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    padding: var(--spacing-4);
+    overflow-x: auto;
+    text-align: center;
+  }
+  .ss-diagram svg {
+    display: inline-block;
+    height: auto;
+    /* Never shrink below 75% of natural size, so labels stay >= ~12px; wider diagrams scroll. */
+    min-width: calc(var(--ss-diagram-width, 0px) * 0.75);
+  }
+  /* Prose keeps a readable measure; diagrams and tables may use the full column. */
+  .ss-article > :not(.ss-diagram, .ss-table) {
+    max-width: 72ch;
+  }
+  .ss-article > :first-child {
+    margin-block-start: 0;
+  }
+  .ss-diagram-dark {
+    display: none;
+  }
+  [data-theme="dark"] .ss-diagram-light {
+    display: none;
+  }
+  [data-theme="dark"] .ss-diagram-dark {
+    display: contents;
+  }
+  .ss-diagram-light {
+    display: contents;
+  }
+
+  /* Tables scroll sideways on narrow screens instead of squashing. */
+  .ss-table {
+    margin-inline: 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+  }
+  .ss-prose .ss-table :where(th) {
+    background: var(--color-background-muted);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .ss-prose .ss-table :where(tr:last-child td) {
+    border-bottom: 0;
+  }
+  .ss-prose .ss-table :where(th, td) {
+    min-width: calc(var(--spacing-12) * 2);
+  }
+
+  /* Markdown inside callouts keeps prose rhythm but no outer margins. */
+  .ss-banner-body > :first-child {
+    margin-block-start: 0;
+  }
+  .ss-banner-body :where(p, li) {
+    color: inherit;
+  }
+
+  .ss-prose :where(ol) > li::marker {
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Slide presenter. Slides are 16:9 containers; text sizes use container    */
+/* units (cqw) so a slide looks identical as a thumbnail, on a laptop and   */
+/* full-screen for recording.                                               */
+/* ------------------------------------------------------------------------ */
+
+@layer components {
+  .ss-deck {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+  }
+  .ss-deck[data-idle="true"] {
+    cursor: none;
+  }
+  .ss-deck-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+  .ss-deck-stage > .ss-slide {
+    width: min(100cqw, 100cqh * 16 / 9);
+  }
+  .ss-deck[data-fit="padded"] .ss-deck-stage {
+    padding: var(--spacing-4);
+  }
+
+  /* .ss-slide is the 16:9 frame and the size container; children use cqw of it. */
+  .ss-slide {
+    /* A tint that reads in both modes (muted equals card in dark mode). */
+    --ss-slide-tint: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-background-card));
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+  .ss-slide-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2cqw;
+    padding: 5cqw 6.5cqw 6cqw;
+    font-size: 2.3cqw;
+    line-height: 1.35;
+  }
+  .ss-slide :where(h1, h2, h3, p, ul, ol, li, figure) {
+    margin: 0;
+  }
+  .ss-slide strong {
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .ss-slide code {
+    font-family: var(--font-family-code);
+    font-size: 0.9em;
+    background: var(--color-background-muted);
+    border-radius: var(--radius-inner);
+    padding: 0.05em 0.3em;
+  }
+  .ss-slide-kicker {
+    font-size: 1.25cqw;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+  .ss-slide-title {
+    color: inherit;
+    font-size: 3.6cqw;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .ss-slide-lead {
+    font-size: 2.2cqw;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+  .ss-slide-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5cqw;
+    padding: 0;
+    list-style: none;
+    font-size: 2.55cqw;
+  }
+  .ss-slide-bullets > li {
+    position: relative;
+    padding-inline-start: 2.6cqw;
+    text-wrap: pretty;
+    color: var(--color-text-secondary);
+  }
+  .ss-slide-bullets > li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.4cqw;
+    top: 0.62em;
+    width: 0.85cqw;
+    height: 0.85cqw;
+    border-radius: 50%;
+    background: var(--color-text-primary);
+  }
+  .ss-slide-bullets[data-dense="true"] {
+    font-size: 2.2cqw;
+    gap: 1.1cqw;
+  }
+  .ss-slide-footer {
+    position: absolute;
+    inset-inline: 6.5cqw;
+    bottom: 2.2cqw;
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.05cqw;
+    color: var(--color-text-secondary);
+  }
+  .ss-slide-progress {
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    height: 0.45cqw;
+    background: var(--color-text-primary);
+  }
+
+  /* title: inverted, like the channel's thumbnails */
+  .ss-slide[data-layout="title"] .ss-slide-inner,
+  .ss-slide[data-layout="section"] .ss-slide-inner {
+    justify-content: center;
+  }
+  .ss-slide[data-layout="title"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .ss-slide[data-layout="title"] :where(.ss-slide-kicker, .ss-slide-lead, .ss-slide-footer) {
+    color: color-mix(in oklab, var(--color-on-accent) 70%, transparent);
+  }
+  .ss-slide[data-layout="title"] strong {
+    color: inherit;
+  }
+  .ss-slide[data-layout="title"] .ss-slide-progress {
+    background: var(--color-on-accent);
+  }
+  .ss-slide[data-layout="title"] .ss-slide-title {
+    color: var(--color-on-accent);
+    font-size: 5.6cqw;
+    max-width: 85%;
+  }
+  .ss-slide[data-layout="title"] .ss-slide-lead {
+    font-size: 2.6cqw;
+    max-width: 75%;
+  }
+
+  .ss-slide[data-layout="section"] {
+    background: var(--ss-slide-tint);
+  }
+  .ss-slide[data-layout="section"] .ss-slide-title {
+    font-size: 5cqw;
+  }
+
+  .ss-slide[data-layout="statement"] .ss-slide-inner {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .ss-slide[data-layout="statement"] .ss-slide-title {
+    font-size: 4.6cqw;
+    max-width: 88%;
+  }
+
+  .ss-slide-numbers {
+    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2cqw;
+    align-content: center;
+    align-items: stretch;
+    padding-block-end: 1.5cqw;
+  }
+  .ss-slide-number {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1cqw;
+    min-height: 60%;
+    padding: 3cqw 2.6cqw;
+    border-radius: var(--radius-container);
+    background: var(--ss-slide-tint);
+    border: 1px solid var(--color-border);
+  }
+  .ss-slide-number-value {
+    font-size: 4.4cqw;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .ss-slide-numbers[data-count="4"] .ss-slide-number-value {
+    font-size: 3.5cqw;
+  }
+  .ss-slide-number-label {
+    font-size: 1.9cqw;
+    color: var(--color-text-secondary);
+  }
+
+  .ss-slide-compare {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4cqw;
+    padding-block-end: 1.5cqw;
+  }
+  .ss-slide-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+    padding: 2.4cqw;
+    border-radius: var(--radius-container);
+    border: 1px solid var(--color-border);
+  }
+  .ss-slide-column:first-child {
+    background: var(--ss-slide-tint);
+  }
+  .ss-slide-column h3 {
+    font-size: 2.5cqw;
+    font-weight: 700;
+  }
+  .ss-slide-column .ss-slide-bullets {
+    font-size: 2.1cqw;
+    gap: 1.1cqw;
+  }
+
+  .ss-slide-figure {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ss-slide-figure :where(.ss-diagram-light, .ss-diagram-dark) svg {
+    width: 100%;
+    height: 100%;
+    max-width: 100% !important;
+    max-height: 100%;
+  }
+  .ss-slide-figure > .ss-slide-diagram {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .ss-slide-caption {
+    font-size: 1.8cqw;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+  .ss-slide-source {
+    font-family: var(--font-family-code);
+    font-size: 1.4cqw;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--color-text-secondary);
+  }
+
+  .ss-slide-code {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--radius-container);
+  }
+  .ss-slide-code :where(code, code *) {
+    font-size: 1.95cqw !important;
+    line-height: 1.5 !important;
+  }
+
+  .ss-slide-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqw;
+    padding: 0;
+    list-style: none;
+  }
+  .ss-slide-option {
+    display: flex;
+    align-items: center;
+    gap: 1.8cqw;
+    padding: 1.3cqw 1.8cqw;
+    border-radius: var(--radius-container);
+    border: 0.15cqw solid var(--color-border-emphasized);
+    font-size: 2.3cqw;
+  }
+  .ss-slide-option-letter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.6cqw;
+    height: 3.6cqw;
+    border-radius: 50%;
+    background: var(--ss-slide-tint);
+    font-weight: 700;
+    font-size: 1.9cqw;
+  }
+  .ss-slide[data-revealed="true"] .ss-slide-option[data-correct="true"] {
+    border-color: var(--color-success);
+    background: color-mix(in oklab, var(--color-success) 14%, transparent);
+  }
+  .ss-slide[data-revealed="true"] .ss-slide-option[data-correct="true"] .ss-slide-option-letter {
+    background: var(--color-success);
+    color: var(--color-on-accent);
+  }
+  .ss-slide[data-revealed="true"] .ss-slide-option[data-correct="false"] {
+    opacity: 0.45;
+  }
+
+  .ss-slide[data-layout="recap"] .ss-slide-bullets > li::before {
+    content: "✓";
+    background: none;
+    width: auto;
+    height: auto;
+    top: 0;
+    inset-inline-start: 0;
+    font-weight: 700;
+    color: var(--color-success);
+  }
+
+  /* toolbar */
+  .ss-deck-bar {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-3);
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  .ss-deck-bar > * {
+    pointer-events: auto;
+  }
+  .ss-deck[data-idle="true"] .ss-deck-bar {
+    opacity: 0;
+  }
+  .ss-deck-notes {
+    max-height: 32dvh;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background-surface);
+    padding: var(--spacing-4) var(--spacing-6) calc(var(--spacing-12) + var(--spacing-4));
+    font-size: var(--font-size-lg, 1.125rem);
+    line-height: 1.6;
+  }
+
+  /* overview grid */
+  .ss-deck-overview {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    background: var(--color-background-body);
+    padding: var(--spacing-6);
+  }
+  .ss-deck-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-12) * 5), 1fr));
+    gap: var(--spacing-4);
+  }
+  .ss-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-container);
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ss-thumb[aria-current="true"] {
+    border-color: var(--color-text-primary);
+  }
+  .ss-thumb:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+  }
+
+  /* presenter view */
+  .ss-presenter {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto 1fr;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+  }
+  .ss-presenter-notes {
+    overflow-y: auto;
+    font-size: 1.35rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  /* webcam */
+  .ss-webcam {
+    position: absolute;
+    z-index: 5;
+    border-radius: 50%;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    box-shadow: 0 0 0 0.3vmin var(--color-background-card), 0 1vmin 3vmin rgb(0 0 0 / 0.35);
+    background: var(--color-background-muted);
+  }
+  .ss-webcam:active {
+    cursor: grabbing;
+  }
+  .ss-webcam video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    pointer-events: none;
+  }
+
+  .ss-print-deck {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  html,
+  body {
+    background: none !important;
+  }
+  .ss-deck {
+    position: static;
+    display: block;
+  }
+  .ss-deck > :not(.ss-print-deck),
+  .ss-webcam {
+    display: none !important;
+  }
+  .ss-print-deck {
+    display: block;
+  }
+  .ss-print-deck > .ss-slide:last-child {
+    break-after: auto;
+  }
+  .ss-print-deck > .ss-slide {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

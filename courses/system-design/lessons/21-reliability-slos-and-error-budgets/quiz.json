@@ -1,0 +1,60 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A request passes through a load balancer (99.99%), an API service (99.9%) and a database (99.95%), all hard dependencies. Roughly how many bad minutes per 30-day month should you expect?",
+      "options": ["About 4 minutes", "About 22 minutes", "About 69 minutes", "About 43 minutes"],
+      "answer": 2,
+      "explanation": "Serial availabilities multiply: 0.9999 x 0.999 x 0.9995 = 0.9984, so 0.16% of 43,200 minutes is about 69 minutes. 43 minutes is tempting because it is the 99.9% budget of the weakest link alone, but the other components add their own failures."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which SLI best captures checkout latency as users experience it?",
+      "options": ["Mean server-side latency over 5 minutes", "Proportion of valid checkout requests completing under 800 ms, measured at the load balancer", "Maximum latency seen in the last hour", "CPU utilisation of the checkout service"],
+      "answer": 1,
+      "explanation": "A threshold-based ratio measured near the user fits the good-over-valid form and exposes the slow tail. A mean hides the tail, the maximum is dominated by one outlier, and CPU is a cause, not a user symptom."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Your service has an internal SLO of 99.95%. Sales wants to put an availability number in the customer contract. What is the best choice?",
+      "options": ["An SLA of 99.9%", "An SLA of 99.95%, matching the SLO", "An SLA of 99.99%, to look competitive", "No number; SLAs are never useful"],
+      "answer": 0,
+      "explanation": "The SLA should be looser than the SLO so the team sees and fixes trouble before penalties apply. Matching the SLO removes the warning margin; promising more than the SLO guarantees paying credits."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Two database replicas are each 99.9% available and fail over automatically. The formula says 99.9999%. Which fact most undermines that number?",
+      "options": ["Replicas use more disk", "Both replicas receive config pushes and software releases at the same moment", "The replicas are in different availability zones", "Reads are served by both replicas"],
+      "answer": 1,
+      "explanation": "The parallel formula assumes independent failures. A shared release or config push can break both at once, so failures are correlated. Different zones actually improve independence."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An SLO is 99.9% over a rolling 30 days with 5,000,000 valid requests. An incident causes 4,000 errors on day 10. Under a policy with a caution state at 50% spent and a freeze at 100%, what happens?",
+      "options": ["Nothing; the budget is 50,000 errors", "Freeze immediately", "The team enters the caution state with 1,000 errors left", "The SLO is automatically loosened"],
+      "answer": 2,
+      "explanation": "The budget is 0.1% of 5,000,000 = 5,000 errors. 4,000 is 80% spent, past caution but not exhausted, leaving 1,000. 50,000 would be the budget for a 99% SLO."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A product page calls a recommendations service that is only 99% available. What is usually the cheapest way to stop it from limiting the page's 99.9% SLO?",
+      "options": ["Add a short timeout and render the page without recommendations when the call fails", "Raise the page's SLO to 99.99%", "Run five copies of the recommendations service in one zone", "Retry the call indefinitely until it succeeds"],
+      "answer": 0,
+      "explanation": "Making the dependency soft removes it from the serial product: its failures no longer fail the page. Copies in one zone share failure causes, and unbounded retries add latency and load during outages."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "A team spends only 3% of its error budget every quarter for a year. What is the most reasonable conclusion?",
+      "options": ["The system is perfect and needs no changes", "The SLO should be raised to 100%", "Error budgets do not work for this service", "The SLO may be looser than needed, or the team could ship faster and take more risk"],
+      "answer": 3,
+      "explanation": "Unspent budget is a signal: either the target is too loose for what users need, or the team is moving more cautiously than the target requires. It also risks users depending on reliability nobody promised."
+    }
+  ]
+}

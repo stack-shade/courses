@@ -1,0 +1,95 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A client sends DELETE /orders/42 twice. The first returns 204 and the second returns 404. Is DELETE still idempotent?",
+      "options": [
+        "No, because the two responses differ",
+        "Yes, because idempotency is about the server's state, which is the same after one or two calls",
+        "Only if the server returns 204 both times",
+        "No, DELETE is not idempotent under RFC 9110"
+      ],
+      "answer": 1,
+      "explanation": "RFC 9110 defines idempotency by the intended effect on the server. After one or two deletes, order 42 is gone either way. Different responses are allowed; the tempting answer confuses identical responses with identical effect."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A news feed uses ?offset=N. During breaking news, readers see the same story twice while scrolling. What is the best fix?",
+      "options": [
+        "Increase the page size so fewer pages are needed",
+        "Cache each page for 60 seconds",
+        "Switch to a cursor that encodes the (published_at, id) of the last item seen",
+        "Return a total count so the client can detect shifts"
+      ],
+      "answer": 2,
+      "explanation": "New stories inserted at the top push older ones down, so the next offset page repeats items. A cursor asks for items strictly older than the last one seen, so inserts at the top cannot shift it. Bigger pages only make repeats rarer, not impossible."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two retries of POST /payments with the same idempotency key reach two API servers 5 ms apart. Which server-side design guarantees only one charge?",
+      "options": [
+        "Each server checks whether the key exists, and inserts it if not",
+        "Each server tries an atomic insert of the key under a unique constraint before charging; the loser returns 409 or waits for the stored result",
+        "The client waits longer before retrying",
+        "Store the key only after the charge succeeds"
+      ],
+      "answer": 1,
+      "explanation": "Check-then-insert lets both requests pass the check before either inserts. An atomic insert under a unique constraint picks one winner. Storing the key only after the charge leaves the same race window open."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A client reuses an idempotency key it already used, but with a different request body. What should the server do?",
+      "options": [
+        "Reject the request with an error, because the stored request hash does not match",
+        "Replay the stored response from the first request",
+        "Execute the new request and overwrite the stored response",
+        "Ignore the key and process the request normally"
+      ],
+      "answer": 0,
+      "explanation": "A mismatched hash means a client bug. Replaying the old response would tell the client that an unrelated request succeeded; executing it would break the guarantee the key exists for. The IETF draft suggests a 422 for this case."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A mobile app, a web app and a partner backend need order data. Internally, the order service calls inventory and payments. Which combination fits best?",
+      "options": [
+        "GraphQL everywhere, including between internal services",
+        "WebSocket for every client so data is always live",
+        "gRPC for the browser and REST between internal services",
+        "REST at the public edge, gRPC between internal services, webhooks to notify the partner"
+      ],
+      "answer": 3,
+      "explanation": "REST suits external and browser clients with simple shapes; gRPC gives typed, efficient calls where you control both ends; webhooks push events to another backend. Browsers cannot call gRPC directly without a proxy, which rules out the third option."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which change to a JSON response is backwards compatible for clients that ignore unknown fields?",
+      "options": [
+        "Renaming total to total_amount",
+        "Changing duration from seconds to milliseconds",
+        "Adding a new optional field estimated_delivery",
+        "Making the optional field coupon_code required in requests"
+      ],
+      "answer": 2,
+      "explanation": "Adding a field is safe when clients tolerate unknown fields. Renaming breaks readers of the old name, a unit change silently corrupts their maths, and making a field required rejects requests that used to work."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Clients are hitting their quota and retrying immediately, which makes the overload worse. What should the API return?",
+      "options": [
+        "500 Internal Server Error so clients back off",
+        "429 Too Many Requests with a Retry-After header",
+        "200 OK with an error field in the body",
+        "503 with no headers"
+      ],
+      "answer": 1,
+      "explanation": "429 tells the client exactly what happened, and Retry-After tells it when to try again, which breaks synchronised retry loops. A 200 with an error body is treated as success by proxies and monitors; a 500 wrongly blames the server."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A user is 150 ms RTT from your origin. Ignoring DNS and server time, roughly how long until the first response byte on a brand-new HTTPS connection using HTTP/2 and TLS 1.3?",
+      "options": ["150 ms", "300 ms", "450 ms", "600 ms"],
+      "answer": 2,
+      "explanation": "TCP costs 1 RTT, TLS 1.3 costs 1 RTT, and the request and response cost 1 RTT: 3 x 150 ms = 450 ms. 600 ms would be right for TLS 1.2, which needs two round trips for a full handshake."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A service creates a new HTTPS client for every call to a dependency 40 ms away. Which change cuts per-call latency the most?",
+      "options": ["Reuse a pooled client with keep-alive connections", "Switch the payload from JSON to a binary format", "Double the CPU on the dependency", "Lower the DNS TTL of the dependency"],
+      "answer": 0,
+      "explanation": "A new connection pays TCP and TLS handshakes, about 2 extra RTTs or 80 ms per call. Pooling removes them. A binary format helps CPU and bytes, but a small payload is dominated by round trips, not encoding."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Why does HTTP/3 behave better than HTTP/2 on a lossy mobile network?",
+      "options": ["It compresses headers and HTTP/2 does not", "QUIC recovers loss per stream, so one lost packet does not stall every stream", "It uses larger packets than TCP", "It removes the need for encryption"],
+      "answer": 1,
+      "explanation": "HTTP/2 multiplexes streams over one TCP connection, and TCP delivers bytes strictly in order, so a single loss blocks all streams. QUIC tracks ordering per stream. HTTP/2 also compresses headers, so that option is not the difference."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which request is acceptable to send as TLS 1.3 0-RTT early data?",
+      "options": ["POST /payments", "DELETE /accounts/42", "PUT /cart with a new quantity", "GET /products/42 for public content"],
+      "answer": 3,
+      "explanation": "Early data can be replayed by an attacker, so only requests that are safe to repeat belong there. A public GET has no side effects. The PUT is idempotent in HTTP terms, but servers commonly restrict early data to safe methods because a replay can still reorder state changes."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Product pages are identical for logged-out users, but the CDN hit ratio is very low. The cache key includes the full query string. What is the most likely cause?",
+      "options": ["The TTL is too long", "Tracking parameters make almost every URL a unique cache key", "The origin returns 304 too often", "HTTP/3 is not enabled at the edge"],
+      "answer": 1,
+      "explanation": "Unique campaign or tracking parameters split one page into thousands of cache entries. Strip parameters that do not change the response. A longer TTL would raise the hit ratio, not lower it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A logged-in API response cannot be cached. Why can routing it through a nearby CDN edge still reduce latency for a distant user?",
+      "options": ["The edge compresses responses to zero bytes", "The edge answers from a stale copy", "TCP and TLS handshakes happen over a short RTT, and the edge reuses a warm connection to the origin", "The edge skips the origin for authenticated requests"],
+      "answer": 2,
+      "explanation": "Setup round trips move to the short user-to-edge hop, and the long edge-to-origin hop is paid once per request over a pooled connection. Serving a stale copy of a personalised response would be a data leak, not an optimisation."
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "You must keep TLS private keys inside your own infrastructure, but still want the edge to inspect and cache public assets. Which setup fits best?",
+      "options": ["Use a CDN only for public assets on a separate hostname, and terminate API TLS at your own load balancer", "Pass all TLS through the CDN without decryption and cache everything", "Disable TLS for public assets", "Terminate TLS on each app server and put no load balancer in front"],
+      "answer": 0,
+      "explanation": "A separate asset hostname lets the CDN terminate TLS and cache content that is not sensitive, while API traffic stays under your own keys. A CDN that passes TLS through cannot read requests, so it cannot cache them."
+    }
+  ]
+}
