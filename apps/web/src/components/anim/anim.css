@@ -602,3 +602,82 @@
     animation: none !important;
   }
 }
+
+
+/* Mobile lesson UX: keep the card in the page column while wide diagrams
+   scroll inside their own stage. Give the playback controls and step targets
+   separate rows so they remain easy to reach on narrow touch screens. */
+@layer components {
+  .ss-anim {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ss-anim-stage {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .ss-anim-scroll-hint {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin: calc(-1 * var(--spacing-1)) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs, 0.75rem);
+  }
+
+  @media (max-width: 40rem) {
+    .ss-anim {
+      gap: var(--spacing-2);
+      padding: var(--spacing-3);
+    }
+
+    .ss-anim-head-row {
+      align-items: flex-start;
+    }
+
+    .ss-anim-title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .ss-anim-stage {
+      justify-content: flex-start;
+    }
+
+    .ss-anim-scroll-hint {
+      display: flex;
+    }
+
+    .ss-anim-caption {
+      min-height: 0;
+    }
+
+    .ss-anim-controls {
+      display: grid;
+      grid-template-columns: repeat(4, max-content);
+      justify-content: start;
+      justify-items: start;
+      gap: var(--spacing-1) var(--spacing-2);
+    }
+
+    .ss-anim-dots {
+      grid-column: 1 / -1;
+      justify-content: center;
+      width: 100%;
+      margin: 0;
+      gap: var(--spacing-1);
+    }
+
+    .ss-anim-dot {
+      width: 2em;
+      min-width: 2em;
+      height: 2em;
+    }
+  }
+}
