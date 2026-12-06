@@ -190,6 +190,30 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
           </VStack>
         )}
 
+        <Card padding={6}>
+          <VStack gap={3}>
+            <HStack gap={3} vAlign="center">
+              <AppIcon name="PencilRuler" size="lg" color="secondary" />
+              <VStack gap={1}>
+                <Heading level={2}>Turn this lesson into a visual</Heading>
+                <Text color="secondary">
+                  Sketch the request flow, map services and dependencies, compare architecture choices, or create an explanation you can teach back.
+                </Text>
+              </VStack>
+            </HStack>
+            <HStack>
+              <Button
+                label="Open Sketchflow"
+                variant="primary"
+                icon={<AppIcon name="ExternalLink" size="sm" />}
+                href="https://sketchflow.space/"
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            </HStack>
+          </VStack>
+        </Card>
+
         <Divider />
         <VStack gap={4} className="ss-no-print">
           <MarkComplete course={course} slug={slug} nextHref={next?.available ? paths.lesson(course, next.slug) : undefined} />
