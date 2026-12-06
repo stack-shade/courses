@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoveHorizontal, Pause, Play, RotateCcw } from "lucide-react";
 import { animCaptions, animInterval, animSteps, type AnimSpec } from "@/lib/content/anim";
 import { AnimFrame } from "./frames";
 
@@ -139,6 +139,12 @@ export function AnimFigure({ spec }: { spec: AnimSpec }) {
         onKeyDown={onKeyDown}>
         <AnimFrame spec={spec} step={step} prev={prev} motion={motion} />
       </section>
+      {(spec.type === "graph" || spec.type === "sequence") && (
+        <p className="ss-anim-scroll-hint">
+          <Icon icon={MoveHorizontal} size="sm" />
+          <span>Swipe to explore the full diagram</span>
+        </p>
+      )}
       <p className="ss-anim-caption" aria-live="polite">
         <span className="ss-visually-hidden">
           Step {step + 1} of {total}:{" "}
