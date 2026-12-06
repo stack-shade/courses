@@ -193,7 +193,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
         <Card padding={6}>
           <VStack gap={3}>
             <HStack gap={3} vAlign="center">
-              <AppIcon name="PencilRuler" size="lg" color="secondary" />
+              <AppIcon name="Layers" size="md" color="secondary" />
               <VStack gap={1}>
                 <Heading level={2}>Turn this lesson into a visual</Heading>
                 <Text color="secondary">
