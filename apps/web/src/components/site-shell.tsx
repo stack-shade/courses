@@ -33,6 +33,11 @@ function SiteFooter({ courses }: { courses: NavEntry[] }) {
   const groups = [
     { title: "Courses", links: courses },
     {
+      title: "Practice",
+      description: "Sketch rough ideas, map systems, teach concepts visually, and work through problems.",
+      links: [{ label: "Open Sketchflow", href: "https://sketchflow.space/" }],
+    },
+    {
       title: "Learn",
       links: [
         { label: "All courses", href: "/" },
@@ -52,7 +57,7 @@ function SiteFooter({ courses }: { courses: NavEntry[] }) {
   return (
     <Section variant="muted" dividers={["top"]} padding={8}>
       <VStack gap={8} maxWidth={1120} className="mx-auto w-full">
-        <Grid columns={{ minWidth: 180, max: 4 }} gap={8}>
+        <Grid columns={{ minWidth: 180, max: 5 }} gap={8}>
           <VStack gap={2}>
             <Heading level={2}>StackShade Courses</Heading>
             <Text color="secondary">Learn faster, understand deeper, remember longer, and build like real engineers.</Text>
@@ -67,6 +72,11 @@ function SiteFooter({ courses }: { courses: NavEntry[] }) {
                   {link.label}
                 </Link>
               ))}
+              {"description" in group && (
+                <Text type="supporting" color="secondary">
+                  {group.description}
+                </Text>
+              )}
             </VStack>
           ))}
         </Grid>
