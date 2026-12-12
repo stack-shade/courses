@@ -1,0 +1,51 @@
+{
+  "$schemaVersion": 2,
+  "slug": "git-github",
+  "title": "Git & GitHub for Developers",
+  "tagline": "Learn the everyday version-control workflow, from clean commits and branches to reviews and collaboration.",
+  "description": "Learn the everyday version-control workflow, from clean commits and branches to reviews and collaboration.",
+  "level": "Beginner",
+  "category": "Developer Workflow",
+  "status": "planned",
+  "estimatedHours": 5,
+  "audience": [
+    "Students contributing to their first repository",
+    "Developers who want a safer team workflow"
+  ],
+  "prerequisites": [
+    "A computer with Git installed"
+  ],
+  "outcomes": [
+    "Create readable commits and branches",
+    "Resolve common merge conflicts",
+    "Use rebase, cherry-pick and revert safely",
+    "Open useful pull requests and review changes"
+  ],
+  "modules": [
+    {
+      "slug": "daily-git-workflow",
+      "number": 1,
+      "title": "Daily Git workflow",
+      "summary": "Planned learning stage: daily git workflow.",
+      "lessons": []
+    },
+    {
+      "slug": "working-with-github",
+      "number": 2,
+      "title": "Working with GitHub",
+      "summary": "Planned learning stage: working with github.",
+      "lessons": []
+    },
+    {
+      "slug": "beyond-the-basics",
+      "number": 3,
+      "title": "Beyond the basics",
+      "summary": "Planned learning stage: beyond the basics.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

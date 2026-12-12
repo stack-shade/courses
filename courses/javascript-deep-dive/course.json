@@ -1,0 +1,60 @@
+{
+  "$schemaVersion": 2,
+  "slug": "javascript-deep-dive",
+  "title": "JavaScript Deep Dive",
+  "tagline": "Understand the language beneath the framework: execution, closures, async work, objects and the runtime.",
+  "description": "Understand the language beneath the framework: execution, closures, async work, objects and the runtime.",
+  "level": "Beginner to advanced",
+  "category": "Web Development",
+  "status": "planned",
+  "estimatedHours": 18,
+  "audience": [
+    "Frontend developers who want to understand JavaScript beyond syntax",
+    "Students preparing for JavaScript interviews"
+  ],
+  "prerequisites": [
+    "Basic programming experience",
+    "Comfort with variables, functions and arrays"
+  ],
+  "outcomes": [
+    "Explain execution contexts, scope and closures",
+    "Predict event-loop and microtask behaviour",
+    "Use promises and async/await confidently",
+    "Understand prototypes, the object model and memory",
+    "Debug asynchronous code with browser tools"
+  ],
+  "modules": [
+    {
+      "slug": "language-foundations",
+      "number": 1,
+      "title": "Language foundations",
+      "summary": "Planned learning stage: language foundations.",
+      "lessons": []
+    },
+    {
+      "slug": "asynchronous-javascript",
+      "number": 2,
+      "title": "Asynchronous JavaScript",
+      "summary": "Planned learning stage: asynchronous javascript.",
+      "lessons": []
+    },
+    {
+      "slug": "runtime-and-browser-behaviour",
+      "number": 3,
+      "title": "Runtime and browser behaviour",
+      "summary": "Planned learning stage: runtime and browser behaviour.",
+      "lessons": []
+    },
+    {
+      "slug": "advanced-patterns",
+      "number": 4,
+      "title": "Advanced patterns",
+      "summary": "Planned learning stage: advanced patterns.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

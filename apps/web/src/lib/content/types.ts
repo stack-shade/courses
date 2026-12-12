@@ -12,6 +12,12 @@ export interface CatalogEntry {
   featured?: boolean;
   path: string;
   topics: string[];
+  /** Course shape used by catalogue filters. */
+  format?: "full-course" | "mini-course";
+  /** Approximate learner time, not production time. */
+  estimatedHours?: number;
+  /** Editorial discovery and production-planning labels. */
+  badges?: string[];
 }
 
 export interface Catalog {

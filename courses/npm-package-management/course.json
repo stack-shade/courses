@@ -1,0 +1,44 @@
+{
+  "$schemaVersion": 2,
+  "slug": "npm-package-management",
+  "title": "npm & Package Management",
+  "tagline": "Understand dependencies, lockfiles, scripts, semver and publishing so projects stay reproducible.",
+  "description": "Understand dependencies, lockfiles, scripts, semver and publishing so projects stay reproducible.",
+  "level": "Beginner",
+  "category": "Developer Workflow",
+  "status": "planned",
+  "estimatedHours": 4,
+  "audience": [
+    "JavaScript developers starting team projects",
+    "Students publishing their first reusable package"
+  ],
+  "prerequisites": [
+    "Basic JavaScript and terminal familiarity"
+  ],
+  "outcomes": [
+    "Understand package.json and lockfiles",
+    "Use semantic versioning intentionally",
+    "Manage dependencies and scripts",
+    "Publish and maintain a small package safely"
+  ],
+  "modules": [
+    {
+      "slug": "project-dependencies",
+      "number": 1,
+      "title": "Project dependencies",
+      "summary": "Planned learning stage: project dependencies.",
+      "lessons": []
+    },
+    {
+      "slug": "packages-in-practice",
+      "number": 2,
+      "title": "Packages in practice",
+      "summary": "Planned learning stage: packages in practice.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

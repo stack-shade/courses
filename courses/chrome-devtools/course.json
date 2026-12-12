@@ -1,0 +1,44 @@
+{
+  "$schemaVersion": 2,
+  "slug": "chrome-devtools",
+  "title": "Chrome DevTools for Developers",
+  "tagline": "Debug layout, network, JavaScript and performance issues with the browser tools you already have.",
+  "description": "Debug layout, network, JavaScript and performance issues with the browser tools you already have.",
+  "level": "Beginner",
+  "category": "Frontend Engineering",
+  "status": "planned",
+  "estimatedHours": 4,
+  "audience": [
+    "Frontend developers and students",
+    "Developers who want a faster debugging workflow"
+  ],
+  "prerequisites": [
+    "Basic web development knowledge"
+  ],
+  "outcomes": [
+    "Inspect and debug DOM and CSS",
+    "Trace network requests and failures",
+    "Use breakpoints and source maps",
+    "Profile runtime and page performance"
+  ],
+  "modules": [
+    {
+      "slug": "inspect-and-debug",
+      "number": 1,
+      "title": "Inspect and debug",
+      "summary": "Planned learning stage: inspect and debug.",
+      "lessons": []
+    },
+    {
+      "slug": "measure-and-improve",
+      "number": 2,
+      "title": "Measure and improve",
+      "summary": "Planned learning stage: measure and improve.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

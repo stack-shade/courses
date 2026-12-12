@@ -1,0 +1,45 @@
+{
+  "$schemaVersion": 2,
+  "slug": "oauth2-openid-connect",
+  "title": "OAuth 2.0 & OpenID Connect",
+  "tagline": "Learn delegated authorisation, consent, scopes and the modern sign-in flows used by web applications.",
+  "description": "Learn delegated authorisation, consent, scopes and the modern sign-in flows used by web applications.",
+  "level": "Intermediate",
+  "category": "Backend Engineering",
+  "status": "planned",
+  "estimatedHours": 5,
+  "audience": [
+    "Developers integrating third-party sign-in",
+    "Backend engineers working with external APIs"
+  ],
+  "prerequisites": [
+    "Basic HTTP and authentication knowledge"
+  ],
+  "outcomes": [
+    "Explain OAuth roles and grants",
+    "Choose suitable authorisation flows",
+    "Understand scopes, state, PKCE and redirect URIs",
+    "Distinguish OAuth from OpenID Connect",
+    "Implement a safe sign-in integration"
+  ],
+  "modules": [
+    {
+      "slug": "oauth-model",
+      "number": 1,
+      "title": "OAuth model",
+      "summary": "Planned learning stage: oauth model.",
+      "lessons": []
+    },
+    {
+      "slug": "identity-and-integration",
+      "number": 2,
+      "title": "Identity and integration",
+      "summary": "Planned learning stage: identity and integration.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

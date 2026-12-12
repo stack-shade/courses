@@ -49,7 +49,7 @@ export function getCatalog(): Catalog {
 
 export function courseSlugs(): string[] {
   return getCatalog()
-    .courses.filter((c) => exists(contentPath(c.path)))
+    .courses.filter((c) => c.status !== "planned" && exists(contentPath(c.path)))
     .map((c) => c.slug);
 }
 

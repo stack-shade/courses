@@ -1,0 +1,58 @@
+# TypeScript from Zero to Advanced
+
+Move from basic annotations to expressive types that make large JavaScript codebases safer to change.
+
+**Status:** Planned  ·  **Level:** Beginner to advanced  ·  **Estimated learning time:** 18 hours
+
+This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+
+## Who this is for
+
+- JavaScript developers adopting TypeScript
+- Students building larger frontend or backend projects
+
+## Prerequisites
+
+- Comfort with JavaScript fundamentals
+
+## Learning outcomes
+
+- Model data with unions, intersections and narrowing
+- Design reusable generic APIs
+- Use utility and conditional types
+- Type async code and external data safely
+- Configure TypeScript for maintainable applications
+
+## Planned curriculum
+
+### 1. TypeScript foundations
+
+  - Why static types help at scale
+  - Inference, primitives and object types
+  - Unions, intersections and narrowing
+  - Functions, tuples and readonly data
+
+### 2. Modelling real applications
+
+  - Interfaces, aliases and composition
+  - Generics and constraints
+  - Discriminated unions and exhaustive checks
+  - Typing APIs, forms and UI state
+
+### 3. Advanced type system
+
+  - Mapped and conditional types
+  - keyof, typeof and indexed access
+  - Template literal and utility types
+  - Build a typed utility library
+
+### 4. Shipping TypeScript
+
+  - tsconfig and strictness
+  - Typing JavaScript libraries
+  - Runtime validation at system boundaries
+  - Refactor a real application
+
+## Publishing status
+
+This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.

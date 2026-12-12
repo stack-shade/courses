@@ -1,0 +1,45 @@
+{
+  "$schemaVersion": 2,
+  "slug": "clean-code-refactoring",
+  "title": "Clean Code & Refactoring",
+  "tagline": "Make code easier to understand and change through small, test-backed improvements.",
+  "description": "Make code easier to understand and change through small, test-backed improvements.",
+  "level": "Beginner to intermediate",
+  "category": "Software Engineering",
+  "status": "planned",
+  "estimatedHours": 5,
+  "audience": [
+    "Students preparing for collaborative software projects",
+    "Developers maintaining growing codebases"
+  ],
+  "prerequisites": [
+    "Experience reading or writing small programs"
+  ],
+  "outcomes": [
+    "Recognise code smells and accidental complexity",
+    "Choose clear names and useful abstractions",
+    "Refactor safely with tests",
+    "Reduce duplication without overengineering",
+    "Review code for maintainability"
+  ],
+  "modules": [
+    {
+      "slug": "readable-code",
+      "number": 1,
+      "title": "Readable code",
+      "summary": "Planned learning stage: readable code.",
+      "lessons": []
+    },
+    {
+      "slug": "refactoring-safely",
+      "number": 2,
+      "title": "Refactoring safely",
+      "summary": "Planned learning stage: refactoring safely.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

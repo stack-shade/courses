@@ -1,0 +1,59 @@
+{
+  "$schemaVersion": 2,
+  "slug": "software-design-patterns",
+  "title": "Software Design Patterns",
+  "tagline": "Learn when common design patterns solve real problems—and when a simpler design is better.",
+  "description": "Learn when common design patterns solve real problems—and when a simpler design is better.",
+  "level": "Intermediate",
+  "category": "Software Engineering",
+  "status": "planned",
+  "estimatedHours": 14,
+  "audience": [
+    "Developers preparing for design interviews",
+    "Students learning maintainable object-oriented design"
+  ],
+  "prerequisites": [
+    "Comfort with functions, objects and basic OOP"
+  ],
+  "outcomes": [
+    "Recognise recurring design problems",
+    "Apply creational, structural and behavioural patterns",
+    "Compare patterns with simpler alternatives",
+    "Refactor examples without unnecessary abstraction",
+    "Explain trade-offs in a code review"
+  ],
+  "modules": [
+    {
+      "slug": "design-thinking",
+      "number": 1,
+      "title": "Design thinking",
+      "summary": "Planned learning stage: design thinking.",
+      "lessons": []
+    },
+    {
+      "slug": "creational-patterns",
+      "number": 2,
+      "title": "Creational patterns",
+      "summary": "Planned learning stage: creational patterns.",
+      "lessons": []
+    },
+    {
+      "slug": "structural-patterns",
+      "number": 3,
+      "title": "Structural patterns",
+      "summary": "Planned learning stage: structural patterns.",
+      "lessons": []
+    },
+    {
+      "slug": "behavioural-patterns",
+      "number": 4,
+      "title": "Behavioural patterns",
+      "summary": "Planned learning stage: behavioural patterns.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

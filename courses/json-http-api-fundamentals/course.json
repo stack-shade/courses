@@ -1,0 +1,44 @@
+{
+  "$schemaVersion": 2,
+  "slug": "json-http-api-fundamentals",
+  "title": "JSON, HTTP & API Fundamentals",
+  "tagline": "A compact foundation in the formats and protocols behind everyday web applications.",
+  "description": "A compact foundation in the formats and protocols behind everyday web applications.",
+  "level": "Beginner",
+  "category": "Backend Engineering",
+  "status": "planned",
+  "estimatedHours": 4,
+  "audience": [
+    "Students beginning web development",
+    "Frontend developers who want stronger API fundamentals"
+  ],
+  "prerequisites": [
+    "Basic programming familiarity"
+  ],
+  "outcomes": [
+    "Read and validate JSON structures",
+    "Explain HTTP requests and responses",
+    "Choose methods and status codes correctly",
+    "Understand headers, content types and API contracts"
+  ],
+  "modules": [
+    {
+      "slug": "data-and-wire-formats",
+      "number": 1,
+      "title": "Data and wire formats",
+      "summary": "Planned learning stage: data and wire formats.",
+      "lessons": []
+    },
+    {
+      "slug": "http-in-practice",
+      "number": 2,
+      "title": "HTTP in practice",
+      "summary": "Planned learning stage: http in practice.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

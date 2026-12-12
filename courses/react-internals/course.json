@@ -1,0 +1,52 @@
+{
+  "$schemaVersion": 2,
+  "slug": "react-internals",
+  "title": "React Internals & Rendering",
+  "tagline": "Understand how React renders, reconciles and schedules UI updates so you can build predictable interfaces.",
+  "description": "Understand how React renders, reconciles and schedules UI updates so you can build predictable interfaces.",
+  "level": "Intermediate",
+  "category": "Frontend Engineering",
+  "status": "planned",
+  "estimatedHours": 7,
+  "audience": [
+    "React developers who want to debug rendering behaviour",
+    "Frontend engineers preparing for React interviews"
+  ],
+  "prerequisites": [
+    "React components, props, state and hooks"
+  ],
+  "outcomes": [
+    "Explain render and commit phases",
+    "Understand reconciliation and keys",
+    "Reason about state updates and hooks",
+    "Recognise common performance pitfalls",
+    "Explain the boundary between server and client components"
+  ],
+  "modules": [
+    {
+      "slug": "how-react-renders",
+      "number": 1,
+      "title": "How React renders",
+      "summary": "Planned learning stage: how react renders.",
+      "lessons": []
+    },
+    {
+      "slug": "state-and-hooks",
+      "number": 2,
+      "title": "State and hooks",
+      "summary": "Planned learning stage: state and hooks.",
+      "lessons": []
+    },
+    {
+      "slug": "performance-and-modern-react",
+      "number": 3,
+      "title": "Performance and modern React",
+      "summary": "Planned learning stage: performance and modern react.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

@@ -1,0 +1,44 @@
+{
+  "$schemaVersion": 2,
+  "slug": "websockets",
+  "title": "WebSockets Explained",
+  "tagline": "Understand persistent, bidirectional connections and build a small real-time feature.",
+  "description": "Understand persistent, bidirectional connections and build a small real-time feature.",
+  "level": "Intermediate",
+  "category": "Backend Engineering",
+  "status": "planned",
+  "estimatedHours": 4,
+  "audience": [
+    "Developers building chat, live dashboards or collaborative features",
+    "Students learning real-time web architecture"
+  ],
+  "prerequisites": [
+    "Basic HTTP and JavaScript knowledge"
+  ],
+  "outcomes": [
+    "Explain the WebSocket handshake",
+    "Compare polling, server-sent events and WebSockets",
+    "Handle reconnects, heartbeats and message ordering",
+    "Build a small real-time application"
+  ],
+  "modules": [
+    {
+      "slug": "connection-model",
+      "number": 1,
+      "title": "Connection model",
+      "summary": "Planned learning stage: connection model.",
+      "lessons": []
+    },
+    {
+      "slug": "reliable-real-time-features",
+      "number": 2,
+      "title": "Reliable real-time features",
+      "summary": "Planned learning stage: reliable real-time features.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

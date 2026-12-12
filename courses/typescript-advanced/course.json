@@ -1,0 +1,59 @@
+{
+  "$schemaVersion": 2,
+  "slug": "typescript-advanced",
+  "title": "TypeScript from Zero to Advanced",
+  "tagline": "Move from basic annotations to expressive types that make large JavaScript codebases safer to change.",
+  "description": "Move from basic annotations to expressive types that make large JavaScript codebases safer to change.",
+  "level": "Beginner to advanced",
+  "category": "Web Development",
+  "status": "planned",
+  "estimatedHours": 18,
+  "audience": [
+    "JavaScript developers adopting TypeScript",
+    "Students building larger frontend or backend projects"
+  ],
+  "prerequisites": [
+    "Comfort with JavaScript fundamentals"
+  ],
+  "outcomes": [
+    "Model data with unions, intersections and narrowing",
+    "Design reusable generic APIs",
+    "Use utility and conditional types",
+    "Type async code and external data safely",
+    "Configure TypeScript for maintainable applications"
+  ],
+  "modules": [
+    {
+      "slug": "typescript-foundations",
+      "number": 1,
+      "title": "TypeScript foundations",
+      "summary": "Planned learning stage: typescript foundations.",
+      "lessons": []
+    },
+    {
+      "slug": "modelling-real-applications",
+      "number": 2,
+      "title": "Modelling real applications",
+      "summary": "Planned learning stage: modelling real applications.",
+      "lessons": []
+    },
+    {
+      "slug": "advanced-type-system",
+      "number": 3,
+      "title": "Advanced type system",
+      "summary": "Planned learning stage: advanced type system.",
+      "lessons": []
+    },
+    {
+      "slug": "shipping-typescript",
+      "number": 4,
+      "title": "Shipping TypeScript",
+      "summary": "Planned learning stage: shipping typescript.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

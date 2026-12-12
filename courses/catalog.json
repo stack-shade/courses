@@ -20,6 +20,13 @@
         "databases",
         "distributed-systems",
         "reliability"
+      ],
+      "format": "full-course",
+      "estimatedHours": 35,
+      "badges": [
+        "Deep dive",
+        "Visual learning",
+        "Interview prep"
       ]
     },
     {
@@ -37,6 +44,13 @@
         "agents",
         "evaluation",
         "ai-engineering"
+      ],
+      "format": "full-course",
+      "estimatedHours": 36,
+      "badges": [
+        "AI-assisted",
+        "Project-based",
+        "High demand"
       ]
     },
     {
@@ -54,6 +68,13 @@
         "docker",
         "kubernetes",
         "ci-cd"
+      ],
+      "format": "full-course",
+      "estimatedHours": 36,
+      "badges": [
+        "Hands-on",
+        "Project-based",
+        "High demand"
       ]
     },
     {
@@ -71,6 +92,13 @@
         "postgresql",
         "indexes",
         "transactions"
+      ],
+      "format": "full-course",
+      "estimatedHours": 36,
+      "badges": [
+        "Deep dive",
+        "Hands-on",
+        "High demand"
       ]
     },
     {
@@ -88,28 +116,420 @@
         "coding-interviews",
         "python",
         "dynamic-programming"
+      ],
+      "format": "full-course",
+      "estimatedHours": 38,
+      "badges": [
+        "Interview prep",
+        "Visual learning",
+        "Practice-heavy"
       ]
     },
     {
-      "slug": "blind-75",
-      "title": "Blind 75: Coding Interview Patterns",
-      "description": "A structured, problem-by-problem path through the Blind 75. Learn the pattern behind each question, trace its invariant, analyse complexity, practise edge cases and track progress one problem at a time.",
+      "slug": "javascript-deep-dive",
+      "title": "JavaScript Deep Dive",
+      "description": "Understand the language beneath the framework: execution, closures, async work, objects and the runtime.",
       "level": "Beginner to advanced",
-      "status": "review",
-      "category": "Interview Preparation",
-      "featured": true,
-      "path": "blind-75/course.json",
+      "status": "planned",
+      "category": "Web Development",
+      "featured": false,
+      "path": "javascript-deep-dive/course.json",
       "topics": [
-        "arrays",
-        "binary",
-        "dynamic-programming",
-        "graphs",
-        "intervals",
-        "linked-lists",
-        "matrices",
-        "strings",
-        "trees",
-        "heaps"
+        "javascript",
+        "event-loop",
+        "closures",
+        "promises",
+        "runtime"
+      ],
+      "format": "full-course",
+      "estimatedHours": 18,
+      "badges": [
+        "High demand",
+        "Interview prep",
+        "Visual learning",
+        "AI-assisted"
+      ]
+    },
+    {
+      "slug": "backend-engineering",
+      "title": "Backend Engineering & REST APIs",
+      "description": "Build reliable APIs with clear contracts, secure request handling and production-ready backend practices.",
+      "level": "Beginner to advanced",
+      "status": "planned",
+      "category": "Backend Engineering",
+      "featured": false,
+      "path": "backend-engineering/course.json",
+      "topics": [
+        "backend",
+        "rest",
+        "http",
+        "middleware",
+        "api-design"
+      ],
+      "format": "full-course",
+      "estimatedHours": 22,
+      "badges": [
+        "High demand",
+        "Project-based",
+        "Hands-on"
+      ]
+    },
+    {
+      "slug": "git-github",
+      "title": "Git & GitHub for Developers",
+      "description": "Learn the everyday version-control workflow, from clean commits and branches to reviews and collaboration.",
+      "level": "Beginner",
+      "status": "planned",
+      "category": "Developer Workflow",
+      "featured": false,
+      "path": "git-github/course.json",
+      "topics": [
+        "git",
+        "github",
+        "branches",
+        "pull-requests",
+        "collaboration"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 5,
+      "badges": [
+        "Easy to produce",
+        "Quick to make",
+        "Interview prep"
+      ]
+    },
+    {
+      "slug": "typescript-advanced",
+      "title": "TypeScript from Zero to Advanced",
+      "description": "Move from basic annotations to expressive types that make large JavaScript codebases safer to change.",
+      "level": "Beginner to advanced",
+      "status": "planned",
+      "category": "Web Development",
+      "featured": false,
+      "path": "typescript-advanced/course.json",
+      "topics": [
+        "typescript",
+        "generics",
+        "type-system",
+        "javascript",
+        "tooling"
+      ],
+      "format": "full-course",
+      "estimatedHours": 18,
+      "badges": [
+        "High demand",
+        "Project-based",
+        "AI-assisted"
+      ]
+    },
+    {
+      "slug": "practical-cybersecurity",
+      "title": "Practical Cybersecurity for Developers",
+      "description": "Learn to recognise, prevent and test common application security risks in authorised environments.",
+      "level": "Beginner to advanced",
+      "status": "planned",
+      "category": "Cybersecurity",
+      "featured": false,
+      "path": "practical-cybersecurity/course.json",
+      "topics": [
+        "web-security",
+        "owasp",
+        "threat-modeling",
+        "secure-coding",
+        "defense"
+      ],
+      "format": "full-course",
+      "estimatedHours": 20,
+      "badges": [
+        "High demand",
+        "Hands-on",
+        "Deep dive"
+      ]
+    },
+    {
+      "slug": "react-internals",
+      "title": "React Internals & Rendering",
+      "description": "Understand how React renders, reconciles and schedules UI updates so you can build predictable interfaces.",
+      "level": "Intermediate",
+      "status": "planned",
+      "category": "Frontend Engineering",
+      "featured": false,
+      "path": "react-internals/course.json",
+      "topics": [
+        "react",
+        "rendering",
+        "reconciliation",
+        "hooks",
+        "server-components"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 7,
+      "badges": [
+        "Visual learning",
+        "Deep dive",
+        "Quick to make"
+      ]
+    },
+    {
+      "slug": "software-testing",
+      "title": "Software Testing & Debugging",
+      "description": "Build confidence in code with practical testing layers, reproducible debugging and reliable CI checks.",
+      "level": "Beginner to intermediate",
+      "status": "planned",
+      "category": "Software Engineering",
+      "featured": false,
+      "path": "software-testing/course.json",
+      "topics": [
+        "testing",
+        "unit-tests",
+        "integration-tests",
+        "playwright",
+        "debugging"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 8,
+      "badges": [
+        "High demand",
+        "Hands-on",
+        "Project-based"
+      ]
+    },
+    {
+      "slug": "regex-masterclass",
+      "title": "Regex Masterclass",
+      "description": "Read, write and debug regular expressions for real-world text parsing and validation tasks.",
+      "level": "Beginner",
+      "status": "planned",
+      "category": "Developer Workflow",
+      "featured": false,
+      "path": "regex-masterclass/course.json",
+      "topics": [
+        "regex",
+        "text-processing",
+        "pattern-matching",
+        "developer-tools"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 3,
+      "badges": [
+        "Easy to produce",
+        "Quick to make",
+        "Visual learning"
+      ]
+    },
+    {
+      "slug": "json-http-api-fundamentals",
+      "title": "JSON, HTTP & API Fundamentals",
+      "description": "A compact foundation in the formats and protocols behind everyday web applications.",
+      "level": "Beginner",
+      "status": "planned",
+      "category": "Backend Engineering",
+      "featured": false,
+      "path": "json-http-api-fundamentals/course.json",
+      "topics": [
+        "json",
+        "http",
+        "api",
+        "web-fundamentals",
+        "networking"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 4,
+      "badges": [
+        "Easy to produce",
+        "Quick to make"
+      ]
+    },
+    {
+      "slug": "websockets",
+      "title": "WebSockets Explained",
+      "description": "Understand persistent, bidirectional connections and build a small real-time feature.",
+      "level": "Intermediate",
+      "status": "planned",
+      "category": "Backend Engineering",
+      "featured": false,
+      "path": "websockets/course.json",
+      "topics": [
+        "websockets",
+        "real-time",
+        "http",
+        "events",
+        "backend"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 4,
+      "badges": [
+        "Quick to make",
+        "Visual learning",
+        "Project-based"
+      ]
+    },
+    {
+      "slug": "authentication-jwt",
+      "title": "Authentication, Sessions & JWT",
+      "description": "Understand login flows, secure cookies, tokens, refresh rotation and common implementation mistakes.",
+      "level": "Beginner to intermediate",
+      "status": "planned",
+      "category": "Backend Engineering",
+      "featured": false,
+      "path": "authentication-jwt/course.json",
+      "topics": [
+        "authentication",
+        "jwt",
+        "sessions",
+        "cookies",
+        "security"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 5,
+      "badges": [
+        "High demand",
+        "Hands-on",
+        "Quick to make"
+      ]
+    },
+    {
+      "slug": "oauth2-openid-connect",
+      "title": "OAuth 2.0 & OpenID Connect",
+      "description": "Learn delegated authorisation, consent, scopes and the modern sign-in flows used by web applications.",
+      "level": "Intermediate",
+      "status": "planned",
+      "category": "Backend Engineering",
+      "featured": false,
+      "path": "oauth2-openid-connect/course.json",
+      "topics": [
+        "oauth2",
+        "openid-connect",
+        "identity",
+        "authorization",
+        "security"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 5,
+      "badges": [
+        "High demand",
+        "Deep dive",
+        "Visual learning"
+      ]
+    },
+    {
+      "slug": "chrome-devtools",
+      "title": "Chrome DevTools for Developers",
+      "description": "Debug layout, network, JavaScript and performance issues with the browser tools you already have.",
+      "level": "Beginner",
+      "status": "planned",
+      "category": "Frontend Engineering",
+      "featured": false,
+      "path": "chrome-devtools/course.json",
+      "topics": [
+        "chrome-devtools",
+        "debugging",
+        "network",
+        "performance",
+        "frontend"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 4,
+      "badges": [
+        "Easy to produce",
+        "Quick to make",
+        "Hands-on"
+      ]
+    },
+    {
+      "slug": "npm-package-management",
+      "title": "npm & Package Management",
+      "description": "Understand dependencies, lockfiles, scripts, semver and publishing so projects stay reproducible.",
+      "level": "Beginner",
+      "status": "planned",
+      "category": "Developer Workflow",
+      "featured": false,
+      "path": "npm-package-management/course.json",
+      "topics": [
+        "npm",
+        "packages",
+        "semver",
+        "lockfiles",
+        "javascript"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 4,
+      "badges": [
+        "Easy to produce",
+        "Quick to make",
+        "Hands-on"
+      ]
+    },
+    {
+      "slug": "web-performance",
+      "title": "Web Performance Optimization",
+      "description": "Measure first, then improve loading, rendering and runtime performance using repeatable techniques.",
+      "level": "Intermediate",
+      "status": "planned",
+      "category": "Frontend Engineering",
+      "featured": false,
+      "path": "web-performance/course.json",
+      "topics": [
+        "web-performance",
+        "core-web-vitals",
+        "lighthouse",
+        "rendering",
+        "optimization"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 7,
+      "badges": [
+        "High demand",
+        "Hands-on",
+        "Visual learning"
+      ]
+    },
+    {
+      "slug": "clean-code-refactoring",
+      "title": "Clean Code & Refactoring",
+      "description": "Make code easier to understand and change through small, test-backed improvements.",
+      "level": "Beginner to intermediate",
+      "status": "planned",
+      "category": "Software Engineering",
+      "featured": false,
+      "path": "clean-code-refactoring/course.json",
+      "topics": [
+        "clean-code",
+        "refactoring",
+        "maintainability",
+        "testing",
+        "design"
+      ],
+      "format": "mini-course",
+      "estimatedHours": 5,
+      "badges": [
+        "Easy to produce",
+        "Quick to make",
+        "Interview prep"
+      ]
+    },
+    {
+      "slug": "software-design-patterns",
+      "title": "Software Design Patterns",
+      "description": "Learn when common design patterns solve real problems—and when a simpler design is better.",
+      "level": "Intermediate",
+      "status": "planned",
+      "category": "Software Engineering",
+      "featured": false,
+      "path": "software-design-patterns/course.json",
+      "topics": [
+        "design-patterns",
+        "oop",
+        "architecture",
+        "clean-code",
+        "software-design"
+      ],
+      "format": "full-course",
+      "estimatedHours": 14,
+      "badges": [
+        "Interview prep",
+        "Visual learning",
+        "Deep dive"
       ]
     }
   ]

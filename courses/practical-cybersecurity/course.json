@@ -1,0 +1,60 @@
+{
+  "$schemaVersion": 2,
+  "slug": "practical-cybersecurity",
+  "title": "Practical Cybersecurity for Developers",
+  "tagline": "Learn to recognise, prevent and test common application security risks in authorised environments.",
+  "description": "Learn to recognise, prevent and test common application security risks in authorised environments.",
+  "level": "Beginner to advanced",
+  "category": "Cybersecurity",
+  "status": "planned",
+  "estimatedHours": 20,
+  "audience": [
+    "Web developers responsible for application security",
+    "Students learning defensive security fundamentals"
+  ],
+  "prerequisites": [
+    "Basic web development knowledge",
+    "Basic networking and HTTP familiarity"
+  ],
+  "outcomes": [
+    "Create a lightweight threat model",
+    "Recognise common web application vulnerabilities",
+    "Protect sessions, secrets and user input",
+    "Apply secure defaults and security headers",
+    "Test and document fixes in a legal lab"
+  ],
+  "modules": [
+    {
+      "slug": "security-foundations",
+      "number": 1,
+      "title": "Security foundations",
+      "summary": "Planned learning stage: security foundations.",
+      "lessons": []
+    },
+    {
+      "slug": "web-application-security",
+      "number": 2,
+      "title": "Web application security",
+      "summary": "Planned learning stage: web application security.",
+      "lessons": []
+    },
+    {
+      "slug": "secure-implementation",
+      "number": 3,
+      "title": "Secure implementation",
+      "summary": "Planned learning stage: secure implementation.",
+      "lessons": []
+    },
+    {
+      "slug": "testing-and-response",
+      "number": 4,
+      "title": "Testing and response",
+      "summary": "Planned learning stage: testing and response.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

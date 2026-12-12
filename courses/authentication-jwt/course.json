@@ -1,0 +1,45 @@
+{
+  "$schemaVersion": 2,
+  "slug": "authentication-jwt",
+  "title": "Authentication, Sessions & JWT",
+  "tagline": "Understand login flows, secure cookies, tokens, refresh rotation and common implementation mistakes.",
+  "description": "Understand login flows, secure cookies, tokens, refresh rotation and common implementation mistakes.",
+  "level": "Beginner to intermediate",
+  "category": "Backend Engineering",
+  "status": "planned",
+  "estimatedHours": 5,
+  "audience": [
+    "Full-stack developers implementing login",
+    "Students learning application security"
+  ],
+  "prerequisites": [
+    "Basic HTTP and backend programming"
+  ],
+  "outcomes": [
+    "Distinguish authentication from authorization",
+    "Compare server sessions and token-based auth",
+    "Configure safe cookies and token expiry",
+    "Understand refresh rotation and revocation",
+    "Avoid common auth vulnerabilities"
+  ],
+  "modules": [
+    {
+      "slug": "identity-and-sessions",
+      "number": 1,
+      "title": "Identity and sessions",
+      "summary": "Planned learning stage: identity and sessions.",
+      "lessons": []
+    },
+    {
+      "slug": "tokens-in-practice",
+      "number": 2,
+      "title": "Tokens in practice",
+      "summary": "Planned learning stage: tokens in practice.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

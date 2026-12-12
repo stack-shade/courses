@@ -1,0 +1,44 @@
+{
+  "$schemaVersion": 2,
+  "slug": "regex-masterclass",
+  "title": "Regex Masterclass",
+  "tagline": "Read, write and debug regular expressions for real-world text parsing and validation tasks.",
+  "description": "Read, write and debug regular expressions for real-world text parsing and validation tasks.",
+  "level": "Beginner",
+  "category": "Developer Workflow",
+  "status": "planned",
+  "estimatedHours": 3,
+  "audience": [
+    "Developers who regularly search or transform text",
+    "Students learning practical command-line tools"
+  ],
+  "prerequisites": [
+    "Basic familiarity with strings"
+  ],
+  "outcomes": [
+    "Read common regex syntax",
+    "Use groups, boundaries and quantifiers",
+    "Build and test patterns incrementally",
+    "Avoid brittle validation expressions"
+  ],
+  "modules": [
+    {
+      "slug": "pattern-basics",
+      "number": 1,
+      "title": "Pattern basics",
+      "summary": "Planned learning stage: pattern basics.",
+      "lessons": []
+    },
+    {
+      "slug": "practical-patterns",
+      "number": 2,
+      "title": "Practical patterns",
+      "summary": "Planned learning stage: practical patterns.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

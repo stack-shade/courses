@@ -1,0 +1,60 @@
+{
+  "$schemaVersion": 2,
+  "slug": "backend-engineering",
+  "title": "Backend Engineering & REST APIs",
+  "tagline": "Build reliable APIs with clear contracts, secure request handling and production-ready backend practices.",
+  "description": "Build reliable APIs with clear contracts, secure request handling and production-ready backend practices.",
+  "level": "Beginner to advanced",
+  "category": "Backend Engineering",
+  "status": "planned",
+  "estimatedHours": 22,
+  "audience": [
+    "Frontend developers moving into backend work",
+    "Students building full-stack projects"
+  ],
+  "prerequisites": [
+    "Basic programming experience",
+    "Basic HTTP and JSON familiarity"
+  ],
+  "outcomes": [
+    "Design resource-oriented REST APIs",
+    "Implement validation, middleware and consistent errors",
+    "Build authentication and authorization boundaries",
+    "Add pagination, rate limits and API versioning",
+    "Test and observe a backend service"
+  ],
+  "modules": [
+    {
+      "slug": "http-and-api-foundations",
+      "number": 1,
+      "title": "HTTP and API foundations",
+      "summary": "Planned learning stage: http and api foundations.",
+      "lessons": []
+    },
+    {
+      "slug": "building-the-service",
+      "number": 2,
+      "title": "Building the service",
+      "summary": "Planned learning stage: building the service.",
+      "lessons": []
+    },
+    {
+      "slug": "security-and-reliability",
+      "number": 3,
+      "title": "Security and reliability",
+      "summary": "Planned learning stage: security and reliability.",
+      "lessons": []
+    },
+    {
+      "slug": "production-engineering",
+      "number": 4,
+      "title": "Production engineering",
+      "summary": "Planned learning stage: production engineering.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

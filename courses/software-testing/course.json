@@ -1,0 +1,52 @@
+{
+  "$schemaVersion": 2,
+  "slug": "software-testing",
+  "title": "Software Testing & Debugging",
+  "tagline": "Build confidence in code with practical testing layers, reproducible debugging and reliable CI checks.",
+  "description": "Build confidence in code with practical testing layers, reproducible debugging and reliable CI checks.",
+  "level": "Beginner to intermediate",
+  "category": "Software Engineering",
+  "status": "planned",
+  "estimatedHours": 8,
+  "audience": [
+    "Developers who want safer releases",
+    "Students building portfolio projects"
+  ],
+  "prerequisites": [
+    "Basic programming and command-line familiarity"
+  ],
+  "outcomes": [
+    "Choose the right testing level",
+    "Write maintainable unit and integration tests",
+    "Test user journeys in a browser",
+    "Debug failures systematically",
+    "Run automated checks in CI"
+  ],
+  "modules": [
+    {
+      "slug": "testing-foundations",
+      "number": 1,
+      "title": "Testing foundations",
+      "summary": "Planned learning stage: testing foundations.",
+      "lessons": []
+    },
+    {
+      "slug": "testing-real-systems",
+      "number": 2,
+      "title": "Testing real systems",
+      "summary": "Planned learning stage: testing real systems.",
+      "lessons": []
+    },
+    {
+      "slug": "debugging-and-delivery",
+      "number": 3,
+      "title": "Debugging and delivery",
+      "summary": "Planned learning stage: debugging and delivery.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

@@ -1,0 +1,52 @@
+{
+  "$schemaVersion": 2,
+  "slug": "web-performance",
+  "title": "Web Performance Optimization",
+  "tagline": "Measure first, then improve loading, rendering and runtime performance using repeatable techniques.",
+  "description": "Measure first, then improve loading, rendering and runtime performance using repeatable techniques.",
+  "level": "Intermediate",
+  "category": "Frontend Engineering",
+  "status": "planned",
+  "estimatedHours": 7,
+  "audience": [
+    "Frontend developers improving production applications",
+    "Students preparing for frontend engineering roles"
+  ],
+  "prerequisites": [
+    "Basic HTML, CSS and JavaScript"
+  ],
+  "outcomes": [
+    "Measure performance with browser tooling",
+    "Understand loading and rendering metrics",
+    "Reduce JavaScript and asset costs",
+    "Improve images, caching and delivery",
+    "Validate improvements with before-and-after evidence"
+  ],
+  "modules": [
+    {
+      "slug": "measure-before-changing",
+      "number": 1,
+      "title": "Measure before changing",
+      "summary": "Planned learning stage: measure before changing.",
+      "lessons": []
+    },
+    {
+      "slug": "improve-the-page",
+      "number": 2,
+      "title": "Improve the page",
+      "summary": "Planned learning stage: improve the page.",
+      "lessons": []
+    },
+    {
+      "slug": "runtime-performance",
+      "number": 3,
+      "title": "Runtime performance",
+      "summary": "Planned learning stage: runtime performance.",
+      "lessons": []
+    }
+  ],
+  "lessons": [],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}
