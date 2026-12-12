@@ -83,7 +83,7 @@ export default function Home() {
       />
 
       <Section variant="muted" dividers={["bottom"]} padding={0}>
-        <VStack gap={5} maxWidth={900} paddingInline={6} paddingBlock={12} hAlign="center" className="mx-auto w-full">
+        <VStack gap={5} maxWidth={900} paddingInline={6} paddingBlock={10} hAlign="center" className="mx-auto w-full">
           <Text type="label" color="secondary">Free learning paths from StackShade</Text>
           <Heading level={1} type="display-1" textWrap="balance" justify="center">
             Understand the fundamentals. Build like an engineer.
