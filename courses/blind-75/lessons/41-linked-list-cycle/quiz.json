@@ -3,64 +3,64 @@
     {
       "id": "q1",
       "type": "single",
-      "prompt": "Which broad technique best describes this problem?",
+      "prompt": "Which approach best describes Linked List Cycle?",
       "options": [
         "linked-list pointer invariants and safe rewiring",
+        "Unstructured brute-force enumeration",
         "Randomised simulation",
-        "Unstructured enumeration",
-        "Always use a stack"
+        "Always sort and scan twice"
       ],
       "answer": 0,
-      "explanation": "The problem belongs to linked-list pointer invariants and safe rewiring."
+      "explanation": "This problem belongs to linked-list pointer invariants and safe rewiring."
     },
     {
       "id": "q2",
       "type": "single",
-      "prompt": "Which target complexity is taught for Linked List Cycle?",
+      "prompt": "Which target complexity should you explain for Linked List Cycle?",
       "options": [
+        "O(2^n) time for every input",
         "O(n) time · O(1) space",
-        "O(2^n) time in every case",
-        "O(n²) time for every input",
-        "O(1) time for arbitrary input"
+        "O(1) time for every possible input",
+        "O(n²) regardless of constraints"
       ],
       "answer": 1,
-      "explanation": "The expected bound is O(n) time · O(1) space; state the relevant input dimensions."
+      "explanation": "The lesson's stated target is O(n) time · O(1) space. Include the relevant input dimensions and data-structure costs."
     },
     {
       "id": "q3",
       "type": "single",
-      "prompt": "What is the key observation?",
+      "prompt": "What is the central observation used in this lesson?",
       "options": [
-        "Move slow one node and fast two; a meeting proves a cycle exists.",
-        "The sample input is always sorted",
-        "The answer can be guessed from the title",
-        "Every possible state must be stored forever"
+        "Assume the examples cover every case",
+        "Store every possible state without pruning",
+        "Apply the key idea: Move slow one node and fast two; a meeting proves a cycle exists.",
+        "Ignore the input constraints"
       ],
       "answer": 2,
-      "explanation": "The core observation is: Move slow one node and fast two; a meeting proves a cycle exists."
+      "explanation": "The lesson's key idea is: Apply the key idea: Move slow one node and fast two; a meeting proves a cycle exists."
     },
     {
       "id": "q4",
       "type": "single",
-      "prompt": "Which failure mode should be tested?",
+      "prompt": "Which family of failure modes deserves explicit tests?",
       "options": [
-        "Check fast and fast.next before advancing two steps.",
-        "Ignore the boundary conditions",
-        "Skip the correctness argument",
-        "Assume the sample is sufficient"
+        "Skip edge cases once the sample passes",
+        "Optimise before establishing a correct baseline",
+        "Assume input values are unique",
+        "Overwriting a next pointer before saving it, mishandling null, or forgetting a dummy head."
       ],
       "answer": 3,
-      "explanation": "Guard against this case: Check fast and fast.next before advancing two steps."
+      "explanation": "Guard against: Overwriting a next pointer before saving it, mishandling null, or forgetting a dummy head."
     },
     {
       "id": "q5",
       "type": "single",
-      "prompt": "What is the best first verification step?",
+      "prompt": "What is the best first correctness check?",
       "options": [
-        "Trace a small example and test the stated invariant.",
-        "Optimise before establishing correctness",
+        "Trace a small example and verify the invariant after every update.",
+        "Optimise the code before defining its state",
         "Delete the brute-force baseline immediately",
-        "Assume duplicates cannot occur"
+        "Assume the input is already sorted"
       ],
       "answer": 0,
       "explanation": "A hand trace exposes incorrect state transitions and boundary mistakes."
@@ -70,13 +70,13 @@
       "type": "single",
       "prompt": "What should a strong interview explanation include?",
       "options": [
-        "The invariant, why each update is safe, edge cases and complexity.",
         "Only the final code",
+        "The baseline, pattern, invariant, edge cases and complexity.",
         "Only a complexity label",
-        "A memorised implementation without a trace"
+        "A memorised implementation without a correctness argument"
       ],
       "answer": 1,
-      "explanation": "Interviewers need the reasoning and correctness argument, not only code."
+      "explanation": "Interviewers need the reasoning and proof, not only the final code."
     }
   ]
 }

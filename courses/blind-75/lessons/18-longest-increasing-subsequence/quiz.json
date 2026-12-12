@@ -3,64 +3,64 @@
     {
       "id": "q1",
       "type": "single",
-      "prompt": "Which broad technique best describes this problem?",
+      "prompt": "Which approach best describes Longest Increasing Subsequence?",
       "options": [
         "dynamic programming state and transitions",
+        "Unstructured brute-force enumeration",
         "Randomised simulation",
-        "Unstructured enumeration",
-        "Always use a stack"
+        "Always sort and scan twice"
       ],
       "answer": 0,
-      "explanation": "The problem belongs to dynamic programming state and transitions."
+      "explanation": "This problem belongs to dynamic programming state and transitions."
     },
     {
       "id": "q2",
       "type": "single",
-      "prompt": "Which target complexity is taught for Longest Increasing Subsequence?",
+      "prompt": "Which target complexity should you explain for Longest Increasing Subsequence?",
       "options": [
+        "O(2^n) time for every input",
         "O(n log n) time · O(n) space",
-        "O(2^n) time in every case",
-        "O(n²) time for every input",
-        "O(1) time for arbitrary input"
+        "O(1) time for every possible input",
+        "O(n²) regardless of constraints"
       ],
       "answer": 1,
-      "explanation": "The expected bound is O(n log n) time · O(n) space; state the relevant input dimensions."
+      "explanation": "The lesson's stated target is O(n log n) time · O(n) space. Include the relevant input dimensions and data-structure costs."
     },
     {
       "id": "q3",
       "type": "single",
-      "prompt": "What is the key observation?",
+      "prompt": "What is the central observation used in this lesson?",
       "options": [
-        "Maintain the smallest tail for every subsequence length and binary-search its replacement position.",
-        "The sample input is always sorted",
-        "The answer can be guessed from the title",
-        "Every possible state must be stored forever"
+        "Assume the examples cover every case",
+        "Store every possible state without pruning",
+        "Apply the key idea: Maintain the smallest tail for every subsequence length and binary-search its replacement position.",
+        "Ignore the input constraints"
       ],
       "answer": 2,
-      "explanation": "The core observation is: Maintain the smallest tail for every subsequence length and binary-search its replacement position."
+      "explanation": "The lesson's key idea is: Apply the key idea: Maintain the smallest tail for every subsequence length and binary-search its replacement position."
     },
     {
       "id": "q4",
       "type": "single",
-      "prompt": "Which failure mode should be tested?",
+      "prompt": "Which family of failure modes deserves explicit tests?",
       "options": [
-        "The tails array is not necessarily a subsequence; it stores best tail values by length.",
-        "Ignore the boundary conditions",
-        "Skip the correctness argument",
-        "Assume the sample is sufficient"
+        "Skip edge cases once the sample passes",
+        "Optimise before establishing a correct baseline",
+        "Assume input values are unique",
+        "Missing a base case or using a transition from an unreachable state."
       ],
       "answer": 3,
-      "explanation": "Guard against this case: The tails array is not necessarily a subsequence; it stores best tail values by length."
+      "explanation": "Guard against: Missing a base case or using a transition from an unreachable state."
     },
     {
       "id": "q5",
       "type": "single",
-      "prompt": "What is the best first verification step?",
+      "prompt": "What is the best first correctness check?",
       "options": [
-        "Trace a small example and test the stated invariant.",
-        "Optimise before establishing correctness",
+        "Trace a small example and verify the invariant after every update.",
+        "Optimise the code before defining its state",
         "Delete the brute-force baseline immediately",
-        "Assume duplicates cannot occur"
+        "Assume the input is already sorted"
       ],
       "answer": 0,
       "explanation": "A hand trace exposes incorrect state transitions and boundary mistakes."
@@ -70,13 +70,13 @@
       "type": "single",
       "prompt": "What should a strong interview explanation include?",
       "options": [
-        "The invariant, why each update is safe, edge cases and complexity.",
         "Only the final code",
+        "The baseline, pattern, invariant, edge cases and complexity.",
         "Only a complexity label",
-        "A memorised implementation without a trace"
+        "A memorised implementation without a correctness argument"
       ],
       "answer": 1,
-      "explanation": "Interviewers need the reasoning and correctness argument, not only code."
+      "explanation": "Interviewers need the reasoning and proof, not only the final code."
     }
   ]
 }

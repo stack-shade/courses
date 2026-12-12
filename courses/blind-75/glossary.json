@@ -7,7 +7,7 @@
   {
     "term": "Backtracking",
     "definition": "A search method that chooses, explores and undoes a choice before trying another.",
-    "lesson": "26-combination-sum"
+    "lesson": "21-combination-sum"
   },
   {
     "term": "Binary search",
@@ -22,12 +22,12 @@
   {
     "term": "Breadth-first search",
     "definition": "A graph traversal that visits nodes in increasing distance from a start node using a queue.",
-    "lesson": "31-clone-graph"
+    "lesson": "27-clone-graph"
   },
   {
     "term": "Depth-first search",
     "definition": "A traversal that explores one path deeply before backtracking.",
-    "lesson": "34-pacific-atlantic-water-flow"
+    "lesson": "29-pacific-atlantic-water-flow"
   },
   {
     "term": "Dynamic programming",
@@ -57,7 +57,7 @@
   {
     "term": "Interval scheduling",
     "definition": "A family of techniques that select or merge time ranges using ordered endpoints.",
-    "lesson": "39-insert-interval"
+    "lesson": "35-insert-interval"
   },
   {
     "term": "Invariant",
@@ -70,24 +70,24 @@
     "lesson": "17-coin-change"
   },
   {
-    "term": "Prefix sum",
-    "definition": "A running aggregate that turns a range query into a difference of prefixes.",
+    "term": "Prefix product",
+    "definition": "The product of all values before a position, reused to avoid division.",
     "lesson": "04-product-of-array-except-self"
   },
   {
     "term": "Sliding window",
     "definition": "A contiguous range that expands and contracts while maintaining a condition.",
-    "lesson": "56-longest-substring-without-repeating-characters"
+    "lesson": "50-longest-substring-without-repeating-characters"
   },
   {
     "term": "Topological sort",
     "definition": "An ordering of directed acyclic graph vertices that respects every edge.",
-    "lesson": "32-course-schedule"
+    "lesson": "28-course-schedule"
   },
   {
     "term": "Trie",
     "definition": "A prefix tree that stores shared string prefixes as paths through character edges.",
-    "lesson": "72-implement-trie-prefix-tree"
+    "lesson": "71-implement-trie-prefix-tree"
   },
   {
     "term": "Two pointers",
@@ -97,6 +97,6 @@
   {
     "term": "Union-find",
     "definition": "A disjoint-set structure that tracks connected components with union and find operations.",
-    "lesson": "37-graph-valid-tree"
+    "lesson": "33-graph-valid-tree"
   }
 ]
