@@ -13,6 +13,7 @@ Live at **https://stack-shade.github.io/courses/**. This repository holds severa
 | [Linux and DevOps for Developers: From Shell to Production](courses/linux-devops/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 8 case studies, 10 labs, 4 projects | In review |
 | [Databases in Depth: From SQL to Storage Engines](courses/databases/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 8 case studies, 10 labs, 4 projects | In review |
 | [Data Structures and Algorithms: Patterns for Interviews and Real Code](courses/dsa/README.md) | Beginner to advanced | 30 lessons with decks and quizzes, 6 checkpoints, 6 case studies, 10 labs, 4 projects | In review |
+| [Blind 75: Coding Interview Patterns](courses/blind-75/README.md) | Beginner to advanced | 75 problem lessons across 10 topics, with animated walkthroughs and knowledge checks | In review |
 
 New courses go in their own `courses/<course-slug>/` folder.
 
@@ -23,6 +24,7 @@ New courses go in their own `courses/<course-slug>/` folder.
 - [Linux and DevOps course](courses/linux-devops/README.md)
 - [Databases in Depth course](courses/databases/README.md)
 - [Data Structures and Algorithms course](courses/dsa/README.md)
+- [Blind 75 course](courses/blind-75/README.md)
 - [Course catalogue](courses/README.md)
 - [Product and multi-course plan](PLAN.md)
 - [Website and publishing](shared/publishing.md)

@@ -1,0 +1,102 @@
+[
+  {
+    "term": "Auxiliary space",
+    "definition": "Memory an algorithm uses beyond its input and required output.",
+    "lesson": "01-two-sum"
+  },
+  {
+    "term": "Backtracking",
+    "definition": "A search method that chooses, explores and undoes a choice before trying another.",
+    "lesson": "26-combination-sum"
+  },
+  {
+    "term": "Binary search",
+    "definition": "A search that discards half of an ordered or monotone search space per step.",
+    "lesson": "07-find-minimum-in-rotated-sorted-array"
+  },
+  {
+    "term": "Bitmask",
+    "definition": "An integer whose bits represent membership or flags in a compact set.",
+    "lesson": "11-sum-of-two-integers"
+  },
+  {
+    "term": "Breadth-first search",
+    "definition": "A graph traversal that visits nodes in increasing distance from a start node using a queue.",
+    "lesson": "31-clone-graph"
+  },
+  {
+    "term": "Depth-first search",
+    "definition": "A traversal that explores one path deeply before backtracking.",
+    "lesson": "34-pacific-atlantic-water-flow"
+  },
+  {
+    "term": "Dynamic programming",
+    "definition": "A method that stores answers to overlapping subproblems and reuses them.",
+    "lesson": "16-climbing-stairs"
+  },
+  {
+    "term": "Greedy algorithm",
+    "definition": "An algorithm that makes a locally justified choice while preserving a global optimum.",
+    "lesson": "02-best-time-to-buy-and-sell-stock"
+  },
+  {
+    "term": "Hash map",
+    "definition": "A key-value structure used for average constant-time lookups and counting.",
+    "lesson": "01-two-sum"
+  },
+  {
+    "term": "Hash set",
+    "definition": "A collection of unique values used for membership checks.",
+    "lesson": "03-contains-duplicate"
+  },
+  {
+    "term": "Heap",
+    "definition": "A priority structure that exposes an extreme element at its root.",
+    "lesson": "74-top-k-frequent-elements"
+  },
+  {
+    "term": "Interval scheduling",
+    "definition": "A family of techniques that select or merge time ranges using ordered endpoints.",
+    "lesson": "39-insert-interval"
+  },
+  {
+    "term": "Invariant",
+    "definition": "A statement that remains true throughout an algorithm and justifies its updates.",
+    "lesson": "01-two-sum"
+  },
+  {
+    "term": "Memoisation",
+    "definition": "Caching a subproblem's answer so repeated states are not solved again.",
+    "lesson": "17-coin-change"
+  },
+  {
+    "term": "Prefix sum",
+    "definition": "A running aggregate that turns a range query into a difference of prefixes.",
+    "lesson": "04-product-of-array-except-self"
+  },
+  {
+    "term": "Sliding window",
+    "definition": "A contiguous range that expands and contracts while maintaining a condition.",
+    "lesson": "56-longest-substring-without-repeating-characters"
+  },
+  {
+    "term": "Topological sort",
+    "definition": "An ordering of directed acyclic graph vertices that respects every edge.",
+    "lesson": "32-course-schedule"
+  },
+  {
+    "term": "Trie",
+    "definition": "A prefix tree that stores shared string prefixes as paths through character edges.",
+    "lesson": "72-implement-trie-prefix-tree"
+  },
+  {
+    "term": "Two pointers",
+    "definition": "A technique that coordinates two positions in a sequence to reduce repeated search.",
+    "lesson": "09-3sum"
+  },
+  {
+    "term": "Union-find",
+    "definition": "A disjoint-set structure that tracks connected components with union and find operations.",
+    "lesson": "37-graph-valid-tree"
+  }
+]

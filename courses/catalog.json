@@ -89,6 +89,28 @@
         "python",
         "dynamic-programming"
       ]
+    },
+    {
+      "slug": "blind-75",
+      "title": "Blind 75: Coding Interview Patterns",
+      "description": "A structured, problem-by-problem path through the Blind 75. Learn the pattern behind each question, trace its invariant, analyse complexity, practise edge cases and track progress one problem at a time.",
+      "level": "Beginner to advanced",
+      "status": "review",
+      "category": "Interview Preparation",
+      "featured": true,
+      "path": "blind-75/course.json",
+      "topics": [
+        "arrays",
+        "binary",
+        "dynamic-programming",
+        "graphs",
+        "intervals",
+        "linked-lists",
+        "matrices",
+        "strings",
+        "trees",
+        "heaps"
+      ]
     }
   ]
 }

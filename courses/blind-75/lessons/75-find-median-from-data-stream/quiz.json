@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which broad technique best describes this problem?",
+      "options": [
+        "heap ordering and streaming selection",
+        "Randomised simulation",
+        "Unstructured enumeration",
+        "Always use a stack"
+      ],
+      "answer": 0,
+      "explanation": "The problem belongs to heap ordering and streaming selection."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which target complexity is taught for Find Median from Data Stream?",
+      "options": [
+        "O(log n) insertion · O(1) median lookup · O(n) space",
+        "O(2^n) time in every case",
+        "O(n²) time for every input",
+        "O(1) time for arbitrary input"
+      ],
+      "answer": 1,
+      "explanation": "The expected bound is O(log n) insertion · O(1) median lookup · O(n) space; state the relevant input dimensions."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the key observation?",
+      "options": [
+        "Keep a max heap for the lower half and a min heap for the upper half; balance their sizes.",
+        "The sample input is always sorted",
+        "The answer can be guessed from the title",
+        "Every possible state must be stored forever"
+      ],
+      "answer": 2,
+      "explanation": "The core observation is: Keep a max heap for the lower half and a min heap for the upper half; balance their sizes."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which failure mode should be tested?",
+      "options": [
+        "Use opposite signs to emulate a max heap and rebalance after each insertion.",
+        "Ignore the boundary conditions",
+        "Skip the correctness argument",
+        "Assume the sample is sufficient"
+      ],
+      "answer": 3,
+      "explanation": "Guard against this case: Use opposite signs to emulate a max heap and rebalance after each insertion."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is the best first verification step?",
+      "options": [
+        "Trace a small example and test the stated invariant.",
+        "Optimise before establishing correctness",
+        "Delete the brute-force baseline immediately",
+        "Assume duplicates cannot occur"
+      ],
+      "answer": 0,
+      "explanation": "A hand trace exposes incorrect state transitions and boundary mistakes."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What should a strong interview explanation include?",
+      "options": [
+        "The invariant, why each update is safe, edge cases and complexity.",
+        "Only the final code",
+        "Only a complexity label",
+        "A memorised implementation without a trace"
+      ],
+      "answer": 1,
+      "explanation": "Interviewers need the reasoning and correctness argument, not only code."
+    }
+  ]
+}

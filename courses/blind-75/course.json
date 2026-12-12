@@ -1,0 +1,1391 @@
+{
+  "$schemaVersion": 2,
+  "slug": "blind-75",
+  "title": "Blind 75: Coding Interview Patterns",
+  "tagline": "75 essential problems. 10 topics. One repeatable way to think through coding interviews.",
+  "description": "A structured, problem-by-problem path through the Blind 75. Learn the pattern behind each question, trace its invariant, analyse complexity, practise edge cases and track progress one problem at a time.",
+  "level": "Beginner to advanced",
+  "category": "Interview Preparation",
+  "status": "review",
+  "estimatedHours": 38,
+  "audience": [
+    "Students preparing for software engineering internships and placements",
+    "Developers building confidence with coding interview patterns",
+    "Anyone who wants a focused alternative to random problem grinding"
+  ],
+  "prerequisites": [
+    "Comfortable writing basic programs in Python or another language",
+    "Basic familiarity with arrays, strings, loops and functions",
+    "A willingness to attempt each problem before reading the approach"
+  ],
+  "outcomes": [
+    "Recognise the recurring patterns behind 75 classic interview problems",
+    "Choose between hashing, two pointers, sliding windows, binary search and other core techniques",
+    "Use BFS, DFS, recursion, heaps and dynamic programming with clear invariants",
+    "Analyse time and space complexity and identify hidden costs",
+    "Explain a solution, test edge cases and communicate trade-offs in an interview",
+    "Track completion problem by problem in the browser"
+  ],
+  "modules": [
+    {
+      "slug": "array",
+      "number": 1,
+      "title": "Array",
+      "summary": "Hashing, running state, prefix/suffix products, binary search and two pointers.",
+      "lessons": [
+        "01-two-sum",
+        "02-best-time-to-buy-and-sell-stock",
+        "03-contains-duplicate",
+        "04-product-of-array-except-self",
+        "05-maximum-subarray",
+        "06-maximum-product-subarray",
+        "07-find-minimum-in-rotated-sorted-array",
+        "08-search-in-rotated-sorted-array",
+        "09-3sum",
+        "10-container-with-most-water"
+      ]
+    },
+    {
+      "slug": "binary",
+      "number": 2,
+      "title": "Binary",
+      "summary": "Bitwise operations and fixed-width integer representation.",
+      "lessons": [
+        "11-sum-of-two-integers",
+        "12-number-of-1-bits",
+        "13-counting-bits",
+        "14-missing-number",
+        "15-reverse-bits"
+      ]
+    },
+    {
+      "slug": "dynamic-programming",
+      "number": 3,
+      "title": "Dynamic Programming",
+      "summary": "State definition, recurrence, base cases, memoisation and tabulation.",
+      "lessons": [
+        "16-climbing-stairs",
+        "17-coin-change",
+        "18-longest-increasing-subsequence",
+        "19-longest-common-subsequence",
+        "20-word-break",
+        "21-combination-sum",
+        "22-house-robber",
+        "23-house-robber-ii",
+        "24-decode-ways",
+        "25-unique-paths",
+        "26-jump-game"
+      ]
+    },
+    {
+      "slug": "graph",
+      "number": 4,
+      "title": "Graph",
+      "summary": "BFS, DFS, topological ordering, reverse reachability and connected components.",
+      "lessons": [
+        "27-clone-graph",
+        "28-course-schedule",
+        "29-pacific-atlantic-water-flow",
+        "30-number-of-islands",
+        "31-longest-consecutive-sequence",
+        "32-alien-dictionary",
+        "33-graph-valid-tree",
+        "34-number-of-connected-components-in-an-undirected-graph"
+      ]
+    },
+    {
+      "slug": "interval",
+      "number": 5,
+      "title": "Interval",
+      "summary": "Sorting endpoints, merging overlap and greedy scheduling.",
+      "lessons": [
+        "35-insert-interval",
+        "36-merge-intervals",
+        "37-non-overlapping-intervals",
+        "38-meeting-rooms",
+        "39-meeting-rooms-ii"
+      ]
+    },
+    {
+      "slug": "linked-list",
+      "number": 6,
+      "title": "Linked List",
+      "summary": "Pointer rewiring, sentinels, fast/slow pointers and merging.",
+      "lessons": [
+        "40-reverse-linked-list",
+        "41-linked-list-cycle",
+        "42-merge-two-sorted-lists",
+        "43-merge-k-sorted-lists",
+        "44-remove-nth-node-from-end-of-list",
+        "45-reorder-list"
+      ]
+    },
+    {
+      "slug": "matrix",
+      "number": 7,
+      "title": "Matrix",
+      "summary": "Boundary simulation, in-place transforms and grid backtracking.",
+      "lessons": [
+        "46-set-matrix-zeroes",
+        "47-spiral-matrix",
+        "48-rotate-image",
+        "49-word-search"
+      ]
+    },
+    {
+      "slug": "string",
+      "number": 8,
+      "title": "String",
+      "summary": "Frequency maps, stack validation, sliding windows and palindrome expansion.",
+      "lessons": [
+        "50-longest-substring-without-repeating-characters",
+        "51-longest-repeating-character-replacement",
+        "52-minimum-window-substring",
+        "53-valid-anagram",
+        "54-group-anagrams",
+        "55-valid-parentheses",
+        "56-valid-palindrome",
+        "57-longest-palindromic-substring",
+        "58-palindromic-substrings",
+        "59-encode-and-decode-strings"
+      ]
+    },
+    {
+      "slug": "tree",
+      "number": 9,
+      "title": "Tree",
+      "summary": "Recursive tree properties, traversal, BST invariants, serialisation and prefix trees.",
+      "lessons": [
+        "60-maximum-depth-of-binary-tree",
+        "61-same-tree",
+        "62-invert-binary-tree",
+        "63-binary-tree-maximum-path-sum",
+        "64-binary-tree-level-order-traversal",
+        "65-serialize-and-deserialize-binary-tree",
+        "66-subtree-of-another-tree",
+        "67-construct-binary-tree-from-preorder-and-inorder-traversal",
+        "68-validate-binary-search-tree",
+        "69-kth-smallest-element-in-a-bst",
+        "70-lowest-common-ancestor-of-a-binary-search-tree",
+        "71-implement-trie-prefix-tree",
+        "72-word-dictionary",
+        "73-word-search-ii"
+      ]
+    },
+    {
+      "slug": "heap",
+      "number": 10,
+      "title": "Heap / Priority Queue",
+      "summary": "Top-k selection and maintaining two ordered halves of a live data stream.",
+      "lessons": [
+        "74-top-k-frequent-elements",
+        "75-find-median-from-data-stream"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "01-two-sum",
+      "number": 1,
+      "module": "array",
+      "title": "Two Sum",
+      "summary": "Easy Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Two Sum",
+        "Apply the key idea: Store each value's index and look up the complement before inserting the current value.",
+        "Explain the target complexity: O(n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-best-time-to-buy-and-sell-stock",
+      "number": 2,
+      "module": "array",
+      "title": "Best Time to Buy and Sell Stock",
+      "summary": "Easy Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Best Time to Buy and Sell Stock",
+        "Apply the key idea: Track the cheapest earlier price and evaluate selling at the current price.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-contains-duplicate",
+      "number": 3,
+      "module": "array",
+      "title": "Contains Duplicate",
+      "summary": "Easy Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Contains Duplicate",
+        "Apply the key idea: Use a set to detect whether a value has already appeared.",
+        "Explain the target complexity: O(n) average time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-product-of-array-except-self",
+      "number": 4,
+      "module": "array",
+      "title": "Product of Array Except Self",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Product of Array Except Self",
+        "Apply the key idea: Combine prefix and suffix products so division is unnecessary.",
+        "Explain the target complexity: O(n) time · O(1) extra space, excluding output"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "05-maximum-subarray",
+      "number": 5,
+      "module": "array",
+      "title": "Maximum Subarray",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Maximum Subarray",
+        "Apply the key idea: Extend the current run or start a new one; keep the best sum seen.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "06-maximum-product-subarray",
+      "number": 6,
+      "module": "array",
+      "title": "Maximum Product Subarray",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Maximum Product Subarray",
+        "Apply the key idea: Track both maximum and minimum products because a negative can flip their roles.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "07-find-minimum-in-rotated-sorted-array",
+      "number": 7,
+      "module": "array",
+      "title": "Find Minimum in Rotated Sorted Array",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Find Minimum in Rotated Sorted Array",
+        "Apply the key idea: Compare the midpoint with the right boundary to retain the half containing the rotation point.",
+        "Explain the target complexity: O(log n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "08-search-in-rotated-sorted-array",
+      "number": 8,
+      "module": "array",
+      "title": "Search in Rotated Sorted Array",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Search in Rotated Sorted Array",
+        "Apply the key idea: Identify which half is sorted, then discard the half that cannot contain the target.",
+        "Explain the target complexity: O(log n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "09-3sum",
+      "number": 9,
+      "module": "array",
+      "title": "3Sum",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for 3Sum",
+        "Apply the key idea: Sort, fix one value, then use two pointers and skip duplicates.",
+        "Explain the target complexity: O(n²) time · O(1) or O(n) auxiliary space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "10-container-with-most-water",
+      "number": 10,
+      "module": "array",
+      "title": "Container With Most Water",
+      "summary": "Medium Use array invariants and efficient scans to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Container With Most Water",
+        "Apply the key idea: Calculate area from the shorter line and move that limiting pointer inward.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "11-sum-of-two-integers",
+      "number": 11,
+      "module": "binary",
+      "title": "Sum of Two Integers",
+      "summary": "Medium Use bitwise operations and fixed-width reasoning to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Sum of Two Integers",
+        "Apply the key idea: Use XOR for sum bits and shifted AND for carry bits; model 32-bit bounds explicitly.",
+        "Explain the target complexity: O(1) time for fixed-width integers · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "12-number-of-1-bits",
+      "number": 12,
+      "module": "binary",
+      "title": "Number of 1 Bits",
+      "summary": "Easy Use bitwise operations and fixed-width reasoning to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Number of 1 Bits",
+        "Apply the key idea: Clear the lowest set bit repeatedly with n & (n - 1), counting each iteration.",
+        "Explain the target complexity: O(1) time for 32 bits · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "13-counting-bits",
+      "number": 13,
+      "module": "binary",
+      "title": "Counting Bits",
+      "summary": "Easy Use bitwise operations and fixed-width reasoning to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Counting Bits",
+        "Apply the key idea: Reuse dp[i >> 1] and add the low bit to count every value through n.",
+        "Explain the target complexity: O(n) time · O(n) output space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "14-missing-number",
+      "number": 14,
+      "module": "binary",
+      "title": "Missing Number",
+      "summary": "Easy Use bitwise operations and fixed-width reasoning to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Missing Number",
+        "Apply the key idea: XOR indices with values so matching pairs cancel, or compare arithmetic sums.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "15-reverse-bits",
+      "number": 15,
+      "module": "binary",
+      "title": "Reverse Bits",
+      "summary": "Easy Use bitwise operations and fixed-width reasoning to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Reverse Bits",
+        "Apply the key idea: Process exactly 32 bits, shifting the result and appending the input's lowest bit.",
+        "Explain the target complexity: O(1) time for 32 bits · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "16-climbing-stairs",
+      "number": 16,
+      "module": "dynamic-programming",
+      "title": "Climbing Stairs",
+      "summary": "Easy Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Climbing Stairs",
+        "Apply the key idea: The ways to reach i equal the ways to reach i - 1 plus the ways to reach i - 2.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "17-coin-change",
+      "number": 17,
+      "module": "dynamic-programming",
+      "title": "Coin Change",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Coin Change",
+        "Apply the key idea: Build the minimum coin count for each amount from smaller reachable amounts.",
+        "Explain the target complexity: O(amount × number of coins) time · O(amount) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "18-longest-increasing-subsequence",
+      "number": 18,
+      "module": "dynamic-programming",
+      "title": "Longest Increasing Subsequence",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Increasing Subsequence",
+        "Apply the key idea: Maintain the smallest tail for every subsequence length and binary-search its replacement position.",
+        "Explain the target complexity: O(n log n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "19-longest-common-subsequence",
+      "number": 19,
+      "module": "dynamic-programming",
+      "title": "Longest Common Subsequence",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Common Subsequence",
+        "Apply the key idea: Use a 2-D state over prefixes; matching characters extend the diagonal.",
+        "Explain the target complexity: O(mn) time · O(mn) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "20-word-break",
+      "number": 20,
+      "module": "dynamic-programming",
+      "title": "Word Break",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Word Break",
+        "Apply the key idea: Let dp[i] mean the prefix is segmentable; test earlier reachable cuts using a word set.",
+        "Explain the target complexity: O(n²) time · O(n) DP space, excluding dictionary"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "21-combination-sum",
+      "number": 21,
+      "module": "dynamic-programming",
+      "title": "Combination Sum",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Combination Sum",
+        "Apply the key idea: Backtrack through candidates from a start index, allowing reuse without duplicate orderings.",
+        "Explain the target complexity: Exponential · recursion depth O(target/minCandidate)"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "22-house-robber",
+      "number": 22,
+      "module": "dynamic-programming",
+      "title": "House Robber",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for House Robber",
+        "Apply the key idea: At each house choose between skipping it or adding it to the best result two steps back.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "23-house-robber-ii",
+      "number": 23,
+      "module": "dynamic-programming",
+      "title": "House Robber II",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for House Robber II",
+        "Apply the key idea: Because houses form a circle, solve two linear cases: exclude the first or exclude the last.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "24-decode-ways",
+      "number": 24,
+      "module": "dynamic-programming",
+      "title": "Decode Ways",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Decode Ways",
+        "Apply the key idea: Add valid one-digit and two-digit decoding counts from earlier positions.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "25-unique-paths",
+      "number": 25,
+      "module": "dynamic-programming",
+      "title": "Unique Paths",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Unique Paths",
+        "Apply the key idea: Each grid cell receives paths from above and from the left; one rolling row is enough.",
+        "Explain the target complexity: O(mn) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "26-jump-game",
+      "number": 26,
+      "module": "dynamic-programming",
+      "title": "Jump Game",
+      "summary": "Medium Use dynamic programming state and transitions to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Jump Game",
+        "Apply the key idea: Track the farthest reachable index and fail when the scan moves beyond it.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "27-clone-graph",
+      "number": 27,
+      "module": "graph",
+      "title": "Clone Graph",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Clone Graph",
+        "Apply the key idea: Map each original node to one clone and create it before exploring neighbours to handle cycles.",
+        "Explain the target complexity: O(V + E) time · O(V) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "28-course-schedule",
+      "number": 28,
+      "module": "graph",
+      "title": "Course Schedule",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Course Schedule",
+        "Apply the key idea: Build prerequisite edges and use indegrees; all courses are possible only if every node is processed.",
+        "Explain the target complexity: O(V + E) time · O(V + E) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "29-pacific-atlantic-water-flow",
+      "number": 29,
+      "module": "graph",
+      "title": "Pacific Atlantic Water Flow",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Pacific Atlantic Water Flow",
+        "Apply the key idea: Search backwards from each ocean border, then intersect the two reachable sets.",
+        "Explain the target complexity: O(mn) time · O(mn) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "30-number-of-islands",
+      "number": 30,
+      "module": "graph",
+      "title": "Number of Islands",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Number of Islands",
+        "Apply the key idea: Flood-fill each unseen land cell and mark its entire connected component.",
+        "Explain the target complexity: O(mn) time · O(mn) worst-case space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "31-longest-consecutive-sequence",
+      "number": 31,
+      "module": "graph",
+      "title": "Longest Consecutive Sequence",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Consecutive Sequence",
+        "Apply the key idea: Use a set and expand only from values whose predecessor is absent.",
+        "Explain the target complexity: O(n) average time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "32-alien-dictionary",
+      "number": 32,
+      "module": "graph",
+      "title": "Alien Dictionary",
+      "summary": "Hard Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Alien Dictionary",
+        "Apply the key idea: Derive ordering edges from the first differing character in adjacent words, then topologically sort.",
+        "Explain the target complexity: O(total characters + graph edges) time"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "33-graph-valid-tree",
+      "number": 33,
+      "module": "graph",
+      "title": "Graph Valid Tree",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Graph Valid Tree",
+        "Apply the key idea: A tree needs n - 1 edges and one connected component; use DFS or union-find.",
+        "Explain the target complexity: O(V + E) time · O(V) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "34-number-of-connected-components-in-an-undirected-graph",
+      "number": 34,
+      "module": "graph",
+      "title": "Number of Connected Components in an Undirected Graph",
+      "summary": "Medium Use graph traversal, ordering and connectivity to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Number of Connected Components in an Undirected Graph",
+        "Apply the key idea: Use union-find or DFS from each unseen vertex; isolated vertices count too.",
+        "Explain the target complexity: O(V + E) time · O(V) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "35-insert-interval",
+      "number": 35,
+      "module": "interval",
+      "title": "Insert Interval",
+      "summary": "Medium Use interval sweep and greedy scheduling to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Insert Interval",
+        "Apply the key idea: Append ranges before the new range, merge all overlaps, then append later ranges.",
+        "Explain the target complexity: O(n) time · O(n) output space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "36-merge-intervals",
+      "number": 36,
+      "module": "interval",
+      "title": "Merge Intervals",
+      "summary": "Medium Use interval sweep and greedy scheduling to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Merge Intervals",
+        "Apply the key idea: Sort by start and extend the last output range whenever the next range overlaps.",
+        "Explain the target complexity: O(n log n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "37-non-overlapping-intervals",
+      "number": 37,
+      "module": "interval",
+      "title": "Non-overlapping Intervals",
+      "summary": "Medium Use interval sweep and greedy scheduling to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Non-overlapping Intervals",
+        "Apply the key idea: Keep the interval that ends earliest; remove intervals that conflict with it.",
+        "Explain the target complexity: O(n log n) time · O(1) extra after sorting"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "38-meeting-rooms",
+      "number": 38,
+      "module": "interval",
+      "title": "Meeting Rooms",
+      "summary": "Easy Use interval sweep and greedy scheduling to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Meeting Rooms",
+        "Apply the key idea: Sort by start time and check whether a meeting begins before the previous one ends.",
+        "Explain the target complexity: O(n log n) time · O(1) extra after sorting"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "39-meeting-rooms-ii",
+      "number": 39,
+      "module": "interval",
+      "title": "Meeting Rooms II",
+      "summary": "Medium Use interval sweep and greedy scheduling to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Meeting Rooms II",
+        "Apply the key idea: Use a min heap of end times to reuse the earliest room that becomes free.",
+        "Explain the target complexity: O(n log n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "40-reverse-linked-list",
+      "number": 40,
+      "module": "linked-list",
+      "title": "Reverse Linked List",
+      "summary": "Easy Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Reverse Linked List",
+        "Apply the key idea: Save the next node before redirecting the current node's link to the previous node.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "41-linked-list-cycle",
+      "number": 41,
+      "module": "linked-list",
+      "title": "Linked List Cycle",
+      "summary": "Easy Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Linked List Cycle",
+        "Apply the key idea: Move slow one node and fast two; a meeting proves a cycle exists.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "42-merge-two-sorted-lists",
+      "number": 42,
+      "module": "linked-list",
+      "title": "Merge Two Sorted Lists",
+      "summary": "Easy Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Merge Two Sorted Lists",
+        "Apply the key idea: Use a dummy head and repeatedly link the smaller current node.",
+        "Explain the target complexity: O(n + m) time · O(1) extra space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "43-merge-k-sorted-lists",
+      "number": 43,
+      "module": "linked-list",
+      "title": "Merge K Sorted Lists",
+      "summary": "Hard Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Merge K Sorted Lists",
+        "Apply the key idea: Keep one current node per list in a min heap; pop the smallest and push its successor.",
+        "Explain the target complexity: O(N log k) time · O(k) heap space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "44-remove-nth-node-from-end-of-list",
+      "number": 44,
+      "module": "linked-list",
+      "title": "Remove Nth Node From End of List",
+      "summary": "Medium Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Remove Nth Node From End of List",
+        "Apply the key idea: Advance fast n steps, then move fast and slow together; slow stops before the target.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "45-reorder-list",
+      "number": 45,
+      "module": "linked-list",
+      "title": "Reorder List",
+      "summary": "Medium Use linked-list pointer invariants and safe rewiring to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Reorder List",
+        "Apply the key idea: Find the midpoint, reverse the second half, then weave both halves alternately.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "46-set-matrix-zeroes",
+      "number": 46,
+      "module": "matrix",
+      "title": "Set Matrix Zeroes",
+      "summary": "Medium Use matrix boundaries and grid search to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Set Matrix Zeroes",
+        "Apply the key idea: Use the first row and column as markers, remembering whether either originally contained zero.",
+        "Explain the target complexity: O(mn) time · O(1) extra space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "47-spiral-matrix",
+      "number": 47,
+      "module": "matrix",
+      "title": "Spiral Matrix",
+      "summary": "Medium Use matrix boundaries and grid search to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Spiral Matrix",
+        "Apply the key idea: Maintain top, bottom, left and right boundaries and shrink each after traversing an edge.",
+        "Explain the target complexity: O(mn) time · O(1) extra space, excluding output"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "48-rotate-image",
+      "number": 48,
+      "module": "matrix",
+      "title": "Rotate Image",
+      "summary": "Medium Use matrix boundaries and grid search to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Rotate Image",
+        "Apply the key idea: Transpose the square matrix, then reverse each row to rotate clockwise.",
+        "Explain the target complexity: O(n²) time · O(1) extra space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "49-word-search",
+      "number": 49,
+      "module": "matrix",
+      "title": "Word Search",
+      "summary": "Medium Use matrix boundaries and grid search to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Word Search",
+        "Apply the key idea: DFS from matching first letters, mark the current path, recurse to neighbours, then restore.",
+        "Explain the target complexity: O(mn × 4^L) upper bound · O(L) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "50-longest-substring-without-repeating-characters",
+      "number": 50,
+      "module": "string",
+      "title": "Longest Substring Without Repeating Characters",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Substring Without Repeating Characters",
+        "Apply the key idea: Track each character's last index and move the left window boundary past repeats.",
+        "Explain the target complexity: O(n) time · O(min(n, alphabet)) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "51-longest-repeating-character-replacement",
+      "number": 51,
+      "module": "string",
+      "title": "Longest Repeating Character Replacement",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Repeating Character Replacement",
+        "Apply the key idea: A window is valid when its length minus the highest character count is at most k.",
+        "Explain the target complexity: O(n) time · O(alphabet) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "52-minimum-window-substring",
+      "number": 52,
+      "module": "string",
+      "title": "Minimum Window Substring",
+      "summary": "Hard Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Minimum Window Substring",
+        "Apply the key idea: Expand until required counts are met, then shrink while the window remains valid.",
+        "Explain the target complexity: O(|s| + |t|) time · O(alphabet) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "53-valid-anagram",
+      "number": 53,
+      "module": "string",
+      "title": "Valid Anagram",
+      "summary": "Easy Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Valid Anagram",
+        "Apply the key idea: Compare character-frequency counts or sorted character sequences.",
+        "Explain the target complexity: O(n) time · O(alphabet) space with counting"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "54-group-anagrams",
+      "number": 54,
+      "module": "string",
+      "title": "Group Anagrams",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Group Anagrams",
+        "Apply the key idea: Map each word to a canonical signature such as a character-count tuple.",
+        "Explain the target complexity: O(nk) time · O(nk) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "55-valid-parentheses",
+      "number": 55,
+      "module": "string",
+      "title": "Valid Parentheses",
+      "summary": "Easy Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Valid Parentheses",
+        "Apply the key idea: Push openers and require every closer to match the top of the stack.",
+        "Explain the target complexity: O(n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "56-valid-palindrome",
+      "number": 56,
+      "module": "string",
+      "title": "Valid Palindrome",
+      "summary": "Easy Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Valid Palindrome",
+        "Apply the key idea: Move two pointers inward, skipping non-alphanumeric characters and normalising case.",
+        "Explain the target complexity: O(n) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "57-longest-palindromic-substring",
+      "number": 57,
+      "module": "string",
+      "title": "Longest Palindromic Substring",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Longest Palindromic Substring",
+        "Apply the key idea: Expand around every character and every gap between adjacent characters.",
+        "Explain the target complexity: O(n²) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "58-palindromic-substrings",
+      "number": 58,
+      "module": "string",
+      "title": "Palindromic Substrings",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Palindromic Substrings",
+        "Apply the key idea: Count each successful expansion from odd and even palindrome centres.",
+        "Explain the target complexity: O(n²) time · O(1) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "59-encode-and-decode-strings",
+      "number": 59,
+      "module": "string",
+      "title": "Encode and Decode Strings",
+      "summary": "Medium Use string counting, windows and symmetry to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Encode and Decode Strings",
+        "Apply the key idea: Prefix each value with its length and a delimiter so arbitrary content remains unambiguous.",
+        "Explain the target complexity: O(total characters) time · O(total characters) output"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "60-maximum-depth-of-binary-tree",
+      "number": 60,
+      "module": "tree",
+      "title": "Maximum Depth of Binary Tree",
+      "summary": "Easy Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Maximum Depth of Binary Tree",
+        "Apply the key idea: Return zero for null; otherwise return one plus the larger child depth.",
+        "Explain the target complexity: O(n) time · O(h) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "61-same-tree",
+      "number": 61,
+      "module": "tree",
+      "title": "Same Tree",
+      "summary": "Easy Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Same Tree",
+        "Apply the key idea: Compare null structure and node values recursively on both left and right subtrees.",
+        "Explain the target complexity: O(n) time · O(h) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "62-invert-binary-tree",
+      "number": 62,
+      "module": "tree",
+      "title": "Invert Binary Tree",
+      "summary": "Easy Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Invert Binary Tree",
+        "Apply the key idea: Swap each node's left and right children and recurse through the tree.",
+        "Explain the target complexity: O(n) time · O(h) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "63-binary-tree-maximum-path-sum",
+      "number": 63,
+      "module": "tree",
+      "title": "Binary Tree Maximum Path Sum",
+      "summary": "Hard Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Binary Tree Maximum Path Sum",
+        "Apply the key idea: Return the best one-sided gain; at each node update a global answer with both child gains plus the node.",
+        "Explain the target complexity: O(n) time · O(h) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "64-binary-tree-level-order-traversal",
+      "number": 64,
+      "module": "tree",
+      "title": "Binary Tree Level Order Traversal",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Binary Tree Level Order Traversal",
+        "Apply the key idea: Use a queue and capture its current size before processing one level.",
+        "Explain the target complexity: O(n) time · O(w) queue space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "65-serialize-and-deserialize-binary-tree",
+      "number": 65,
+      "module": "tree",
+      "title": "Serialize and Deserialize Binary Tree",
+      "summary": "Hard Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Serialize and Deserialize Binary Tree",
+        "Apply the key idea: Use preorder traversal with explicit null markers and consume tokens in the same order when decoding.",
+        "Explain the target complexity: O(n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "66-subtree-of-another-tree",
+      "number": 66,
+      "module": "tree",
+      "title": "Subtree of Another Tree",
+      "summary": "Easy Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Subtree of Another Tree",
+        "Apply the key idea: Try structural equality at each candidate node in the larger tree.",
+        "Explain the target complexity: O(mn) worst-case time · O(h) recursion"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "67-construct-binary-tree-from-preorder-and-inorder-traversal",
+      "number": 67,
+      "module": "tree",
+      "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Construct Binary Tree from Preorder and Inorder Traversal",
+        "Apply the key idea: The next preorder value is the root; its inorder index splits left and right subtrees.",
+        "Explain the target complexity: O(n) time · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "68-validate-binary-search-tree",
+      "number": 68,
+      "module": "tree",
+      "title": "Validate Binary Search Tree",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Validate Binary Search Tree",
+        "Apply the key idea: Pass strict lower and upper bounds down the recursion.",
+        "Explain the target complexity: O(n) time · O(h) recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "69-kth-smallest-element-in-a-bst",
+      "number": 69,
+      "module": "tree",
+      "title": "Kth Smallest Element in a BST",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Kth Smallest Element in a BST",
+        "Apply the key idea: Inorder traversal visits BST keys in ascending order; stop at the kth node.",
+        "Explain the target complexity: O(h + k) with early stop · O(h) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "70-lowest-common-ancestor-of-a-binary-search-tree",
+      "number": 70,
+      "module": "tree",
+      "title": "Lowest Common Ancestor of a Binary Search Tree",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Lowest Common Ancestor of a Binary Search Tree",
+        "Apply the key idea: If both targets are smaller go left; if both larger go right; otherwise the current node is the split point.",
+        "Explain the target complexity: O(h) time · O(1) iterative space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "71-implement-trie-prefix-tree",
+      "number": 71,
+      "module": "tree",
+      "title": "Implement Trie (Prefix Tree)",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Implement Trie (Prefix Tree)",
+        "Apply the key idea: Walk one character edge at a time; mark nodes where complete words end.",
+        "Explain the target complexity: O(L) per operation · O(total inserted characters) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "72-word-dictionary",
+      "number": 72,
+      "module": "tree",
+      "title": "Word Dictionary",
+      "summary": "Medium Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Word Dictionary",
+        "Apply the key idea: Store words in a trie; for '.' branch across all children at that position.",
+        "Explain the target complexity: O(L) insertion · O(26^L) worst-case wildcard search"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "73-word-search-ii",
+      "number": 73,
+      "module": "tree",
+      "title": "Word Search II",
+      "summary": "Hard Use tree recursion, traversal and subtree invariants to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Word Search II",
+        "Apply the key idea: Build a trie, DFS from each board cell, prune absent prefixes and remove words once found.",
+        "Explain the target complexity: Worst-case exponential in word length · trie plus recursion space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "74-top-k-frequent-elements",
+      "number": 74,
+      "module": "heap",
+      "title": "Top K Frequent Elements",
+      "summary": "Medium Use heap ordering and streaming selection to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Top K Frequent Elements",
+        "Apply the key idea: Count frequencies, then use a size-k min heap or frequency buckets to select the top values.",
+        "Explain the target complexity: O(n log k) with heap · O(n) bucket option"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "75-find-median-from-data-stream",
+      "number": 75,
+      "module": "heap",
+      "title": "Find Median from Data Stream",
+      "summary": "Hard Use heap ordering and streaming selection to build a correct solution and explain its cost.",
+      "objectives": [
+        "Understand the input contract for Find Median from Data Stream",
+        "Apply the key idea: Keep a max heap for the lower half and a min heap for the upper half; balance their sizes.",
+        "Explain the target complexity: O(log n) insertion · O(1) median lookup · O(n) space"
+      ],
+      "estimatedMinutes": 25,
+      "status": "review",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
+  "caseStudies": [],
+  "labs": [],
+  "projects": []
+}

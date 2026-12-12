@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which broad technique best describes this problem?",
+      "options": [
+        "linked-list pointer invariants and safe rewiring",
+        "Randomised simulation",
+        "Unstructured enumeration",
+        "Always use a stack"
+      ],
+      "answer": 0,
+      "explanation": "The problem belongs to linked-list pointer invariants and safe rewiring."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which target complexity is taught for Reorder List?",
+      "options": [
+        "O(n) time · O(1) space",
+        "O(2^n) time in every case",
+        "O(n²) time for every input",
+        "O(1) time for arbitrary input"
+      ],
+      "answer": 1,
+      "explanation": "The expected bound is O(n) time · O(1) space; state the relevant input dimensions."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the key observation?",
+      "options": [
+        "Find the midpoint, reverse the second half, then weave both halves alternately.",
+        "The sample input is always sorted",
+        "The answer can be guessed from the title",
+        "Every possible state must be stored forever"
+      ],
+      "answer": 2,
+      "explanation": "The core observation is: Find the midpoint, reverse the second half, then weave both halves alternately."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which failure mode should be tested?",
+      "options": [
+        "Split before reversing and terminate the final list to avoid a cycle.",
+        "Ignore the boundary conditions",
+        "Skip the correctness argument",
+        "Assume the sample is sufficient"
+      ],
+      "answer": 3,
+      "explanation": "Guard against this case: Split before reversing and terminate the final list to avoid a cycle."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is the best first verification step?",
+      "options": [
+        "Trace a small example and test the stated invariant.",
+        "Optimise before establishing correctness",
+        "Delete the brute-force baseline immediately",
+        "Assume duplicates cannot occur"
+      ],
+      "answer": 0,
+      "explanation": "A hand trace exposes incorrect state transitions and boundary mistakes."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What should a strong interview explanation include?",
+      "options": [
+        "The invariant, why each update is safe, edge cases and complexity.",
+        "Only the final code",
+        "Only a complexity label",
+        "A memorised implementation without a trace"
+      ],
+      "answer": 1,
+      "explanation": "Interviewers need the reasoning and correctness argument, not only code."
+    }
+  ]
+}
