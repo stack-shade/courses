@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A card is in a 320px-wide parent. Its computed width is 100%, its padding is 16px on each side, and it uses `content-box` with no border. What is its outside width?",
+      "options": [
+        "320px, because 100% includes padding",
+        "336px, because only one side’s padding is added",
+        "352px, because both sides’ padding add to the content width",
+        "384px, because padding is counted twice on each side"
+      ],
+      "answer": 2,
+      "explanation": "With `content-box`, the declared 320px width is the content width. Add 16px of padding on each side: 320 + 16 + 16 = 352px."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A request returns HTTP 200, but the page still shows an empty list. What is the most useful next step?",
+      "options": [
+        "Inspect the response body and compare its data shape with what the application expects",
+        "Assume the endpoint is correct because the status is successful",
+        "Clear all browser storage before investigating further",
+        "Change the card’s CSS until the list appears"
+      ],
+      "answer": 0,
+      "explanation": "A successful HTTP status does not guarantee that the response contains the expected data. Inspect the body first; if it is correct, trace how the client handles and renders it."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "The page is empty, and the expected request does not appear in Network. What should you investigate next?",
+      "options": [
+        "Treat the missing request as proof that the server returned an empty array",
+        "Change `box-sizing` on the list container",
+        "Inspect local storage without checking the page code",
+        "Set a breakpoint earlier and check whether the triggering event or condition ran"
+      ],
+      "answer": 3,
+      "explanation": "If the request was never sent, inspect the code path that should trigger it. A breakpoint earlier in that path can show whether the event or condition ran."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In Sources, you cannot find the authored JavaScript file for a production page. What is a sound approach?",
+      "options": [
+        "Assume the local source exactly matches the deployed code",
+        "Check whether source maps are available and inspect generated code if they are not",
+        "Stop debugging because breakpoints cannot work without authored files",
+        "Clear storage to make authored files appear"
+      ],
+      "answer": 1,
+      "explanation": "Source maps may connect generated code to authored files, but they are not guaranteed to be available. If they are missing, inspect the generated code and verify what is actually deployed."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A setting appears to be missing from the page. How should you use the Application panel?",
+      "options": [
+        "Delete all storage for every origin to reset the browser",
+        "Treat cookies, local storage, and IndexedDB as interchangeable",
+        "Inspect the relevant origin and storage type, and record useful state before changing it",
+        "Assume the setting must be in local storage"
+      ],
+      "answer": 2,
+      "explanation": "Storage types have different uses and lifetimes. Inspect the relevant origin and store before editing or clearing data so you do not remove useful evidence or unrelated state."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "After correcting the route and card layout, how do you verify the fix?",
+      "options": [
+        "Reload and repeat the original action, checking that the card fits, expected data returns, and the page renders it",
+        "Confirm only that the temporary DevTools style edit looked correct",
+        "Check that the server starts, then stop testing",
+        "Run a Console fetch once and assume the application is fixed"
+      ],
+      "answer": 0,
+      "explanation": "Verification means repeating the original flow after making persistent project changes. Check the original symptoms, including layout, response data, and rendering."
+    }
+  ]
+}

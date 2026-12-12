@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A production list interaction feels delayed, but you do not know whether scripting or rendering work dominates. What is the best first investigation step?",
+      "options": [
+        "Rewrite the interaction to use a framework component before measuring",
+        "Reproduce the same route and interaction while recording a browser Performance trace",
+        "Use a long-task entry as proof that layout is the cause",
+        "Measure a different interaction that is easier to reproduce"
+      ],
+      "answer": 1,
+      "explanation": "Reproduce the user-visible symptom and inspect a trace of that same interaction. The trace can show which main-thread and rendering work occurs, while a long-task duration alone does not identify the cause."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A component appends an element and immediately reads its bounding box in a loop. Why might grouping the writes before the reads help?",
+      "options": [
+        "A preceding write may invalidate layout, so a following geometry read can require layout calculation",
+        "It guarantees the browser will skip painting the component",
+        "It turns all DOM work into asynchronous work",
+        "It ensures the interaction cannot create a long task"
+      ],
+      "answer": 0,
+      "explanation": "A DOM or style write can invalidate layout, and a geometry read may require the browser to calculate layout before returning a value. Grouping writes and then reads can reduce repeated layout work, but the effect should be verified in the real component."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A browser reports a long-task entry lasting 72 ms during an interaction. What can you conclude from that entry alone?",
+      "options": [
+        "The interaction definitely felt slow to every user",
+        "A specific source line caused the delay",
+        "The page's paint work was the only bottleneck",
+        "A supported browser reported a main-thread task longer than 50 ms"
+      ],
+      "answer": 3,
+      "explanation": "A long task is a main-thread task over 50 ms, so the entry is a useful blocking-work signal. It does not identify the source line or establish how users experienced the interaction; use profiling and relevant user-facing evidence for that."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which before-and-after comparison gives the most credible evidence for a focused runtime change?",
+      "options": [
+        "Compare a warm-cache run on one device with a cold-cache run on another device",
+        "Make several unrelated changes, then compare one timing from each build",
+        "Repeat the same route, data, interaction, device, and measurement method, and compare multiple runs",
+        "Choose the fastest run before the change and the slowest run after it"
+      ],
+      "answer": 2,
+      "explanation": "Keeping the scenario and conditions consistent makes the comparison more repeatable, and multiple runs help account for noisy measurements. Changing several variables or cherry-picking runs makes it harder to attribute the result."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A local trace becomes faster after a code change. What does that result establish by itself?",
+      "options": [
+        "All production users will have better interaction responsiveness",
+        "This recorded run improved under its conditions, but field impact and other users still need appropriate evidence",
+        "The exact same improvement will occur on every device",
+        "The code change cannot have affected visual correctness"
+      ],
+      "answer": 1,
+      "explanation": "A lab trace is evidence about a particular run, not every user. Field data can help assess production responsiveness, and correctness should also be checked in the actual application."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement in a performance report is an observation rather than a hypothesis?",
+      "options": [
+        "Batching insertion should reduce repeated layout work",
+        "The interaction will be faster for all users",
+        "The browser must be doing unnecessary work",
+        "The trace contains repeated layout events after each card is appended"
+      ],
+      "answer": 3,
+      "explanation": "An observation reports what the evidence shows. The claim that batching should reduce repeated layout work is a hypothesis about a possible fix and should be tested with a controlled comparison."
+    }
+  ]
+}

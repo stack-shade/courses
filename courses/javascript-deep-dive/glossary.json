@@ -1,0 +1,82 @@
+[
+  {
+    "term": "Async/await, cancellation and concurrency",
+    "definition": "Async/await, cancellation and concurrency is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-asynchronous-javascript"
+  },
+  {
+    "term": "Build a small async task scheduler",
+    "definition": "Build a small async task scheduler is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-advanced-patterns"
+  },
+  {
+    "term": "Debugging and performance patterns",
+    "definition": "Debugging and performance patterns is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-and-browser-behaviour"
+  },
+  {
+    "term": "Event-driven and functional patterns",
+    "definition": "Event-driven and functional patterns is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-advanced-patterns"
+  },
+  {
+    "term": "Functions, closures and higher-order patterns",
+    "definition": "Functions, closures and higher-order patterns is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-language-foundations"
+  },
+  {
+    "term": "How JavaScript executes a program",
+    "definition": "How JavaScript executes a program is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-language-foundations"
+  },
+  {
+    "term": "Iterators, generators and symbols",
+    "definition": "Iterators, generators and symbols is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-advanced-patterns"
+  },
+  {
+    "term": "Memory, garbage collection and leaks",
+    "definition": "Memory, garbage collection and leaks is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-and-browser-behaviour"
+  },
+  {
+    "term": "Modules and the JavaScript runtime",
+    "definition": "Modules and the JavaScript runtime is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-and-browser-behaviour"
+  },
+  {
+    "term": "Objects, prototypes and property lookup",
+    "definition": "Objects, prototypes and property lookup is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-language-foundations"
+  },
+  {
+    "term": "Promises, chaining and error propagation",
+    "definition": "Promises, chaining and error propagation is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-asynchronous-javascript"
+  },
+  {
+    "term": "Scope, lexical environments and hoisting",
+    "definition": "Scope, lexical environments and hoisting is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-language-foundations"
+  },
+  {
+    "term": "Tasks, microtasks and rendering",
+    "definition": "Tasks, microtasks and rendering is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-asynchronous-javascript"
+  },
+  {
+    "term": "The call stack and event loop",
+    "definition": "The call stack and event loop is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-asynchronous-javascript"
+  },
+  {
+    "term": "The DOM and event propagation",
+    "definition": "The DOM and event propagation is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-and-browser-behaviour"
+  },
+  {
+    "term": "The this keyword and binding",
+    "definition": "The this keyword and binding is a core concept in JavaScript Deep Dive. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-advanced-patterns"
+  }
+]

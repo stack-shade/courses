@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A request contains a JWT that decodes to a subject and an admin role. What should the API do before granting access to an admin action?",
+      "options": [
+        "Trust the role because it is present in the payload",
+        "Check only that the token has three dot-separated parts",
+        "Verify the signature and required claims, then check current authorization for the action",
+        "Encrypt the payload before reading the role"
+      ],
+      "answer": 2,
+      "explanation": "Decoding only reveals readable claims. The API must verify the token with configured expectations, then make a separate authorization decision; a role claim may also be stale."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A token has a valid signature and has not expired, but its audience is another service. What should this API do?",
+      "options": [
+        "Reject it because the token is not intended for this API",
+        "Accept it because the signature is valid",
+        "Accept it if the subject is a known user",
+        "Renew it using the refresh-token flow"
+      ],
+      "answer": 0,
+      "explanation": "A valid signature does not establish that a token is intended for every service. The API should validate the expected audience and reject a mismatch."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Two requests arrive at once with the same active refresh token. Which design best prevents both from creating independent renewals?",
+      "options": [
+        "Let both requests succeed and invalidate the tokens later",
+        "Keep the old token valid for all retries",
+        "Use a longer access-token lifetime",
+        "Atomically consume the old token and create its replacement"
+      ],
+      "answer": 3,
+      "explanation": "Rotation needs an atomic state transition so only the intended refresh succeeds. The client should generally serialize refreshes, and the server should define a policy for reuse and lost responses."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An API checks only a self-contained access JWT’s signature and expiry. What can happen after logout?",
+      "options": [
+        "The JWT is automatically invalidated by clearing the browser cookie",
+        "A copied access token may still work until expiry",
+        "The API can infer logout from the token’s subject",
+        "The refresh token’s rotation immediately changes the access token"
+      ],
+      "answer": 1,
+      "explanation": "Clearing a browser cookie removes that browser’s copy, not other copies. Without a revocation or session check, the access token can remain valid until its expiry."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is an important trust-boundary consequence of using HS256 with a shared secret?",
+      "options": [
+        "The JWT payload becomes private to services with the secret",
+        "Only the identity issuer can verify the token",
+        "Every service that can verify with the secret can also mint tokens",
+        "The token cannot be replayed by someone who obtains it"
+      ],
+      "answer": 2,
+      "explanation": "HMAC verification uses the same shared secret needed to create a signature. Any service holding it can sign tokens, so consider whether asymmetric signing better fits the system’s trust boundaries."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What does setting a session cookie to `HttpOnly` accomplish, and what does it not replace?",
+      "options": [
+        "It prevents all cross-site requests, so no CSRF analysis is needed",
+        "It prevents ordinary page JavaScript from reading the cookie, but cookie-based auth still needs an appropriate CSRF strategy",
+        "It encrypts the cookie value so the server cannot read it",
+        "It revokes copied cookies when the user logs out"
+      ],
+      "answer": 1,
+      "explanation": "HttpOnly reduces one way an XSS bug can steal a cookie, but browsers still send cookies automatically. It does not itself provide a complete CSRF defense or revoke stolen copies."
+    }
+  ]
+}

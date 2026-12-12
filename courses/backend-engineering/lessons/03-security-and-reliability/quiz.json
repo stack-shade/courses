@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A caller has a valid identity and requests `GET /orders/123`. What should the API check before returning the order?",
+      "options": [
+        "Whether the frontend previously displayed order 123",
+        "Whether this identity may view this specific order",
+        "Whether the caller has sent fewer than five requests total",
+        "Whether the request body contains the caller’s user ID"
+      ],
+      "answer": 1,
+      "explanation": "Authentication establishes identity, but the API must still authorize access to the specific resource. A client-supplied user ID or a broad request-count check does not prove ownership or permission."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A request has no valid credentials. A different request has valid credentials but the caller is not allowed to delete the requested project. Which responses are typical?",
+      "options": [
+        "`401` for missing or invalid credentials; `403` for insufficient permission",
+        "`403` for missing credentials; `401` for insufficient permission",
+        "`404` for both in every API",
+        "`429` for missing credentials; `400` for insufficient permission"
+      ],
+      "answer": 0,
+      "explanation": "`401` indicates that valid authentication credentials were not supplied; `403` indicates that the server understood the identity but refuses the action. An API may consistently use `404` to conceal a resource’s existence, but that is a disclosure policy rather than a universal rule."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A service runs on three instances, each using its own in-memory rate counter. What is the key limitation?",
+      "options": [
+        "The counters cannot enforce a global quota across instances",
+        "The counters make every request idempotent",
+        "The counters validate request payload types",
+        "The counters verify token signatures"
+      ],
+      "answer": 0,
+      "explanation": "Each process sees only its own counter, so the combined service may allow more requests than the intended limit. A shared store or gateway is needed for a limit that spans instances."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A client’s `POST` creates an order, but the response is lost. What is the safest retry approach if the API supports idempotency keys?",
+      "options": [
+        "Generate a new key and resend the request",
+        "Retry repeatedly with no delay and no key",
+        "Retry with the same key and same payload so the stored result can be returned",
+        "Change the payload while keeping the same key"
+      ],
+      "answer": 2,
+      "explanation": "The same key and payload identify the same logical operation, allowing the API to return the prior result rather than repeat the effect. Reusing a key with a different payload should be rejected, and the effect and record need a safe consistency boundary."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client times out while waiting for a write request. Which retry policy is most appropriate?",
+      "options": [
+        "Assume the server did no work and retry forever",
+        "Retry only plausibly transient failures, with bounded attempts, backoff, jitter, and an overall deadline",
+        "Retry every error immediately until a response arrives",
+        "Increase the timeout and remove all retry limits"
+      ],
+      "answer": 1,
+      "explanation": "A timeout leaves the outcome uncertain and may not cancel server work. Bounded retries with backoff and jitter reduce outage amplification; writes also need idempotent semantics or an idempotency key."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which practice best protects an API boundary while reducing secret exposure?",
+      "options": [
+        "Trust `isAdmin` in the request body and log bearer tokens for debugging",
+        "Validate only in the frontend and include secrets in the browser bundle",
+        "Build database queries by concatenating validated input",
+        "Validate input on the backend, use parameterized queries, and keep secrets out of source control and logs"
+      ],
+      "answer": 3,
+      "explanation": "Backend validation enforces the endpoint contract, parameterized queries avoid constructing queries from input, and secrets should not be committed or logged. Validation does not replace authorization, which must still be checked for the requested resource."
+    }
+  ]
+}

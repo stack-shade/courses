@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In a browser script, what is the output order? `console.log('start'); setTimeout(() => console.log('timer'), 0); Promise.resolve().then(() => console.log('promise')); console.log('end');`",
+      "options": [
+        "start, promise, end, timer",
+        "start, end, promise, timer",
+        "start, end, timer, promise",
+        "promise, start, end, timer"
+      ],
+      "answer": 1,
+      "explanation": "The synchronous logs run first. The promise reaction runs at the microtask checkpoint before the timer task."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What does `await` do inside an async function?",
+      "options": [
+        "Pauses the function’s continuation until the awaited value settles, while other JavaScript can run",
+        "Blocks the JavaScript thread until the promise settles",
+        "Starts a new JavaScript thread for the rest of the function",
+        "Cancels other pending callbacks until the promise settles"
+      ],
+      "answer": 0,
+      "explanation": "Await pauses that async function’s continuation, not the JavaScript thread. The async function returns a promise while its continuation waits."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A `.then()` handler throws an error. What happens to the promise returned by that `.then()`?",
+      "options": [
+        "It fulfills with `undefined` and skips later handlers",
+        "It stays pending until a timer runs",
+        "It rejects, so a later `.catch()` in the chain can handle the error",
+        "It cancels every other promise in the program"
+      ],
+      "answer": 2,
+      "explanation": "Throwing inside a promise handler rejects the promise returned by that `.then()`. A later catch in the same chain can recover by returning a value."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Two operations are independent, and you want to start them together but inspect both outcomes even if one fails. Which approach fits?",
+      "options": [
+        "Await each operation sequentially and stop after the first failure",
+        "Use `Promise.allSettled()` and inspect each result",
+        "Use `Promise.all()` because it cancels operations after one rejects",
+        "Put both operations inside one synchronous function"
+      ],
+      "answer": 1,
+      "explanation": "`Promise.allSettled()` reports every input’s fulfillment or rejection. `Promise.all()` rejects when an input rejects but does not cancel the other operations."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A `fetch()` response has HTTP status 404. Which statement is accurate?",
+      "options": [
+        "`fetch()` always rejects for a 404 response",
+        "The response is automatically canceled by the browser",
+        "The promise remains pending until the status changes",
+        "`fetch()` does not reject just because of the HTTP status; check `response.ok` if needed"
+      ],
+      "answer": 3,
+      "explanation": "Fetch generally fulfills with a response for HTTP error statuses such as 404. Check `response.ok` and throw or handle the status if the application treats it as an error."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You abort an earlier search request before starting a new one. What is the safest understanding of that action?",
+      "options": [
+        "It asks a signal-aware operation to stop, but a latest-result check may still be needed before updating the UI",
+        "It guarantees every earlier operation is immediately undone",
+        "It forcibly cancels any promise, even if the operation ignores the signal",
+        "It prevents the new request from starting until the earlier request finishes"
+      ],
+      "answer": 0,
+      "explanation": "Cancellation is cooperative and only works when the operation responds to the signal; it cannot undo completed work. Checking that a result is still current protects the UI from stale updates."
+    }
+  ]
+}

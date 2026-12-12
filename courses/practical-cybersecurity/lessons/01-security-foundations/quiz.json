@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which statement best distinguishes a threat, a vulnerability, and a risk?",
+      "options": [
+        "A threat is a weakness in code; a vulnerability is a possible actor; risk is always a numeric score.",
+        "A threat is a possible cause of harm; a vulnerability is a weakness that may enable harm; risk considers likelihood and consequences in context.",
+        "A threat is a valuable data item; a vulnerability is the business impact; risk is a test result.",
+        "A threat and a vulnerability mean the same thing; risk is the number of assets in the system."
+      ],
+      "answer": 1,
+      "explanation": "A threat is a possible cause of harm, and a vulnerability is a weakness that may let the threat cause harm. Risk considers the likelihood and consequences in the particular context."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An attendee’s browser sends an RSVP record identifier to the web app. What is the important server-side check?",
+      "options": [
+        "Trust the identifier because it came from the normal interface.",
+        "Allow access to any record once the attendee has signed in.",
+        "Verify that the signed-in user is authorized to access that specific RSVP.",
+        "Hide the identifier in the page so the server does not need to check permission."
+      ],
+      "answer": 2,
+      "explanation": "The browser is controlled by its user, and a supplied identifier is not proof of permission. The server should check whether the signed-in user may access that particular record."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A team multiplies 1–3 likelihood and impact ratings to prioritize two scenarios. How should it interpret the result?",
+      "options": [
+        "As a guaranteed probability of harm.",
+        "As a universal security score that can be compared across all systems.",
+        "As proof that the higher-scored scenario will happen first.",
+        "As a team-defined sorting aid, with the reasoning and uncertainty recorded."
+      ],
+      "answer": 3,
+      "explanation": "A simple score can help explain which scenario the team will investigate first, but it is not a calibrated probability or universal measure. Record the scale, rationale, and uncertainty."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Before testing a suspected access-control issue, what should a developer do?",
+      "options": [
+        "Get clear approval and confirm the written scope, environment, accounts, methods, and dates.",
+        "Test the public production site because it is reachable.",
+        "Use a real attendee account to make the test realistic, even if not approved.",
+        "Continue testing neighboring systems if they appear related."
+      ],
+      "answer": 0,
+      "explanation": "Testing requires authorization and a defined scope. Confirm what system, environment, accounts, methods, and dates are allowed, and do not extend testing to other targets without approval."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which is the safest useful check for whether attendees can see only their own private RSVPs?",
+      "options": [
+        "Try identifiers on the production site until another record appears.",
+        "Ask a real attendee to share their private RSVP details for comparison.",
+        "Use two synthetic accounts in authorized staging and verify each can access only its own private information.",
+        "Assume the rule works because the page hides other attendees in the normal interface."
+      ],
+      "answer": 2,
+      "explanation": "Two synthetic accounts in an approved staging environment let the team verify the intended authorization rule without exposing real users’ information. The server, not just the interface, must enforce the rule."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "When should a team revisit a threat model?",
+      "options": [
+        "Only after a confirmed breach.",
+        "After meaningful changes such as a new API, data type, role, or third-party integration.",
+        "Never, if the first diagram was reviewed by the team.",
+        "Only when a risk score changes, not when the system design changes."
+      ],
+      "answer": 1,
+      "explanation": "A threat model is a living design aid. Significant changes to roles, data flows, APIs, or integrations may create new boundaries and scenarios, so the model should be updated."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A product page’s main image appears late and the layout shifts. What is the best first step?",
+      "options": [
+        "Define the user-visible question, record the test conditions, and collect a baseline before choosing a change.",
+        "Remove the largest JavaScript dependency immediately.",
+        "Reduce every image file until the page looks smaller in the Network panel.",
+        "Use the page load event as the sole measure of readiness."
+      ],
+      "answer": 0,
+      "explanation": "A baseline tied to a user journey makes it possible to investigate the relevant symptoms and tell whether a later change helped. Removing code or shrinking assets before diagnosis may not address either the late image or the shift."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A lab report looks good, but field data shows poor responsiveness for users. How should the team interpret this?",
+      "options": [
+        "The lab report proves the field data is inaccurate.",
+        "Use field data to understand real-user responsiveness and inspect lab traces for possible causes.",
+        "Treat the lab’s scripted interaction as representative of every user interaction.",
+        "Ignore responsiveness if loading metrics are good."
+      ],
+      "answer": 1,
+      "explanation": "Field and lab evidence answer different questions. Field data reflects real user experiences, while lab tools help investigate possible causes but cannot represent every device or interaction."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A team is setting an LCP goal using published Core Web Vitals guidance. Which target matches the lesson?",
+      "options": [
+        "LCP below 4 seconds for every individual visit.",
+        "LCP at or below 500 milliseconds at the 75th percentile.",
+        "LCP at or below 2.5 seconds at the 75th percentile.",
+        "LCP at or below 2.5 seconds for every lab run."
+      ],
+      "answer": 2,
+      "explanation": "The lesson gives 2.5 seconds or less as the good LCP guidance assessed at the 75th percentile of page visits. It is not a promise that every visit will have the same result."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "In a waterfall, a product image request begins only after its stylesheet arrives. What is the most useful next step?",
+      "options": [
+        "Assume the image’s file size is the only cause and compress it immediately.",
+        "Assume all CSS should be removed from the page.",
+        "Treat the request timing as proof that JavaScript is blocking the image.",
+        "Inspect the request initiator, discovery path, and visible content to test whether late discovery delays the image."
+      ],
+      "answer": 3,
+      "explanation": "The timing suggests a possible discovery dependency, but it does not prove the full cause. Inspect the request details and page behavior, then form a testable hypothesis."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A before-and-after comparison used different cache states and browser settings. What should the team do?",
+      "options": [
+        "Keep the settings and cache state consistent, then repeat and document the comparison.",
+        "Choose whichever run has the better score.",
+        "Compare only the largest request in each run.",
+        "Assume the changed page is faster because the builds differ."
+      ],
+      "answer": 0,
+      "explanation": "Different conditions can make a comparison ambiguous. Repeat the test with a consistent route, build, browser, viewport, cache state, and other chosen settings, and preserve the results."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A promotional panel appears late and pushes content down. Which hypothesis best targets the observed layout problem?",
+      "options": [
+        "The panel’s JavaScript bundle must be the largest resource.",
+        "A better LCP score will necessarily prevent the movement.",
+        "The panel may lack reserved space; test reserving space and compare layout behavior.",
+        "The browser’s load event should be delayed until the panel appears."
+      ],
+      "answer": 2,
+      "explanation": "Unexpected movement can happen when content appears without space being reserved. Test that specific hypothesis and evaluate the layout behavior separately from loading or responsiveness."
+    }
+  ]
+}

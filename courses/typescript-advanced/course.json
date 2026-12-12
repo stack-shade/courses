@@ -6,7 +6,7 @@
   "description": "Move from basic annotations to expressive types that make large JavaScript codebases safer to change.",
   "level": "Beginner to advanced",
   "category": "Web Development",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 18,
   "audience": [
     "JavaScript developers adopting TypeScript",
@@ -28,31 +28,109 @@
       "number": 1,
       "title": "TypeScript foundations",
       "summary": "Planned learning stage: typescript foundations.",
-      "lessons": []
+      "lessons": [
+        "01-typescript-foundations"
+      ]
     },
     {
       "slug": "modelling-real-applications",
       "number": 2,
       "title": "Modelling real applications",
       "summary": "Planned learning stage: modelling real applications.",
-      "lessons": []
+      "lessons": [
+        "02-modelling-real-applications"
+      ]
     },
     {
       "slug": "advanced-type-system",
       "number": 3,
       "title": "Advanced type system",
       "summary": "Planned learning stage: advanced type system.",
-      "lessons": []
+      "lessons": [
+        "03-advanced-type-system"
+      ]
     },
     {
       "slug": "shipping-typescript",
       "number": 4,
       "title": "Shipping TypeScript",
       "summary": "Planned learning stage: shipping typescript.",
-      "lessons": []
+      "lessons": [
+        "04-shipping-typescript"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-typescript-foundations",
+      "number": 1,
+      "module": "typescript-foundations",
+      "title": "TypeScript Foundations: Types, Inference, and Safer Data",
+      "summary": "Build a practical foundation in TypeScript by modeling everyday data, understanding inference, and using narrowing to make code safer to change.",
+      "objectives": [
+        "Explain how static checks help catch mistakes before code runs.",
+        "Read inferred types and annotate primitives, objects, and function contracts.",
+        "Model alternatives with unions and combine requirements with intersections.",
+        "Narrow union values with checks and discriminant properties.",
+        "Use tuples and readonly types to express fixed-shape and non-mutating APIs."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-modelling-real-applications",
+      "number": 2,
+      "module": "modelling-real-applications",
+      "title": "Modelling Real Applications with TypeScript",
+      "summary": "Compose useful types, constrain generic APIs, and model application data and UI state safely.",
+      "objectives": [
+        "Choose interfaces and type aliases to describe related application data.",
+        "Use generic parameters and constraints to preserve useful relationships between values.",
+        "Model state with discriminated unions and check every case.",
+        "Treat form and API data as untrusted until it has been validated."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-advanced-type-system",
+      "number": 3,
+      "module": "advanced-type-system",
+      "title": "Advanced TypeScript: Build Types from Types",
+      "summary": "Use TypeScript's type operators, mapped types, conditional types, and template literal types to build a small reusable utility library.",
+      "objectives": [
+        "Derive keys and property types with keyof, typeof, and indexed access.",
+        "Transform object types with mapped and utility types.",
+        "Use conditional and template literal types to express reusable relationships.",
+        "Combine these techniques in a typed settings utility and recognize their limits."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-shipping-typescript",
+      "number": 4,
+      "module": "shipping-typescript",
+      "title": "Shipping TypeScript: From Compiler Settings to Safe Boundaries",
+      "summary": "Configure TypeScript for a maintainable application, type its dependencies, validate external data, and refactor incrementally.",
+      "objectives": [
+        "Choose compiler options that make application code easier to check and change.",
+        "Find or write declarations for JavaScript libraries without confusing types with runtime guarantees.",
+        "Validate external values before using them as trusted application data.",
+        "Refactor a small application in steps and verify it with the compiler."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

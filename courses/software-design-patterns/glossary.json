@@ -1,0 +1,82 @@
+[
+  {
+    "term": "Adapter and facade",
+    "definition": "Adapter and facade is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-structural-patterns"
+  },
+  {
+    "term": "Builder and prototype",
+    "definition": "Builder and prototype is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-creational-patterns"
+  },
+  {
+    "term": "Choose abstractions by change pressure",
+    "definition": "Choose abstractions by change pressure is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-design-thinking"
+  },
+  {
+    "term": "Command and state",
+    "definition": "Command and state is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-behavioural-patterns"
+  },
+  {
+    "term": "Compose a flexible integration",
+    "definition": "Compose a flexible integration is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-structural-patterns"
+  },
+  {
+    "term": "Composite and bridge",
+    "definition": "Composite and bridge is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-structural-patterns"
+  },
+  {
+    "term": "Composition, coupling and cohesion",
+    "definition": "Composition, coupling and cohesion is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-design-thinking"
+  },
+  {
+    "term": "Decorator and proxy",
+    "definition": "Decorator and proxy is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-structural-patterns"
+  },
+  {
+    "term": "Dependency injection",
+    "definition": "Dependency injection is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-creational-patterns"
+  },
+  {
+    "term": "Factory and abstract factory",
+    "definition": "Factory and abstract factory is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-creational-patterns"
+  },
+  {
+    "term": "Read a design and identify trade-offs",
+    "definition": "Read a design and identify trade-offs is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-design-thinking"
+  },
+  {
+    "term": "Refactor a real feature with patterns",
+    "definition": "Refactor a real feature with patterns is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-behavioural-patterns"
+  },
+  {
+    "term": "Singleton: risks and alternatives",
+    "definition": "Singleton: risks and alternatives is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-creational-patterns"
+  },
+  {
+    "term": "Strategy and observer",
+    "definition": "Strategy and observer is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-behavioural-patterns"
+  },
+  {
+    "term": "Template method and iterator",
+    "definition": "Template method and iterator is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-behavioural-patterns"
+  },
+  {
+    "term": "What patterns are and are not",
+    "definition": "What patterns are and are not is a core concept in Software Design Patterns. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-design-thinking"
+  }
+]

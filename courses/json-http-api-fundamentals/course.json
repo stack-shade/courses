@@ -6,7 +6,7 @@
   "description": "A compact foundation in the formats and protocols behind everyday web applications.",
   "level": "Beginner",
   "category": "Backend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 4,
   "audience": [
     "Students beginning web development",
@@ -27,17 +27,56 @@
       "number": 1,
       "title": "Data and wire formats",
       "summary": "Planned learning stage: data and wire formats.",
-      "lessons": []
+      "lessons": [
+        "01-data-and-wire-formats"
+      ]
     },
     {
       "slug": "http-in-practice",
       "number": 2,
       "title": "HTTP in practice",
       "summary": "Planned learning stage: http in practice.",
-      "lessons": []
+      "lessons": [
+        "02-http-in-practice"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-data-and-wire-formats",
+      "number": 1,
+      "module": "data-and-wire-formats",
+      "title": "Data and Wire Formats",
+      "summary": "Learn how JSON represents data, how applications serialize and validate it, and how HTTP headers describe the representation sent over the wire.",
+      "objectives": [
+        "Identify JSON values, objects, and arrays, and read their structure.",
+        "Distinguish parsing, serialization, and application-level validation.",
+        "Explain how Content-Type, Accept, and Content-Encoding describe HTTP representations.",
+        "Recognize common encoding and format errors in API exchanges."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-http-in-practice",
+      "number": 2,
+      "module": "http-in-practice",
+      "title": "HTTP in Practice: Methods, Responses, and API Contracts",
+      "summary": "Learn to read HTTP exchanges, select methods and status codes, understand caching headers, and test an API against its contract.",
+      "objectives": [
+        "Choose HTTP methods and status codes that match an operation.",
+        "Read request and response headers, including content types and cache directives.",
+        "Explain how a client can revalidate a cached response.",
+        "Test an API request and compare its response with a documented contract."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

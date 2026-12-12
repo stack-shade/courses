@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Headers, content types and encoding",
+    "definition": "Headers, content types and encoding is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-data-and-wire-formats"
+  },
+  {
+    "term": "JSON values, objects and arrays",
+    "definition": "JSON values, objects and arrays is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-data-and-wire-formats"
+  },
+  {
+    "term": "Methods, status codes and headers",
+    "definition": "Methods, status codes and headers is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-http-in-practice"
+  },
+  {
+    "term": "Read and test an API contract",
+    "definition": "Read and test an API contract is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-http-in-practice"
+  },
+  {
+    "term": "Requests, responses and caching",
+    "definition": "Requests, responses and caching is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-http-in-practice"
+  },
+  {
+    "term": "Serialisation and validation",
+    "definition": "Serialisation and validation is a core concept in JSON, HTTP & API Fundamentals. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-data-and-wire-formats"
+  }
+]

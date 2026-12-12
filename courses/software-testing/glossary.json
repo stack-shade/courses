@@ -1,0 +1,47 @@
+[
+  {
+    "term": "Add a test pipeline to a project",
+    "definition": "Add a test pipeline to a project is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-debugging-and-delivery"
+  },
+  {
+    "term": "API contract and component tests",
+    "definition": "API contract and component tests is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-testing-real-systems"
+  },
+  {
+    "term": "Browser automation and Playwright",
+    "definition": "Browser automation and Playwright is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-testing-real-systems"
+  },
+  {
+    "term": "Coverage, flaky tests and test data",
+    "definition": "Coverage, flaky tests and test data is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-debugging-and-delivery"
+  },
+  {
+    "term": "Integration tests and databases",
+    "definition": "Integration tests and databases is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-testing-real-systems"
+  },
+  {
+    "term": "Reproduce, isolate and minimise bugs",
+    "definition": "Reproduce, isolate and minimise bugs is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-debugging-and-delivery"
+  },
+  {
+    "term": "Test cases, fixtures and assertions",
+    "definition": "Test cases, fixtures and assertions is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-testing-foundations"
+  },
+  {
+    "term": "Unit tests and test doubles",
+    "definition": "Unit tests and test doubles is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-testing-foundations"
+  },
+  {
+    "term": "What to test and why",
+    "definition": "What to test and why is a core concept in Software Testing & Debugging. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-testing-foundations"
+  }
+]

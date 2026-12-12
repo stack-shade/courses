@@ -2,9 +2,9 @@
 
 Learn when common design patterns solve real problems—and when a simpler design is better.
 
-**Status:** Planned  ·  **Level:** Intermediate  ·  **Estimated learning time:** 14 hours
+**Status:** Draft  ·  **Level:** Intermediate  ·  **Estimated learning time:** 14 hours
 
-This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+This course now has a first-draft lesson for every module. Each lesson includes a written explanation, slide deck and knowledge check. It is available for review; it is not marked published until the content has passed a second-person review.
 
 ## Who this is for
 
@@ -23,7 +23,7 @@ This course is on the StackShade roadmap. The outline below describes the intend
 - Refactor examples without unnecessary abstraction
 - Explain trade-offs in a code review
 
-## Planned curriculum
+## Course modules
 
 ### 1. Design thinking
 
@@ -56,3 +56,11 @@ This course is on the StackShade roadmap. The outline below describes the intend
 ## Publishing status
 
 This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.
+
+
+## Lesson pages
+
+- [Lesson 1: Design Thinking: Patterns, Change, and Simplicity](lessons/01-design-thinking/) — Draft, with slides and quiz.
+- [Lesson 2: Creational Patterns: Choosing How Objects Are Made](lessons/02-creational-patterns/) — Draft, with slides and quiz.
+- [Lesson 3: Structural Patterns: Adapt, Wrap, Compose, and Separate](lessons/03-structural-patterns/) — Draft, with slides and quiz.
+- [Lesson 4: Behavioural Patterns: Choosing How Objects Collaborate](lessons/04-behavioural-patterns/) — Draft, with slides and quiz.

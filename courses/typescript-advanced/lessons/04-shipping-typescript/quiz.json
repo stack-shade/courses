@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An API response is parsed as JSON and the application expects a `Task[]`. What is the safest next step before using it as tasks?",
+      "options": [
+        "Annotate the parsed value as `Task[]` so TypeScript can check later code",
+        "Treat it as `unknown`, validate the array and each required field, then return `Task[]`",
+        "Use `any` so the response can be passed to the renderer",
+        "Check only that the response body is valid JSON"
+      ],
+      "answer": 1,
+      "explanation": "Valid JSON can still have the wrong shape. Treat the value as `unknown`, check the container and each item, and expose it as `Task[]` only after validation."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What does a declaration file for a JavaScript library do?",
+      "options": [
+        "Adds a runtime implementation for missing library functions",
+        "Automatically validates values returned by the library",
+        "Guarantees that the installed JavaScript matches the declaration",
+        "Describes an API to the checker, which trusts the description"
+      ],
+      "answer": 3,
+      "explanation": "A declaration informs TypeScript about an API but does not add or verify runtime behavior. Review it against the actual library version and implementation."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A task parser rejects an item whose status is `\"pending\"`. What explains this behavior in the lesson’s example?",
+      "options": [
+        "The parser permits only `\"open\"` or `\"done\"`, so an unsupported status fails validation",
+        "The TypeScript compiler rewrites `\"pending\"` to `\"open\"`",
+        "`JSON.parse` rejects strings that are not union members",
+        "The parser rejects every object with extra or unfamiliar fields"
+      ],
+      "answer": 0,
+      "explanation": "The parser explicitly checks that status is `\"open\"` or `\"done\"`. It accepts extra object properties, but rejects unsupported values for required fields."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement about `skipLibCheck` is accurate?",
+      "options": [
+        "It prevents TypeScript from checking application files",
+        "It makes declarations accurate at runtime",
+        "It can reduce time spent checking dependency declarations, while application files are still checked",
+        "It validates third-party declarations against the installed JavaScript"
+      ],
+      "answer": 2,
+      "explanation": "`skipLibCheck` can reduce declaration-file checking work. It does not skip application-file checking or prove that dependency declarations match runtime behavior."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A project enables `strict`, but a useful compiler check is still missing. What should the team do?",
+      "options": [
+        "Assume `strict` enables every compiler option that could be useful",
+        "Review other options and choose deliberately, while confirming the intended files are included",
+        "Replace all project types with declarations",
+        "Turn off project checking and rely on runtime tests"
+      ],
+      "answer": 1,
+      "explanation": "`strict` enables a family of checks, not every useful option. Review options such as `noUncheckedIndexedAccess` and confirm the configuration includes the files that matter."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "During migration, one malformed item may appear in a response containing many valid tasks. What is the best approach?",
+      "options": [
+        "Assume TypeScript will remove the malformed item automatically",
+        "Use a type assertion and let the renderer decide what the value means",
+        "Always skip invalid items without telling the user",
+        "Choose and document a policy, such as rejecting all, skipping invalid items, or reporting them separately"
+      ],
+      "answer": 3,
+      "explanation": "The parser’s failure policy is a product decision, not something TypeScript can decide. Make the behavior explicit and align it with how the application should handle partial or invalid data."
+    }
+  ]
+}

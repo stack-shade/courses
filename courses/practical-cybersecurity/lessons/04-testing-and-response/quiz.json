@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Before running an active security test, what should you confirm first?",
+      "options": [
+        "Written permission, scope, timing and approved methods",
+        "That the target is reachable from the internet",
+        "That a scanner has a default profile",
+        "That the test will finish quickly"
+      ],
+      "answer": 0,
+      "explanation": "A public endpoint is not an invitation to test it. Confirm written authorisation and boundaries before any active check."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What does static application security testing inspect?",
+      "options": [
+        "Source or compiled code without executing the application",
+        "Only live network traffic",
+        "Only production logs",
+        "The browser's visual layout"
+      ],
+      "answer": 0,
+      "explanation": "Static analysis examines code or build artefacts without running the application. It can find risky patterns early in development."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A scanner reports a possible injection flaw. What is the best next step?",
+      "options": [
+        "Verify the affected code path and reproduce safely in the authorised environment",
+        "Publish the finding as confirmed without checking",
+        "Run the same scan against unrelated services",
+        "Delete the log files"
+      ],
+      "answer": 0,
+      "explanation": "Scanner output is a signal. Confirm the affected path, preconditions and impact before calling it a verified finding."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which fields make an application log useful for investigation?",
+      "options": [
+        "Timestamp, actor, action, outcome and correlation ID",
+        "Passwords and full access tokens",
+        "Only a free-form sentence",
+        "A screenshot of the dashboard"
+      ],
+      "answer": 0,
+      "explanation": "Structured event context supports correlation and investigation. Secrets should not be written to logs."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "During an incident, what should an engineer do when the response runbook assigns another team containment authority?",
+      "options": [
+        "Preserve relevant evidence and escalate through the defined process",
+        "Make an unapproved production change",
+        "Continue testing outside the agreed scope",
+        "Delete the affected service immediately"
+      ],
+      "answer": 0,
+      "explanation": "Follow the response plan and role boundaries. Evidence preservation and escalation are safer than unauthorised changes."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "When is a security finding ready to be closed?",
+      "options": [
+        "After the remediation is verified by a repeatable retest",
+        "As soon as a ticket is created",
+        "When a scanner no longer has network access",
+        "When the patch is merged, without testing"
+      ],
+      "answer": 0,
+      "explanation": "A fix is complete only when the original condition has been checked again and the evidence shows the issue is resolved."
+    }
+  ]
+}

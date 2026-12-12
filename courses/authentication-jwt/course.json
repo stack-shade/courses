@@ -6,7 +6,7 @@
   "description": "Understand login flows, secure cookies, tokens, refresh rotation and common implementation mistakes.",
   "level": "Beginner to intermediate",
   "category": "Backend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 5,
   "audience": [
     "Full-stack developers implementing login",
@@ -28,17 +28,57 @@
       "number": 1,
       "title": "Identity and sessions",
       "summary": "Planned learning stage: identity and sessions.",
-      "lessons": []
+      "lessons": [
+        "01-identity-and-sessions"
+      ]
     },
     {
       "slug": "tokens-in-practice",
       "number": 2,
       "title": "Tokens in practice",
       "summary": "Planned learning stage: tokens in practice.",
-      "lessons": []
+      "lessons": [
+        "02-tokens-in-practice"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-identity-and-sessions",
+      "number": 1,
+      "module": "identity-and-sessions",
+      "title": "Identity and Sessions: Building a Safe Login Flow",
+      "summary": "Learn how password verification, server-side sessions, cookies, CSRF defenses, and authorization fit together in a secure login flow.",
+      "objectives": [
+        "Distinguish authentication from authorization.",
+        "Explain safe password storage and session lifecycle basics.",
+        "Choose cookie attributes and CSRF protections for browser sessions.",
+        "Apply authorization checks to individual actions and resources."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-tokens-in-practice",
+      "number": 2,
+      "module": "tokens-in-practice",
+      "title": "Tokens in Practice: Verify, Rotate, Revoke",
+      "summary": "Learn how to validate JWTs, manage access and refresh tokens, and design logout and revocation that match your application’s security needs.",
+      "objectives": [
+        "Explain the parts of a signed JWT and why decoding is not verification.",
+        "Validate a token’s signature, algorithm, issuer, audience, and time claims.",
+        "Describe how access and refresh tokens differ and how rotation works.",
+        "Choose practical logout and revocation strategies.",
+        "Recognize common token-handling and authorization mistakes."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

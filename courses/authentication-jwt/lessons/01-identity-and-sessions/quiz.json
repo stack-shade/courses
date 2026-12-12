@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A signed-in user changes an invoice ID in a request and asks to view another customer's invoice. What should the server do?",
+      "options": [
+        "Allow it because the user has already authenticated",
+        "Resolve the identity from the session and check permission and ownership for that invoice",
+        "Trust the invoice ID because it came from the application interface",
+        "Check only whether the user has a non-empty session cookie"
+      ],
+      "answer": 1,
+      "explanation": "Authentication identifies the caller, but authorization must decide whether that user may view this particular invoice. The server should use the verified session identity and apply the resource ownership or policy check."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which approach is appropriate for storing user passwords?",
+      "options": [
+        "Store the plaintext so it can be recovered if a user forgets it",
+        "Hash each password once with SHA-256",
+        "Encrypt passwords with a reversible key kept beside the database",
+        "Use a maintained password-hashing library such as Argon2id, bcrypt, or scrypt"
+      ],
+      "answer": 3,
+      "explanation": "Password-hashing algorithms are designed to make guessing more expensive and are used through maintained libraries. Plaintext, reversible encryption, and fast general-purpose hashes do not provide the intended password-storage protection."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A user successfully logs in while an anonymous session already exists. What is the safer session behavior?",
+      "options": [
+        "Issue a fresh unpredictable session ID and invalidate or replace the prior one",
+        "Keep the same ID so the browser does not need an updated cookie",
+        "Put the session ID in the URL so the server can reliably find it",
+        "Use the user's account ID as the session ID"
+      ],
+      "answer": 0,
+      "explanation": "Issuing a fresh ID at login helps prevent session fixation, where an attacker may try to make a victim use a known identifier. Session identifiers should be unpredictable and should not expose user identity."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does the HttpOnly cookie attribute protect against, and what does it not prevent by itself?",
+      "options": [
+        "It prevents all cross-site requests, but does not protect against HTTPS interception",
+        "It encrypts the session ID, but does not prevent the browser from storing it",
+        "It prevents JavaScript from reading the cookie, but does not by itself prevent CSRF",
+        "It makes a session immediately revocable, but does not set an expiry"
+      ],
+      "answer": 2,
+      "explanation": "HttpOnly limits script access to the cookie. Browsers may still attach cookies automatically to requests, so applications need appropriate CSRF defenses for state-changing actions."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A browser application uses cookies for login. What is a sound CSRF defense for a state-changing request?",
+      "options": [
+        "Perform the change through a GET request",
+        "Validate a CSRF token tied to the user's session on the server",
+        "Hide the submit button when the user is not an administrator",
+        "Rely on the cookie being HttpOnly"
+      ],
+      "answer": 1,
+      "explanation": "A session-tied CSRF token validated by the server helps distinguish legitimate application requests from forged cross-site requests. GET should not change state, and HttpOnly and hidden buttons do not replace CSRF validation."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement about a signed JWT is correct?",
+      "options": [
+        "Its signature automatically grants access to every resource named by the caller",
+        "Its payload is always encrypted and unreadable to the token holder",
+        "It cannot be used after logout without any additional revocation design",
+        "A valid signature supports integrity and trusted issuance, but authorization still checks the requested action and resource"
+      ],
+      "answer": 3,
+      "explanation": "A signed JWT is generally readable, and its signature does not decide whether a user may access a particular record. The application still needs authorization checks and a deliberate approach to revocation and key rotation."
+    }
+  ]
+}

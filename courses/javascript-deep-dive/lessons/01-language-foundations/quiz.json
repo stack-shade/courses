@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A callback array is built with `for (var i = 0; i < 3; i++) callbacks.push(() => i)`. Later, `callbacks.map(fn => fn())` returns `[3, 3, 3]`. What is the best explanation and fix if each callback should return its iteration’s value?",
+      "options": [
+        "Each arrow function copies the current value of `i`, but arrays replace those copies when mapped.",
+        "The callbacks share one function-scoped `i` binding; use `let` in the loop for per-iteration bindings.",
+        "The callbacks run before the loop finishes, but `map` sorts their results afterward.",
+        "The loop creates three separate `var` bindings, and JavaScript combines them when the callbacks run."
+      ],
+      "answer": 1,
+      "explanation": "A closure retains access to its lexical binding; it does not automatically capture a frozen copy of the value. A `var` loop has one function-scoped binding whose final value is 3 when the callbacks are called. A `let` loop declaration provides a distinct binding for each iteration, producing `[0, 1, 2]`."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What happens when this code runs in ordinary JavaScript?\n\njs\n{\n  console.log(typeof item);\n  let item = 4;\n}\n",
+      "options": [
+        "It throws a `ReferenceError` because `item` is in its temporal dead zone.",
+        "It prints `\"undefined\"` because `typeof` never throws for variables.",
+        "It prints `\"number\"` because `let` declarations are initialized before the block runs.",
+        "It throws a `SyntaxError` because `typeof` cannot be used with `let`."
+      ],
+      "answer": 0,
+      "explanation": "The lexical binding exists within the block but is uninitialized until its declaration is evaluated. Accessing it during that temporal dead zone throws `ReferenceError`, including through `typeof`. This differs from `typeof` on an undeclared name, which ordinarily returns `\"undefined\"`."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Given `makeCounter()` returns a function that increments and returns its own closed-over `count`, what does this produce?\n\njs\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nconsole.log(b());\n",
+      "options": [
+        "`3`, because both returned functions update one shared counter.",
+        "`2`, because the second factory call resets the first counter.",
+        "`1`, because each factory call creates a separate `count` binding.",
+        "`undefined`, because a returned function cannot retain a local variable."
+      ],
+      "answer": 2,
+      "explanation": "Each call to `makeCounter` creates a new local binding. Calls to `a` update the first binding, while `b` retains access to the second binding, which is still at its initial value. Its first call therefore returns 1."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Suppose `child` inherits `describe` from `base` and has no own `describe` property. What do these checks return?\n\njs\nObject.hasOwn(child, \"describe\")\n\"describe\" in child\n",
+      "options": [
+        "`true`, then `false`; both checks only inspect `child` itself.",
+        "`false`, then `true`; `in` includes inherited properties.",
+        "`true`, then `true`; inheritance makes the property own.",
+        "`false`, then `false`; inherited methods cannot be found by property checks."
+      ],
+      "answer": 1,
+      "explanation": "`Object.hasOwn` checks only properties stored directly on `child`, so it returns false. The `in` operator searches the object and its prototype chain, so it returns true when `describe` is inherited."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "`base` defines `describe() { return this.name; }`. `child` inherits from `base` and has `name = \"Ada\"`. What does `child.describe()` return, assuming no shadowing?",
+      "options": [
+        "`\"Ada\"`, because the method is found on the prototype but called with `child` as its receiver.",
+        "`undefined`, because inherited methods cannot access properties on the inheriting object.",
+        "`\"base\"`, because a method’s `this` is always the object where its function was defined.",
+        "It throws because an inherited method cannot be invoked through `child`."
+      ],
+      "answer": 0,
+      "explanation": "Property lookup finds `describe` on `base`, but the call expression is `child.describe()`. That method call supplies `child` as `this`, so `this.name` reads the child’s own `name` property. Saving the method and calling it detached may change the receiver."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A function is created while `let value = 1`, then `value` is changed to `2` before the function is called. If the function is `() => value`, what does it return?",
+      "options": [
+        "It throws because closures cannot read variables after their defining scope exits.",
+        "It returns `1`, because closures always save a snapshot at creation time.",
+        "It returns `undefined`, because the original block is no longer active.",
+        "It returns `2`, because the closure can access the binding after it changes."
+      ],
+      "answer": 3,
+      "explanation": "A closure retains access to its lexical binding, not necessarily a frozen copy of its value. If that binding is updated before the function runs, the function observes the updated value. The function’s ability to use the binding does not require the original call to remain on the call stack."
+    }
+  ]
+}

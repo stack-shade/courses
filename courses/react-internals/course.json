@@ -6,7 +6,7 @@
   "description": "Understand how React renders, reconciles and schedules UI updates so you can build predictable interfaces.",
   "level": "Intermediate",
   "category": "Frontend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 7,
   "audience": [
     "React developers who want to debug rendering behaviour",
@@ -28,24 +28,82 @@
       "number": 1,
       "title": "How React renders",
       "summary": "Planned learning stage: how react renders.",
-      "lessons": []
+      "lessons": [
+        "01-how-react-renders"
+      ]
     },
     {
       "slug": "state-and-hooks",
       "number": 2,
       "title": "State and hooks",
       "summary": "Planned learning stage: state and hooks.",
-      "lessons": []
+      "lessons": [
+        "02-state-and-hooks"
+      ]
     },
     {
       "slug": "performance-and-modern-react",
       "number": 3,
       "title": "Performance and modern React",
       "summary": "Planned learning stage: performance and modern react.",
-      "lessons": []
+      "lessons": [
+        "03-performance-and-modern-react"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-how-react-renders",
+      "number": 1,
+      "module": "how-react-renders",
+      "title": "How React Renders",
+      "summary": "Trace a React state update from its trigger through rendering and reconciliation to the committed interface.",
+      "objectives": [
+        "Describe how a state update can lead to a screen change.",
+        "Distinguish React's render and commit phases.",
+        "Explain how component type, position, and keys affect preserved state.",
+        "Identify common causes of incorrect or wasteful rendering."
+      ],
+      "estimatedMinutes": 15,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-state-and-hooks",
+      "number": 2,
+      "module": "state-and-hooks",
+      "title": "State and Hooks: Queues, Identity, and Effects",
+      "summary": "Understand how React queues state updates, keeps hooks associated with component renders, and runs effects with cleanup.",
+      "objectives": [
+        "Explain how state snapshots, updater functions, and batching determine the next state.",
+        "Describe why hooks must be called in a stable order and how dependency arrays are compared.",
+        "Trace effect setup and cleanup, including how stale closures can arise.",
+        "Use state queues and effects to build a predictable component."
+      ],
+      "estimatedMinutes": 20,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-performance-and-modern-react",
+      "number": 3,
+      "module": "performance-and-modern-react",
+      "title": "Memoization, Suspense, and Server–Client Boundaries",
+      "summary": "Learn when memoization helps, how Suspense coordinates loading UI, and where server and client components meet.",
+      "objectives": [
+        "Explain what memo, useMemo, and useCallback can and cannot optimize.",
+        "Describe how Suspense boundaries show loading UI for supported sources.",
+        "Distinguish server components from client components and identify their boundary.",
+        "Recognise common performance and architecture failure modes."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

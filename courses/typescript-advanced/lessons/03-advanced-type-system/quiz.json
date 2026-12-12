@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You want a generic getter whose result type follows the key passed in. Which signature expresses that relationship?",
+      "options": [
+        "function get<T>(object: T, key: string): T",
+        "function get<T, K extends keyof T>(object: T, key: K): T[K]",
+        "function get<T, K>(object: T, key: K): keyof T",
+        "function get<T>(object: T, key: keyof T): unknown"
+      ],
+      "answer": 1,
+      "explanation": "Constraining `K` to `keyof T` rejects keys not known on the object, and `T[K]` returns the type associated with the particular key rather than a broad unrelated type."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A settings patch should allow optional updates to `theme` and `retries`, but should reject `endpoint`. Which type describes that shape?",
+      "options": [
+        "`Required<Pick<Settings, 'theme' | 'retries'>>`",
+        "`Partial<Settings>`",
+        "`Partial<Pick<Settings, 'theme' | 'retries'>>`",
+        "`Record<keyof Settings, string>`"
+      ],
+      "answer": 2,
+      "explanation": "`Pick` first limits the properties to `theme` and `retries`; `Partial` then makes those selected properties optional. `Partial<Settings>` would also allow `endpoint`."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "For `type DataOf<T> = T extends { data: infer V } ? V : never`, what is the result for a union where one member has `data: string` and the other has no `data` property?",
+      "options": [
+        "`never`, because every member must have `data`",
+        "The original union, unchanged",
+        "`string`, because the conditional distributes and the nonmatching member contributes `never`",
+        "`unknown`, because `infer` cannot inspect unions"
+      ],
+      "answer": 0,
+      "explanation": "Because the checked type is a naked type parameter, the conditional is evaluated for each union member. The member with `data` contributes `string`, and the other contributes `never`, leaving `string`."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You need event names based on string keys only, even if a type might also have symbol keys. Which expression should you use?",
+      "options": [
+        "`${keyof T}Changed`",
+        "`${Extract<keyof T, number>}Changed`",
+        "`${T[keyof T]}Changed`",
+        "`${Extract<keyof T, string>}Changed`"
+      ],
+      "answer": 3,
+      "explanation": "`Extract<keyof T, string>` filters the key union to string keys before using it in a template literal type. This avoids assuming all keys are strings."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A value comes from an untrusted server response. What should you do before relying on it as `Settings` at runtime?",
+      "options": [
+        "Use `as Settings`; the assertion validates its fields",
+        "Apply `Readonly<Settings>` to validate the response",
+        "Use a template literal type for its property names",
+        "Parse it with runtime validation before treating it as `Settings`"
+      ],
+      "answer": 1,
+      "explanation": "Type annotations and assertions are erased and do not check external data. Runtime validation is needed to verify that the response has the expected shape and values."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A conditional type should test a union as one whole rather than distribute over its members. Which form prevents distribution?",
+      "options": [
+        "`T extends U ? X : Y`",
+        "`keyof T extends U ? X : Y`",
+        "`[T] extends [U] ? X : Y`",
+        "`T[U] extends X ? U : T`"
+      ],
+      "answer": 2,
+      "explanation": "Wrapping the checked type parameter in a tuple means it is no longer a naked type parameter in the conditional check, so the condition evaluates against the union as a whole."
+    }
+  ]
+}

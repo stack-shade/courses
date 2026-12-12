@@ -2,9 +2,9 @@
 
 Understand the language beneath the framework: execution, closures, async work, objects and the runtime.
 
-**Status:** Planned  ·  **Level:** Beginner to advanced  ·  **Estimated learning time:** 18 hours
+**Status:** Draft  ·  **Level:** Beginner to advanced  ·  **Estimated learning time:** 18 hours
 
-This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+This course now has a first-draft lesson for every module. Each lesson includes a written explanation, slide deck and knowledge check. It is available for review; it is not marked published until the content has passed a second-person review.
 
 ## Who this is for
 
@@ -24,7 +24,7 @@ This course is on the StackShade roadmap. The outline below describes the intend
 - Understand prototypes, the object model and memory
 - Debug asynchronous code with browser tools
 
-## Planned curriculum
+## Course modules
 
 ### 1. Language foundations
 
@@ -57,3 +57,11 @@ This course is on the StackShade roadmap. The outline below describes the intend
 ## Publishing status
 
 This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.
+
+
+## Lesson pages
+
+- [Lesson 1: How JavaScript Runs: Scope, Closures, and Objects](lessons/01-language-foundations/) — Draft, with slides and quiz.
+- [Lesson 2: Asynchronous JavaScript: The Event Loop, Promises, and async/await](lessons/02-asynchronous-javascript/) — Draft, with slides and quiz.
+- [Lesson 3: Runtime and Browser Behaviour: Events, Modules, Memory, and Tools](lessons/03-runtime-and-browser-behaviour/) — Draft, with slides and quiz.
+- [Lesson 4: Advanced JavaScript Patterns: Iterators, Binding, Events, and Scheduling](lessons/04-advanced-patterns/) — Draft, with slides and quiz.

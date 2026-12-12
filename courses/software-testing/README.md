@@ -2,9 +2,9 @@
 
 Build confidence in code with practical testing layers, reproducible debugging and reliable CI checks.
 
-**Status:** Planned  ·  **Level:** Beginner to intermediate  ·  **Estimated learning time:** 8 hours
+**Status:** Draft  ·  **Level:** Beginner to intermediate  ·  **Estimated learning time:** 8 hours
 
-This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+This course now has a first-draft lesson for every module. Each lesson includes a written explanation, slide deck and knowledge check. It is available for review; it is not marked published until the content has passed a second-person review.
 
 ## Who this is for
 
@@ -23,7 +23,7 @@ This course is on the StackShade roadmap. The outline below describes the intend
 - Debug failures systematically
 - Run automated checks in CI
 
-## Planned curriculum
+## Course modules
 
 ### 1. Testing foundations
 
@@ -46,3 +46,10 @@ This course is on the StackShade roadmap. The outline below describes the intend
 ## Publishing status
 
 This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.
+
+
+## Lesson pages
+
+- [Lesson 1: Testing Foundations: Cases, Fixtures, and Unit Tests](lessons/01-testing-foundations/) — Draft, with slides and quiz.
+- [Lesson 2: Testing Real Systems: Databases, APIs, and Browsers](lessons/02-testing-real-systems/) — Draft, with slides and quiz.
+- [Lesson 3: Debugging and Delivery: From Reproduction to CI](lessons/03-debugging-and-delivery/) — Draft, with slides and quiz.

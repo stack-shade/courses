@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Authorisation code and PKCE",
+    "definition": "Authorisation code and PKCE is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-oauth-model"
+  },
+  {
+    "term": "OpenID Connect and ID tokens",
+    "definition": "OpenID Connect and ID tokens is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-identity-and-integration"
+  },
+  {
+    "term": "Refresh tokens and provider metadata",
+    "definition": "Refresh tokens and provider metadata is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-identity-and-integration"
+  },
+  {
+    "term": "Roles, tokens and scopes",
+    "definition": "Roles, tokens and scopes is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-oauth-model"
+  },
+  {
+    "term": "Secure integration review",
+    "definition": "Secure integration review is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-identity-and-integration"
+  },
+  {
+    "term": "State, redirects and consent",
+    "definition": "State, redirects and consent is a core concept in OAuth 2.0 & OpenID Connect. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-oauth-model"
+  }
+]

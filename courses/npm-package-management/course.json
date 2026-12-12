@@ -6,7 +6,7 @@
   "description": "Understand dependencies, lockfiles, scripts, semver and publishing so projects stay reproducible.",
   "level": "Beginner",
   "category": "Developer Workflow",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 4,
   "audience": [
     "JavaScript developers starting team projects",
@@ -27,17 +27,56 @@
       "number": 1,
       "title": "Project dependencies",
       "summary": "Planned learning stage: project dependencies.",
-      "lessons": []
+      "lessons": [
+        "01-project-dependencies"
+      ]
     },
     {
       "slug": "packages-in-practice",
       "number": 2,
       "title": "Packages in practice",
       "summary": "Planned learning stage: packages in practice.",
-      "lessons": []
+      "lessons": [
+        "02-packages-in-practice"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-project-dependencies",
+      "number": 1,
+      "module": "project-dependencies",
+      "title": "Project dependencies: manifests, lockfiles, and version ranges",
+      "summary": "Learn how package.json, npm scripts, lockfiles, and semantic version ranges work together to make JavaScript projects manageable and repeatable.",
+      "objectives": [
+        "Explain the purpose of package.json and package-lock.json.",
+        "Install and update dependencies while keeping project changes reviewable.",
+        "Define npm scripts and choose suitable dependency version ranges.",
+        "Use a lockfile to reproduce an application's dependency tree."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-packages-in-practice",
+      "number": 2,
+      "module": "packages-in-practice",
+      "title": "Packages in Practice: Workspaces, Publishing, and Supply-Chain Basics",
+      "summary": "Build a small npm workspace, prepare a package for publishing, and use lockfiles and audits to make dependency work more reliable.",
+      "objectives": [
+        "Explain how npm workspaces connect packages in a monorepo.",
+        "Prepare a package for publication and choose its access intentionally.",
+        "Use lockfiles and npm ci to make installs more consistent.",
+        "Use npm audit as one part of dependency risk management."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

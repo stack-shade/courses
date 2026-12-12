@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A click is dispatched from a span inside a button. A click listener on the containing div runs during bubbling. What do `event.target` and `event.currentTarget` identify?",
+      "options": [
+        "The span and the containing div",
+        "The containing div and the span",
+        "The button and the span",
+        "The containing div and the button"
+      ],
+      "answer": 0,
+      "explanation": "`target` identifies the event target, the span. `currentTarget` identifies the object whose listener is running, the containing div."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A handler should prevent a cancelable link action but still allow the event to reach ancestor listeners. Which call matches that goal?",
+      "options": [
+        "`stopPropagation()`",
+        "`preventDefault()`",
+        "`stopImmediatePropagation()`",
+        "`AbortController.abort()`"
+      ],
+      "answer": 1,
+      "explanation": "`preventDefault()` requests cancellation of a cancelable default action without stopping propagation. The propagation methods affect travel along the event path."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A component removes a DOM node, but a global manager still stores a callback that closes over that node. What is the most accurate conclusion?",
+      "options": [
+        "Removing the node guarantees it can be collected immediately.",
+        "A cycle involving the node guarantees a leak.",
+        "The callback is retained, so it may keep the node reachable; clean up the manager's reference.",
+        "Changing the callback's data to a `WeakMap` automatically removes the manager's reference."
+      ],
+      "answer": 2,
+      "explanation": "Removing a node from the document does not remove other references to it. A long-lived manager retaining a callback that closes over the node can keep it reachable, so the reference or subscription should be cleaned up."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A browser page reports an error while loading an imported module. Which investigation best distinguishes a loading problem from an evaluation error?",
+      "options": [
+        "Inspect the Network panel for the module request and the Console for runtime errors.",
+        "Assume the JavaScript engine cannot evaluate ES modules in browsers.",
+        "Replace every import with a global variable before checking the request.",
+        "Check only the rendered DOM because module loading does not involve network requests."
+      ],
+      "answer": 0,
+      "explanation": "The Network panel can show whether the module request succeeded, while the Console can show exceptions during evaluation. These are different failure points and need different evidence."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A Save action sometimes sends two requests after a panel has been opened and closed repeatedly. What is the best first debugging step?",
+      "options": [
+        "Add `stopPropagation()` to every click listener.",
+        "Make a repeatable open-and-save scenario, then inspect which listeners run and whether one or two requests occur.",
+        "Rewrite the component using `WeakMap` before measuring.",
+        "Assume garbage collection will remove the extra listener eventually."
+      ],
+      "answer": 1,
+      "explanation": "Reproducing the behavior and inspecting listener execution and network requests provides evidence about whether duplicate handlers or another cause is responsible. A focused fix should follow the observed behavior."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A Performance recording shows repeated work around DOM updates. Which response best follows the lesson's measurement guidance?",
+      "options": [
+        "Move all computation and network work into `requestAnimationFrame`.",
+        "Optimize based on the first visual impression without recording again.",
+        "Remove all DOM reads, whether or not they are involved in the trace.",
+        "Check whether interleaved layout-dependent reads and writes are costly, make one focused change, and record the same interaction again."
+      ],
+      "answer": 3,
+      "explanation": "A trace can reveal repeated or expensive work. If the evidence points to interleaved DOM reads and writes, grouping them may help; compare recordings of the same interaction to verify the change."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A teammate asks what each file contributes to an application. Which answer is most accurate?",
+      "options": [
+        "The lockfile declares scripts, and the manifest lists files installed in node_modules.",
+        "The manifest declares project requirements and ranges; the lockfile records the resolved dependency tree.",
+        "The manifest and lockfile are duplicates, so committing either one is enough.",
+        "The lockfile contains only direct dependencies, while the manifest contains transitive dependencies."
+      ],
+      "answer": 1,
+      "explanation": "package.json declares project metadata, scripts, and dependency requirements, commonly as ranges. package-lock.json records the resolved dependency tree, including transitive dependencies."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Your manifest and lockfile match, and you need a clean install in continuous integration without changing either file. Which command fits?",
+      "options": [
+        "npm update",
+        "npm install package-name",
+        "npm ci",
+        "npm init -y"
+      ],
+      "answer": 2,
+      "explanation": "npm ci is intended for clean, repeatable installs from a matching lockfile. It removes the existing node_modules directory and does not rewrite the manifest or lockfile."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A dependency uses the range ^1.2.3. Which candidate version is within that range?",
+      "options": [
+        "1.9.4",
+        "2.0.0",
+        "1.2.2",
+        "0.9.9"
+      ],
+      "answer": 0,
+      "explanation": "For ^1.2.3, compatible versions at or above 1.2.3 and below 2.0.0 may satisfy the range. Version 1.9.4 is within those bounds; 2.0.0 is not."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Your application imports a package when it runs. Where does it commonly belong in package.json?",
+      "options": [
+        "Only in a global npm installation",
+        "In devDependencies because all packages are development tools",
+        "In peerDependencies by default",
+        "In dependencies"
+      ],
+      "answer": 3,
+      "explanation": "A package the application needs at runtime commonly belongs in dependencies. Development and test tools commonly belong in devDependencies; peerDependencies are for packages designed to work alongside a host package supplied by the consumer."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A project runs npm update, but a dependency’s newer major release is outside the declared range. What should you expect?",
+      "options": [
+        "npm update always replaces the range with the newest major.",
+        "The excluded major is not included just because npm update was run.",
+        "npm update removes the dependency from the manifest.",
+        "The lockfile forces npm update to ignore the manifest range."
+      ],
+      "answer": 1,
+      "explanation": "npm update updates packages within the ranges declared in the manifest. Accepting a major version outside the range requires an intentional range change and review."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You changed a dependency range in package.json but have not updated the lockfile. What is the appropriate next step before a clean install?",
+      "options": [
+        "Edit package-lock.json manually to guess the new resolution.",
+        "Delete package.json and run npm ci.",
+        "Run npm install to reconcile the files, inspect the changes, then use the matching files with npm ci.",
+        "Run npm update because it always accepts any new range."
+      ],
+      "answer": 2,
+      "explanation": "npm ci expects the lockfile to match the manifest and fails rather than repairing a mismatch. Run npm install to reconcile the project records, review the generated changes, and keep the intended files together."
+    }
+  ]
+}

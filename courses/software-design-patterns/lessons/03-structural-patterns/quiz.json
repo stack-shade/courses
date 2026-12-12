@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A carrier library exposes `fetch_quote(weight_grams)` and returns a dictionary, but your application expects `quotes(weight_grams)` returning typed `Quote` objects. Which structure best isolates that mismatch?",
+      "options": [
+        "A facade that coordinates checkout steps",
+        "An adapter that translates the method and result",
+        "A decorator that records returned quotes",
+        "A composite that combines several sources"
+      ],
+      "answer": 1,
+      "explanation": "The adapter translates one interface into the contract the application expects, keeping carrier-specific names and data conversion at the boundary."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Checkout should make one call that gathers quotes from sources, selects the cheapest result, and returns a formatted response. Which pattern best describes that entry point?",
+      "options": [
+        "Adapter",
+        "Proxy",
+        "Bridge",
+        "Facade"
+      ],
+      "answer": 3,
+      "explanation": "A facade provides a simpler interface to a subsystem and can coordinate several components behind one workflow."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A source should reject weights outside its supported range before forwarding a request. Which wrapper intent fits best?",
+      "options": [
+        "Proxy",
+        "Decorator",
+        "Adapter",
+        "Composite"
+      ],
+      "answer": 0,
+      "explanation": "A proxy stands in for an object to control or mediate access. A decorator instead adds behavior while preserving ordinary use of the wrapped interface."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Callers need to request quotes from either one source or a group of sources using the same operation. Which pattern fits this need?",
+      "options": [
+        "Facade",
+        "Bridge",
+        "Composite",
+        "Adapter"
+      ],
+      "answer": 2,
+      "explanation": "A composite gives individual objects and groups a shared interface, allowing a caller to use the same operation without knowing whether it has one source or many."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Several report types should work with several output formats, and those two sets should evolve independently. Which pattern emphasizes this separation?",
+      "options": [
+        "Composite",
+        "Bridge",
+        "Adapter",
+        "Proxy"
+      ],
+      "answer": 1,
+      "explanation": "A bridge separates an abstraction, such as a report type, from an implementation, such as a renderer, so both sides can vary independently."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "There is one stable carrier, and converting its small response dictionary needs no lifecycle or separate responsibility. What is the best starting point?",
+      "options": [
+        "Add a composite around the carrier",
+        "Add a bridge between the carrier and checkout",
+        "Add a facade that owns all conversion rules",
+        "Use a small conversion function until more structure is justified"
+      ],
+      "answer": 3,
+      "explanation": "Patterns are not a checklist. A small function can be clearer than an extra class when the translation is tiny and there is no meaningful lifecycle; introduce more structure when it clarifies a real boundary."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A checkout supports standard and express shipping. The caller selects a policy, and checkout should delegate fee calculation without containing each formula. Which design fits best?",
+      "options": [
+        "Observer, with each shipping option subscribed to checkout events",
+        "State, with a different order lifecycle for each shipping price",
+        "Strategy, with interchangeable shipping policies",
+        "Iterator, to traverse the shipping options"
+      ],
+      "answer": 2,
+      "explanation": "Strategy packages interchangeable algorithms behind a shared contract. The caller can select a policy and delegate the fee calculation; a short conditional could still be simpler if the cases are few and stable."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "An order must notify other services that it shipped, with durable delivery and retries even if the process stops. What is the best conclusion?",
+      "options": [
+        "A simple in-process Observer alone does not provide those guarantees; consider a broker or transactional outbox.",
+        "Observer guarantees that every listener receives every event after a process restart.",
+        "A Strategy should calculate and persist each listener’s response.",
+        "An Iterator makes synchronous listener calls durable."
+      ],
+      "answer": 0,
+      "explanation": "Observer separates the subject from its listeners, but a simple in-process implementation may lose notifications if the process stops and does not define retries. Durable delivery may call for a message broker or transactional outbox."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A command changes an order’s local shipping fee and needs reliable undo. What must the command do for this example?",
+      "options": [
+        "Publish an Observer event and assume the fee will be restored automatically.",
+        "Change the order to a terminal State so the old fee is preserved.",
+        "Store only the new fee and recalculate the old one during undo.",
+        "Record the previous fee before applying the edit, then restore it during undo."
+      ],
+      "answer": 3,
+      "explanation": "The example stores the old fee before applying the new one, so undo can restore the relevant prior state. Command does not automatically reverse external effects such as an email that has already been sent."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An order may be dispatched or cancelled while new, but neither action is allowed after it is shipped or cancelled. The rules are being duplicated across several operations. Which approach best fits?",
+      "options": [
+        "Use Iterator to traverse the order’s status values.",
+        "Use State so the current lifecycle state governs permitted operations.",
+        "Use Observer so listeners reject invalid transitions.",
+        "Use Template Method to make every operation a subclass."
+      ],
+      "answer": 1,
+      "explanation": "State is useful when behaviour and legal operations depend on lifecycle stage, especially when rules need consistent enforcement. If the status did not affect behaviour, an enum and a few simple checks might be sufficient."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Every import must read, validate, convert, and report in the same order, but each file format needs a different conversion step. Inheritance is already a natural fit. Which pattern is a reasonable choice?",
+      "options": [
+        "Observer, because conversions are events",
+        "Command, because each row is a request",
+        "Template Method, with the shared sequence and a subclass-supplied conversion step",
+        "State, because each file format is a lifecycle state"
+      ],
+      "answer": 2,
+      "explanation": "Template Method defines an algorithm outline and delegates selected steps to subclasses. If the steps instead need to vary independently, injected functions or composed objects may be easier to combine and test."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A generator yields every event whose ID is greater than `after_id`. The input events are not sorted. What should a caller expect from the implementation shown in the lesson?",
+      "options": [
+        "Every matching event, in the input’s original order; it does not assume the input is sorted.",
+        "Only the first matching event, because generators stop at the first match.",
+        "Every matching event sorted by ID, because `yield` orders the values.",
+        "An error, because iterators require sorted input."
+      ],
+      "answer": 0,
+      "explanation": "The generator checks each event and yields every match, preserving the input’s original order. It neither sorts events nor stops at the first match, and the comparison assumes the IDs are comparable."
+    }
+  ]
+}

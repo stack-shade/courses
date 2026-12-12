@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You want to add a display-only `priceLabel` to `Product` while retaining all of its existing fields. Which type best describes that requirement?",
+      "options": [
+        "`type ProductCard = Product & { priceLabel: string }`",
+        "`type ProductCard = Product | { priceLabel: string }`",
+        "`type ProductCard = { priceLabel?: string }`",
+        "`type ProductCard = Product as { priceLabel: string }`"
+      ],
+      "answer": 0,
+      "explanation": "An intersection requires both the full `Product` shape and `priceLabel`. A union allows either shape, an optional property does not preserve the Product contract, and `as` is an assertion rather than a type-composition pattern."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A helper accepts any item with a string `id` and should return the same specific item type, including extra fields. Which signature expresses that relationship?",
+      "options": [
+        "`function withId(value: { id: string }): { id: string }`",
+        "`function withId<T>(value: T): { id: string }`",
+        "`function withId<T extends { id: string }>(value: T): T`",
+        "`function withId(value: unknown): unknown`"
+      ],
+      "answer": 2,
+      "explanation": "The constraint requires an `id`, while using `T` as both input and output preserves the caller’s specific type and its additional fields."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A server response is parsed from JSON and expected to be a `Product`. What is the safest next step before using it as a Product?",
+      "options": [
+        "Annotate it as `Product` because JSON parsing guarantees the shape.",
+        "Treat it as `unknown` and validate the fields the application needs.",
+        "Use `value as Product` so TypeScript checks the response at runtime.",
+        "Pass it directly to a function constrained by `Product`."
+      ],
+      "answer": 1,
+      "explanation": "Parsing JSON checks that the text is syntactically valid JSON, not that its contents match `Product`. Treat the value as `unknown` and perform runtime checks before trusting it."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A UI state can be loading, successful with products, or failed with a message. How should you model these mutually exclusive cases?",
+      "options": [
+        "One object with optional `loading`, `products`, and `message` properties.",
+        "A Product interface with all three properties required.",
+        "An intersection of three objects, one for each case.",
+        "A discriminated union with a distinct status value and case-specific fields."
+      ],
+      "answer": 3,
+      "explanation": "A discriminated union associates each case with its own fields and lets checks on the status narrow the state. Optional fields permit combinations that may not make sense."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A new `'cancelled'` member is added to a union. What does an `assertNever` call in a switch default help reveal?",
+      "options": [
+        "A type error where the remaining union case is not handled.",
+        "A runtime validation error for malformed JSON.",
+        "A value conversion from a string to a number.",
+        "A type error whenever any optional property is absent."
+      ],
+      "answer": 0,
+      "explanation": "When every case is handled, the remaining value is `never`. Adding a new case makes that assumption fail until the decision logic handles the new member."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A form quantity arrives from a browser as text. Which approach establishes that it is a positive integer before using it as application data?",
+      "options": [
+        "Give the input variable a TypeScript type of `number`.",
+        "Use `value as number` and pass it to the API.",
+        "Parse the string and check that the result is a positive integer.",
+        "Assume a numeric-looking input is already a number."
+      ],
+      "answer": 2,
+      "explanation": "Form controls provide strings. Parsing converts the value, and a separate check establishes the positive-integer rule; a type annotation or assertion does not perform either runtime check."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In an npm workspace, the demo imports a local library successfully, but its own manifest does not list that library. What should you do?",
+      "options": [
+        "Add the library by its package name and compatible version to the demo's dependencies",
+        "Rely on the root node_modules directory to make the dependency available",
+        "Copy the library source into the demo and omit the dependency entry",
+        "Add the library only to the root package's dependencies"
+      ],
+      "answer": 0,
+      "explanation": "Each consuming workspace should declare its dependency explicitly. A local link or shared installation layout does not document the package relationship or replace the manifest entry."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A team wants a clean automated install using its committed lockfile. Which statement best describes `npm ci`?",
+      "options": [
+        "It updates the lockfile to match any manifest changes and keeps the current node_modules",
+        "It installs only direct dependencies and ignores the lockfile",
+        "It requires the manifest and lockfile to agree, removes existing node_modules, and does not rewrite the lockfile",
+        "It checks the package for vulnerabilities and applies all available fixes"
+      ],
+      "answer": 2,
+      "explanation": "`npm ci` is designed for clean, lockfile-based installs. It removes the existing `node_modules` directory, expects the manifest and lockfile to agree, and does not rewrite the lockfile."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Before releasing a library, what is the best use of `npm pack --dry-run`?",
+      "options": [
+        "Confirm that registry credentials and permissions will allow publishing",
+        "Inspect the files npm proposes to include in the package",
+        "Prove that the package is free of known vulnerabilities",
+        "Replace the need to review the package manifest"
+      ],
+      "answer": 1,
+      "explanation": "The dry run helps inspect the proposed package contents. It does not publish the package, verify every registry condition, or replace review of the manifest and release settings."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "`npm audit` reports a vulnerability in a dependency. What is the most appropriate next step?",
+      "options": [
+        "Assume the application is unsafe and immediately remove every dependency",
+        "Ignore the report if the application tests currently pass",
+        "Treat the report as proof that all other dependencies are safe",
+        "Review the advisory, affected package, available fixes, and resulting changes; then test any update"
+      ],
+      "answer": 3,
+      "explanation": "Audit results are a starting point for investigation, not a verdict. Review the advisory and proposed dependency changes, then test updates you choose to make."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A root package coordinates several workspaces but is not itself meant to be published. Which action helps reduce accidental publication risk?",
+      "options": [
+        "Mark the root package as private and check the package you intend to release",
+        "Remove the root lockfile before each release",
+        "Publish from the repository root so npm can find every workspace",
+        "Omit package names from workspace manifests"
+      ],
+      "answer": 0,
+      "explanation": "Marking a non-package root as private helps prevent accidental publication. Before a real release, also confirm the target package, name, version, files, and intended access."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What does a committed package lockfile provide that `package.json` alone does not?",
+      "options": [
+        "A guarantee that installs behave identically on every operating system",
+        "Proof that every resolved package is trustworthy",
+        "A record of resolved dependency choices that helps make installs more consistent",
+        "A list of files that will be included in the published package"
+      ],
+      "answer": 2,
+      "explanation": "The manifest describes dependency requirements, while the lockfile records a resolved dependency tree. It supports more consistent installs, but does not guarantee identical behavior across environments or prove code is trustworthy."
+    }
+  ]
+}

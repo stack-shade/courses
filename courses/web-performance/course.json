@@ -6,7 +6,7 @@
   "description": "Measure first, then improve loading, rendering and runtime performance using repeatable techniques.",
   "level": "Intermediate",
   "category": "Frontend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 7,
   "audience": [
     "Frontend developers improving production applications",
@@ -28,24 +28,83 @@
       "number": 1,
       "title": "Measure before changing",
       "summary": "Planned learning stage: measure before changing.",
-      "lessons": []
+      "lessons": [
+        "01-measure-before-changing"
+      ]
     },
     {
       "slug": "improve-the-page",
       "number": 2,
       "title": "Improve the page",
       "summary": "Planned learning stage: improve the page.",
-      "lessons": []
+      "lessons": [
+        "02-improve-the-page"
+      ]
     },
     {
       "slug": "runtime-performance",
       "number": 3,
       "title": "Runtime performance",
       "summary": "Planned learning stage: runtime performance.",
-      "lessons": []
+      "lessons": [
+        "03-runtime-performance"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-measure-before-changing",
+      "number": 1,
+      "module": "measure-before-changing",
+      "title": "Measure Before Changing",
+      "summary": "Build a repeatable baseline, understand user-centered performance measures, and read a network waterfall before choosing an optimization.",
+      "objectives": [
+        "Explain why performance budgets should reflect user experience and product needs.",
+        "Distinguish Core Web Vitals field results from laboratory diagnostics.",
+        "Read a network waterfall to identify likely loading and rendering bottlenecks.",
+        "Record a reproducible baseline and use it to test a performance hypothesis."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-improve-the-page",
+      "number": 2,
+      "module": "improve-the-page",
+      "title": "Improve the Page: Images, JavaScript, and Delivery",
+      "summary": "Use measurements to reduce image, font, JavaScript, and delivery costs without trading away correctness.",
+      "objectives": [
+        "Choose image and font strategies based on their role in the page.",
+        "Use resource hints selectively and verify their effect.",
+        "Reduce JavaScript cost with targeted code splitting.",
+        "Set caching and CDN policies that respect content changes and privacy.",
+        "Compare before-and-after evidence under repeatable conditions."
+      ],
+      "estimatedMinutes": 30,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-runtime-performance",
+      "number": 3,
+      "module": "runtime-performance",
+      "title": "Runtime Performance: Diagnose Rendering, Layout, and Long Tasks",
+      "summary": "Use browser tools and repeatable experiments to diagnose runtime slowdowns, verify changes, and write a useful performance report.",
+      "objectives": [
+        "Explain how JavaScript, style calculation, layout, and paint contribute to runtime work.",
+        "Use browser tooling and the Long Tasks API to investigate slow interactions.",
+        "Compare a change with a controlled before-and-after measurement.",
+        "Create a concise report that connects evidence to a proposed fix."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

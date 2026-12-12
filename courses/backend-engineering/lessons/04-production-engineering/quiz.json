@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A client expects `name`, and you need to add `displayName`. What is the most compatible first step?",
+      "options": [
+        "Return both fields, document the preferred field, and plan retirement based on usage",
+        "Remove `name` and rely on clients to update",
+        "Create a new API version for every client immediately",
+        "Change the meaning of `name` to match `displayName`"
+      ],
+      "answer": 0,
+      "explanation": "Returning both fields supports existing clients while consumers migrate. Document the transition and use compatibility expectations and usage evidence before removing the old field."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A metric uses the full URL, including each widget ID, as a label. What is the main concern?",
+      "options": [
+        "The metric will no longer include HTTP status codes",
+        "The metric will expose the request ID in response headers",
+        "The metric may create an unbounded number of time series",
+        "The metric cannot be incremented from a request handler"
+      ],
+      "answer": 2,
+      "explanation": "A distinct label value for each resource ID can produce high cardinality and excessive time series. Use a bounded route template such as `/v1/widgets/:id`."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which test best verifies that clients receive the expected HTTP contract?",
+      "options": [
+        "A unit test that calls a route handler function directly",
+        "A test that checks only the service’s internal data structure",
+        "A test that confirms a helper returns a JavaScript object",
+        "An integration test that sends an HTTP request and checks status, headers, and body"
+      ],
+      "answer": 3,
+      "explanation": "An HTTP-level integration test exercises the public path clients use and can verify status, headers, serialization, and response shape."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "During a gradual rollout, error rates increase for the changed route. What is the best next action?",
+      "options": [
+        "Continue the rollout because staging passed",
+        "Pause the rollout and investigate or mitigate using relevant signals",
+        "Remove request IDs from logs before investigating",
+        "Wait until all traffic has moved before checking again"
+      ],
+      "answer": 1,
+      "explanation": "A rollout should be guided by observed behavior. Pause or mitigate when signals indicate degradation, then investigate and use the planned recovery path."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which statement correctly distinguishes liveness and readiness checks?",
+      "options": [
+        "Liveness determines whether the service should receive traffic; readiness checks whether to restart it",
+        "Both checks should always fail whenever any dependency has a problem",
+        "Liveness helps assess whether a process can continue; readiness indicates whether it should receive traffic",
+        "Readiness replaces route-level monitoring and integration tests"
+      ],
+      "answer": 2,
+      "explanation": "Liveness and readiness answer different operational questions. A dependency problem should not automatically trigger process restarts if restarting will not help."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A team needs to investigate a failed request but must not log tokens or request bodies by default. Which approach best fits the lesson?",
+      "options": [
+        "Use a request ID to connect a response to a selected structured log event, with route and status fields",
+        "Put user IDs and request IDs in metric labels so every request is easy to find",
+        "Log all headers and bodies, then restrict the log search to engineers",
+        "Use only a liveness check to identify which request failed"
+      ],
+      "answer": 0,
+      "explanation": "A request ID supports correlation between a response and a structured event without requiring sensitive request content. Keep logs minimized and protected, and use metrics or traces for their distinct purposes."
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "description": "Debug layout, network, JavaScript and performance issues with the browser tools you already have.",
   "level": "Beginner",
   "category": "Frontend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 4,
   "audience": [
     "Frontend developers and students",
@@ -27,17 +27,55 @@
       "number": 1,
       "title": "Inspect and debug",
       "summary": "Planned learning stage: inspect and debug.",
-      "lessons": []
+      "lessons": [
+        "01-inspect-and-debug"
+      ]
     },
     {
       "slug": "measure-and-improve",
       "number": 2,
       "title": "Measure and improve",
       "summary": "Planned learning stage: measure and improve.",
-      "lessons": []
+      "lessons": [
+        "02-measure-and-improve"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-inspect-and-debug",
+      "number": 1,
+      "module": "inspect-and-debug",
+      "title": "Inspect and Debug with Chrome DevTools",
+      "summary": "Build a repeatable workflow for investigating layout, JavaScript, network, and storage problems with Chrome DevTools.",
+      "objectives": [
+        "Inspect DOM elements and trace the CSS rules that determine their layout.",
+        "Use the Console, breakpoints, and source maps to investigate JavaScript behavior.",
+        "Trace requests and inspect browser storage when data or configuration is missing.",
+        "Verify a fix by retesting the original symptom."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-measure-and-improve",
+      "number": 2,
+      "module": "measure-and-improve",
+      "title": "Measure and Improve: Performance Traces and Memory Leaks",
+      "summary": "Use Chrome DevTools performance traces and memory snapshots to investigate slow interactions, growing memory use, and broken pages.",
+      "objectives": [
+        "Record a performance trace and locate work that delays an interaction.",
+        "Use heap snapshots to find objects retained longer than intended.",
+        "Change one cause at a time and verify the result with a repeatable check."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

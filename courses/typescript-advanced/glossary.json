@@ -1,0 +1,82 @@
+[
+  {
+    "term": "Build a typed utility library",
+    "definition": "Build a typed utility library is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-advanced-type-system"
+  },
+  {
+    "term": "Discriminated unions and exhaustive checks",
+    "definition": "Discriminated unions and exhaustive checks is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-modelling-real-applications"
+  },
+  {
+    "term": "Functions, tuples and readonly data",
+    "definition": "Functions, tuples and readonly data is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-typescript-foundations"
+  },
+  {
+    "term": "Generics and constraints",
+    "definition": "Generics and constraints is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-modelling-real-applications"
+  },
+  {
+    "term": "Inference, primitives and object types",
+    "definition": "Inference, primitives and object types is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-typescript-foundations"
+  },
+  {
+    "term": "Interfaces, aliases and composition",
+    "definition": "Interfaces, aliases and composition is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-modelling-real-applications"
+  },
+  {
+    "term": "keyof, typeof and indexed access",
+    "definition": "keyof, typeof and indexed access is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-advanced-type-system"
+  },
+  {
+    "term": "Mapped and conditional types",
+    "definition": "Mapped and conditional types is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-advanced-type-system"
+  },
+  {
+    "term": "Refactor a real application",
+    "definition": "Refactor a real application is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-shipping-typescript"
+  },
+  {
+    "term": "Runtime validation at system boundaries",
+    "definition": "Runtime validation at system boundaries is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-shipping-typescript"
+  },
+  {
+    "term": "Template literal and utility types",
+    "definition": "Template literal and utility types is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-advanced-type-system"
+  },
+  {
+    "term": "tsconfig and strictness",
+    "definition": "tsconfig and strictness is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-shipping-typescript"
+  },
+  {
+    "term": "Typing APIs, forms and UI state",
+    "definition": "Typing APIs, forms and UI state is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-modelling-real-applications"
+  },
+  {
+    "term": "Typing JavaScript libraries",
+    "definition": "Typing JavaScript libraries is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-shipping-typescript"
+  },
+  {
+    "term": "Unions, intersections and narrowing",
+    "definition": "Unions, intersections and narrowing is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-typescript-foundations"
+  },
+  {
+    "term": "Why static types help at scale",
+    "definition": "Why static types help at scale is a core concept in TypeScript from Zero to Advanced. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-typescript-foundations"
+  }
+]

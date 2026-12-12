@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "What is the main purpose of a unit test?",
+      "options": [
+        "Check one small unit of behaviour with controlled dependencies",
+        "Prove that every production service is available",
+        "Test the full user journey through every system",
+        "Measure the visual quality of a page"
+      ],
+      "answer": 0,
+      "explanation": "A unit test focuses on a small behaviour. Integration and end-to-end tests cover wider boundaries."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "What does Arrange, Act, Assert mean?",
+      "options": [
+        "Prepare inputs, perform the behaviour, check the result",
+        "Install packages, run lint, deploy the app",
+        "Create a branch, merge it, delete it",
+        "Mock every function, then skip assertions"
+      ],
+      "answer": 0,
+      "explanation": "The three stages separate setup from the action and its expected outcome."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which dependency is most likely to make a test flaky?",
+      "options": [
+        "A real clock or network service with uncontrolled timing",
+        "A fixed input value",
+        "An in-memory fixture created for the test",
+        "A deterministic pure function"
+      ],
+      "answer": 0,
+      "explanation": "External time and network behaviour can vary between runs. Control them or test the boundary with a stable test double."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which assertion is usually the strongest?",
+      "options": [
+        "The returned public result matches the expected contract",
+        "A private helper was called exactly three times",
+        "The test file has a particular number of lines",
+        "The implementation uses a specific variable name"
+      ],
+      "answer": 0,
+      "explanation": "Tests should protect observable behaviour, so refactoring internals does not break a correct implementation."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What is a good reason to write an integration test?",
+      "options": [
+        "Verify that multiple components work together across a boundary",
+        "Replace every unit test",
+        "Check only a function's local arithmetic",
+        "Avoid testing database behaviour"
+      ],
+      "answer": 0,
+      "explanation": "Integration tests catch issues such as serialization, queries and configuration at component boundaries."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A test passes locally but fails in CI because it uses the current time. What is the best improvement?",
+      "options": [
+        "Inject or freeze the clock so the test uses a controlled time",
+        "Add a longer sleep and hope it passes",
+        "Run the test only once per week",
+        "Remove the assertion"
+      ],
+      "answer": 0,
+      "explanation": "Control the clock to make the example deterministic. Longer sleeps often make flaky tests slower without making them reliable."
+    }
+  ]
+}

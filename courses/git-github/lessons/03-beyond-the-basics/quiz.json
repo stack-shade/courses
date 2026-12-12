@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Your private feature branch is behind `main`. You want to replay its commits on the updated base before review. Which operation fits, and what should you expect?",
+      "options": [
+        "Use `git revert`; it moves the feature branch to `main` without adding commits.",
+        "Use `git reset --hard`; it replays each feature commit on `main`.",
+        "Use `git rebase main`; replayed commits receive new commit IDs.",
+        "Use `git cherry-pick`; it automatically moves all feature commits onto `main`."
+      ],
+      "answer": 2,
+      "explanation": "Rebase replays the current branch’s commits on the new base. Because the parent relationship changes, the replayed commits have new identities."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A bad commit is already on a shared branch, and teammates may have based work on it. What is usually the clearest way to undo its change?",
+      "options": [
+        "Use `git revert` to add a commit that reverses the change.",
+        "Use `git reset --hard` to move the shared branch backward.",
+        "Rebase the shared branch to remove the commit without coordination.",
+        "Use reflog to delete the commit from every teammate’s clone."
+      ],
+      "answer": 0,
+      "explanation": "Revert adds a new commit that undoes the earlier change while keeping the original in history. This avoids rewriting shared history that teammates may rely on."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A fix is on a feature branch, but you need only that change on a maintenance branch. What should you do before and during the operation?",
+      "options": [
+        "Reset the maintenance branch to the feature branch tip; that copies only the fix.",
+        "Revert the feature branch commit; the change will appear on maintenance.",
+        "Rebase maintenance onto the feature branch; this selects only the fix.",
+        "Cherry-pick the fix onto maintenance, then check its dependencies and test the result."
+      ],
+      "answer": 3,
+      "explanation": "Cherry-pick applies selected commit changes to the current branch. A patch can apply cleanly yet still depend on other commits or code, so inspect and test it."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "You reset a branch and can no longer find a recent commit you want to preserve. What is a sensible recovery sequence?",
+      "options": [
+        "Run `git reset --hard` again, then assume the missing commit is backed up remotely.",
+        "Inspect `git reflog`, identify the commit, and create a rescue branch at its ID.",
+        "Run `git revert HEAD`; this restores any commit recorded in reflog.",
+        "Use `git cherry-pick` without identifying the missing commit."
+      ],
+      "answer": 1,
+      "explanation": "Reflog records recent local reference movements and can help locate a commit after a reset. Create a rescue branch at the identified commit so you can inspect it before choosing what to do."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "After `git reset --mixed HEAD^` on a test branch, what should you expect for a change that was in the last commit?",
+      "options": [
+        "The branch stays put, and the change is deleted from the working tree.",
+        "The branch moves back, and the change remains staged.",
+        "The branch moves back, the index is updated, and the change remains in the working tree unstaged.",
+        "The branch moves back, and both the index and working tree are forced to match the old commit."
+      ],
+      "answer": 2,
+      "explanation": "Mixed reset moves the branch and updates the index, while leaving the working tree as-is. The former commit’s change therefore remains in the working tree unstaged."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Before using `git reset --hard` on a branch, what is the safest first step?",
+      "options": [
+        "Check `git status` and save any valuable changes that differ from the target.",
+        "Run `git reflog` and assume it can restore uncommitted file contents.",
+        "Cherry-pick the branch’s newest commit onto itself.",
+        "Rebase the branch so the hard reset cannot affect working files."
+      ],
+      "answer": 0,
+      "explanation": "Hard reset updates the index and working tree to match the target and can discard tracked edits. Check the worktree and preserve anything valuable before using it."
+    }
+  ]
+}

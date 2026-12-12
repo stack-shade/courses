@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You are implementing an object that should work with `for...of`. Which design matches the iterable protocol?",
+      "options": [
+        "Give the object a `next()` method only; that makes it iterable automatically.",
+        "Provide a method at `Symbol.iterator` that returns an iterator with `next()`.",
+        "Define a generator that pushes values into the loop without being called.",
+        "Store values in string-keyed properties so spread can discover them."
+      ],
+      "answer": 1,
+      "explanation": "An iterable supplies an iterator through `Symbol.iterator`; the iterator itself provides `next()` and reports values with a `done` flag."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "In a strict module, you detach `account.describe` into `const callback = account.describe`. Which approach creates a reusable callback with `account` as its fixed receiver?",
+      "options": [
+        "`callback.call(account)` assigned nowhere",
+        "`() => this.account.describe()` in any scope",
+        "`account.describe()` and then store its returned value",
+        "`const callback = account.describe.bind(account)`"
+      ],
+      "answer": 3,
+      "explanation": "`bind` returns a new function with a preset receiver. Calling `callback.call(account)` can supply a receiver for one call, while an arrow wrapper can look up the method at callback time."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A consumer calls `next()` on a generator iterator. What happens during that call?",
+      "options": [
+        "The generator runs until its next `yield` or completion, then returns an iterator result.",
+        "The generator pushes all remaining values to the consumer immediately.",
+        "The generator body has already run to completion when the generator function was called.",
+        "The consumer receives only the final return value and cannot observe yielded values."
+      ],
+      "answer": 0,
+      "explanation": "Generator execution is pull-based. Each `next()` advances the paused generator until a `yield` or completion and returns `{ value, done }`."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A worker pool must return results in task input order even if tasks finish out of order. What should it do?",
+      "options": [
+        "Append each result as soon as its task finishes.",
+        "Sort results alphabetically after all tasks finish.",
+        "Store each result at the index of the task that produced it.",
+        "Force every task to have the same completion time."
+      ],
+      "answer": 2,
+      "explanation": "Writing each result to its original index preserves input order independently of completion order."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "One task passed to `Promise.all` rejects. What does that imply about the other already-started tasks?",
+      "options": [
+        "They are automatically cancelled before they can continue.",
+        "`Promise.all` rejects, but it does not cancel the other tasks.",
+        "They are retried once by the promise runtime.",
+        "Their results are discarded and their work is guaranteed to stop."
+      ],
+      "answer": 1,
+      "explanation": "`Promise.all` rejects when an input rejects, but it has no built-in cancellation behavior. Other started tasks may continue, so cancellation needs an explicit design."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A scheduler starts no more than three tasks at once. Which statement describes that limit accurately?",
+      "options": [
+        "It guarantees exactly three requests start every second.",
+        "It makes synchronous task code run in parallel.",
+        "It cancels tasks that exceed a fixed completion time.",
+        "It limits in-flight tasks, but does not itself set a start rate."
+      ],
+      "answer": 3,
+      "explanation": "A concurrency cap limits the number of tasks currently in flight. Rate limiting, cancellation, and preemption are separate behaviors that need their own policies."
+    }
+  ]
+}

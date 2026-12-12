@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A backend receives an access token and an ID token after sign-in. Which handling is appropriate?",
+      "options": [
+        "Use the access token to identify the user and send the ID token to the API.",
+        "Validate the ID token for the client’s sign-in, and use the access token only with its intended resource server.",
+        "Decode both tokens and trust whichever contains an email address.",
+        "Use either token interchangeably if both were returned by the provider."
+      ],
+      "answer": 1,
+      "explanation": "OIDC ID tokens are intended for the client and must be validated before establishing identity. Access tokens authorize access to a resource server and are not interchangeable with ID tokens."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A callback contains an ID token with a valid signature and issuer, but its nonce does not match the value saved for that sign-in attempt. What should the application do?",
+      "options": [
+        "Accept the token because its signature is valid.",
+        "Use the token’s email to find the account and continue.",
+        "Retry the callback with a newly generated nonce.",
+        "Reject the sign-in and do not create a session."
+      ],
+      "answer": 3,
+      "explanation": "When a nonce was sent, the client must compare it with the ID token’s nonce. A mismatch means the token is not bound to the expected authentication request, so the application must not log the user in."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which key should an application use to map a validated provider identity to a local account?",
+      "options": [
+        "The pair (`iss`, `sub`).",
+        "The user’s email address alone.",
+        "The access token’s encoded contents.",
+        "The provider’s display name and the user’s email domain."
+      ],
+      "answer": 0,
+      "explanation": "The subject is scoped to its issuer, so the issuer-subject pair identifies the provider account. Email can change, be absent, or be unsuitable for account linking without appropriate verification."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An application loads provider discovery metadata. Which approach establishes that the metadata belongs to the provider it intends to trust?",
+      "options": [
+        "Accept any HTTPS issuer URL returned in the callback.",
+        "Fetch the JWKS URI embedded in each token without checking its origin.",
+        "Use the documented discovery URL over HTTPS and check its issuer against the application’s configured issuer.",
+        "Let the browser select the issuer and use the metadata it supplies."
+      ],
+      "answer": 2,
+      "explanation": "The application should select the expected issuer, fetch its documented metadata over HTTPS, and confirm the metadata issuer matches that configuration. User-controlled issuer or key URLs must not determine what the backend trusts."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A provider rotates refresh tokens, and two backend requests may refresh at nearly the same time. What is the safest handling?",
+      "options": [
+        "Log both tokens so an operator can select the valid one later.",
+        "Coordinate refreshes and securely replace the stored token atomically with the latest valid replacement.",
+        "Keep reusing the original refresh token until it expires locally.",
+        "Store the new refresh token in browser storage so both requests can access it."
+      ],
+      "answer": 1,
+      "explanation": "Concurrent refreshes can cause a stale token to overwrite a newer one or lead to reuse of a token the provider invalidated. Coordinate refresh attempts and protect replacement of stored credentials."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What does PKCE protect in an authorization-code flow, and what does it not replace?",
+      "options": [
+        "It validates the ID token’s issuer and replaces signature verification.",
+        "It makes the redirect URI safe and replaces callback state checks.",
+        "It encrypts all tokens and replaces client authentication.",
+        "It binds code redemption to the verifier, but does not replace state, ID-token validation, or redirect URI controls."
+      ],
+      "answer": 3,
+      "explanation": "PKCE binds redemption of an authorization code to the client that created the challenge. It complements rather than replaces callback correlation, token validation, secure redirect URI registration, or required confidential-client authentication."
+    }
+  ]
+}

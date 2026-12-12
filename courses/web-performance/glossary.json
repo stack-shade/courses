@@ -1,0 +1,47 @@
+[
+  {
+    "term": "Caching, CDN and delivery strategies",
+    "definition": "Caching, CDN and delivery strategies is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-improve-the-page"
+  },
+  {
+    "term": "Core Web Vitals concepts",
+    "definition": "Core Web Vitals concepts is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-measure-before-changing"
+  },
+  {
+    "term": "Create a performance report",
+    "definition": "Create a performance report is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-performance"
+  },
+  {
+    "term": "Images, fonts and resource hints",
+    "definition": "Images, fonts and resource hints is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-improve-the-page"
+  },
+  {
+    "term": "JavaScript cost and code splitting",
+    "definition": "JavaScript cost and code splitting is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-improve-the-page"
+  },
+  {
+    "term": "Measure regressions and verify improvements",
+    "definition": "Measure regressions and verify improvements is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-performance"
+  },
+  {
+    "term": "Network waterfall and critical rendering path",
+    "definition": "Network waterfall and critical rendering path is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-measure-before-changing"
+  },
+  {
+    "term": "Performance budgets and user experience",
+    "definition": "Performance budgets and user experience is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-measure-before-changing"
+  },
+  {
+    "term": "Rendering, layout and long tasks",
+    "definition": "Rendering, layout and long tasks is a core concept in Web Performance Optimization. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-runtime-performance"
+  }
+]

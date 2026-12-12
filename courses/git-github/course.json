@@ -6,7 +6,7 @@
   "description": "Learn the everyday version-control workflow, from clean commits and branches to reviews and collaboration.",
   "level": "Beginner",
   "category": "Developer Workflow",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 5,
   "audience": [
     "Students contributing to their first repository",
@@ -27,24 +27,80 @@
       "number": 1,
       "title": "Daily Git workflow",
       "summary": "Planned learning stage: daily git workflow.",
-      "lessons": []
+      "lessons": [
+        "01-daily-git-workflow"
+      ]
     },
     {
       "slug": "working-with-github",
       "number": 2,
       "title": "Working with GitHub",
       "summary": "Planned learning stage: working with github.",
-      "lessons": []
+      "lessons": [
+        "02-working-with-github"
+      ]
     },
     {
       "slug": "beyond-the-basics",
       "number": 3,
       "title": "Beyond the basics",
       "summary": "Planned learning stage: beyond the basics.",
-      "lessons": []
+      "lessons": [
+        "03-beyond-the-basics"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-daily-git-workflow",
+      "number": 1,
+      "module": "daily-git-workflow",
+      "title": "Daily Git Workflow",
+      "summary": "Learn how Git tracks repository history and use a careful stage, commit, branch, merge, and conflict-resolution workflow.",
+      "objectives": [
+        "Explain the relationship between a repository, working tree, index, and commit history",
+        "Inspect and stage changes deliberately before creating readable commits",
+        "Create and merge branches, then resolve a basic content conflict safely"
+      ],
+      "estimatedMinutes": 75,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-working-with-github",
+      "number": 2,
+      "module": "working-with-github",
+      "title": "Working with GitHub: Remotes, Pull Requests, and Collaboration",
+      "summary": "Learn how local Git branches connect to GitHub, how pull requests support review, and how issues and releases help teams coordinate.",
+      "objectives": [
+        "Explain the relationship between a local repository, a remote, and a pull request.",
+        "Fetch, push, and synchronize a branch with an explicit integration strategy.",
+        "Open a focused pull request and respond constructively to review.",
+        "Use issues and releases to communicate work and publish a version."
+      ],
+      "estimatedMinutes": 30,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-beyond-the-basics",
+      "number": 3,
+      "module": "beyond-the-basics",
+      "title": "Beyond the Basics: Rebase, Cherry-Pick, Revert, and Recovery",
+      "summary": "Learn how to reshape or undo Git history, recover safely with reflog and reset, and choose a workflow that fits your team.",
+      "objectives": [
+        "Explain the difference between rebase, cherry-pick, and revert.",
+        "Use reflog and reset to recover or adjust local history safely.",
+        "Choose an integration approach for a team and recognize when not to rewrite history."
+      ],
+      "estimatedMinutes": 18,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Build a live status or chat feature",
+    "definition": "Build a live status or chat feature is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-reliable-real-time-features"
+  },
+  {
+    "term": "Frames, messages and lifecycle",
+    "definition": "Frames, messages and lifecycle is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-connection-model"
+  },
+  {
+    "term": "Reconnects, heartbeats and backpressure",
+    "definition": "Reconnects, heartbeats and backpressure is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-reliable-real-time-features"
+  },
+  {
+    "term": "Rooms, events and message contracts",
+    "definition": "Rooms, events and message contracts is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-reliable-real-time-features"
+  },
+  {
+    "term": "The WebSocket handshake",
+    "definition": "The WebSocket handshake is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-connection-model"
+  },
+  {
+    "term": "Why HTTP polling is not always enough",
+    "definition": "Why HTTP polling is not always enough is a core concept in WebSockets Explained. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-connection-model"
+  }
+]

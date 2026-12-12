@@ -1,0 +1,82 @@
+[
+  {
+    "term": "API versioning and compatibility",
+    "definition": "API versioning and compatibility is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-production-engineering"
+  },
+  {
+    "term": "Authentication versus authorization",
+    "definition": "Authentication versus authorization is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-security-and-reliability"
+  },
+  {
+    "term": "Design predictable error responses",
+    "definition": "Design predictable error responses is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-http-and-api-foundations"
+  },
+  {
+    "term": "File uploads and background work",
+    "definition": "File uploads and background work is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-building-the-service"
+  },
+  {
+    "term": "How an HTTP request travels",
+    "definition": "How an HTTP request travels is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-http-and-api-foundations"
+  },
+  {
+    "term": "Idempotency, retries and timeouts",
+    "definition": "Idempotency, retries and timeouts is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-security-and-reliability"
+  },
+  {
+    "term": "Integration testing and API contracts",
+    "definition": "Integration testing and API contracts is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-production-engineering"
+  },
+  {
+    "term": "JSON contracts and validation",
+    "definition": "JSON contracts and validation is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-http-and-api-foundations"
+  },
+  {
+    "term": "Logging, metrics and tracing",
+    "definition": "Logging, metrics and tracing is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-production-engineering"
+  },
+  {
+    "term": "Middleware and request lifecycle",
+    "definition": "Middleware and request lifecycle is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-building-the-service"
+  },
+  {
+    "term": "Pagination, filtering and sorting",
+    "definition": "Pagination, filtering and sorting is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-building-the-service"
+  },
+  {
+    "term": "Rate limiting and abuse prevention",
+    "definition": "Rate limiting and abuse prevention is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-security-and-reliability"
+  },
+  {
+    "term": "Resources, methods and status codes",
+    "definition": "Resources, methods and status codes is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-http-and-api-foundations"
+  },
+  {
+    "term": "Routing, controllers and service layers",
+    "definition": "Routing, controllers and service layers is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-building-the-service"
+  },
+  {
+    "term": "Secrets, input validation and OWASP basics",
+    "definition": "Secrets, input validation and OWASP basics is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-security-and-reliability"
+  },
+  {
+    "term": "Ship a production-style API",
+    "definition": "Ship a production-style API is a core concept in Backend Engineering & REST APIs. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-production-engineering"
+  }
+]

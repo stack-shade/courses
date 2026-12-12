@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A dashboard checks for changes every second, often receiving no new data. What is a reasonable reason to consider a different communication model?",
+      "options": [
+        "Repeated polling requests can add overhead even when nothing changed, while updates may wait for the next request.",
+        "Polling guarantees that every update is stored durably by the browser.",
+        "A WebSocket automatically authenticates every connected user.",
+        "Short polling is unable to return an HTTP response."
+      ],
+      "answer": 0,
+      "explanation": "Short polling can be simple, but each scheduled request still has to be handled and an update may wait until the next poll. A persistent channel may suit frequent interactive updates, but it adds lifecycle and operational work."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A feature sends a live status feed from the server to the browser; the browser sends commands through ordinary HTTP requests. Which option most closely fits the feed?",
+      "options": [
+        "Short polling, because the server must repeatedly ask the browser for permission to send updates.",
+        "SSE, because it provides a persistent server-to-client event stream.",
+        "WebSockets, because they are required for any persistent connection.",
+        "Long polling, because it guarantees bidirectional messages on one connection."
+      ],
+      "answer": 1,
+      "explanation": "SSE is designed for a persistent stream of server-to-client events. The client can still send commands separately over HTTP; the event stream itself is not a two-way channel."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A server responds to a classic HTTP/1.1 WebSocket upgrade with `101 Switching Protocols` and a `Sec-WebSocket-Accept` value. What does that establish?",
+      "options": [
+        "The user is authenticated and authorized for every application room.",
+        "Every message sent afterward will be durably processed.",
+        "The server accepted the protocol upgrade; identity and permissions still need application checks.",
+        "The connection is encrypted, even if it uses `ws://`."
+      ],
+      "answer": 2,
+      "explanation": "The successful handshake establishes the WebSocket protocol on the connection. The accept value is part of the handshake, not authentication, authorization, or transport encryption."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Messages arrive in order on one WebSocket connection, but asynchronous handlers finish in a different order. What is the best conclusion?",
+      "options": [
+        "The protocol has reordered the messages on the connection.",
+        "A clean close will restore the application processing order.",
+        "Opening a new connection guarantees the old ordering continues.",
+        "The application must preserve processing order if that matters, for example by controlling handler concurrency."
+      ],
+      "answer": 3,
+      "explanation": "Connection-level message order does not guarantee that concurrently started asynchronous work completes in that order. If processing order matters, the application needs to enforce it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client reconnects after losing its connection and retries a command whose outcome it never confirmed. Which design concern is most relevant?",
+      "options": [
+        "Assume the retry will be delivered exactly once because WebSocket messages are ordered.",
+        "Use application-level acknowledgements or idempotency to handle uncertain outcomes and duplicate commands.",
+        "Treat the handshake nonce as a unique command identifier.",
+        "Assume the new connection contains the complete history of the old one."
+      ],
+      "answer": 1,
+      "explanation": "A reconnect does not provide durable history or proof that the previous command was processed. Acknowledgements and idempotent command handling can make retries safer."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A browser client sees its WebSocket as open, but the network path may have failed. Which statement is accurate?",
+      "options": [
+        "The browser automatically reconnects and resumes all missed messages.",
+        "Calling `close()` proves that the peer processed every message first.",
+        "Heartbeat and timeout behavior can help detect an unusable connection, but the application must define its policy.",
+        "The browser WebSocket API lets JavaScript send protocol ping frames directly."
+      ],
+      "answer": 2,
+      "explanation": "A connection may appear open locally even when the peer or path is no longer usable. Heartbeats and timeouts are implementation and application choices; browser JavaScript does not expose protocol ping methods."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You run `git fetch origin` while on a topic branch. What should you expect?",
+      "options": [
+        "Your local record of remote branches updates, but your current branch is not integrated with those changes.",
+        "Git merges the remote default branch into your current branch automatically.",
+        "Git publishes your current commits to a new remote branch.",
+        "Git opens a pull request for your current branch."
+      ],
+      "answer": 0,
+      "explanation": "Fetch downloads remote information and updates remote-tracking branches such as `origin/main`. It does not change your working files or integrate those commits into your current branch."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "When opening a pull request for a topic branch, what do the base and compare/head selections represent?",
+      "options": [
+        "Base is the branch with your new commits; compare/head is where you want them merged.",
+        "Base is the remote URL; compare/head is your local repository.",
+        "Base is where the changes are proposed to go; compare/head is the branch containing your proposed changes.",
+        "Base is the issue being fixed; compare/head is the release that will be published."
+      ],
+      "answer": 2,
+      "explanation": "A pull request compares a head branch containing your changes against a base branch that you are proposing to update. Confirming this direction helps avoid proposing unrelated changes."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A push fails because the remote branch has commits your local branch does not contain. What is the safest next step?",
+      "options": [
+        "Retry the push repeatedly until it succeeds.",
+        "Fetch and inspect the branch histories, then follow the project’s integration strategy.",
+        "Force-push immediately to make the remote match your local branch.",
+        "Delete the remote branch and create a new pull request."
+      ],
+      "answer": 1,
+      "explanation": "A failed push is a signal to inspect the remote history, not to overwrite it. Fetch first, compare the histories, and then merge or rebase according to team conventions."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which statement best distinguishes an issue from a release?",
+      "options": [
+        "An issue proposes a branch for review; a release records line-by-line code comments.",
+        "An issue publishes downloadable assets; a release assigns work to a teammate.",
+        "An issue is a Git commit; a release is a remote-tracking branch.",
+        "An issue tracks work or a question; a release communicates a published project version."
+      ],
+      "answer": 3,
+      "explanation": "Issues help describe and track tasks, questions, or bugs. Releases communicate a project version and can include release notes and, when appropriate, downloadable assets."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Your team uses a topic branch whose commits teammates already depend on. What should you consider before rebasing it?",
+      "options": [
+        "Rebasing rewrites commit history, so follow team convention and avoid rewriting shared commits without agreement.",
+        "Rebasing is always required before creating a pull request.",
+        "Rebasing automatically resolves conflicts and runs tests.",
+        "Rebasing updates the GitHub release without changing commits."
+      ],
+      "answer": 0,
+      "explanation": "Rebase replays commits and can rewrite their history. Avoid rebasing commits others already use unless the team has agreed to it; choose an integration approach that matches the project’s workflow."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which pull request description is most useful to reviewers?",
+      "options": [
+        "“Please merge this quickly.”",
+        "“Done.”",
+        "A concise account of the problem, the approach, and how the change was tested or checked.",
+        "A list of every unrelated task planned for the project."
+      ],
+      "answer": 2,
+      "explanation": "Reviewers need context to judge the change. A focused description explains why the change exists, what it does, and how it was verified."
+    }
+  ]
+}

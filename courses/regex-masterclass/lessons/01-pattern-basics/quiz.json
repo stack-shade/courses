@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In Python, you have a pattern for an identifier and must reject `note: TASK-2048` even though it contains a valid identifier. Which operation should you use?",
+      "options": [
+        "`re.search`",
+        "`re.match`",
+        "`re.fullmatch`",
+        "`re.findall`"
+      ],
+      "answer": 2,
+      "explanation": "`re.fullmatch` succeeds only when the pattern matches the entire input. `search` can find a matching substring, and `match` only requires a match at the beginning."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A format requires exactly four ASCII digits. Which pattern expresses that requirement explicitly in Python?",
+      "options": [
+        "`[0-9]{4}`",
+        "`\\d+`",
+        "`[0-9]?`",
+        "`[^0-9]{4}`"
+      ],
+      "answer": 0,
+      "explanation": "`[0-9]` specifies ASCII digits, and `{4}` requires exactly four of them. Python's `\\d` includes Unicode decimal digits by default, while `+` does not limit the count to four."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What does `ab+` describe?",
+      "options": [
+        "One or more repetitions of the pair `ab`",
+        "Zero or more `a` characters followed by one `b`",
+        "One `a` followed by zero or more `b` characters",
+        "One `a` followed by one or more `b` characters"
+      ],
+      "answer": 3,
+      "explanation": "A quantifier applies to the character or group immediately before it. Here `+` applies only to `b`; `(ab)+` would repeat the pair."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which pattern groups the alternatives so an optional `s` applies to both `cat` and `dog`?",
+      "options": [
+        "`^cat|dogs?$`",
+        "`^(cat|dog)s?$`",
+        "`^(cat|dogs?)$`",
+        "`^cat|dog?s$`"
+      ],
+      "answer": 1,
+      "explanation": "`(cat|dog)` groups the two choices, and the following `s?` makes the suffix optional for either choice. Without grouping, alternation can combine with the boundaries differently than intended."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which Python pattern can find two identical, case-sensitive ASCII words separated by one or more whitespace characters?",
+      "options": [
+        "`\\b[A-Za-z]+\\s+[A-Za-z]+\\b`",
+        "`\\b(?P<word>[A-Za-z]+)\\s+(?P=other)\\b`",
+        "`\\b(?P<word>[A-Za-z]+)\\s+(?P=word)\\b`",
+        "`\\b(?P<word>[A-Za-z]+)\\s*(?P=word)\\b`"
+      ],
+      "answer": 2,
+      "explanation": "The named capture saves the first word, `\\s+` requires one or more whitespace characters, and `(?P=word)` requires the same text again. The other options either do not require identical words, refer to an undefined group, or allow no whitespace."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The identifier rule changes to allow two through four ASCII digits instead of exactly four. What is the best pattern-and-test adjustment?",
+      "options": [
+        "Use `[0-9]{2,4}` and test valid two- and four-digit cases plus a one- or five-digit rejection with `fullmatch`.",
+        "Use `[0-9]+` and test only one valid example.",
+        "Use `\\d{2,4}` and assume all engines treat it as ASCII-only.",
+        "Use `[0-9]{4}` and accept shorter values by using `search`."
+      ],
+      "answer": 0,
+      "explanation": "`[0-9]{2,4}` states the new range explicitly. Testing both endpoints and a value outside the range checks the changed rule, while `fullmatch` continues to require the whole input to conform."
+    }
+  ]
+}

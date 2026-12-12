@@ -6,7 +6,7 @@
   "description": "Make code easier to understand and change through small, test-backed improvements.",
   "level": "Beginner to intermediate",
   "category": "Software Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 5,
   "audience": [
     "Students preparing for collaborative software projects",
@@ -28,17 +28,57 @@
       "number": 1,
       "title": "Readable code",
       "summary": "Planned learning stage: readable code.",
-      "lessons": []
+      "lessons": [
+        "01-readable-code"
+      ]
     },
     {
       "slug": "refactoring-safely",
       "number": 2,
       "title": "Refactoring safely",
       "summary": "Planned learning stage: refactoring safely.",
-      "lessons": []
+      "lessons": [
+        "02-refactoring-safely"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-readable-code",
+      "number": 1,
+      "module": "readable-code",
+      "title": "Readable Code: Names, Boundaries, and Safe Simplification",
+      "summary": "Learn to make code easier to understand through clear names, focused functions, straightforward control flow, useful comments, and small test-backed refactors.",
+      "objectives": [
+        "Choose names that explain a value’s role and a function’s purpose.",
+        "Split functions at useful boundaries without creating needless abstractions.",
+        "Use clear control flow and handle errors deliberately.",
+        "Recognise when comments, duplication, or low cohesion make code harder to change.",
+        "Refactor in small steps and use tests to check behavior."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-refactoring-safely",
+      "number": 2,
+      "module": "refactoring-safely",
+      "title": "Refactoring safely",
+      "summary": "Recognise code smells, use tests to protect behaviour, and improve a small feature in controlled steps.",
+      "objectives": [
+        "Recognise common code smells without treating every unusual choice as a defect.",
+        "Use tests to preserve existing behaviour while making small changes.",
+        "Refactor a small feature and verify its behaviour at important boundaries.",
+        "Explain the trade-offs and limits of a test safety net."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

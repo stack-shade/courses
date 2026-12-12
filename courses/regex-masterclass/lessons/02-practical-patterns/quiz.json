@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "In Python, what does `\\bcat\\b` match in `cat concatenate bobcat cat_2`?",
+      "options": [
+        "Only the standalone `cat`",
+        "`cat` and the start of `cat_2`",
+        "`cat` inside all four strings",
+        "Only `concatenate`"
+      ],
+      "answer": 0,
+      "explanation": "`\\b` asserts a transition between word and non-word characters. Since underscore is a word character in Python, `cat_2` does not have a word boundary after `cat`."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Why can `(?=.*status=200)` help find a path field regardless of whether the status comes before or after it?",
+      "options": [
+        "It consumes the status field and moves the match past it.",
+        "It asserts that later text matches the condition without consuming that text.",
+        "It makes every following quantifier lazy.",
+        "It captures the status value for later use."
+      ],
+      "answer": 1,
+      "explanation": "A positive lookahead checks that the condition can match to the right but consumes no characters. The consuming part of the pattern can still locate and capture the path."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "What is the difference between `.*` and `.*?` in the tag example?",
+      "options": [
+        "Both always stop at the first closing tag.",
+        "`.*` matches only one character, while `.*?` matches any number.",
+        "`.*` tries to consume more; `.*?` tries to consume less while allowing the rest of the pattern to match.",
+        "`.*?` cannot match an empty string."
+      ],
+      "answer": 2,
+      "explanation": "The default quantifier is greedy and tries longer matches first; adding `?` makes it lazy and tries shorter matches first. The rest of the pattern and available input still affect the result."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "For whitespace-separated fields, which boundary helps prevent `not-path=/admin` from counting as a `path` field?",
+      "options": [
+        "`\\bpath=`",
+        "`path=`",
+        "`(?:^|-)path=`",
+        "`(?:^|\\s)path=`"
+      ],
+      "answer": 3,
+      "explanation": "The start-of-record-or-whitespace alternative matches the stated field separators. A word boundary alone can match after a hyphen because a hyphen is a non-word character."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "If a path value contains a space, what happens when the pattern captures it with `\\S+`?",
+      "options": [
+        "The capture includes the space and the rest of the line.",
+        "The capture stops at the first whitespace; the pattern assumes values contain no spaces.",
+        "The pattern automatically treats the value as quoted.",
+        "The pattern rejects every path on that line."
+      ],
+      "answer": 1,
+      "explanation": "`\\S+` matches one or more non-whitespace characters, so it captures only the first token of a value containing spaces. Such input needs a different value rule."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement about lookbehinds in Python’s built-in `re` module is correct?",
+      "options": [
+        "They can contain any variable-length repetition.",
+        "They always consume the preceding text.",
+        "They must have fixed length.",
+        "They work only when the pattern also uses `\\b`."
+      ],
+      "answer": 2,
+      "explanation": "Python `re` requires lookbehind expressions to have fixed length. For a naturally variable-length condition, consider a lookahead, a consuming group, or ordinary string-processing code."
+    }
+  ]
+}

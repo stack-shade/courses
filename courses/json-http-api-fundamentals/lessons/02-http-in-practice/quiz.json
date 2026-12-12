@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A client has a stored task representation and its ETag. It sends `If-None-Match`, and the task has not changed. What should the client expect?",
+      "options": [
+        "A `304 Not Modified` response with no body, so it can reuse its stored representation.",
+        "A `201 Created` response containing the unchanged task.",
+        "A `204 No Content` response that means the task was deleted.",
+        "A `200 OK` response is required to include a newly generated representation."
+      ],
+      "answer": 0,
+      "explanation": "For an unchanged representation, the server can return `304` without a body. The client reuses its matching stored representation, subject to the caching rules."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A documented `POST /tasks` operation creates a task when given a valid title. Which response best matches the lesson's example contract?",
+      "options": [
+        "`204 No Content` with no indication of where the task is.",
+        "`201 Created`, a task representation, and a `Location` header identifying the new task.",
+        "`304 Not Modified` with the submitted request body.",
+        "`401 Unauthorized` because all creation requests require a cache validator."
+      ],
+      "answer": 1,
+      "explanation": "The example contract uses `201 Created` for successful creation and includes the created task and a `Location` header. The exact response should always be checked against the API's own contract."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A client receives `204 No Content` after a successful operation. What should it do before attempting to parse JSON?",
+      "options": [
+        "Parse an empty string as a JSON object.",
+        "Retry the operation until a JSON body appears.",
+        "Treat the response as `304` and look for an ETag.",
+        "Recognize that the response has no content and avoid parsing a body."
+      ],
+      "answer": 3,
+      "explanation": "`204` indicates success with no response content. A client should check the status before parsing and must not assume every successful response contains JSON."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A response has `Cache-Control: no-cache`. Which interpretation is correct?",
+      "options": [
+        "The response must never be stored.",
+        "A stored response must be validated before it is reused.",
+        "The response is always fresh for one hour.",
+        "The response cannot include an ETag."
+      ],
+      "answer": 1,
+      "explanation": "`no-cache` does not mean “do not store.” It means a stored response needs validation before reuse; `no-store` is the directive that says not to store it."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client sends a `POST` to create a task, but the connection closes before it can read the response. What is the best next step?",
+      "options": [
+        "Assume the server did not create anything and repeat the request immediately.",
+        "Change the request to `GET` and send the same body.",
+        "Check the API's retry guidance and documented idempotency mechanisms because the creation may have succeeded.",
+        "Assume `POST` is idempotent whenever the request body is JSON."
+      ],
+      "answer": 2,
+      "explanation": "The server may have completed the creation before the response was lost. Repeating a `POST` can have additional effects, so check the contract and any documented retry or idempotency mechanism."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A response contains valid JSON, but its status code is not one documented for the operation. What should a contract test report?",
+      "options": [
+        "A pass, because valid JSON is sufficient.",
+        "A pass if the body contains the expected fields, regardless of status.",
+        "A pass if the response uses a `2xx` status.",
+        "A mismatch, because the status is part of the documented outcome."
+      ],
+      "answer": 3,
+      "explanation": "A contract covers more than JSON shape. Compare the actual status, headers, and body with the documented outcome; valid JSON alone does not make an undocumented status a match."
+    }
+  ]
+}

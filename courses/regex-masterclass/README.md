@@ -2,9 +2,9 @@
 
 Read, write and debug regular expressions for real-world text parsing and validation tasks.
 
-**Status:** Planned  ·  **Level:** Beginner  ·  **Estimated learning time:** 3 hours
+**Status:** Draft  ·  **Level:** Beginner  ·  **Estimated learning time:** 3 hours
 
-This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+This course now has a first-draft lesson for every module. Each lesson includes a written explanation, slide deck and knowledge check. It is available for review; it is not marked published until the content has passed a second-person review.
 
 ## Who this is for
 
@@ -22,7 +22,7 @@ This course is on the StackShade roadmap. The outline below describes the intend
 - Build and test patterns incrementally
 - Avoid brittle validation expressions
 
-## Planned curriculum
+## Course modules
 
 ### 1. Pattern basics
 
@@ -39,3 +39,9 @@ This course is on the StackShade roadmap. The outline below describes the intend
 ## Publishing status
 
 This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.
+
+
+## Lesson pages
+
+- [Lesson 1: Pattern Basics: Read and Build Regular Expressions](lessons/01-pattern-basics/) — Draft, with slides and quiz.
+- [Lesson 2: Boundaries, Lookarounds, and Practical Patterns](lessons/02-practical-patterns/) — Draft, with slides and quiz.

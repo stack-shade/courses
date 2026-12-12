@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Your app receives a provider access token. Which component is meant to use it to decide whether a photo API request can access protected data?",
+      "options": [
+        "The resource owner’s browser",
+        "The client’s login page",
+        "The resource server",
+        "The client’s redirect URI"
+      ],
+      "answer": 2,
+      "explanation": "The resource server hosts the protected API and checks access tokens. The token’s existence does not guarantee success; the server can reject an expired, invalid, or insufficiently scoped token."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A web app needs both photo API access and standardised authentication claims for its own sign-in. Which approach fits those two needs?",
+      "options": [
+        "Use OAuth for delegated API access and OIDC to obtain and validate an ID token for the client",
+        "Treat the access token as proof of the user’s identity",
+        "Use the authorisation code itself as the app’s login token",
+        "Request every available scope so the provider returns identity claims"
+      ],
+      "answer": 0,
+      "explanation": "OAuth handles delegated access to protected resources. OIDC adds an identity layer, and its ID token is intended for the client and must be validated before it is trusted."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A callback contains a code, but its state does not match the transaction stored for the user’s session. What should the client do?",
+      "options": [
+        "Exchange the code, then check state if the API call fails",
+        "Accept the callback because PKCE is enabled",
+        "Use the code as the user’s account identifier",
+        "Stop the flow and do not exchange the code"
+      ],
+      "answer": 3,
+      "explanation": "A missing or mismatched state means the callback cannot be safely correlated with the client’s original transaction. Stop rather than accepting the response; PKCE does not replace state validation."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What protection does PKCE provide in the authorisation code flow?",
+      "options": [
+        "It guarantees that every requested scope is granted",
+        "It makes a captured code insufficient for exchange without the matching verifier",
+        "It replaces strict redirect URI configuration",
+        "It proves that an access token contains the user’s identity"
+      ],
+      "answer": 1,
+      "explanation": "The client creates a verifier and sends a derived challenge. The token endpoint checks the verifier during code exchange, reducing the value of an intercepted code by itself."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A feature only needs to read one user-selected album. How should the client approach scopes?",
+      "options": [
+        "Request all provider scopes so later API calls cannot fail",
+        "Assume scope names have the same meaning across providers",
+        "Request the narrowest documented scope for the feature and handle the provider’s actual response",
+        "Treat the requested scope as proof that the API will grant access"
+      ],
+      "answer": 2,
+      "explanation": "Scope names and meanings are provider-specific. Request only what the feature needs, and still handle API outcomes because a requested or granted scope does not guarantee every API call will succeed."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A teammate proposes embedding a client secret in browser-delivered JavaScript. What is the best response?",
+      "options": [
+        "It is safe if the secret is stored in an environment variable before bundling",
+        "It replaces the need for state and PKCE",
+        "It is safe as long as the redirect URI uses HTTPS",
+        "A browser-based client cannot keep an embedded secret confidential; do not treat it as proof of a genuine app"
+      ],
+      "answer": 3,
+      "explanation": "Software delivered to a user cannot reliably keep a shared secret confidential. Public clients should not treat an embedded secret as confidential; use the flow and protections supported by the provider, including PKCE."
+    }
+  ]
+}

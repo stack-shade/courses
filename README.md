@@ -6,7 +6,7 @@ Live at **https://stack-shade.github.io/courses/**. This repository holds severa
 
 ## Courses
 
-**5 learning paths are available now; 17 additional topics are on the roadmap.**
+**5 existing paths are in review; 17 additional courses now have draft lessons.**
 
 | Course | Level | Contents | Status |
 |---|---|---|---|
@@ -20,23 +20,23 @@ Live at **https://stack-shade.github.io/courses/**. This repository holds severa
 
 | Course | Format | Status |
 |---|---|---|
-| [JavaScript Deep Dive](courses/javascript-deep-dive/README.md) | Full course | Planned |
-| [Backend Engineering & REST APIs](courses/backend-engineering/README.md) | Full course | Planned |
-| [Git & GitHub for Developers](courses/git-github/README.md) | Mini-course | Planned |
-| [TypeScript from Zero to Advanced](courses/typescript-advanced/README.md) | Full course | Planned |
-| [Practical Cybersecurity for Developers](courses/practical-cybersecurity/README.md) | Full course | Planned |
-| [React Internals & Rendering](courses/react-internals/README.md) | Mini-course | Planned |
-| [Software Testing & Debugging](courses/software-testing/README.md) | Mini-course | Planned |
-| [Regex Masterclass](courses/regex-masterclass/README.md) | Mini-course | Planned |
-| [JSON, HTTP & API Fundamentals](courses/json-http-api-fundamentals/README.md) | Mini-course | Planned |
-| [WebSockets Explained](courses/websockets/README.md) | Mini-course | Planned |
-| [Authentication, Sessions & JWT](courses/authentication-jwt/README.md) | Mini-course | Planned |
-| [OAuth 2.0 & OpenID Connect](courses/oauth2-openid-connect/README.md) | Mini-course | Planned |
-| [Chrome DevTools for Developers](courses/chrome-devtools/README.md) | Mini-course | Planned |
-| [npm & Package Management](courses/npm-package-management/README.md) | Mini-course | Planned |
-| [Web Performance Optimization](courses/web-performance/README.md) | Mini-course | Planned |
-| [Clean Code & Refactoring](courses/clean-code-refactoring/README.md) | Mini-course | Planned |
-| [Software Design Patterns](courses/software-design-patterns/README.md) | Full course | Planned |
+| [JavaScript Deep Dive](courses/javascript-deep-dive/README.md) | Full course | Draft |
+| [Backend Engineering & REST APIs](courses/backend-engineering/README.md) | Full course | Draft |
+| [Git & GitHub for Developers](courses/git-github/README.md) | Mini-course | Draft |
+| [TypeScript from Zero to Advanced](courses/typescript-advanced/README.md) | Full course | Draft |
+| [Practical Cybersecurity for Developers](courses/practical-cybersecurity/README.md) | Full course | Draft |
+| [React Internals & Rendering](courses/react-internals/README.md) | Mini-course | Draft |
+| [Software Testing & Debugging](courses/software-testing/README.md) | Mini-course | Draft |
+| [Regex Masterclass](courses/regex-masterclass/README.md) | Mini-course | Draft |
+| [JSON, HTTP & API Fundamentals](courses/json-http-api-fundamentals/README.md) | Mini-course | Draft |
+| [WebSockets Explained](courses/websockets/README.md) | Mini-course | Draft |
+| [Authentication, Sessions & JWT](courses/authentication-jwt/README.md) | Mini-course | Draft |
+| [OAuth 2.0 & OpenID Connect](courses/oauth2-openid-connect/README.md) | Mini-course | Draft |
+| [Chrome DevTools for Developers](courses/chrome-devtools/README.md) | Mini-course | Draft |
+| [npm & Package Management](courses/npm-package-management/README.md) | Mini-course | Draft |
+| [Web Performance Optimization](courses/web-performance/README.md) | Mini-course | Draft |
+| [Clean Code & Refactoring](courses/clean-code-refactoring/README.md) | Mini-course | Draft |
+| [Software Design Patterns](courses/software-design-patterns/README.md) | Full course | Draft |
 
 Planned entries are curriculum outlines only. They are not presented as published lessons or linked from learner navigation.
 
@@ -80,3 +80,8 @@ The validator checks content against schema v2 in [the content format](shared/st
 The website in `apps/web/` reads these files at build time and is published to https://stack-shade.github.io/courses/. See [publishing](shared/publishing.md) to build it locally.
 
 **Learning philosophy:** Learn → Understand → Visualize → Build → Experiment → Explain.
+
+
+## Newly authored courses
+
+The 17 new courses have a draft article, slide deck and six-question knowledge check for each module. Their status remains Draft until a second reviewer verifies the material.

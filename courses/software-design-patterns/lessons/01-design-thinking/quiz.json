@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A report currently has one fixed output format. There is no request or evidence that another format is likely. What is the most appropriate starting design?",
+      "options": [
+        "Keep a direct function or similarly simple implementation",
+        "Create a formatter interface and a separate class for every possible format",
+        "Build a plugin framework so future formats can be installed",
+        "Move rendering into a general-purpose reporting service"
+      ],
+      "answer": 0,
+      "explanation": "A direct implementation is the simplest design that meets the known requirement. Add a boundary when real change pressure makes its cost worthwhile, rather than designing for unsupported possibilities."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A team now needs users to select text or CSV output, and the formats change independently from the report calculation. Which design best localizes that variation?",
+      "options": [
+        "Duplicate the total calculation in separate text and CSV report functions",
+        "Keep the total calculation in the report and delegate representation to a supplied formatter",
+        "Put all CSV and text rendering rules into the calculation function",
+        "Have each formatter calculate the total from the original sales amounts"
+      ],
+      "answer": 1,
+      "explanation": "The report can own the stable calculation while a supplied formatter owns representation. This keeps format-specific changes local without duplicating the total calculation."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "In the example, what does using a Python `Protocol` for `Formatter` mean?",
+      "options": [
+        "Every formatter must inherit from a runtime-enforced base class",
+        "Python automatically validates every formatter at runtime when the report is created",
+        "A compatible formatter provides the expected operation; the protocol describes this for static type checking",
+        "The protocol converts a formatter into a plugin"
+      ],
+      "answer": 2,
+      "explanation": "A `Protocol` describes the operations a compatible object should provide to static type checkers. It does not require inheritance from a base class, and annotations alone do not enforce the protocol at runtime."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Why use Python’s CSV library instead of joining the title and total with commas?",
+      "options": [
+        "It calculates the report total more accurately",
+        "It guarantees every business rule for report data is valid",
+        "It makes the report independent of its formatter",
+        "It handles CSV field representation, including punctuation that needs escaping"
+      ],
+      "answer": 3,
+      "explanation": "CSV fields may contain commas, quotes, or other characters requiring special representation. The CSV library handles that formatting concern, but it does not decide business rules such as whether negative amounts are valid."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A code review suggests extracting a formatter boundary. Which comment best explains the design decision?",
+      "options": [
+        "We have independently maintained formats, so passing a formatter keeps their changes out of the report; the extra interface is a cost we accept",
+        "Strategy is a standard pattern, so we should use it here",
+        "Interfaces always make code easier to test and extend",
+        "This code might need plugins someday, so we should generalize it now"
+      ],
+      "answer": 0,
+      "explanation": "A useful review comment names the actual change pressure and acknowledges the abstraction’s cost. A pattern name or an unsubstantiated future possibility does not establish that the boundary is worthwhile."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You want to verify that `SalesReport` delegates the correct title and total without testing either real formatter. What is a suitable approach?",
+      "options": [
+        "Test only that the report class can be instantiated",
+        "Pass a small fake formatter that records the arguments it receives",
+        "Make the fake formatter inherit from both concrete formatter classes",
+        "Test that the report’s output is valid CSV in every case"
+      ],
+      "answer": 1,
+      "explanation": "A fake formatter can record the title and total passed to `render`, letting the test focus on the report’s calculation and delegation. Testing CSV representation is a separate responsibility for the CSV formatter."
+    }
+  ]
+}

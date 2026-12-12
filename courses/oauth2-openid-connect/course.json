@@ -6,7 +6,7 @@
   "description": "Learn delegated authorisation, consent, scopes and the modern sign-in flows used by web applications.",
   "level": "Intermediate",
   "category": "Backend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 5,
   "audience": [
     "Developers integrating third-party sign-in",
@@ -28,17 +28,55 @@
       "number": 1,
       "title": "OAuth model",
       "summary": "Planned learning stage: oauth model.",
-      "lessons": []
+      "lessons": [
+        "01-oauth-model"
+      ]
     },
     {
       "slug": "identity-and-integration",
       "number": 2,
       "title": "Identity and integration",
       "summary": "Planned learning stage: identity and integration.",
-      "lessons": []
+      "lessons": [
+        "02-identity-and-integration"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-oauth-model",
+      "number": 1,
+      "module": "oauth-model",
+      "title": "The OAuth Model: Roles, Tokens, and Safe Sign-In",
+      "summary": "Understand OAuth roles, scopes, authorization codes, PKCE, state, redirects, and how OpenID Connect adds sign-in.",
+      "objectives": [
+        "Identify the roles in an OAuth authorization flow.",
+        "Explain the difference between access tokens and OpenID Connect ID tokens.",
+        "Describe authorization code with PKCE and the protections it provides.",
+        "Use scopes, state, redirect URIs, and consent with the right expectations."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-identity-and-integration",
+      "number": 2,
+      "module": "identity-and-integration",
+      "title": "OpenID Connect, ID Tokens, and Safe Provider Integration",
+      "summary": "Distinguish OAuth access from OpenID Connect identity, understand ID and refresh tokens, and review provider metadata and sign-in integrations safely.",
+      "objectives": [
+        "Explain what an OpenID Connect ID token proves and how to validate it.",
+        "Describe refresh-token handling and provider discovery metadata.",
+        "Review a sign-in integration for common security and configuration failures."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

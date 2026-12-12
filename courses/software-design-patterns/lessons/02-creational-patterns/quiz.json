@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A receipt system must select a formatter and a tax policy that always match the same jurisdiction. Which design best expresses that requirement?",
+      "options": [
+        "Use a builder to configure both products separately.",
+        "Use a singleton so every service shares one formatter.",
+        "Use an Abstract Factory that creates the related product family.",
+        "Have each receipt service choose concrete classes internally."
+      ],
+      "answer": 2,
+      "explanation": "Abstract Factory is suited to creating families of related products that must vary together. Separate choices can accidentally combine incompatible products, while making each service choose classes spreads construction details into business logic."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A class has two required values and no optional settings or complex validation. What is usually the clearest construction choice?",
+      "options": [
+        "Use a straightforward constructor.",
+        "Add a fluent builder for every field.",
+        "Make the class a prototype and clone it.",
+        "Turn the class into a singleton."
+      ],
+      "answer": 0,
+      "explanation": "A constructor is usually simpler for a small, straightforward object. A builder is valuable when construction has meaningful optional or dependent settings, confusing parameters, or combinations that need validation."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A prototype object is shallow-copied, and it contains a mutable list. What should you expect if the list is not copied separately?",
+      "options": [
+        "The copy will automatically deep-copy every list element.",
+        "The copy will reject changes to the list.",
+        "The original list becomes immutable.",
+        "Both objects can refer to the same list, so mutations may affect both."
+      ],
+      "answer": 3,
+      "explanation": "A shallow copy duplicates the outer object but can retain references to nested values. If the list is shared and mutable, changes through one object may be visible through the other; define the copy contract explicitly."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A service calls `GlobalSettings.instance()` internally. You want tests to supply controlled settings without altering global state. What is the best next step?",
+      "options": [
+        "Keep the singleton and reset its global state before every test.",
+        "Create or obtain the settings at the composition root and inject them into the service.",
+        "Make the service itself a singleton.",
+        "Replace the settings with a builder."
+      ],
+      "answer": 1,
+      "explanation": "Constructor injection makes the dependency visible and lets tests supply a controlled implementation or instance. The composition root can still create one shared settings object and pass it to multiple consumers."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which statement about dependency injection is accurate for a small Java application?",
+      "options": [
+        "It requires a framework container to manage every object.",
+        "It means every class must have an interface.",
+        "A few construction calls in `main` can act as the composition root.",
+        "It prevents an application from sharing object instances."
+      ],
+      "answer": 2,
+      "explanation": "Dependency injection is about supplying collaborators from outside the object that uses them; it does not require a framework. A composition root can wire the objects with ordinary constructor calls, and the same instance can be shared."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A factory receives an unsupported format name. Which response best avoids hiding a configuration mistake?",
+      "options": [
+        "Fail with a clear, documented error unless a fallback is an intentional policy.",
+        "Silently return whichever formatter was created most recently.",
+        "Always substitute the default formatter without indicating the change.",
+        "Return `null` and let the caller discover the problem later."
+      ],
+      "answer": 0,
+      "explanation": "A clear failure makes an invalid configuration visible at the selection boundary. A fallback can be appropriate if it is an intentional, documented policy, but silently selecting another behavior can conceal mistakes."
+    }
+  ]
+}

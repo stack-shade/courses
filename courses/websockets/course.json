@@ -6,7 +6,7 @@
   "description": "Understand persistent, bidirectional connections and build a small real-time feature.",
   "level": "Intermediate",
   "category": "Backend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 4,
   "audience": [
     "Developers building chat, live dashboards or collaborative features",
@@ -27,17 +27,55 @@
       "number": 1,
       "title": "Connection model",
       "summary": "Planned learning stage: connection model.",
-      "lessons": []
+      "lessons": [
+        "01-connection-model"
+      ]
     },
     {
       "slug": "reliable-real-time-features",
       "number": 2,
       "title": "Reliable real-time features",
       "summary": "Planned learning stage: reliable real-time features.",
-      "lessons": []
+      "lessons": [
+        "02-reliable-real-time-features"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-connection-model",
+      "number": 1,
+      "module": "connection-model",
+      "title": "The WebSocket Connection Model",
+      "summary": "Understand when persistent connections help, how the WebSocket handshake upgrades an HTTP connection, and what happens to frames and messages over a connection’s lifecycle.",
+      "objectives": [
+        "Explain why repeated HTTP polling can be inefficient for frequently changing data.",
+        "Describe the classic HTTP/1.1 WebSocket handshake and what it does not provide.",
+        "Distinguish WebSocket frames from messages and recognize key lifecycle states.",
+        "Identify practical connection, ordering, and heartbeat edge cases."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-reliable-real-time-features",
+      "number": 2,
+      "module": "reliable-real-time-features",
+      "title": "Reliable Real-Time Features with WebSockets",
+      "summary": "Design message contracts, manage reconnects and backpressure, and build a small live status feature.",
+      "objectives": [
+        "Define room and event contracts for a WebSocket feature.",
+        "Explain reconnects, heartbeats, message ordering, and backpressure.",
+        "Build and run a live status feature that restores its latest state after reconnecting."
+      ],
+      "estimatedMinutes": 55,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

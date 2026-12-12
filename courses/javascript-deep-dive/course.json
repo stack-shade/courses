@@ -6,7 +6,7 @@
   "description": "Understand the language beneath the framework: execution, closures, async work, objects and the runtime.",
   "level": "Beginner to advanced",
   "category": "Web Development",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 18,
   "audience": [
     "Frontend developers who want to understand JavaScript beyond syntax",
@@ -29,31 +29,109 @@
       "number": 1,
       "title": "Language foundations",
       "summary": "Planned learning stage: language foundations.",
-      "lessons": []
+      "lessons": [
+        "01-language-foundations"
+      ]
     },
     {
       "slug": "asynchronous-javascript",
       "number": 2,
       "title": "Asynchronous JavaScript",
       "summary": "Planned learning stage: asynchronous javascript.",
-      "lessons": []
+      "lessons": [
+        "02-asynchronous-javascript"
+      ]
     },
     {
       "slug": "runtime-and-browser-behaviour",
       "number": 3,
       "title": "Runtime and browser behaviour",
       "summary": "Planned learning stage: runtime and browser behaviour.",
-      "lessons": []
+      "lessons": [
+        "03-runtime-and-browser-behaviour"
+      ]
     },
     {
       "slug": "advanced-patterns",
       "number": 4,
       "title": "Advanced patterns",
       "summary": "Planned learning stage: advanced patterns.",
-      "lessons": []
+      "lessons": [
+        "04-advanced-patterns"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-language-foundations",
+      "number": 1,
+      "module": "language-foundations",
+      "title": "How JavaScript Runs: Scope, Closures, and Objects",
+      "summary": "Build a practical model of JavaScript execution, lexical scope, closures, and prototype-based property lookup.",
+      "objectives": [
+        "Trace how execution contexts and function calls relate to a program’s flow.",
+        "Distinguish scope, hoisting, and the temporal dead zone.",
+        "Explain how closures retain access to lexical bindings.",
+        "Predict whether an object property is own or inherited."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-asynchronous-javascript",
+      "number": 2,
+      "module": "asynchronous-javascript",
+      "title": "Asynchronous JavaScript: The Event Loop, Promises, and async/await",
+      "summary": "Trace asynchronous work through the call stack, event loop, task queues, microtasks, promises, and async functions.",
+      "objectives": [
+        "Explain how synchronous JavaScript, host APIs, and the event loop work together.",
+        "Predict the order of synchronous code, promise reactions, and timer callbacks in common cases.",
+        "Chain promises and reason about fulfillment, rejection, and error propagation.",
+        "Use async/await, cancellation signals, and concurrency patterns safely."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-runtime-and-browser-behaviour",
+      "number": 3,
+      "module": "runtime-and-browser-behaviour",
+      "title": "Runtime and Browser Behaviour: Events, Modules, Memory, and Tools",
+      "summary": "Trace DOM events, understand how modules run in browser hosts, recognize memory-retention patterns, and use developer tools to investigate behaviour and performance.",
+      "objectives": [
+        "Trace an event through capture, target, and bubbling phases.",
+        "Explain how JavaScript modules and browser host APIs interact.",
+        "Identify common causes of retained objects and avoid relying on garbage-collection timing.",
+        "Use browser developer tools to investigate runtime behaviour and performance.",
+        "Choose practical cleanup and measurement strategies."
+      ],
+      "estimatedMinutes": 20,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-advanced-patterns",
+      "number": 4,
+      "module": "advanced-patterns",
+      "title": "Advanced JavaScript Patterns: Iterators, Binding, Events, and Scheduling",
+      "summary": "Use JavaScript’s iterator and symbol protocols, reason about this, design event-driven functions, and build a small concurrency-limited task scheduler.",
+      "objectives": [
+        "Explain how iterators, generators, and well-known symbols work together.",
+        "Predict a function’s this value and choose an appropriate binding technique.",
+        "Build simple event-driven and functional patterns with clear side-effect boundaries.",
+        "Implement and test a small asynchronous task scheduler."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

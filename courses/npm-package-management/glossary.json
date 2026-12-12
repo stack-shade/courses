@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Audit, reproducibility and supply-chain basics",
+    "definition": "Audit, reproducibility and supply-chain basics is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-packages-in-practice"
+  },
+  {
+    "term": "Install, update and lock dependencies",
+    "definition": "Install, update and lock dependencies is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-project-dependencies"
+  },
+  {
+    "term": "package.json and npm scripts",
+    "definition": "package.json and npm scripts is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-project-dependencies"
+  },
+  {
+    "term": "Publishing and package access",
+    "definition": "Publishing and package access is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-packages-in-practice"
+  },
+  {
+    "term": "Semantic versioning and dependency ranges",
+    "definition": "Semantic versioning and dependency ranges is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-project-dependencies"
+  },
+  {
+    "term": "Workspaces and monorepos",
+    "definition": "Workspaces and monorepos is a core concept in npm & Package Management. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-packages-in-practice"
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A search feature lets users choose a sort column. What is the safest way to build the query?",
+      "options": [
+        "Map approved choices to fixed, developer-written query fragments.",
+        "Bind the column name as an ordinary value parameter.",
+        "Remove punctuation from the submitted column name.",
+        "Hide unapproved choices in the page and trust the browser."
+      ],
+      "answer": 0,
+      "explanation": "Query parameters represent values, not arbitrary SQL structure. Map a small set of approved sort names to fixed query fragments, and never concatenate a raw client value into the query."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A signed-in user requests an invoice by changing its record ID. What should the server do?",
+      "options": [
+        "Assume the user is permitted because authentication succeeded.",
+        "Check authorization for that identity, action, and resource on the request.",
+        "Rely on the invoice ID being difficult to guess.",
+        "Hide invoice links in the interface."
+      ],
+      "answer": 1,
+      "explanation": "Authentication establishes identity; authorization decides what that identity may do. The server must check the requested action against the specific resource rather than relying on a hidden control or record ID."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A value is safely encoded for HTML text. What should you assume before placing it in a JavaScript or URL context?",
+      "options": [
+        "It is safe in every context because it was encoded once.",
+        "It needs no further handling if it passed validation.",
+        "The correct handling depends on the destination context.",
+        "It should be made safe by removing all punctuation."
+      ],
+      "answer": 2,
+      "explanation": "Browsers parse HTML, JavaScript, CSS, and URLs differently. Use context-appropriate encoding where the value is rendered; validation or HTML-text encoding does not make a value universally safe."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A form changes account settings. Which approach best addresses CSRF while preserving access control?",
+      "options": [
+        "Rely on the session cookie being marked `HttpOnly`.",
+        "Allow the request if the user is signed in, even when its token is missing.",
+        "Use a state-changing GET request so the browser can navigate normally.",
+        "Require and verify a session-bound CSRF token, then check authorization before the change."
+      ],
+      "answer": 3,
+      "explanation": "A session-bound CSRF token helps verify that the request followed an expected application flow. The application must also authorize the action; CSRF validation does not grant permission."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "What does the `HttpOnly` cookie attribute do?",
+      "options": [
+        "It ensures the cookie is sent only over HTTPS.",
+        "It prevents JavaScript from reading the cookie.",
+        "It prevents the browser from sending the cookie with requests.",
+        "It automatically rotates the session identifier."
+      ],
+      "answer": 1,
+      "explanation": "`HttpOnly` restricts JavaScript access to the cookie. It does not prevent the browser from sending the cookie with requests, so it is not by itself a CSRF defense."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which test plan best checks a user-owned record’s access policy?",
+      "options": [
+        "Test an allowed owner and a different authenticated user, including denied and missing-resource cases.",
+        "Test only that the owner can read the record.",
+        "Hide the record link for other users and check the page visually.",
+        "Change the record ID and assume an unusual ID cannot be accessed."
+      ],
+      "answer": 0,
+      "explanation": "Test both permitted and denied paths at the server-side operation. Including missing or deleted resources helps verify fail-closed behavior and ensures denial responses do not expose protected data."
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "description": "Build reliable APIs with clear contracts, secure request handling and production-ready backend practices.",
   "level": "Beginner to advanced",
   "category": "Backend Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 22,
   "audience": [
     "Frontend developers moving into backend work",
@@ -29,31 +29,108 @@
       "number": 1,
       "title": "HTTP and API foundations",
       "summary": "Planned learning stage: http and api foundations.",
-      "lessons": []
+      "lessons": [
+        "01-http-and-api-foundations"
+      ]
     },
     {
       "slug": "building-the-service",
       "number": 2,
       "title": "Building the service",
       "summary": "Planned learning stage: building the service.",
-      "lessons": []
+      "lessons": [
+        "02-building-the-service"
+      ]
     },
     {
       "slug": "security-and-reliability",
       "number": 3,
       "title": "Security and reliability",
       "summary": "Planned learning stage: security and reliability.",
-      "lessons": []
+      "lessons": [
+        "03-security-and-reliability"
+      ]
     },
     {
       "slug": "production-engineering",
       "number": 4,
       "title": "Production engineering",
       "summary": "Planned learning stage: production engineering.",
-      "lessons": []
+      "lessons": [
+        "04-production-engineering"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-http-and-api-foundations",
+      "number": 1,
+      "module": "http-and-api-foundations",
+      "title": "HTTP and API Foundations: From Request to Contract",
+      "summary": "Follow an HTTP request through a backend, model resources and methods, validate JSON, and return predictable status codes and errors.",
+      "objectives": [
+        "Trace the main stages between an HTTP client and a backend response.",
+        "Choose resource-oriented paths, HTTP methods, and status codes.",
+        "Define and validate a small JSON request contract.",
+        "Return consistent errors for malformed, invalid, and unsupported requests."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-building-the-service",
+      "number": 2,
+      "module": "building-the-service",
+      "title": "Building a Service: Routes, Middleware, Pagination, and Uploads",
+      "summary": "Trace a request through a small API and build clear routes, reusable services, safe list queries, and an upload workflow.",
+      "objectives": [
+        "Separate routing, controller, and service responsibilities.",
+        "Order middleware and return consistent errors.",
+        "Validate pagination, filtering, and sorting inputs.",
+        "Accept a bounded file upload and hand work to a background task."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-security-and-reliability",
+      "number": 3,
+      "module": "security-and-reliability",
+      "title": "Security and Reliability for REST APIs",
+      "summary": "Protect API boundaries and make requests safer to retry by combining authentication, authorization, rate limits, validation, timeouts, and idempotency.",
+      "objectives": [
+        "Distinguish authentication from authorization and apply both at resource boundaries.",
+        "Explain rate limiting, timeouts, retries, and idempotency, including their edge cases.",
+        "Validate requests, handle secrets carefully, and recognize common OWASP API risks.",
+        "Build and run a small API endpoint with defensive request handling."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-production-engineering",
+      "number": 4,
+      "module": "production-engineering",
+      "title": "Production Engineering: Compatibility, Observability, and Safe Releases",
+      "summary": "Make a REST API safer to change and easier to operate with compatibility rules, observability, integration tests, and a measured release process.",
+      "objectives": [
+        "Choose a versioning strategy and identify breaking API changes.",
+        "Use logs, metrics, and traces to investigate production requests.",
+        "Test an API through its HTTP contract, not only its internal functions.",
+        "Plan a release with health checks, rollout checks, and a rollback path."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

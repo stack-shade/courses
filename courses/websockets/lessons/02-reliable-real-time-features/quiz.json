@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A status dashboard client reconnects after a brief network outage. What should it do to restore the latest state?",
+      "options": [
+        "Rejoin its room and request a fresh authoritative snapshot",
+        "Assume the WebSocket will replay every message sent while it was disconnected",
+        "Display its last local value as confirmed server state",
+        "Wait for the next status change before displaying anything"
+      ],
+      "answer": 0,
+      "explanation": "A WebSocket connection is a temporary delivery path and does not automatically replay missed messages. Rejoining and requesting a snapshot restores the current state; durable history requires a separate replay strategy."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which event design best distinguishes a requested change from accepted server state?",
+      "options": [
+        "Use `status.snapshot` for the client command and `status.set` for the server reply",
+        "Use `status.set` as a client command and `status.snapshot` as server-confirmed state",
+        "Have the client broadcast `status.snapshot` directly to every room member",
+        "Use the room name as the status value and infer the event from its contents"
+      ],
+      "answer": 1,
+      "explanation": "A command expresses what the client requests, while a snapshot communicates the authoritative state after server validation. Keeping the meanings separate prevents the client from presenting an unaccepted change as confirmed."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A service is experiencing repeated connection failures across many clients. Which retry approach best follows the lesson?",
+      "options": [
+        "Retry immediately and reset the counter whenever a socket briefly opens",
+        "Use one fixed delay with no upper bound",
+        "Use bounded exponential backoff with jitter and reset only after a sustained healthy connection",
+        "Stop reconnecting after the first failure"
+      ],
+      "answer": 2,
+      "explanation": "Backoff limits repeated retries, jitter makes simultaneous retries less likely, and a bound prevents the wait from growing indefinitely. Resetting only after a connection remains healthy avoids rapid retry loops during flapping."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A chat product must restore every message a client missed while offline. What recovery design is appropriate?",
+      "options": [
+        "Send only the current room snapshot after reconnect",
+        "Increase the heartbeat frequency until missed messages arrive",
+        "Drop older messages and coalesce them into the newest message",
+        "Persist events and use durable identifiers or a cursor with a defined replay or resynchronization process"
+      ],
+      "answer": 3,
+      "explanation": "A current snapshot can restore replaceable state, but it cannot reconstruct message history. Durable events plus identifiers or a cursor let the application define which missed messages to replay."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A status dashboard peer is consuming updates too slowly. Which policy matches the example's needs?",
+      "options": [
+        "Queue every snapshot forever so no update is skipped",
+        "Treat the buffer threshold as a universal WebSocket protocol default",
+        "Close a persistently slow connection and let it reconnect for the latest snapshot",
+        "Silently drop arbitrary chat messages using the same policy"
+      ],
+      "answer": 2,
+      "explanation": "For replaceable status, the latest snapshot can stand in for older unsent snapshots. The example closes a connection after its chosen buffer threshold, but that threshold is an application policy, not a universal default; durable chat messages need a different recovery approach."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A client sends `room.join` with a room name. What should the server do before sending room data?",
+      "options": [
+        "Assume the room name proves the client is authorized",
+        "Validate the request and authorize the client for that room",
+        "Broadcast the room's data to all connected clients",
+        "Trust browser-side validation because it runs before the message is sent"
+      ],
+      "answer": 1,
+      "explanation": "Client-provided fields are untrusted, and a requested room name is not proof of permission. The server must validate the message and authorize room membership before delivering data."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A list endpoint needs filtering and sorting. Which division of responsibilities best matches the lesson?",
+      "options": [
+        "The route builds database queries, and the service writes the HTTP response.",
+        "The controller owns all business rules so the service can remain empty.",
+        "The controller parses HTTP inputs and shapes the response; the service applies list rules to ordinary values.",
+        "The middleware sorts every collection before route matching."
+      ],
+      "answer": 2,
+      "explanation": "The controller owns HTTP-specific work, while the service applies application rules without needing an Express request object. The route connects a method and path to its handler."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A controller reads `req.body`, but valid JSON requests appear to have no parsed body. What should you check first?",
+      "options": [
+        "Whether JSON parsing middleware is registered before the route handler.",
+        "Whether the not-found handler runs before the route.",
+        "Whether the error handler writes a request ID into the body.",
+        "Whether the service sorts the body fields."
+      ],
+      "answer": 0,
+      "explanation": "JSON parsing must run before a controller reads `req.body`. Middleware order determines which request data is available to later handlers."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Under the example's query contract, what should `GET /items?limit=2abc` do?",
+      "options": [
+        "Treat the limit as 2 and ignore the remaining characters.",
+        "Return every matching item because the limit is ambiguous.",
+        "Use the default limit of 20 without telling the client.",
+        "Reject the request with `400 Bad Request`."
+      ],
+      "answer": 3,
+      "explanation": "The example validates that `limit` is an integer. A malformed value is invalid input and receives a 400 response rather than being interpreted inconsistently."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A client requests `sort=internalNotes`, a field not allowed by the endpoint. What is the clearest behavior under the lesson's contract?",
+      "options": [
+        "Sort by that field because the client supplied it.",
+        "Reject the unsupported sort value with `400 Bad Request`.",
+        "Return an unbounded list so sorting is unnecessary.",
+        "Silently change the sort to a random allowed field."
+      ],
+      "answer": 1,
+      "explanation": "The endpoint should restrict sorting to known fields. Rejecting an unsupported value makes the contract explicit and avoids using arbitrary caller-supplied fields."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An upload endpoint returns `202 Accepted` with a job ID. What should the client understand?",
+      "options": [
+        "The file has been permanently stored and processing has succeeded.",
+        "The request was accepted for processing; the client can check the job resource for status.",
+        "The client should resend the same upload until it receives a 200 response.",
+        "The response means the API has no way to report processing failures."
+      ],
+      "answer": 1,
+      "explanation": "`202 Accepted` indicates that processing has been accepted, not completed. The documented job resource can report later success or failure."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The example uses Multer memory storage with a 5 MB file-size limit. What is a sound interpretation of this design?",
+      "options": [
+        "The file is buffered in application memory, so explicit limits matter and this is not a general production storage strategy.",
+        "The client-provided content type proves the bytes are safe.",
+        "The JSON parser validates the multipart file before Multer sees it.",
+        "The limit guarantees uploads cannot affect memory use under concurrency."
+      ],
+      "answer": 0,
+      "explanation": "Memory storage keeps the file bytes in the application process. Explicit limits help bound requests, but concurrent uploads still matter, and client-provided filename and content type are not proof of file contents."
+    }
+  ]
+}

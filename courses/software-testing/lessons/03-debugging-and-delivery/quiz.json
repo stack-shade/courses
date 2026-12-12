@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A report says a one-cent item at 50% off returns zero, but the stated rule is half-up rounding. What is the best first step?",
+      "options": [
+        "Change the rounding formula immediately",
+        "Raise the coverage target before investigating",
+        "Reproduce the exact input and conditions, recording the observed and expected results",
+        "Rerun the full suite until the failure appears"
+      ],
+      "answer": 2,
+      "explanation": "Start by confirming the report as observable behavior and recording its inputs, conditions, actual result, and expected result. That evidence gives you a reliable basis for isolation and a regression test."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A large test case fails. How should you minimize it?",
+      "options": [
+        "Remove unrelated setup and inputs while confirming the failure still occurs",
+        "Delete the original report and test only a typical input",
+        "Change multiple dependencies at once to speed up the investigation",
+        "Keep reducing the case even if the failure disappears"
+      ],
+      "answer": 0,
+      "explanation": "A useful minimal reproduction removes noise while preserving the failure. If reduction makes the failure disappear, restore the condition that caused it."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A coverage report shows all lines were executed. What conclusion is justified?",
+      "options": [
+        "The tests prove every requirement is correct",
+        "Assertions and important behavior still need review; coverage only indicates what ran",
+        "The project no longer needs boundary tests",
+        "Every branch has been tested"
+      ],
+      "answer": 1,
+      "explanation": "Executed lines do not guarantee meaningful assertions or complete behavior checks. Use coverage to locate possible gaps, then assess the tests against requirements and risk."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A time-sensitive test passes and fails without code changes. Which response best addresses the likely cause?",
+      "options": [
+        "Retry it until it passes and accept the passing result",
+        "Increase the coverage percentage",
+        "Make other tests depend on its execution order",
+        "Inject a controllable clock so the test uses deterministic time"
+      ],
+      "answer": 3,
+      "explanation": "Uncontrolled time is a common source of flakiness. Providing a controllable clock makes the test repeatable and lets it check specific time-related behavior."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Under the lesson's stated half-up rule, what should the regression test expect for a one-cent subtotal with a 50% discount?",
+      "options": [
+        "Zero cents, because integer division always rounds down",
+        "One cent, because the half-cent result rounds upward",
+        "Fifty cents, because the discount is 50%",
+        "The test should avoid this input because it is unusual"
+      ],
+      "answer": 1,
+      "explanation": "The product rule explicitly says half-cent results round upward, so the one-cent subtotal at 50% off should produce one cent. This boundary case exposes behavior that ordinary prices might conceal."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "What makes a basic CI test job most useful to developers?",
+      "options": [
+        "It checks out the code, selects a declared runtime, and runs the same test command used locally",
+        "It reruns failing tests until one attempt passes",
+        "It relies on unrecorded files from a developer's machine",
+        "It reports a coverage percentage instead of showing test failures"
+      ],
+      "answer": 0,
+      "explanation": "A repeatable CI environment and shared test command make failures easier to reproduce. The job should show actionable output, and projects with dependencies should install them explicitly."
+    }
+  ]
+}

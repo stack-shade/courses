@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A route passes a test that mocks its repository, but you need confidence that its SQL can save and retrieve a task. What should you do?",
+      "options": [
+        "Add more mocked repository expectations.",
+        "Check only that the route returns a task-shaped object.",
+        "Run a test that exercises the route and real persistence in an isolated test database.",
+        "Replace the route test with a browser screenshot."
+      ],
+      "answer": 2,
+      "explanation": "A real database integration or API component test exercises actual queries and persistence, which a mocked repository cannot verify."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "How can a pytest database test avoid relying on data from another run?",
+      "options": [
+        "Use a disposable database, such as a file under the `tmp_path` fixture.",
+        "Reuse the developer’s local application database.",
+        "Run the test only after all other tests.",
+        "Point the test at production data and remove its rows afterward."
+      ],
+      "answer": 0,
+      "explanation": "A disposable database gives the test an isolated starting point and avoids dependence on local or production data."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "An endpoint returns the expected status in one example, but you also need to check what its published interface advertises. What is the best next check?",
+      "options": [
+        "Add another browser test for the same response.",
+        "Mock the database and assert the query was called.",
+        "Snapshot every field of the entire OpenAPI document.",
+        "Inspect the generated OpenAPI description for important paths, request details, and responses."
+      ],
+      "answer": 3,
+      "explanation": "A focused contract check can verify important documented interface details. A response example alone does not show whether the published schema advertises them."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which Playwright locator is the best fit for entering text in a field labeled Task?",
+      "options": [
+        "A selector tied to the field’s current CSS styling.",
+        "`page.getByLabel('Task')`",
+        "A selector based on the field’s position on the page.",
+        "A locator that selects the first input regardless of its label."
+      ],
+      "answer": 1,
+      "explanation": "A label-based locator uses an accessible name that reflects how a user encounters the control and is less tied to layout or styling."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A browser test passes only when it runs first. What is a useful reliability improvement?",
+      "options": [
+        "Make the test depend on a shared account with existing data.",
+        "Skip it when another test has already run.",
+        "Use a known starting state, unique test data where needed, and cleanup if the system does not reset itself.",
+        "Move all its assertions into a snapshot."
+      ],
+      "answer": 2,
+      "explanation": "A reliable browser test should not depend on run order or unpredictable shared data. Controlled state and cleanup help make it repeatable."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Your production system uses a different database engine from the SQLite test database. What should you consider?",
+      "options": [
+        "Run a smaller set of integration tests against the production database engine too.",
+        "Assume SQLite proves every production database behavior.",
+        "Replace all database tests with API contract checks.",
+        "Use production data for the SQLite tests."
+      ],
+      "answer": 0,
+      "explanation": "Database engines can differ in features and behavior. A smaller integration-test set against the production engine can cover important mismatches."
+    }
+  ]
+}

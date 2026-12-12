@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A click handler calls `setCount(count + 1)` and then logs `count`. Which value should the handler expect to read in that log?",
+      "options": [
+        "The value from the render that created the handler",
+        "The updated value, because the setter changes the variable immediately",
+        "The value after the browser paints",
+        "A value chosen from the DOM"
+      ],
+      "answer": 0,
+      "explanation": "State is a snapshot for a particular render. Calling a setter schedules an update; it does not replace the variable in the currently running handler."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A list of editable rows is reordered, and a draft appears beside the wrong person. Which change most directly addresses the identity problem?",
+      "options": [
+        "Add a `useEffect` to copy each name into the draft",
+        "Use a stable, unique item ID as each row’s key",
+        "Move the draft state into the click handler",
+        "Log each row during render"
+      ],
+      "answer": 1,
+      "explanation": "Stable keys let React match each row to the same item across a reorder. Index keys instead attach identity to positions, which can make local state appear beside a different item."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A row’s next state depends on the previous pending state. Which update form makes that dependency explicit?",
+      "options": [
+        "`setCount(count)`",
+        "`setCount(count + 1)` in a loop",
+        "`setCount(current => current + 1)`",
+        "`console.log(count + 1)`"
+      ],
+      "answer": 2,
+      "explanation": "An updater function receives the pending state value and calculates the next one from it. This is the appropriate form when the update depends on previous state."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A component rendered, but the visible DOM did not change. Which explanation fits the lesson’s model?",
+      "options": [
+        "Every render must cause a browser paint, so the DOM observation is impossible",
+        "React skipped the component’s render because it committed",
+        "The browser performed a React render instead",
+        "A render can calculate UI without requiring a DOM change"
+      ],
+      "answer": 3,
+      "explanation": "Rendering calculates the next UI description; committing applies necessary host changes. React can render without a visible DOM change, and browser paint is not a React phase."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why does the example use `[...current].reverse()` in the state updater?",
+      "options": [
+        "It forces React to paint after every item moves",
+        "It returns a reversed copy instead of mutating the existing state array",
+        "It makes array indexes stable keys",
+        "It resets every row’s local state"
+      ],
+      "answer": 1,
+      "explanation": "The spread creates a new array, and `reverse()` changes that copy. Mutating the existing state array can make updates less predictable."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A form should start fresh whenever it switches to a different record. Which approach matches the lesson?",
+      "options": [
+        "Generate a random key on every render",
+        "Use the array index as the key in every list",
+        "Use the record’s identity as a key so a different record gets a different component identity",
+        "Put the form’s rendering logic in an effect"
+      ],
+      "answer": 2,
+      "explanation": "A key based on record identity can intentionally create a new component identity when the record changes, resetting its local state. That reset discards existing local state, so it should be deliberate."
+    }
+  ]
+}

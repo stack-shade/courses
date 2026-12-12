@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A filter interaction feels slow. Which first test is most useful for locating work that delays it?",
+      "options": [
+        "Record a focused Performance trace around one filter interaction and inspect the relevant timeline range.",
+        "Take one heap snapshot and treat its total size as the cause.",
+        "Rewrite the filter handler before measuring it.",
+        "Record a long session with several unrelated interactions."
+      ],
+      "answer": 0,
+      "explanation": "A focused trace captures activity around the specific delayed interaction, helping you connect Main-thread work or waiting to the symptom."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A Performance trace shows a gap while a request is pending. What should you investigate next?",
+      "options": [
+        "Assume a long JavaScript task is responsible.",
+        "Inspect the request, response size, and when the page needs the response.",
+        "Clear every cached object from memory.",
+        "Treat the gap as proof that the server is broken."
+      ],
+      "answer": 1,
+      "explanation": "A pending request suggests investigating the request and how the page depends on its response. The trace is evidence to investigate, not proof of a particular server fault."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "After repeatedly opening and closing a dialog, memory appears to grow. What is the most useful next step?",
+      "options": [
+        "Declare a leak based on the first large snapshot.",
+        "Remove all references created by the dialog.",
+        "Compare snapshots after a repeatable number of actions and inspect retaining paths.",
+        "Assume the browser will immediately collect all detached objects."
+      ],
+      "answer": 2,
+      "explanation": "Comparable snapshots reveal patterns across repeated actions, and retaining paths show why suspicious objects remain reachable. A large snapshot alone does not establish a leak."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A trace shows a long JavaScript task near a slow interaction. How should you assess whether it is relevant?",
+      "options": [
+        "Assume every task over 50 ms is the root cause.",
+        "Ignore it if the page eventually updates.",
+        "Optimize it immediately without checking what it does.",
+        "Match its timing and call stack to the interaction, then investigate the work it performs."
+      ],
+      "answer": 3,
+      "explanation": "A long task can delay input and rendering, but it may be unrelated to the symptom. Check its timing and call path in context before deciding it is the cause."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You make a change intended to speed up a filter. What is the best way to verify it?",
+      "options": [
+        "Repeat the same action from a comparable page state and check both the evidence and user-visible delay.",
+        "Run a different interaction and compare the results.",
+        "Rely on a single run under unknown conditions.",
+        "Confirm only that the edited function has fewer lines."
+      ],
+      "answer": 0,
+      "explanation": "Repeating the same test under comparable conditions makes the comparison meaningful. Verify both what the browser recorded and whether the original symptom improved."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which statement best describes what a heap snapshot can tell you?",
+      "options": [
+        "It records every allocation as a complete live history.",
+        "It proves that any large object is an unintended leak.",
+        "It captures reachable objects at a moment and can help reveal references retaining them.",
+        "It guarantees unreachable objects have already been collected."
+      ],
+      "answer": 2,
+      "explanation": "A heap snapshot captures reachable objects at a point in time, and retaining paths can show why they remain reachable. It is not a complete allocation history and does not by itself prove that retention is unintended."
+    }
+  ]
+}

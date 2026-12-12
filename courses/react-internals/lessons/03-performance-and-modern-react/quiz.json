@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A memoized product row renders after its parent updates, even though the product data looks unchanged. Which explanation is consistent with React’s memo behavior?",
+      "options": [
+        "A memoized component can render only when its own state changes.",
+        "React compares the product’s contents deeply and found a difference.",
+        "A prop may have a new identity, or the row’s state or consumed context may have changed.",
+        "The parent rendered, so every memoized child must render."
+      ],
+      "answer": 2,
+      "explanation": "By default, memo compares props individually with Object.is, so a new object or function identity can count as a changed prop. A memoized component can also render when its own state or consumed context changes; memo is not a guarantee that it never renders."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The catalogue’s filtering calculation reads both `query` and a `products` prop. What should its `useMemo` dependency list include?",
+      "options": [
+        "`query` and `products`",
+        "`query` only, because products are data",
+        "An empty list, because the result is cached",
+        "`products` only, because query is user input"
+      ],
+      "answer": 0,
+      "explanation": "The dependency list must reflect the reactive values the calculation reads. If either query or the products prop changes, the filtered result may need to be recalculated."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A component starts a fetch in an Effect and updates state when it finishes. What should you expect from a nearby Suspense boundary?",
+      "options": [
+        "It always shows its fallback until the fetch finishes.",
+        "It automatically converts the Effect’s fetch into a Suspense-enabled source.",
+        "It replaces the need for handling a failed request.",
+        "The fetch does not activate Suspense by itself; this needs a supported integration or another loading strategy."
+      ],
+      "answer": 3,
+      "explanation": "Starting a fetch in an Effect and setting state when it completes does not, by itself, make the fetch suspend. Use a supported Suspense integration or provide an explicit loading strategy, and handle failures separately."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A catalogue needs server-side data access, while its search box needs state and event handlers. Which design best matches the lesson?",
+      "options": [
+        "Make every component a Client Component so data can be passed freely.",
+        "Keep server-only work on the server and put a client boundary where the interactive search begins.",
+        "Use a Server Component for the search because it renders the initial HTML.",
+        "Pass a database connection directly to the search component."
+      ],
+      "answer": 1,
+      "explanation": "Keep server-only work on the server and use a focused client boundary for interactive capabilities. Pass only data permitted by the framework across that boundary; do not pass server-only resources such as a database connection."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A lazy details component is wrapped in Suspense, but its import fails. What is the right interpretation?",
+      "options": [
+        "The fallback handles both loading and all import errors.",
+        "The component must render successfully because it is lazy.",
+        "Suspense provides loading UI, but failure needs a separate error-handling strategy.",
+        "The boundary should be replaced with `useMemo`."
+      ],
+      "answer": 2,
+      "explanation": "Suspense coordinates waiting for supported work; it is not an error boundary. A failed lazy import or request needs a separate error-handling strategy."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A developer wants to add `memo`, `useMemo`, and `useCallback` throughout a small page before measuring it. What is the strongest first step?",
+      "options": [
+        "Stabilize every object and function, regardless of how often it changes.",
+        "Profile or identify repeated costly work, then test whether a targeted optimization helps.",
+        "Add empty dependency lists so the caches never change.",
+        "Wrap the entire page in Suspense."
+      ],
+      "answer": 1,
+      "explanation": "Memoization has complexity and maintenance costs, so first identify repeated work or a need for stable identity. Test a focused optimization and keep the UI correct even if a cache is not reused."
+    }
+  ]
+}

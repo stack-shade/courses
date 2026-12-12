@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A service stores user passwords. Which design best protects stored password verifiers if the database is exposed?",
+      "options": [
+        "Store passwords encrypted with a key kept in the same database.",
+        "Use a maintained adaptive password-hashing library, store its encoded salted hash, and verify with the library.",
+        "Hash passwords once with SHA-256 and compare the resulting strings at sign-in.",
+        "Store a fast hash and rely on HTTPS to protect the database."
+      ],
+      "answer": 1,
+      "explanation": "Adaptive password hashing makes offline guessing more costly. Store the encoded hash and use the library’s verification function; HTTPS protects data in transit, not stolen password records."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A developer discovers that a service credential was committed and then deleted in a later commit. What is the best response?",
+      "options": [
+        "Do nothing because the current source no longer contains it.",
+        "Rename the credential and keep using the old value until the next release.",
+        "Remove the old commit from the working branch and assume all copies are clean.",
+        "Treat the credential as exposed: revoke or rotate it, review relevant access records, and investigate how it entered the repository."
+      ],
+      "answer": 3,
+      "explanation": "Deleting a secret from the latest code does not remove it from repository history or copies already made. Revoke or rotate the value and assess potential use and the source of exposure."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A profile-image upload endpoint currently trusts the `.png` filename extension. Which change is the strongest practical improvement?",
+      "options": [
+        "Enforce server-side size limits, allowlist the format, parse the content, generate a storage name, and store it outside the web root.",
+        "Accept any file whose browser-provided content type says image/png.",
+        "Keep the original filename but remove spaces and punctuation before saving it publicly.",
+        "Check only the first few bytes and treat a matching signature as proof that the image is valid."
+      ],
+      "answer": 0,
+      "explanation": "Client-provided names and content types are not trustworthy, and a signature alone does not establish that a file is complete or valid. Combine limits and content inspection with generated names and isolated storage."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does HSTS do when a browser receives the policy over HTTPS?",
+      "options": [
+        "It encrypts application data after the server receives it.",
+        "It guarantees that application logic cannot expose user data.",
+        "It tells the browser to use HTTPS for future visits to that host for the policy period.",
+        "It replaces the need to validate TLS certificates."
+      ],
+      "answer": 2,
+      "explanation": "HSTS tells a browser that has received the policy over HTTPS to use HTTPS for future visits to that host for the stated period. It does not fix application logic or replace correct TLS deployment."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A team plans to add a Content Security Policy but is unsure which resources the site needs. What is a sound approach?",
+      "options": [
+        "Copy a strict policy from another site and deploy it without testing.",
+        "Test a policy suited to the application, using report-only mode where appropriate, then enforce a policy that matches required resources.",
+        "Allow all sources so the policy cannot break existing features.",
+        "Use HSTS instead, because it controls which scripts the browser runs."
+      ],
+      "answer": 1,
+      "explanation": "A policy that is too broad may provide little protection, while one that is too strict can break features. Test a policy that fits the application before enforcing it."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A dependency audit reports no known advisories. What conclusion should the team draw?",
+      "options": [
+        "The application and all of its dependencies are safe.",
+        "The package cannot have design flaws or malicious behavior.",
+        "There is no need to review dependency changes if the audit passes.",
+        "The audit found no reported issues within its scope; continue dependency review, maintenance and application testing."
+      ],
+      "answer": 3,
+      "explanation": "An audit can surface known advisories but cannot find every vulnerability or prove that a package is trustworthy. Use its results as one input to ongoing review and testing."
+    }
+  ]
+}

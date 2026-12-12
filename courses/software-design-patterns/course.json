@@ -6,7 +6,7 @@
   "description": "Learn when common design patterns solve real problems—and when a simpler design is better.",
   "level": "Intermediate",
   "category": "Software Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 14,
   "audience": [
     "Developers preparing for design interviews",
@@ -28,31 +28,109 @@
       "number": 1,
       "title": "Design thinking",
       "summary": "Planned learning stage: design thinking.",
-      "lessons": []
+      "lessons": [
+        "01-design-thinking"
+      ]
     },
     {
       "slug": "creational-patterns",
       "number": 2,
       "title": "Creational patterns",
       "summary": "Planned learning stage: creational patterns.",
-      "lessons": []
+      "lessons": [
+        "02-creational-patterns"
+      ]
     },
     {
       "slug": "structural-patterns",
       "number": 3,
       "title": "Structural patterns",
       "summary": "Planned learning stage: structural patterns.",
-      "lessons": []
+      "lessons": [
+        "03-structural-patterns"
+      ]
     },
     {
       "slug": "behavioural-patterns",
       "number": 4,
       "title": "Behavioural patterns",
       "summary": "Planned learning stage: behavioural patterns.",
-      "lessons": []
+      "lessons": [
+        "04-behavioural-patterns"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-design-thinking",
+      "number": 1,
+      "module": "design-thinking",
+      "title": "Design Thinking: Patterns, Change, and Simplicity",
+      "summary": "Learn to recognize patterns as responses to recurring change, and to choose a design that fits the problem rather than adding abstraction by default.",
+      "objectives": [
+        "Explain what design patterns are—and what they are not.",
+        "Describe how composition, coupling, and cohesion affect a design.",
+        "Choose abstractions in response to likely change.",
+        "Read a design and explain its trade-offs."
+      ],
+      "estimatedMinutes": 14,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-creational-patterns",
+      "number": 2,
+      "module": "creational-patterns",
+      "title": "Creational Patterns: Choosing How Objects Are Made",
+      "summary": "Choose factories, builders, prototypes, singletons, or dependency injection when they make object creation clearer—not merely because a pattern exists.",
+      "objectives": [
+        "Distinguish a simple factory, Factory Method, and Abstract Factory.",
+        "Use a builder for complex construction and a prototype for copying configured objects.",
+        "Explain why singletons can create hidden coupling and identify safer alternatives.",
+        "Use dependency injection to make required collaborators explicit.",
+        "Compare a creational pattern with a simpler design and describe its trade-offs."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-structural-patterns",
+      "number": 3,
+      "module": "structural-patterns",
+      "title": "Structural Patterns: Adapt, Wrap, Compose, and Separate",
+      "summary": "Use structural patterns to connect incompatible interfaces, simplify subsystems, add controlled behavior, and keep changing design dimensions independent.",
+      "objectives": [
+        "Choose between an adapter and a facade.",
+        "Explain how decorators and proxies differ in intent.",
+        "Apply a composite to uniform operations over individual objects and groups.",
+        "Use a bridge to vary an abstraction independently from its implementation.",
+        "Compose patterns only where they clarify a real integration problem."
+      ],
+      "estimatedMinutes": 15,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-behavioural-patterns",
+      "number": 4,
+      "module": "behavioural-patterns",
+      "title": "Behavioural Patterns: Choosing How Objects Collaborate",
+      "summary": "Use behavioural patterns to make changing policies, requests, object lifecycles, algorithms, and traversal easier to understand.",
+      "objectives": [
+        "Distinguish Strategy, Observer, Command, State, Template Method, and Iterator by the problem each addresses.",
+        "Refactor a changing feature without adding abstractions that do not pay for themselves.",
+        "Explain pattern trade-offs, assumptions, and edge cases in a code review."
+      ],
+      "estimatedMinutes": 20,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

@@ -6,7 +6,7 @@
   "description": "Build confidence in code with practical testing layers, reproducible debugging and reliable CI checks.",
   "level": "Beginner to intermediate",
   "category": "Software Engineering",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 8,
   "audience": [
     "Developers who want safer releases",
@@ -28,24 +28,83 @@
       "number": 1,
       "title": "Testing foundations",
       "summary": "Planned learning stage: testing foundations.",
-      "lessons": []
+      "lessons": [
+        "01-testing-foundations"
+      ]
     },
     {
       "slug": "testing-real-systems",
       "number": 2,
       "title": "Testing real systems",
       "summary": "Planned learning stage: testing real systems.",
-      "lessons": []
+      "lessons": [
+        "02-testing-real-systems"
+      ]
     },
     {
       "slug": "debugging-and-delivery",
       "number": 3,
       "title": "Debugging and delivery",
       "summary": "Planned learning stage: debugging and delivery.",
-      "lessons": []
+      "lessons": [
+        "03-debugging-and-delivery"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-testing-foundations",
+      "number": 1,
+      "module": "testing-foundations",
+      "title": "Testing Foundations: Cases, Fixtures, and Unit Tests",
+      "summary": "Learn how to choose useful tests, structure cases and fixtures, and isolate a unit from external dependencies with test doubles.",
+      "objectives": [
+        "Choose tests based on behavior, risk, and the boundary being checked.",
+        "Write clear test cases using fixtures and assertions.",
+        "Use a test double to check a unit’s interaction with a dependency.",
+        "Run a small test suite from the command line and interpret its result."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-testing-real-systems",
+      "number": 2,
+      "module": "testing-real-systems",
+      "title": "Testing Real Systems: Databases, APIs, and Browsers",
+      "summary": "Choose practical integration, contract, component, and browser tests for software that uses real databases and user interfaces.",
+      "objectives": [
+        "Distinguish database integration, API contract, component, and browser tests.",
+        "Use an isolated database to test an API's real persistence behavior.",
+        "Check an API's documented interface as well as its responses.",
+        "Write a browser test using accessible Playwright locators.",
+        "Recognize the limits of test doubles and mismatched test environments."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-debugging-and-delivery",
+      "number": 3,
+      "module": "debugging-and-delivery",
+      "title": "Debugging and Delivery: From Reproduction to CI",
+      "summary": "Reproduce and reduce bugs, use coverage thoughtfully, control flaky tests and test data, and add a basic automated test pipeline.",
+      "objectives": [
+        "Turn a bug report into a small, repeatable failing test.",
+        "Use coverage to find untested code without treating a percentage as proof of quality.",
+        "Reduce flaky tests through deterministic inputs and isolated test data.",
+        "Run a project's tests automatically in continuous integration."
+      ],
+      "estimatedMinutes": 55,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

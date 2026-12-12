@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "An API requires `active` to be a boolean. The request body is `{\"active\":\"false\"}`. What is the best diagnosis?",
+      "options": [
+        "The body is invalid JSON because JSON does not allow the word false.",
+        "The body is valid JSON, but its string value may fail the API’s boolean contract.",
+        "The body is valid only if the request uses `Accept: application/json`.",
+        "The body is invalid because every JSON object must contain an array."
+      ],
+      "answer": 1,
+      "explanation": "The quoted value is a JSON string, so the body parses successfully. If the contract requires a boolean, the string value violates that application-level rule."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A client sends a JSON request body. Which header describes the media type of that body?",
+      "options": [
+        "`Accept`",
+        "`Content-Encoding`",
+        "`Host`",
+        "`Content-Type`"
+      ],
+      "answer": 3,
+      "explanation": "Content-Type describes the media type of the current message body, such as `application/json`. Accept instead communicates which response media types the client can handle."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Which statement best describes parsing and validation?",
+      "options": [
+        "Parsing checks whether text follows JSON syntax; validation checks whether parsed values meet a contract.",
+        "Parsing checks business permissions; validation converts values into JSON text.",
+        "Parsing and validation are two names for the same operation.",
+        "Validation checks only whether an HTTP header is present."
+      ],
+      "answer": 0,
+      "explanation": "Parsing turns JSON text into program values and determines whether the text is syntactically valid JSON. Validation is a separate check of requirements such as field types, required fields, and allowed values."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "A client can handle JSON responses and sends a preference for them. Which header communicates that preference?",
+      "options": [
+        "`Content-Type`",
+        "`Content-Encoding`",
+        "`Accept`",
+        "`Content-Length`"
+      ],
+      "answer": 2,
+      "explanation": "Accept communicates which response media types the client can handle. Content-Type describes the body of the current message, not the client’s response preference."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Which claim about `Content-Encoding` is correct?",
+      "options": [
+        "It names the JSON field types in a body.",
+        "It describes a content coding such as compression, not the underlying data format.",
+        "It replaces Content-Type whenever a body is JSON.",
+        "It selects a character encoding other than UTF-8 for JSON."
+      ],
+      "answer": 1,
+      "explanation": "Content-Encoding describes a coding applied to the representation, such as compression. It does not identify the underlying format, and it is distinct from character encoding."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An endpoint requires a top-level object. The body is `[]`, and parsing succeeds. What should happen next?",
+      "options": [
+        "Treat it as invalid JSON because arrays cannot be top-level values.",
+        "Convert the array to an object automatically during parsing.",
+        "Change the response’s Accept header to make the request valid.",
+        "Reject it under the endpoint contract because the parsed top-level shape is an array."
+      ],
+      "answer": 3,
+      "explanation": "An array is valid JSON, including as a top-level value. But an endpoint contract requiring an object can reject the parsed array as the wrong shape."
+    }
+  ]
+}

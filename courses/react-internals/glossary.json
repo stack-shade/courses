@@ -1,0 +1,47 @@
+[
+  {
+    "term": "Effects, cleanup and stale closures",
+    "definition": "Effects, cleanup and stale closures is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-state-and-hooks"
+  },
+  {
+    "term": "From state update to screen",
+    "definition": "From state update to screen is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-how-react-renders"
+  },
+  {
+    "term": "Hook identity and dependency arrays",
+    "definition": "Hook identity and dependency arrays is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-state-and-hooks"
+  },
+  {
+    "term": "Memoization and when not to use it",
+    "definition": "Memoization and when not to use it is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-performance-and-modern-react"
+  },
+  {
+    "term": "Reconciliation and keys",
+    "definition": "Reconciliation and keys is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-how-react-renders"
+  },
+  {
+    "term": "Render and commit phases",
+    "definition": "Render and commit phases is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-how-react-renders"
+  },
+  {
+    "term": "Server and client component boundaries",
+    "definition": "Server and client component boundaries is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-performance-and-modern-react"
+  },
+  {
+    "term": "State queues and batching",
+    "definition": "State queues and batching is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-state-and-hooks"
+  },
+  {
+    "term": "Suspense and asynchronous rendering",
+    "definition": "Suspense and asynchronous rendering is a core concept in React Internals & Rendering. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-performance-and-modern-react"
+  }
+]

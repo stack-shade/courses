@@ -1,0 +1,82 @@
+[
+  {
+    "term": "Assets, threats, vulnerabilities and risk",
+    "definition": "Assets, threats, vulnerabilities and risk is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-security-foundations"
+  },
+  {
+    "term": "Authentication and password storage",
+    "definition": "Authentication and password storage is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-secure-implementation"
+  },
+  {
+    "term": "Broken access control",
+    "definition": "Broken access control is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-web-application-security"
+  },
+  {
+    "term": "Cross-site scripting and output encoding",
+    "definition": "Cross-site scripting and output encoding is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-web-application-security"
+  },
+  {
+    "term": "CSRF, cookies and session safety",
+    "definition": "CSRF, cookies and session safety is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-web-application-security"
+  },
+  {
+    "term": "Dependency and static analysis checks",
+    "definition": "Dependency and static analysis checks is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-testing-and-response"
+  },
+  {
+    "term": "Ethics, permission and safe testing",
+    "definition": "Ethics, permission and safe testing is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-security-foundations"
+  },
+  {
+    "term": "File handling and upload safety",
+    "definition": "File handling and upload safety is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-secure-implementation"
+  },
+  {
+    "term": "Injection and unsafe input handling",
+    "definition": "Injection and unsafe input handling is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-web-application-security"
+  },
+  {
+    "term": "Logging, incident triage and remediation",
+    "definition": "Logging, incident triage and remediation is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-testing-and-response"
+  },
+  {
+    "term": "OWASP testing workflow in a local lab",
+    "definition": "OWASP testing workflow in a local lab is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-testing-and-response"
+  },
+  {
+    "term": "Secrets, configuration and dependencies",
+    "definition": "Secrets, configuration and dependencies is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-secure-implementation"
+  },
+  {
+    "term": "Threat modelling a small application",
+    "definition": "Threat modelling a small application is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-security-foundations"
+  },
+  {
+    "term": "Transport security and security headers",
+    "definition": "Transport security and security headers is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-secure-implementation"
+  },
+  {
+    "term": "Trust boundaries and attack surfaces",
+    "definition": "Trust boundaries and attack surfaces is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-security-foundations"
+  },
+  {
+    "term": "Write a developer security review",
+    "definition": "Write a developer security review is a core concept in Practical Cybersecurity for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "04-testing-and-response"
+  }
+]

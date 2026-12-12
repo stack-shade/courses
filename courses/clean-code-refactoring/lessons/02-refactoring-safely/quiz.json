@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "You are about to simplify a shipping function with several speed-and-region branches. What is the best first step to protect its existing behaviour?",
+      "options": [
+        "Rewrite the function using a new abstraction, then add tests for the new design.",
+        "Record the current externally visible outcomes with focused tests, especially for branches at risk.",
+        "Delete branches that appear redundant and rely on the full test suite.",
+        "Add a test that checks only the private helper's return value."
+      ],
+      "answer": 1,
+      "explanation": "Tests that capture the current contract give you evidence about behaviour before the structural change. Covering the risky combinations helps reveal accidental changes."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The new rule says standard shipping is free for subtotals of $50 or more. Which set of local-standard cases best checks the boundary?",
+      "options": [
+        "$50 and $60 only",
+        "$0 and $49 only",
+        "$49 and $60 only",
+        "$49, $50, and $60"
+      ],
+      "answer": 3,
+      "explanation": "Testing just below, exactly at, and above the threshold checks both the boundary and that the rule continues to apply beyond it."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "Under the lesson's shipping rules, what should remote standard shipping cost at a subtotal of $50?",
+      "options": [
+        "$0, because all shipping is free at the threshold",
+        "$5, because remote delivery uses the local standard fee",
+        "$4, because the standard base becomes free but the remote surcharge remains",
+        "$9, because the original remote standard fee never changes"
+      ],
+      "answer": 2,
+      "explanation": "At $50, the standard base fee becomes zero. The remote surcharge is added independently, so the resulting fee is $4."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "After changing the threshold constant from 50 to 51, which test most directly reveals that the threshold boundary has shifted?",
+      "options": [
+        "Remote express at $50, expected to cost $16",
+        "Local standard at $50, expected to be free",
+        "Local standard at $60, expected to be free",
+        "Remote standard at $49, expected to cost $9"
+      ],
+      "answer": 1,
+      "explanation": "The local-standard test at exactly $50 directly asserts the threshold rule. With a threshold of 51, that case would no longer be free and the test should fail."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "All focused tests pass after a refactor. What can you reasonably conclude?",
+      "options": [
+        "The program is correct for every possible input.",
+        "The refactor cannot have changed any untested behaviour.",
+        "The tests provide evidence that the behaviours they cover still match their expected results.",
+        "The written requirement no longer needs review."
+      ],
+      "answer": 2,
+      "explanation": "Passing tests are evidence about covered cases, not proof of total correctness. Requirements, test assumptions, edge cases, and the diff still deserve review."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "The function treats an unknown region such as `island` like `local`. You are not sure whether that is intended. What is the safest next step?",
+      "options": [
+        "Silently change the refactor so unknown regions raise an error.",
+        "Assume unknown regions should remain local because that is what the current function does.",
+        "Add a generic shipping framework to handle every possible region.",
+        "Agree on and state the desired contract, then test any validation or behaviour change explicitly."
+      ],
+      "answer": 3,
+      "explanation": "The existing behaviour is not automatically the desired policy. Make the contract explicit and treat validation or a changed result as an intentional, tested change."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Access and refresh token lifecycle",
+    "definition": "Access and refresh token lifecycle is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-tokens-in-practice"
+  },
+  {
+    "term": "Access control and permissions",
+    "definition": "Access control and permissions is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-identity-and-sessions"
+  },
+  {
+    "term": "Authentication flow and password storage",
+    "definition": "Authentication flow and password storage is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-identity-and-sessions"
+  },
+  {
+    "term": "JWT structure and verification",
+    "definition": "JWT structure and verification is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-tokens-in-practice"
+  },
+  {
+    "term": "Secure logout, rotation and revocation",
+    "definition": "Secure logout, rotation and revocation is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-tokens-in-practice"
+  },
+  {
+    "term": "Sessions, cookies and CSRF",
+    "definition": "Sessions, cookies and CSRF is a core concept in Authentication, Sessions & JWT. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-identity-and-sessions"
+  }
+]

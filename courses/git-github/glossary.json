@@ -1,0 +1,47 @@
+[
+  {
+    "term": "Branches, merges and conflict resolution",
+    "definition": "Branches, merges and conflict resolution is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-daily-git-workflow"
+  },
+  {
+    "term": "Choose a team workflow",
+    "definition": "Choose a team workflow is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-beyond-the-basics"
+  },
+  {
+    "term": "Issues, releases and collaboration",
+    "definition": "Issues, releases and collaboration is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-working-with-github"
+  },
+  {
+    "term": "Pull requests and code review",
+    "definition": "Pull requests and code review is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-working-with-github"
+  },
+  {
+    "term": "Rebase, cherry-pick and revert",
+    "definition": "Rebase, cherry-pick and revert is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-beyond-the-basics"
+  },
+  {
+    "term": "Recover with reflog and reset",
+    "definition": "Recover with reflog and reset is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "03-beyond-the-basics"
+  },
+  {
+    "term": "Remotes, push and pull",
+    "definition": "Remotes, push and pull is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-working-with-github"
+  },
+  {
+    "term": "Repositories, commits and the working tree",
+    "definition": "Repositories, commits and the working tree is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-daily-git-workflow"
+  },
+  {
+    "term": "Stage and commit with confidence",
+    "definition": "Stage and commit with confidence is a core concept in Git & GitHub for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-daily-git-workflow"
+  }
+]

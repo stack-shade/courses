@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A value comes from `JSON.parse` and is assigned to a variable typed as `User`. What makes it safe to rely on the `User` shape at runtime?",
+      "options": [
+        "The type annotation automatically checks the parsed properties.",
+        "Validate the parsed value’s shape before treating it as a `User`.",
+        "Use `const` so the value cannot have invalid properties.",
+        "Add a type assertion to remove any type error."
+      ],
+      "answer": 1,
+      "explanation": "Type annotations and assertions do not inspect runtime data. Validate untrusted input first, then use the value as a trusted domain type."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "A function accepts `readonly CartLine[]`. What does this contract ensure?",
+      "options": [
+        "The array and all nested objects are frozen at runtime.",
+        "No other reference can mutate the array.",
+        "The function cannot mutate the array through this typed reference.",
+        "Every line has already passed business-rule validation."
+      ],
+      "answer": 2,
+      "explanation": "Readonly restricts mutation through the typed reference at compile time. It does not freeze the array at runtime, make nested data deeply readonly, or validate its contents."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A function receives `string | number` and needs to call a string-only method for string values. What should it do?",
+      "options": [
+        "Narrow the value with a check such as `typeof value === 'string'`.",
+        "Cast the value to `string` before every method call.",
+        "Use an intersection so the value has both types.",
+        "Declare the value with `any`."
+      ],
+      "answer": 0,
+      "explanation": "A reliable check such as `typeof` narrows the union inside that branch. Assertions and `any` can bypass the check without establishing what the runtime value is."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does `ReceiptFields & AuditFields` require of a value?",
+      "options": [
+        "It must match either `ReceiptFields` or `AuditFields`.",
+        "It may contain only the fields shared by both types.",
+        "It must satisfy both sets of requirements.",
+        "It must be exactly one of the two named types."
+      ],
+      "answer": 2,
+      "explanation": "An intersection combines requirements, so the value must satisfy both sides. A union, by contrast, represents alternatives."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An object type declares `email?: string`. What should code account for when reading `email`?",
+      "options": [
+        "The property is always present and always a string.",
+        "The property may be absent, so its value may be `undefined`.",
+        "The property is read-only.",
+        "The value is automatically checked against an email format."
+      ],
+      "answer": 1,
+      "explanation": "The question mark marks an optional property. Code should handle the possibility that it is absent; the type does not validate an email format."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You receive a value typed as `unknown` and want to determine whether it is a Coordinates tuple. Which check matches the lesson’s practice?",
+      "options": [
+        "Assert it as `[number, number]` and use it directly.",
+        "Check only that the value is an array.",
+        "Check that it has exactly two numeric entries, then add geographic bounds if the application needs them.",
+        "Convert it to `any` and read its first two entries."
+      ],
+      "answer": 2,
+      "explanation": "A runtime guard should establish the expected shape before treating the value as a tuple. Geographic bounds are additional domain rules to check if the application requires them."
+    }
+  ]
+}

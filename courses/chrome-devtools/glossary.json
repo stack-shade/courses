@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Console, breakpoints and source maps",
+    "definition": "Console, breakpoints and source maps is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-inspect-and-debug"
+  },
+  {
+    "term": "Debug a slow or broken page",
+    "definition": "Debug a slow or broken page is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-measure-and-improve"
+  },
+  {
+    "term": "Elements, styles and layout",
+    "definition": "Elements, styles and layout is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-inspect-and-debug"
+  },
+  {
+    "term": "Memory snapshots and leaks",
+    "definition": "Memory snapshots and leaks is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-measure-and-improve"
+  },
+  {
+    "term": "Network requests and storage",
+    "definition": "Network requests and storage is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-inspect-and-debug"
+  },
+  {
+    "term": "Performance panel and traces",
+    "definition": "Performance panel and traces is a core concept in Chrome DevTools for Developers. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-measure-and-improve"
+  }
+]

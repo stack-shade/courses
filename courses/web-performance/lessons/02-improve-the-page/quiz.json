@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A product page’s LCP image starts loading late because it is inserted by JavaScript. What is a sensible first direction?",
+      "options": [
+        "Preload every image on the page",
+        "Make the critical image discoverable earlier, then verify its request timing",
+        "Convert every image to the same format and dimensions",
+        "Add a long-lived cache policy to the HTML"
+      ],
+      "answer": 1,
+      "explanation": "If the critical image is discovered late, improving its discoverability may help. Verify the request and visual result, and use preload selectively so an incorrect candidate does not compete with more important work."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You add a preconnect hint for an origin. What evidence best checks whether it was useful?",
+      "options": [
+        "The HTML source contains the hint",
+        "The page has fewer JavaScript files",
+        "The response has a long cache lifetime",
+        "A trace shows the intended request starts earlier without delaying more important work"
+      ],
+      "answer": 3,
+      "explanation": "A hint is not a guarantee of faster rendering. Inspect request timing and check whether the connection work competes with resources that matter more to the current page."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A help panel is rarely used and is not needed to render the initial view. What is a reasonable code-splitting approach?",
+      "options": [
+        "Load the panel with a dynamic import when the user opens it, then test first-use behavior",
+        "Split every function into its own chunk",
+        "Remove all error handling from the panel request",
+        "Preload the panel for every visit"
+      ],
+      "answer": 0,
+      "explanation": "A dynamic import can defer code that is not needed for the initial view. It adds a request when the panel is first opened, so test that interaction and consider how the interface handles a failed chunk request."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "Which caching direction is generally appropriate for fingerprinted static assets whose URL changes when their content changes?",
+      "options": [
+        "Never cache them",
+        "Use the same policy as personalized responses",
+        "Long-lived caching can be appropriate",
+        "Keep the URL unchanged and rely only on CDN invalidation"
+      ],
+      "answer": 2,
+      "explanation": "A changed asset gets a new fingerprinted URL, so clients can safely reuse an unchanged version for a long time. HTML generally needs shorter freshness or revalidation so it can point to current asset URLs."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A response contains user-specific information. What should you consider before caching it at a shared CDN?",
+      "options": [
+        "Whether its image format is modern",
+        "Whether sharing is explicitly safe and the cache key accounts for relevant variation",
+        "Whether the JavaScript bundle is minified",
+        "Whether the page has a preload hint"
+      ],
+      "answer": 1,
+      "explanation": "A careless shared-cache policy or cache key can expose one user’s response to another. Confirm the content is safe to share and that relevant request variation is handled."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "After making a performance change, how should you build confidence in the result?",
+      "options": [
+        "Compare one warm-cache run with one cold-cache run",
+        "Change several resources at once and compare total bytes only",
+        "Use a different viewport to see whether the result generalizes",
+        "Repeat the same test conditions, compare the target and nearby outcomes, and note limitations"
+      ],
+      "answer": 3,
+      "explanation": "Comparable runs help isolate the effect of a focused change. Check related outcomes such as interaction delay and layout shifts, and use representative devices or field data where available."
+    }
+  ]
+}

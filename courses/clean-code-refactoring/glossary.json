@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Code smells and refactoring moves",
+    "definition": "Code smells and refactoring moves is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-refactoring-safely"
+  },
+  {
+    "term": "Comments, duplication and cohesion",
+    "definition": "Comments, duplication and cohesion is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-readable-code"
+  },
+  {
+    "term": "Control flow and error handling",
+    "definition": "Control flow and error handling is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-readable-code"
+  },
+  {
+    "term": "Naming, functions and boundaries",
+    "definition": "Naming, functions and boundaries is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-readable-code"
+  },
+  {
+    "term": "Refactor a small feature end to end",
+    "definition": "Refactor a small feature end to end is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-refactoring-safely"
+  },
+  {
+    "term": "Tests as a safety net",
+    "definition": "Tests as a safety net is a core concept in Clean Code & Refactoring. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-refactoring-safely"
+  }
+]

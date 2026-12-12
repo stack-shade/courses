@@ -1,0 +1,32 @@
+[
+  {
+    "term": "Build and debug useful patterns",
+    "definition": "Build and debug useful patterns is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-practical-patterns"
+  },
+  {
+    "term": "Characters, classes and anchors",
+    "definition": "Characters, classes and anchors is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-pattern-basics"
+  },
+  {
+    "term": "Greedy versus lazy matching",
+    "definition": "Greedy versus lazy matching is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-practical-patterns"
+  },
+  {
+    "term": "Groups, captures and backreferences",
+    "definition": "Groups, captures and backreferences is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-pattern-basics"
+  },
+  {
+    "term": "Lookarounds and boundaries",
+    "definition": "Lookarounds and boundaries is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "02-practical-patterns"
+  },
+  {
+    "term": "Quantifiers and alternation",
+    "definition": "Quantifiers and alternation is a core concept in Regex Masterclass. This lesson explains its purpose, how it works, and the trade-offs to consider when using it.",
+    "lesson": "01-pattern-basics"
+  }
+]

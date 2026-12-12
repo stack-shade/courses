@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A client sends `POST /v1/books` with `Content-Type: application/json` and the valid JSON body `{\"title\":\"\",\"author\":\"A\"}`. What should this example API return?",
+      "options": [
+        "400 with `invalid_json`, because an empty field makes the JSON malformed.",
+        "500 with `internal_error`, because validation should happen during application work.",
+        "422 with `validation_error`, because the JSON parses but violates the book contract.",
+        "201 with a created book, because the body is valid JSON."
+      ],
+      "answer": 2,
+      "explanation": "The body is syntactically valid JSON, but `title` must be a non-empty string. This is a contract violation, so the example returns `422` with a validation error."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The route `/v1/books` exists and supports `GET` and `POST`. A client sends `PATCH /v1/books`. What is the most informative response?",
+      "options": [
+        "404 Not Found, because the method is not part of the path.",
+        "405 Method Not Allowed, with an `Allow: GET, POST` header.",
+        "422 Unprocessable Content, because the request body may be invalid.",
+        "201 Created, because `PATCH` changes the collection."
+      ],
+      "answer": 1,
+      "explanation": "The path exists, but the requested method is unsupported for that route. Return `405 Method Not Allowed` and include an `Allow` header listing supported methods."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A client sends `Content-Type: application/json` but the body is `{\"title\":`. Which response fits the lesson’s example?",
+      "options": [
+        "400 with `invalid_json`, because the body cannot be parsed as JSON.",
+        "415 with `unsupported_media_type`, because the JSON is incomplete.",
+        "422 with `validation_error`, because a field value is invalid.",
+        "404 with `not_found`, because the body does not identify a resource."
+      ],
+      "answer": 0,
+      "explanation": "The media type is supported, but the body is malformed JSON. Parsing fails before contract validation, so the example returns `400 Bad Request` with `invalid_json`."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "The API documents that unknown fields are rejected. A client sends a valid JSON object with valid `title` and `author` fields plus an extra `genre` field. What should the API do?",
+      "options": [
+        "Ignore every field and return `204 No Content`.",
+        "Return `400 invalid_json`, because extra fields make JSON invalid.",
+        "Return `405 method_not_allowed`, because the object has an unsupported field.",
+        "Return `422 validation_error` with a detail identifying the unknown field."
+      ],
+      "answer": 3,
+      "explanation": "The JSON syntax is valid, but the object does not match the documented contract because it contains an unexpected field. Reject it as a validation error and identify the field in the details."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "A client requests `GET /v1/books/999`, and no book with that ID exists. Which response is appropriate?",
+      "options": [
+        "405 Method Not Allowed, because the requested item is absent.",
+        "422 Unprocessable Content, because the ID failed validation.",
+        "404 Not Found, with a `not_found` error.",
+        "500 Internal Server Error, because the lookup returned no data."
+      ],
+      "answer": 2,
+      "explanation": "The request uses a supported method and targets a valid item path, but the resource is absent. Return `404 Not Found` rather than treating absence as a server failure."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "A successful delete operation returns `204 No Content`. How should a client handle the response body?",
+      "options": [
+        "Parse the body as JSON to obtain the deleted resource.",
+        "Do not try to parse a response body; `204` means there is no content.",
+        "Treat the response as malformed because every success must include JSON.",
+        "Retry the delete until the server returns `200`."
+      ],
+      "answer": 1,
+      "explanation": "A `204 No Content` response has no response body. A client should handle the successful status without attempting to parse JSON."
+    }
+  ]
+}

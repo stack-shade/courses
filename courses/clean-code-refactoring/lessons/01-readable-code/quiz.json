@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A function accepts two boolean choices for membership and express delivery. Which call makes those choices clearest and reduces the chance of swapping them?",
+      "options": [
+        "`calculate_total(items, is_member=True, express=False)`",
+        "`calculate_total(items, True, False)`",
+        "`calculate_total(items, member=True, delivery=False)`",
+        "`process_order(items, True, False)`"
+      ],
+      "answer": 0,
+      "explanation": "Keyword-only flags make the choices visible at the call site and prevent confusing positional booleans. The function’s actual parameter names should also describe the choices it accepts."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "The discounted subtotal is exactly $100. Under the lesson’s order-discount rule, what should happen?",
+      "options": [
+        "Subtract $5 because the threshold includes $100.",
+        "Do not subtract $5 because the rule requires a value strictly greater than $100.",
+        "Subtract $5 only when express delivery is selected.",
+        "Apply the order discount before the member discount."
+      ],
+      "answer": 1,
+      "explanation": "The condition is `discounted_subtotal > 100`, not greater than or equal to 100. The threshold is checked after the member discount, so exactly $100 does not qualify."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "When is extracting a helper most likely to improve readability?",
+      "options": [
+        "Whenever a function has more than five lines.",
+        "Whenever two blocks share a few similar-looking lines.",
+        "Whenever each step in a diagram can be given its own function.",
+        "When it names a meaningful rule, removes meaningful duplication, or creates a useful testing seam."
+      ],
+      "answer": 3,
+      "explanation": "A helper should clarify a concept or boundary rather than hide an obvious line. Similar code is worth investigating, but it may represent rules with different reasons to change."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An item mapping is missing the required `price` key. What is the lesson’s example function expected to do?",
+      "options": [
+        "Allow the missing-key `KeyError` to identify the malformed mapping.",
+        "Catch every exception and return a zero total.",
+        "Invent a default price and continue.",
+        "Raise `ValueError` for every kind of invalid input."
+      ],
+      "answer": 0,
+      "explanation": "A missing required mapping key naturally raises `KeyError`, which helps identify the malformed data. Broadly catching exceptions or fabricating a value can hide the problem."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "You want to refactor an order-total function without accidentally changing its pricing rules. Which sequence is safest?",
+      "options": [
+        "Reorder the discounts, rename variables, and then add tests for the new behavior.",
+        "Extract every line into a helper and run tests only if something looks wrong.",
+        "Record expected behavior, make one small structural change, run tests, and review the diff.",
+        "Change validation and pricing policy at the same time so the code is simpler afterward."
+      ],
+      "answer": 2,
+      "explanation": "Recording expected behavior first makes it easier to distinguish a structural change from an unintended policy change. Small changes and test runs make failures easier to investigate."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "Which comment is most useful to keep near the code?",
+      "options": [
+        "A comment that repeats the next line’s operation.",
+        "A comment explaining a surprising business rule or non-obvious constraint.",
+        "A comment defining an unclear abbreviation that could be replaced with a better name.",
+        "A comment documenting every obvious assignment."
+      ],
+      "answer": 1,
+      "explanation": "Comments are useful when they explain information the code cannot make clear on its own, such as a surprising rule or constraint. Repetitive comments add noise and may become stale."
+    }
+  ]
+}

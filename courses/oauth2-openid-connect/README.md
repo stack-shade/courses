@@ -2,9 +2,9 @@
 
 Learn delegated authorisation, consent, scopes and the modern sign-in flows used by web applications.
 
-**Status:** Planned  ·  **Level:** Intermediate  ·  **Estimated learning time:** 5 hours
+**Status:** Draft  ·  **Level:** Intermediate  ·  **Estimated learning time:** 5 hours
 
-This course is on the StackShade roadmap. The outline below describes the intended scope; lessons will be linked here as they are authored and reviewed.
+This course now has a first-draft lesson for every module. Each lesson includes a written explanation, slide deck and knowledge check. It is available for review; it is not marked published until the content has passed a second-person review.
 
 ## Who this is for
 
@@ -23,7 +23,7 @@ This course is on the StackShade roadmap. The outline below describes the intend
 - Distinguish OAuth from OpenID Connect
 - Implement a safe sign-in integration
 
-## Planned curriculum
+## Course modules
 
 ### 1. OAuth model
 
@@ -40,3 +40,9 @@ This course is on the StackShade roadmap. The outline below describes the intend
 ## Publishing status
 
 This is a planned course outline, not a published lesson set. Content will be marked available only after the lesson, slides and knowledge check are reviewed.
+
+
+## Lesson pages
+
+- [Lesson 1: The OAuth Model: Roles, Tokens, and Safe Sign-In](lessons/01-oauth-model/) — Draft, with slides and quiz.
+- [Lesson 2: OpenID Connect, ID Tokens, and Safe Provider Integration](lessons/02-identity-and-integration/) — Draft, with slides and quiz.

@@ -6,7 +6,7 @@
   "description": "Learn to recognise, prevent and test common application security risks in authorised environments.",
   "level": "Beginner to advanced",
   "category": "Cybersecurity",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 20,
   "audience": [
     "Web developers responsible for application security",
@@ -29,31 +29,110 @@
       "number": 1,
       "title": "Security foundations",
       "summary": "Planned learning stage: security foundations.",
-      "lessons": []
+      "lessons": [
+        "01-security-foundations"
+      ]
     },
     {
       "slug": "web-application-security",
       "number": 2,
       "title": "Web application security",
       "summary": "Planned learning stage: web application security.",
-      "lessons": []
+      "lessons": [
+        "02-web-application-security"
+      ]
     },
     {
       "slug": "secure-implementation",
       "number": 3,
       "title": "Secure implementation",
       "summary": "Planned learning stage: secure implementation.",
-      "lessons": []
+      "lessons": [
+        "03-secure-implementation"
+      ]
     },
     {
       "slug": "testing-and-response",
       "number": 4,
       "title": "Testing and response",
       "summary": "Planned learning stage: testing and response.",
-      "lessons": []
+      "lessons": [
+        "04-testing-and-response"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-security-foundations",
+      "number": 1,
+      "module": "security-foundations",
+      "title": "Security Foundations: Model Risk Before You Build",
+      "summary": "Learn to identify security-relevant assets, map trust boundaries, make a lightweight threat model, and test only with clear permission.",
+      "objectives": [
+        "Distinguish assets, threats, vulnerabilities, and risks.",
+        "Identify trust boundaries and an application's attack surface.",
+        "Create a small, actionable threat model.",
+        "Plan security testing within explicit legal and ethical limits."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-web-application-security",
+      "number": 2,
+      "module": "web-application-security",
+      "title": "Web Application Security: Safer Inputs, Access, and Sessions",
+      "summary": "Learn practical ways to handle untrusted input, enforce access decisions, encode output, and protect browser sessions against common web application risks.",
+      "objectives": [
+        "Use parameterized queries and context-aware validation to reduce injection risk.",
+        "Check authorization on every request that accesses a protected resource.",
+        "Encode untrusted output for its destination context to prevent cross-site scripting.",
+        "Use CSRF defenses and appropriate cookie attributes to protect authenticated actions.",
+        "Test and document security fixes in an authorised local environment."
+      ],
+      "estimatedMinutes": 45,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "03-secure-implementation",
+      "number": 3,
+      "module": "secure-implementation",
+      "title": "Secure Implementation: Make the Safe Path the Easy Path",
+      "summary": "Apply practical controls to authentication, secrets, dependencies, transport, headers, and uploaded files.",
+      "objectives": [
+        "Choose a suitable password-hashing approach and explain how verification works.",
+        "Keep secrets out of source code and manage dependency updates deliberately.",
+        "Describe how HTTPS and response headers reduce risk.",
+        "Design an upload flow that limits file type, size, storage, and execution risks.",
+        "Test and document implementation decisions in an authorised environment."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "04-testing-and-response",
+      "number": 4,
+      "module": "testing-and-response",
+      "title": "Testing and response: a developer workflow",
+      "summary": "Use an authorised local testing workflow, interpret dependency and static-analysis findings, respond to security signals, and document fixes.",
+      "objectives": [
+        "Plan a bounded OWASP-informed test of an application you own or are authorised to assess.",
+        "Run dependency and static-analysis checks and evaluate their limitations.",
+        "Triage a security signal, preserve useful evidence, and track remediation.",
+        "Write a concise developer security review with reproducible findings."
+      ],
+      "estimatedMinutes": 30,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

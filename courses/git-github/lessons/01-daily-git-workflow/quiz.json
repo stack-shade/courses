@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which command shows the content prepared for the next commit compared with the current commit?",
+      "options": [
+        "git diff",
+        "git status --short",
+        "git diff --staged",
+        "git log --oneline"
+      ],
+      "answer": 2,
+      "explanation": "The index contains the proposed next snapshot. `git diff --staged` compares that index with the current commit, so it is the key pre-commit review."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "You staged a file, then edited it again. What is true?",
+      "options": [
+        "The later edit is automatically in the index",
+        "The index still has the staged version; the later edit is unstaged",
+        "Git creates a second commit automatically",
+        "The file becomes untracked"
+      ],
+      "answer": 1,
+      "explanation": "Staging captures content at the time `git add` runs. A later edit changes the working tree, so inspect both `git diff` and `git diff --staged`."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A merge reports a conflict in one file. What is the best next step?",
+      "options": [
+        "Delete the file and commit",
+        "Run `git status`, inspect both sides, and edit the intended final content",
+        "Use `git branch -D` on the other branch",
+        "Assume Git has already chosen the correct version"
+      ],
+      "answer": 1,
+      "explanation": "A conflict needs a human content decision. Status identifies affected paths; inspect the competing edits, resolve, test, and stage the file."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "What does `git add README.md` do?",
+      "options": [
+        "Creates a commit containing the file",
+        "Uploads the file to GitHub",
+        "Copies the file's current eligible content into the index",
+        "Creates a branch named README.md"
+      ],
+      "answer": 2,
+      "explanation": "`git add` updates the index. It neither creates a commit nor sends data to a remote."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "Why might a merge fast-forward?",
+      "options": [
+        "The current branch has no new commits beyond the branch being merged",
+        "Every merge creates a fast-forward",
+        "The files have no common ancestor",
+        "A conflict was automatically discarded"
+      ],
+      "answer": 0,
+      "explanation": "A fast-forward is possible when the current branch pointer can move forward to the other branch without joining divergent histories."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "You want to stop an in-progress merge after reviewing its conflicts. Which command is intended for that operation?",
+      "options": [
+        "git merge --abort",
+        "git branch --show-current",
+        "git add -p",
+        "git log --oneline"
+      ],
+      "answer": 0,
+      "explanation": "`git merge --abort` attempts to return to the state before the merge began. Preserve pre-existing edits and inspect status first, because aborting is not a universal undo for arbitrary work."
+    }
+  ]
+}

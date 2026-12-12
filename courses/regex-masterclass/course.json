@@ -6,7 +6,7 @@
   "description": "Read, write and debug regular expressions for real-world text parsing and validation tasks.",
   "level": "Beginner",
   "category": "Developer Workflow",
-  "status": "planned",
+  "status": "draft",
   "estimatedHours": 3,
   "audience": [
     "Developers who regularly search or transform text",
@@ -27,17 +27,57 @@
       "number": 1,
       "title": "Pattern basics",
       "summary": "Planned learning stage: pattern basics.",
-      "lessons": []
+      "lessons": [
+        "01-pattern-basics"
+      ]
     },
     {
       "slug": "practical-patterns",
       "number": 2,
       "title": "Practical patterns",
       "summary": "Planned learning stage: practical patterns.",
-      "lessons": []
+      "lessons": [
+        "02-practical-patterns"
+      ]
     }
   ],
-  "lessons": [],
+  "lessons": [
+    {
+      "slug": "01-pattern-basics",
+      "number": 1,
+      "module": "pattern-basics",
+      "title": "Pattern Basics: Read and Build Regular Expressions",
+      "summary": "Learn how characters, character classes, anchors, quantifiers, alternation, groups, captures, and backreferences work together.",
+      "objectives": [
+        "Read common regular-expression characters and character classes.",
+        "Use anchors to control where a match can occur.",
+        "Apply quantifiers and alternation to describe choices and repetition.",
+        "Use groups and captures to organize a pattern and extract text.",
+        "Build and test a pattern incrementally, including its edge cases."
+      ],
+      "estimatedMinutes": 35,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    },
+    {
+      "slug": "02-practical-patterns",
+      "number": 2,
+      "module": "practical-patterns",
+      "title": "Boundaries, Lookarounds, and Practical Patterns",
+      "summary": "Use boundaries and lookarounds to find the right text, control greedy matching, and build patterns one testable step at a time.",
+      "objectives": [
+        "Explain what boundaries and lookarounds assert without consuming.",
+        "Choose between greedy and lazy quantifiers for a defined matching goal.",
+        "Build and debug a practical pattern incrementally.",
+        "State a pattern's assumptions and test important edge cases."
+      ],
+      "estimatedMinutes": 25,
+      "status": "draft",
+      "youtube": null,
+      "prerequisites": []
+    }
+  ],
   "caseStudies": [],
   "labs": [],
   "projects": []

@@ -1,0 +1,82 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "A handler starts with `count` equal to 0 and calls `setCount(count + 1)` three times. What state should the next render show?",
+      "options": [
+        "3, because React applies each setter immediately",
+        "1, because each expression uses the same render snapshot",
+        "0, because updates in one handler are discarded",
+        "An unpredictable value, because batching changes the result"
+      ],
+      "answer": 1,
+      "explanation": "The handler’s `count` remains the snapshot value 0. Each expression therefore requests a replacement with 1, so the next state is 1."
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Starting from 0, what happens when a handler queues three calls to `setCount(current => current + 1)`?",
+      "options": [
+        "The state becomes 1 because only the first updater runs",
+        "The state stays 0 until a later event",
+        "The state becomes 0 because updater functions are replacements",
+        "The state becomes 3 because the updaters apply in order to pending state"
+      ],
+      "answer": 3,
+      "explanation": "React applies the updater functions in queue order: 0 becomes 1, then 2, then 3. Each updater calculates from the pending state rather than the handler’s captured snapshot."
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "prompt": "A component calls `useEffect` only when `enabled` is true. What is the appropriate correction?",
+      "options": [
+        "Call the hook unconditionally and put the condition inside its logic",
+        "Move the hook into the click handler that changes `enabled`",
+        "Call the hook twice so both branches have a hook",
+        "Keep the conditional call and add `enabled` to its dependency array"
+      ],
+      "answer": 0,
+      "explanation": "Hooks must be called in a stable order on every render. Call the effect unconditionally, then use `enabled` inside the effect to decide what work to perform."
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "prompt": "An effect depends on `roomId`, and the room changes. What lifecycle should the component expect?",
+      "options": [
+        "The new setup runs before the old cleanup",
+        "The old effect remains active until the component unmounts",
+        "React runs the old cleanup, then runs setup for the new dependency value",
+        "React skips both cleanup and setup because the component is still mounted"
+      ],
+      "answer": 2,
+      "explanation": "When a dependency changes, React runs cleanup for the previous effect before running setup for the new render. Cleanup should stop or undo the synchronization started by the old setup."
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "prompt": "An interval callback reads `seconds` captured when the effect started, so it repeatedly sets the same next value. If each tick only needs to increment the current state, what is a suitable fix?",
+      "options": [
+        "Call the setter three times with the captured `seconds + 1` value",
+        "Use `setSeconds(current => current + 1)` in the callback",
+        "Remove all dependencies from the effect",
+        "Mutate the captured `seconds` variable"
+      ],
+      "answer": 1,
+      "explanation": "The callback’s captured `seconds` may be stale. A functional updater derives the next value from pending state, so each tick increments the latest value without relying on that captured variable."
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "prompt": "An effect reads a reactive `roomId` to connect to a room. Which dependency strategy best represents that synchronization?",
+      "options": [
+        "Use an empty array so the connection is always created only once",
+        "Omit dependencies to make the connection update on every render",
+        "Suppress dependency warnings and keep the array unchanged",
+        "Include `roomId` so React can clean up and re-synchronize when it changes"
+      ],
+      "answer": 3,
+      "explanation": "Dependencies describe the reactive values used by an effect. Including `roomId` lets React re-run the synchronization when that value changes, cleaning up the previous connection first."
+    }
+  ]
+}
